@@ -11,11 +11,19 @@ import {
 } from 'lucide-react';
 import { ToolItem, ToolErrorDetails } from '@banao/shared-types';
 import { ALL_TOOLS, TOOL_CATEGORIES, searchTools } from '@banao/tool-registry';
-import { executeTool, parseToolError } from '@banao/tool-engines';
+import { executeTool, parseToolError, getSampleInputsForTool } from '@banao/tool-engines';
 import { useAuth } from '@/context/AuthContext';
 import { AnimatedToolIcon } from '@/components/AnimatedToolIcon';
 import { BanaoBuzzLogo } from '@/components/BanaoBuzzLogo';
 import { ToolErrorState } from '@/components/ToolErrorState';
+import { InteractiveToolInputs } from '../InteractiveToolInputs';
+import { 
+  YouTubeThumbnailViewer, 
+  ColorPaletteViewer, 
+  InvoiceViewer, 
+  QRCodeViewer, 
+  PomodoroTimerViewer 
+} from '../InteractiveToolViewers';
 
 interface MobileNativeShellProps {
   initialTool?: ToolItem;
@@ -44,7 +52,11 @@ export function MobileNativeShell({ initialTool }: MobileNativeShellProps) {
   const [starredIds, setStarredIds] = useState<string[]>([]);
 
   useEffect(() => {
-    setInputs({ input: selectedTool.inputs[0]?.defaultValue || '' });
+    const defaultSample = getSampleInputsForTool(selectedTool);
+    setInputs({
+      ...defaultSample,
+      input: defaultSample.input !== undefined ? defaultSample.input : (selectedTool.inputs[0]?.defaultValue || '')
+    });
     setOutput(null);
     setErrorDetails(null);
     setExecutionTime(null);
@@ -185,36 +197,11 @@ export function MobileNativeShell({ initialTool }: MobileNativeShellProps) {
                   className="space-y-3"
                 >
                   <div className="p-4 bg-white rounded-xl border border-[#E2E5EB] shadow-enterprise space-y-3">
-                    <label className="block text-xs font-semibold text-[#111827]">
-                      {selectedTool.inputs[0]?.label || 'Input Payload'}
-                    </label>
-                    <textarea
-                      value={inputs.input}
-                      onChange={(e) => setInputs({ ...inputs, input: e.target.value })}
-                      rows={6}
-                      placeholder="Paste or enter content here..."
-                      className="w-full p-3 rounded-lg border border-[#E2E5EB] bg-[#F8F9FA] text-xs font-mono text-[#111827] focus:outline-none focus:border-[#0F62FE]"
+                    <InteractiveToolInputs
+                      tool={selectedTool}
+                      inputs={inputs}
+                      setInputs={setInputs}
                     />
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={async () => {
-                          try {
-                            const text = await navigator.clipboard.readText();
-                            setInputs({ input: text });
-                          } catch (e) {}
-                        }}
-                        className="px-3 py-1.5 rounded-md border border-[#E2E5EB] bg-white text-xs font-medium text-[#4B5563] flex items-center gap-1 shadow-sm"
-                      >
-                        <Clipboard className="w-3.5 h-3.5" />
-                        <span>Paste Clipboard</span>
-                      </button>
-                      <button
-                        onClick={() => setInputs({ input: '' })}
-                        className="px-3 py-1.5 rounded-md border border-[#E2E5EB] bg-white text-xs font-medium text-[#4B5563] shadow-sm ml-auto"
-                      >
-                        Clear
-                      </button>
-                    </div>
                   </div>
 
                   <button
@@ -329,6 +316,16 @@ export function MobileNativeShell({ initialTool }: MobileNativeShellProps) {
                         }}
                         toolName={selectedTool.title}
                       />
+                    ) : (selectedTool.slug.includes('youtube') || selectedTool.slug.includes('thumbnail')) && output?.thumbnails ? (
+                      <YouTubeThumbnailViewer data={output} />
+                    ) : (selectedTool.slug.includes('color') || selectedTool.slug.includes('palette') || selectedTool.slug.includes('hex')) && output?.hex && output?.analogous ? (
+                      <ColorPaletteViewer data={output} />
+                    ) : (selectedTool.slug.includes('invoice') || selectedTool.slug.includes('receipt') || selectedTool.slug.includes('pay-stub') || selectedTool.slug.includes('gst')) && output?.items && output?.seller ? (
+                      <InvoiceViewer data={output} />
+                    ) : (selectedTool.slug.includes('qr-code') || selectedTool.slug.includes('qr-generator')) && output?.dataUrl ? (
+                      <QRCodeViewer data={output} />
+                    ) : (selectedTool.slug.includes('pomodoro') || selectedTool.slug.includes('focus-timer') || selectedTool.slug.includes('timer')) && output?.workDurationSeconds ? (
+                      <PomodoroTimerViewer data={output} />
                     ) : (
                       <pre className="max-h-60 p-3 rounded-lg border border-[#E2E5EB] bg-[#F8F9FA] text-xs font-mono text-[#111827] overflow-auto select-text leading-relaxed">
                         {typeof output === 'object' ? JSON.stringify(output, null, 2) : String(output)}

@@ -6,6 +6,8 @@ import * as converters from './converters';
 import * as textEngine from './text';
 import * as devopsEngine from './devops';
 import * as legalEngine from './legal';
+import * as mediaEngine from './media';
+import * as generatorsEngine from './generators';
 import { parseToolError } from './error-parser';
 
 export async function executeTool(tool: ToolItem, inputs: Record<string, any>): Promise<ToolExecutionResult> {
@@ -201,6 +203,60 @@ export async function executeTool(tool: ToolItem, inputs: Record<string, any>): 
     } else if (slug.includes('dmca')) {
       const noticeText = legalEngine.generateDMCANotice(inputs.owner || 'Copyright Holder', inputs.url || 'https://example.com/infringing', String(inputVal) || 'Original work');
       data = { noticeText, owner: inputs.owner, url: inputs.url };
+    }
+
+    // Media & YouTube
+    else if (slug.includes('youtube') || slug.includes('thumbnail')) {
+      const urlTarget = inputs.url || inputVal || 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+      data = mediaEngine.getYouTubeThumbnails(String(urlTarget));
+    } else if (slug.includes('color-picker') || slug.includes('palette') || slug.includes('hex-to-rgb') || slug.includes('color-converter')) {
+      const hexTarget = inputs.hex || inputVal || '#0F62FE';
+      data = mediaEngine.generateColorPalette(String(hexTarget));
+    }
+
+    // Business Documents & Invoices
+    else if (slug.includes('invoice') || slug.includes('pay-stub') || slug.includes('receipt') || slug.includes('gst-vat')) {
+      data = generatorsEngine.generateInvoice({
+        invoiceNumber: inputs.invoiceNumber,
+        date: inputs.date,
+        currency: inputs.currency,
+        sellerName: inputs.sellerName,
+        sellerEmail: inputs.sellerEmail,
+        sellerAddress: inputs.sellerAddress,
+        buyerName: inputs.buyerName,
+        buyerEmail: inputs.buyerEmail,
+        buyerAddress: inputs.buyerAddress,
+        items: inputs.items
+      });
+    }
+
+    // Productivity & Timers
+    else if (slug.includes('pomodoro') || slug.includes('focus-timer') || slug.includes('stopwatch')) {
+      const workMin = parseInt(inputs.workDuration, 10) || 25;
+      const breakMin = parseInt(inputs.breakDuration, 10) || 5;
+      data = generatorsEngine.generatePomodoroCycle(workMin, breakMin, 4);
+    }
+
+    // QR Codes & Barcodes
+    else if (slug.includes('qr-code') || slug.includes('qr-generator')) {
+      const textToEncode = String(inputVal || inputs.text || 'https://banaobuzz.com');
+      const size = parseInt(inputs.size, 10) || 256;
+      data = {
+        encodedText: textToEncode,
+        format: 'QR Code (Quick Response)',
+        eccLevel: inputs.ecc || 'M',
+        size: `${size}x${size}px`,
+        isSVG: true,
+        dataUrl: `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(textToEncode)}`
+      };
+    } else if (slug.includes('barcode')) {
+      const codeVal = String(inputVal || inputs.code || 'BANAO-BUZZ-564');
+      data = {
+        barcodeValue: codeVal,
+        symbology: inputs.format || 'CODE128',
+        rendered: true,
+        guardBars: true
+      };
     }
 
     // Generic Fallback Engine

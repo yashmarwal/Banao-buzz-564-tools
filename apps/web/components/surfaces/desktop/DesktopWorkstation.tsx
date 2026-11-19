@@ -12,11 +12,19 @@ import {
 } from 'lucide-react';
 import { ToolItem, ToolCategory, ToolErrorDetails } from '@banao/shared-types';
 import { ALL_TOOLS, TOOL_CATEGORIES, searchTools, getToolBySlug } from '@banao/tool-registry';
-import { executeTool, parseToolError } from '@banao/tool-engines';
+import { executeTool, parseToolError, getSampleInputsForTool } from '@banao/tool-engines';
 import { useAuth } from '@/context/AuthContext';
 import { AnimatedToolIcon } from '@/components/AnimatedToolIcon';
 import { BanaoBuzzLogo } from '@/components/BanaoBuzzLogo';
 import { ToolErrorState } from '@/components/ToolErrorState';
+import { InteractiveToolInputs } from '../InteractiveToolInputs';
+import { 
+  YouTubeThumbnailViewer, 
+  ColorPaletteViewer, 
+  InvoiceViewer, 
+  QRCodeViewer, 
+  PomodoroTimerViewer 
+} from '../InteractiveToolViewers';
 
 interface DesktopWorkstationProps {
   initialTool?: ToolItem;
@@ -73,12 +81,13 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  // Sync inputs on tool change
+  // Sync inputs on tool change with intelligent archetype sample initialization
   useEffect(() => {
-    setInputs(prev => ({
-      ...prev,
-      input: selectedTool.inputs[0]?.defaultValue || ''
-    }));
+    const defaultSample = getSampleInputsForTool(selectedTool);
+    setInputs({
+      ...defaultSample,
+      input: defaultSample.input !== undefined ? defaultSample.input : (selectedTool.inputs[0]?.defaultValue || '')
+    });
     setOutput(null);
     setErrorDetails(null);
     setExecutionTime(null);
@@ -551,150 +560,15 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
               </div>
 
               <div className="flex-1 p-5 overflow-y-auto space-y-4">
-                {/* Specialized Dynamic Input Controls */}
-                {isMortgage && (
-                  <div className="p-4 rounded-lg bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242] space-y-3">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#0F62FE] font-bold block">
-                      Mortgage Calculation Settings
-                    </span>
-                    <div className="grid grid-cols-3 gap-3">
-                      <div>
-                        <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">
-                          Principal ($)
-                        </label>
-                        <input
-                          type="number"
-                          value={inputs.principal}
-                          onChange={(e) => setInputs({ ...inputs, principal: e.target.value })}
-                          className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">
-                          Interest Rate (%)
-                        </label>
-                        <input
-                          type="number"
-                          step="0.05"
-                          value={inputs.rate}
-                          onChange={(e) => setInputs({ ...inputs, rate: e.target.value })}
-                          className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">
-                          Term (Years)
-                        </label>
-                        <input
-                          type="number"
-                          value={inputs.years}
-                          onChange={(e) => setInputs({ ...inputs, years: e.target.value })}
-                          className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {isTax && (
-                  <div className="p-4 rounded-lg bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242] space-y-3">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#0F62FE] font-bold block">
-                      Tax Parameters
-                    </span>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Amount ($)</label>
-                        <input
-                          type="number"
-                          value={inputs.amount}
-                          onChange={(e) => setInputs({ ...inputs, amount: e.target.value })}
-                          className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Tax Rate (%)</label>
-                        <input
-                          type="number"
-                          step="0.25"
-                          value={inputs.rate}
-                          onChange={(e) => setInputs({ ...inputs, rate: e.target.value })}
-                          className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {isBase64 && (
-                  <div className="flex items-center gap-3 p-3 rounded-lg bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242]">
-                    <span className="text-xs font-semibold text-[#111827] dark:text-zinc-200">Operation Mode:</span>
-                    <div className="flex items-center gap-1">
-                      <button
-                        onClick={() => setInputs({ ...inputs, mode: 'encode' })}
-                        className={`px-3 py-1 rounded text-xs font-semibold ${inputs.mode !== 'decode' ? 'bg-[#0F62FE] text-white shadow-sm' : 'bg-white dark:bg-[#13161C] text-[#4B5563]'}`}
-                      >
-                        Encode
-                      </button>
-                      <button
-                        onClick={() => setInputs({ ...inputs, mode: 'decode' })}
-                        className={`px-3 py-1 rounded text-xs font-semibold ${inputs.mode === 'decode' ? 'bg-[#0F62FE] text-white shadow-sm' : 'bg-white dark:bg-[#13161C] text-[#4B5563]'}`}
-                      >
-                        Decode
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {isTextCase && (
-                  <div className="flex items-center gap-3 p-3 rounded-lg bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242]">
-                    <label className="text-xs font-semibold text-[#111827] dark:text-zinc-200">Convert Format:</label>
-                    <select
-                      value={inputs.caseType || 'title'}
-                      onChange={(e) => setInputs({ ...inputs, caseType: e.target.value })}
-                      className="p-1.5 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs"
-                    >
-                      <option value="title">Title Case</option>
-                      <option value="upper">UPPERCASE</option>
-                      <option value="lower">lowercase</option>
-                      <option value="snake">snake_case</option>
-                      <option value="camel">camelCase</option>
-                      <option value="kebab">kebab-case</option>
-                    </select>
-                  </div>
-                )}
-
-                {/* Smart Drag & Dropzone with magnetic dashed border animation */}
-                <div
-                  onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
-                  onDragLeave={() => setIsDragOver(false)}
-                  onDrop={handleFileDrop}
-                  className={`p-6 rounded-lg border-2 border-dashed text-center transition-all cursor-pointer ${
-                    isDragOver 
-                      ? 'border-[#0F62FE] bg-[#EDF5FF] dark:bg-[#182238] animate-dropzone-dash' 
-                      : 'border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] hover:border-[#CBD5E1]'
-                  }`}
-                >
-                  <Upload className="w-6 h-6 text-[#0F62FE] mx-auto mb-2" />
-                  <p className="text-xs font-semibold text-[#111827] dark:text-[#F8FAFC]">
-                    Drop file here or paste contents below
-                  </p>
-                  <p className="text-[11px] text-[#6B7280]">
-                    Auto-detects file format &bull; 0 bytes uploaded to external servers
-                  </p>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#111827] dark:text-[#F8FAFC] mb-1.5">
-                    {selectedTool.inputs[0]?.label || 'Raw Input / Parameters'}
-                  </label>
-                  <textarea
-                    value={inputs.input}
-                    onChange={(e) => setInputs({ ...inputs, input: e.target.value })}
-                    rows={8}
-                    className="w-full p-3 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] font-mono text-xs text-[#111827] dark:text-[#F8FAFC] focus:outline-none focus:border-[#0F62FE] leading-relaxed resize-none"
-                    placeholder="Enter or paste data here..."
-                  />
-                </div>
+                <InteractiveToolInputs
+                  tool={selectedTool}
+                  inputs={inputs}
+                  setInputs={setInputs}
+                  onFileDrop={handleFileDrop}
+                  isDragOver={isDragOver}
+                  setIsDragOver={setIsDragOver}
+                  inputBytes={inputBytes}
+                />
               </div>
             </div>
 
@@ -797,61 +671,76 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
                     />
                   ) : (
                     <div className="space-y-4">
-                      {/* Metric Stat Cards if Output is an Object */}
-                      {typeof output === 'object' && !Array.isArray(output) && (
-                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                          {Object.entries(output)
-                            .filter(([key, val]) => typeof val === 'string' || typeof val === 'number')
-                            .slice(0, 6)
-                            .map(([key, val]) => (
-                              <div key={key} className="p-3 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029]">
-                                <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7280] block truncate">
-                                  {key.replace(/([A-Z])/g, ' $1')}
-                                </span>
-                                <span className="text-sm font-bold text-[#111827] dark:text-white font-mono block truncate mt-0.5">
-                                  {String(val)}
-                                </span>
-                              </div>
-                            ))}
-                        </div>
-                      )}
-
-                      {/* Amortization Table if Present */}
-                      {output?.schedule && Array.isArray(output.schedule) && (
-                        <div className="rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] overflow-hidden">
-                          <div className="px-3 py-2 bg-[#F8F9FA] dark:bg-[#1C2029] border-b border-[#E2E5EB] dark:border-[#2B3242] text-xs font-semibold text-[#111827] dark:text-white flex items-center gap-1.5">
-                            <Table className="w-3.5 h-3.5 text-[#0F62FE]" />
-                            <span>Annual Amortization Schedule</span>
-                          </div>
-                          <div className="max-h-60 overflow-y-auto">
-                            <table className="w-full text-left text-xs">
-                              <thead className="bg-gray-50 dark:bg-[#13161C] border-b border-[#E2E5EB] dark:border-[#2B3242] font-mono text-[10px] text-[#6B7280]">
-                                <tr>
-                                  <th className="p-2">Year</th>
-                                  <th className="p-2">Interest Paid</th>
-                                  <th className="p-2">Principal Paid</th>
-                                  <th className="p-2">Remaining Balance</th>
-                                </tr>
-                              </thead>
-                              <tbody className="divide-y divide-[#E2E5EB] dark:divide-[#2B3242] font-mono text-[11px]">
-                                {output.schedule.map((row: any) => (
-                                  <tr key={row.year} className="hover:bg-gray-50 dark:hover:bg-[#1F242F]">
-                                    <td className="p-2 font-bold">{row.year}</td>
-                                    <td className="p-2 text-red-600">${row.interestPaid}</td>
-                                    <td className="p-2 text-emerald-600">${row.principalPaid}</td>
-                                    <td className="p-2">${row.balance}</td>
-                                  </tr>
+                      {/* Domain Visualizer 1: YouTube Thumbnails */}
+                      {(selectedTool.slug.includes('youtube') || selectedTool.slug.includes('thumbnail')) && output?.thumbnails ? (
+                        <YouTubeThumbnailViewer data={output} />
+                      ) : (selectedTool.slug.includes('color') || selectedTool.slug.includes('palette') || selectedTool.slug.includes('hex')) && output?.hex && output?.analogous ? (
+                        <ColorPaletteViewer data={output} />
+                      ) : (selectedTool.slug.includes('invoice') || selectedTool.slug.includes('receipt') || selectedTool.slug.includes('pay-stub') || selectedTool.slug.includes('gst')) && output?.items && output?.seller ? (
+                        <InvoiceViewer data={output} />
+                      ) : (selectedTool.slug.includes('qr-code') || selectedTool.slug.includes('qr-generator')) && output?.dataUrl ? (
+                        <QRCodeViewer data={output} />
+                      ) : (selectedTool.slug.includes('pomodoro') || selectedTool.slug.includes('focus-timer') || selectedTool.slug.includes('timer')) && output?.workDurationSeconds ? (
+                        <PomodoroTimerViewer data={output} />
+                      ) : (
+                        <>
+                          {/* Metric Stat Cards if Output is an Object */}
+                          {typeof output === 'object' && !Array.isArray(output) && (
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                              {Object.entries(output)
+                                .filter(([key, val]) => typeof val === 'string' || typeof val === 'number')
+                                .slice(0, 6)
+                                .map(([key, val]) => (
+                                  <div key={key} className="p-3 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029]">
+                                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7280] block truncate">
+                                      {key.replace(/([A-Z])/g, ' $1')}
+                                    </span>
+                                    <span className="text-sm font-bold text-[#111827] dark:text-white font-mono block truncate mt-0.5">
+                                      {String(val)}
+                                    </span>
+                                  </div>
                                 ))}
-                              </tbody>
-                            </table>
-                          </div>
-                        </div>
-                      )}
+                            </div>
+                          )}
 
-                      {/* Full Formatted Output Block */}
-                      <pre className="p-4 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] font-mono text-xs text-[#111827] dark:text-[#F8FAFC] overflow-auto leading-relaxed select-text shadow-inner">
-                        {typeof output === 'object' ? JSON.stringify(output, null, 2) : String(output)}
-                      </pre>
+                          {/* Amortization Table if Present */}
+                          {output?.schedule && Array.isArray(output.schedule) && (
+                            <div className="rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] overflow-hidden">
+                              <div className="px-3 py-2 bg-[#F8F9FA] dark:bg-[#1C2029] border-b border-[#E2E5EB] dark:border-[#2B3242] text-xs font-semibold text-[#111827] dark:text-white flex items-center gap-1.5">
+                                <Table className="w-3.5 h-3.5 text-[#0F62FE]" />
+                                <span>Annual Amortization Schedule</span>
+                              </div>
+                              <div className="max-h-60 overflow-y-auto">
+                                <table className="w-full text-left text-xs">
+                                  <thead className="bg-gray-50 dark:bg-[#13161C] border-b border-[#E2E5EB] dark:border-[#2B3242] font-mono text-[10px] text-[#6B7280]">
+                                    <tr>
+                                      <th className="p-2">Year</th>
+                                      <th className="p-2">Interest Paid</th>
+                                      <th className="p-2">Principal Paid</th>
+                                      <th className="p-2">Remaining Balance</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody className="divide-y divide-[#E2E5EB] dark:divide-[#2B3242] font-mono text-[11px]">
+                                    {output.schedule.map((row: any) => (
+                                      <tr key={row.year} className="hover:bg-gray-50 dark:hover:bg-[#1F242F]">
+                                        <td className="p-2 font-bold">{row.year}</td>
+                                        <td className="p-2 text-red-600">${row.interestPaid}</td>
+                                        <td className="p-2 text-emerald-600">${row.principalPaid}</td>
+                                        <td className="p-2">${row.balance}</td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Full Formatted Output Block */}
+                          <pre className="p-4 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] font-mono text-xs text-[#111827] dark:text-[#F8FAFC] overflow-auto leading-relaxed select-text shadow-inner">
+                            {typeof output === 'object' ? JSON.stringify(output, null, 2) : String(output)}
+                          </pre>
+                        </>
+                      )}
                     </div>
                   )}
                 </div>

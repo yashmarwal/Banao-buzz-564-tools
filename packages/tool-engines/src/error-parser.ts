@@ -3,6 +3,24 @@ import { ToolItem, ToolErrorDetails } from '@banao/shared-types';
 export function getSampleInputsForTool(tool: ToolItem): Record<string, any> {
   const slug = tool.slug;
 
+  if (slug.includes('youtube') || slug.includes('thumbnail')) {
+    return { input: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' };
+  }
+  if (slug.includes('qr-code') || slug.includes('qr')) {
+    return { input: 'https://banaobuzz.com', text: 'https://banaobuzz.com', size: 256 };
+  }
+  if (slug.includes('barcode')) {
+    return { input: 'BANAO-BUZZ-564', code: 'BANAO-BUZZ-564' };
+  }
+  if (slug.includes('color-picker') || slug.includes('palette') || slug.includes('hex')) {
+    return { input: '#0F62FE', hex: '#0F62FE' };
+  }
+  if (slug.includes('invoice') || slug.includes('receipt') || slug.includes('gst-vat')) {
+    return { sellerName: 'Acme Global Technologies Inc.', buyerName: 'Apex Strategic Solutions LLC', currency: 'USD' };
+  }
+  if (slug.includes('pomodoro') || slug.includes('timer')) {
+    return { workDuration: '25', breakDuration: '5' };
+  }
   if (slug.includes('json')) {
     return { input: '{\n  "suite": "Banao Buzz",\n  "tier": "enterprise",\n  "tools": 560,\n  "offline": true\n}' };
   }

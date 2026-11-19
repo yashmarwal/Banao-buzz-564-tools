@@ -6,10 +6,18 @@ import {
   ShieldCheck, Globe, Zap, RotateCcw, Share2, Star
 } from 'lucide-react';
 import { ToolItem, ToolErrorDetails } from '@banao/shared-types';
-import { executeTool, parseToolError } from '@banao/tool-engines';
+import { executeTool, parseToolError, getSampleInputsForTool } from '@banao/tool-engines';
 import { useAuth } from '@/context/AuthContext';
 import { AnimatedToolIcon } from './AnimatedToolIcon';
 import { ToolErrorState } from './ToolErrorState';
+import { InteractiveToolInputs } from './surfaces/InteractiveToolInputs';
+import { 
+  YouTubeThumbnailViewer, 
+  ColorPaletteViewer, 
+  InvoiceViewer, 
+  QRCodeViewer, 
+  PomodoroTimerViewer 
+} from './surfaces/InteractiveToolViewers';
 
 interface ToolRunnerProps {
   tool: ToolItem;
@@ -27,8 +35,10 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
+    const defaultSample = getSampleInputsForTool(tool);
     setInputs({
-      input: tool.inputs[0]?.defaultValue || ''
+      ...defaultSample,
+      input: defaultSample.input !== undefined ? defaultSample.input : (tool.inputs[0]?.defaultValue || '')
     });
     setOutput(null);
     setErrorDetails(null);
@@ -132,75 +142,12 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
 
       {/* Main Interactive Tool Card */}
       <div className="p-6 rounded-xl bg-white border border-[#E2E5EB] shadow-enterprise space-y-6">
-        {/* Input Controls */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <label className="text-xs font-bold text-[#111827]">
-              {tool.inputs[0]?.label || 'Input Values / Data'}
-            </label>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={handleReset}
-                className="inline-flex items-center gap-1 text-xs text-[#6B7280] hover:text-[#111827] transition-colors"
-                title="Reset to default sample"
-              >
-                <RotateCcw className="w-3 h-3" />
-                <span>Reset</span>
-              </button>
-            </div>
-          </div>
-
-          <textarea
-            value={inputs.input}
-            onChange={(e) => setInputs({ ...inputs, input: e.target.value })}
-            placeholder={tool.inputs[0]?.placeholder || 'Enter input value or text...'}
-            rows={8}
-            className="w-full p-4 rounded-lg bg-[#F8F9FA] border border-[#E2E5EB] text-xs font-mono text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#0F62FE] transition-colors leading-relaxed"
-          />
-
-          {/* Conditional Controls for specialized tools */}
-          {tool.slug.includes('quick-text-formatter') && (
-            <div className="flex items-center gap-3 pt-1">
-              <label className="text-xs text-[#4B5563] font-semibold">Target Case:</label>
-              <select
-                value={inputs.caseType || 'title'}
-                onChange={(e) => setInputs({ ...inputs, caseType: e.target.value })}
-                aria-label="Target case conversion format"
-                className="p-1.5 rounded-md bg-white border border-[#E2E5EB] text-xs text-[#111827] shadow-enterprise"
-              >
-                <option value="title">Title Case</option>
-                <option value="upper">UPPERCASE</option>
-                <option value="lower">lowercase</option>
-                <option value="snake">snake_case</option>
-                <option value="camel">camelCase</option>
-                <option value="kebab">kebab-case</option>
-              </select>
-            </div>
-          )}
-
-          {tool.slug.includes('base64') && (
-            <div className="flex items-center gap-4 text-xs text-[#4B5563] pt-1">
-              <label className="flex items-center gap-1.5 cursor-pointer">
-                <input
-                  type="radio"
-                  name="runner_b64"
-                  checked={inputs.mode !== 'decode'}
-                  onChange={() => setInputs({ ...inputs, mode: 'encode' })}
-                />
-                <span>Encode to Base64</span>
-              </label>
-              <label className="flex items-center gap-1.5 cursor-pointer">
-                <input
-                  type="radio"
-                  name="runner_b64"
-                  checked={inputs.mode === 'decode'}
-                  onChange={() => setInputs({ ...inputs, mode: 'decode' })}
-                />
-                <span>Decode Base64</span>
-              </label>
-            </div>
-          )}
-        </div>
+        {/* Dynamic Adaptive Input Controls */}
+        <InteractiveToolInputs
+          tool={tool}
+          inputs={inputs}
+          setInputs={setInputs}
+        />
 
         {/* Primary Action Button */}
         <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
@@ -281,6 +228,16 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
                 }}
                 toolName={tool.title}
               />
+            ) : (tool.slug.includes('youtube') || tool.slug.includes('thumbnail')) && output?.thumbnails ? (
+              <YouTubeThumbnailViewer data={output} />
+            ) : (tool.slug.includes('color') || tool.slug.includes('palette') || tool.slug.includes('hex')) && output?.hex && output?.analogous ? (
+              <ColorPaletteViewer data={output} />
+            ) : (tool.slug.includes('invoice') || tool.slug.includes('receipt') || tool.slug.includes('pay-stub') || tool.slug.includes('gst')) && output?.items && output?.seller ? (
+              <InvoiceViewer data={output} />
+            ) : (tool.slug.includes('qr-code') || tool.slug.includes('qr-generator')) && output?.dataUrl ? (
+              <QRCodeViewer data={output} />
+            ) : (tool.slug.includes('pomodoro') || tool.slug.includes('focus-timer') || tool.slug.includes('timer')) && output?.workDurationSeconds ? (
+              <PomodoroTimerViewer data={output} />
             ) : (
               <pre className="p-4 rounded-lg bg-[#F8F9FA] border border-[#E2E5EB] text-xs font-mono text-[#111827] overflow-x-auto leading-relaxed select-text shadow-inner">
                 {typeof output === 'object' ? JSON.stringify(output, null, 2) : String(output)}

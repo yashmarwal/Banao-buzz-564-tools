@@ -1,0 +1,548 @@
+'use client';
+
+import React from 'react';
+import { 
+  Sliders, Link2, Sparkles, Upload, Palette, QrCode, 
+  FileText, Clock, Key, Calculator, Plus, Trash2 
+} from 'lucide-react';
+import { ToolItem } from '@banao/shared-types';
+
+interface ToolInputProps {
+  tool: ToolItem;
+  inputs: Record<string, any>;
+  setInputs: React.Dispatch<React.SetStateAction<Record<string, any>>>;
+  onFileDrop?: (e: React.DragEvent) => void;
+  isDragOver?: boolean;
+  setIsDragOver?: (over: boolean) => void;
+  inputBytes?: number;
+}
+
+export function InteractiveToolInputs({
+  tool,
+  inputs,
+  setInputs,
+  onFileDrop,
+  isDragOver = false,
+  setIsDragOver,
+  inputBytes = 0
+}: ToolInputProps) {
+  const slug = tool.slug;
+
+  const isYouTube = slug.includes('youtube') || slug.includes('thumbnail');
+  const isQRCode = slug.includes('qr-code') || slug.includes('qr-generator');
+  const isColor = slug.includes('color') || slug.includes('palette') || slug.includes('hex');
+  const isInvoice = slug.includes('invoice') || slug.includes('pay-stub') || slug.includes('receipt') || slug.includes('gst');
+  const isPomodoro = slug.includes('pomodoro') || slug.includes('focus-timer') || slug.includes('timer');
+  const isPassword = slug.includes('password');
+  const isUUID = slug.includes('uuid') || slug.includes('guid');
+  const isMortgage = slug.includes('mortgage') || slug.includes('amortization') || slug.includes('loan');
+  const isTax = slug.includes('tax') || slug.includes('margin') || slug.includes('profit');
+  const isBase64 = slug.includes('base64');
+  const isTextCase = slug.includes('case') || slug.includes('slug-generator');
+
+  const isFileTool = !isYouTube && !isQRCode && !isColor && !isInvoice && !isPomodoro && !isPassword && !isUUID && !isMortgage && !isTax &&
+    (tool.categoryId === 'pdf-documents' || tool.categoryId === 'image-design' || tool.categoryId === 'audio-video' || slug.includes('file') || slug.includes('extractor') || slug.includes('convert'));
+
+  // 1. YouTube Thumbnail Downloader Input Panel
+  if (isYouTube) {
+    return (
+      <div className="space-y-4">
+        <div>
+          <label className="block text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider font-mono mb-1.5">
+            YouTube Video URL or 11-Character ID
+          </label>
+          <div className="relative">
+            <Link2 className="w-4 h-4 text-[#9CA3AF] absolute left-3 top-3" />
+            <input
+              type="text"
+              value={inputs.url || inputs.input || ''}
+              onChange={(e) => setInputs({ ...inputs, url: e.target.value, input: e.target.value })}
+              placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ or dQw4w9WgXcQ"
+              className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] text-xs font-mono text-[#111827] dark:text-[#F8FAFC] focus:outline-none focus:border-[#0F62FE] shadow-xs"
+            />
+          </div>
+          <span className="text-[11px] text-[#6B7280] mt-1 block">
+            Supports standard watch links, youtu.be short links, embed URLs, and shorts.
+          </span>
+        </div>
+
+        {/* Quick Sample Presets */}
+        <div className="p-3.5 rounded-lg bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242] space-y-2">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-[#111827] dark:text-white font-mono uppercase">
+            <Sparkles className="w-3.5 h-3.5 text-[#0F62FE]" />
+            <span>Quick Test Samples</span>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {[
+              { label: 'Rick Astley', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' },
+              { label: 'Lofi Girl', url: 'https://www.youtube.com/watch?v=jfKfPfyJRdk' },
+              { label: 'NASA Artemis', url: 'https://www.youtube.com/watch?v=21X5lGlDOfg' }
+            ].map((sample) => (
+              <button
+                key={sample.label}
+                type="button"
+                onClick={() => setInputs({ ...inputs, url: sample.url, input: sample.url })}
+                className="py-1 px-2.5 rounded bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] hover:border-[#0F62FE] text-xs font-medium text-[#4B5563] dark:text-zinc-300 transition-colors cursor-pointer"
+              >
+                {sample.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Resolution Preference */}
+        <div>
+          <label className="block text-xs font-semibold text-[#111827] dark:text-zinc-200 mb-1.5">
+            Default Target Resolution:
+          </label>
+          <div className="grid grid-cols-2 gap-2 text-xs font-mono">
+            {[
+              { id: 'maxres', label: '1080p / 720p HD' },
+              { id: 'standard', label: '640 × 480 SD' },
+              { id: 'high', label: '480 × 360 HQ' },
+              { id: 'medium', label: '320 × 180 MQ' }
+            ].map((res) => (
+              <button
+                key={res.id}
+                type="button"
+                onClick={() => setInputs({ ...inputs, targetResolution: res.id })}
+                className={`py-2 px-3 rounded-md border text-left font-medium transition-colors cursor-pointer ${
+                  (inputs.targetResolution || 'maxres') === res.id
+                    ? 'border-[#0F62FE] bg-blue-50 dark:bg-blue-950/40 text-[#0F62FE] font-bold'
+                    : 'border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#13161C] text-[#4B5563] dark:text-zinc-300 hover:border-[#CBD5E1]'
+                }`}
+              >
+                {res.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 2. QR Code Generator Input Panel
+  if (isQRCode) {
+    return (
+      <div className="space-y-4">
+        <div>
+          <label className="block text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider font-mono mb-1.5">
+            Text, URL or Configuration to Encode
+          </label>
+          <textarea
+            rows={4}
+            value={inputs.text || inputs.input || ''}
+            onChange={(e) => setInputs({ ...inputs, text: e.target.value, input: e.target.value })}
+            placeholder="https://yourwebsite.com or custom plain text..."
+            className="w-full p-3 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] font-mono text-xs text-[#111827] dark:text-[#F8FAFC] focus:outline-none focus:border-[#0F62FE]"
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">
+              QR Dimension ({inputs.size || 256}px)
+            </label>
+            <input
+              type="range"
+              min={128}
+              max={512}
+              step={32}
+              value={inputs.size || 256}
+              onChange={(e) => setInputs({ ...inputs, size: Number(e.target.value) })}
+              className="w-full"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">
+              Error Correction
+            </label>
+            <select
+              value={inputs.ecc || 'M'}
+              onChange={(e) => setInputs({ ...inputs, ecc: e.target.value })}
+              className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+            >
+              <option value="L">L - Low (7%)</option>
+              <option value="M">M - Medium (15%)</option>
+              <option value="Q">Q - High (25%)</option>
+              <option value="H">H - Ultra (30%)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 3. Color Picker & Palette Input Panel
+  if (isColor) {
+    const currentColor = inputs.hex || inputs.input || '#0F62FE';
+    return (
+      <div className="space-y-4">
+        <div>
+          <label className="block text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider font-mono mb-1.5">
+            Visual Color Selector
+          </label>
+          <div className="flex items-center gap-3 p-3 rounded-lg bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242]">
+            <input
+              type="color"
+              value={currentColor.startsWith('#') ? currentColor : `#${currentColor}`}
+              onChange={(e) => setInputs({ ...inputs, hex: e.target.value, input: e.target.value })}
+              className="w-12 h-12 rounded cursor-pointer border border-[#E2E5EB] bg-transparent"
+            />
+            <div className="flex-1">
+              <span className="text-[10px] font-mono uppercase text-[#6B7280] block">Hex Code Value</span>
+              <input
+                type="text"
+                value={currentColor}
+                onChange={(e) => setInputs({ ...inputs, hex: e.target.value, input: e.target.value })}
+                className="w-full p-1.5 rounded border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#13161C] font-mono text-xs font-bold"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Enterprise Brand Presets */}
+        <div className="space-y-2">
+          <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200">
+            Enterprise Palette Presets:
+          </label>
+          <div className="grid grid-cols-3 gap-2">
+            {[
+              { label: 'IBM Cobalt', hex: '#0F62FE' },
+              { label: 'Emerald', hex: '#0E7C5B' },
+              { label: 'Amethyst', hex: '#6D28D9' },
+              { label: 'Amber', hex: '#B45309' },
+              { label: 'Ruby', hex: '#DC2626' },
+              { label: 'Obsidian', hex: '#0B0D11' }
+            ].map((p) => (
+              <button
+                key={p.label}
+                type="button"
+                onClick={() => setInputs({ ...inputs, hex: p.hex, input: p.hex })}
+                className="p-2 rounded-md border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#13161C] flex items-center gap-2 hover:border-[#CBD5E1] transition-colors cursor-pointer text-left"
+              >
+                <span className="w-3.5 h-3.5 rounded-full shrink-0" style={{ backgroundColor: p.hex }} />
+                <span className="text-xs truncate">{p.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 4. Invoice & Billing Input Panel
+  if (isInvoice) {
+    return (
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Seller / Business</label>
+            <input
+              type="text"
+              value={inputs.sellerName || 'Acme Global Technologies Inc.'}
+              onChange={(e) => setInputs({ ...inputs, sellerName: e.target.value })}
+              className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Buyer / Client</label>
+            <input
+              type="text"
+              value={inputs.buyerName || 'Apex Strategic Solutions LLC'}
+              onChange={(e) => setInputs({ ...inputs, buyerName: e.target.value })}
+              className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-3 gap-3">
+          <div>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Invoice Number</label>
+            <input
+              type="text"
+              value={inputs.invoiceNumber || 'INV-2026-0042'}
+              onChange={(e) => setInputs({ ...inputs, invoiceNumber: e.target.value })}
+              className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Currency</label>
+            <select
+              value={inputs.currency || 'USD'}
+              onChange={(e) => setInputs({ ...inputs, currency: e.target.value })}
+              className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+            >
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="GBP">GBP (£)</option>
+              <option value="INR">INR (₹)</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Default Tax %</label>
+            <input
+              type="number"
+              value={inputs.taxPercent || 18}
+              onChange={(e) => setInputs({ ...inputs, taxPercent: Number(e.target.value) })}
+              className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 5. Pomodoro Focus Timer Input Panel
+  if (isPomodoro) {
+    return (
+      <div className="space-y-4">
+        <div>
+          <label className="block text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider font-mono mb-2">
+            Focus &amp; Break Durations
+          </label>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <span className="text-[11px] font-semibold text-[#111827] dark:text-zinc-200 block mb-1">Work Interval (Mins)</span>
+              <input
+                type="number"
+                min={1}
+                max={90}
+                value={inputs.workDuration || 25}
+                onChange={(e) => setInputs({ ...inputs, workDuration: Number(e.target.value) })}
+                className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+              />
+            </div>
+            <div>
+              <span className="text-[11px] font-semibold text-[#111827] dark:text-zinc-200 block mb-1">Break Interval (Mins)</span>
+              <input
+                type="number"
+                min={1}
+                max={30}
+                value={inputs.breakDuration || 5}
+                onChange={(e) => setInputs({ ...inputs, breakDuration: Number(e.target.value) })}
+                className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 6. Password Generator Input Panel
+  if (isPassword) {
+    return (
+      <div className="space-y-4">
+        <div>
+          <div className="flex justify-between items-center mb-1">
+            <label className="text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider font-mono">
+              Password Length ({inputs.length || 16} Characters)
+            </label>
+          </div>
+          <input
+            type="range"
+            min={8}
+            max={64}
+            value={inputs.length || 16}
+            onChange={(e) => setInputs({ ...inputs, length: Number(e.target.value), input: String(e.target.value) })}
+            className="w-full"
+          />
+        </div>
+      </div>
+    );
+  }
+
+  // 7. Mortgage Calculator Input Panel
+  if (isMortgage) {
+    return (
+      <div className="space-y-3 p-4 rounded-lg bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242]">
+        <span className="text-[10px] font-mono uppercase tracking-wider text-[#0F62FE] font-bold block">
+          Mortgage Parameters
+        </span>
+        <div className="grid grid-cols-3 gap-3">
+          <div>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Principal ($)</label>
+            <input
+              type="number"
+              value={inputs.principal || 300000}
+              onChange={(e) => setInputs({ ...inputs, principal: e.target.value })}
+              className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Interest Rate (%)</label>
+            <input
+              type="number"
+              step="0.05"
+              value={inputs.rate || 6.5}
+              onChange={(e) => setInputs({ ...inputs, rate: e.target.value })}
+              className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Term (Years)</label>
+            <input
+              type="number"
+              value={inputs.years || 30}
+              onChange={(e) => setInputs({ ...inputs, years: e.target.value })}
+              className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 8. Tax / Margin Input Panel
+  if (isTax) {
+    return (
+      <div className="space-y-3 p-4 rounded-lg bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242]">
+        <span className="text-[10px] font-mono uppercase tracking-wider text-[#0F62FE] font-bold block">
+          Financial Calculation Inputs
+        </span>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Base Amount ($)</label>
+            <input
+              type="number"
+              value={inputs.amount || 100}
+              onChange={(e) => setInputs({ ...inputs, amount: e.target.value })}
+              className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Tax / Rate (%)</label>
+            <input
+              type="number"
+              step="0.25"
+              value={inputs.rate || 8.25}
+              onChange={(e) => setInputs({ ...inputs, rate: e.target.value })}
+              className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 9. Base64 Input Panel
+  if (isBase64) {
+    return (
+      <div className="space-y-3">
+        <div className="flex items-center gap-3 p-3 rounded-lg bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242]">
+          <span className="text-xs font-semibold text-[#111827] dark:text-zinc-200">Operation Mode:</span>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setInputs({ ...inputs, mode: 'encode' })}
+              className={`px-3 py-1 rounded text-xs font-semibold cursor-pointer ${
+                inputs.mode !== 'decode' ? 'bg-[#0F62FE] text-white shadow-xs' : 'bg-white dark:bg-[#13161C] text-[#4B5563]'
+              }`}
+            >
+              Encode
+            </button>
+            <button
+              type="button"
+              onClick={() => setInputs({ ...inputs, mode: 'decode' })}
+              className={`px-3 py-1 rounded text-xs font-semibold cursor-pointer ${
+                inputs.mode === 'decode' ? 'bg-[#0F62FE] text-white shadow-xs' : 'bg-white dark:bg-[#13161C] text-[#4B5563]'
+              }`}
+            >
+              Decode
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-[#111827] dark:text-white mb-1.5">
+            {inputs.mode === 'decode' ? 'Base64 Encoded Input' : 'Raw Text to Encode'}
+          </label>
+          <textarea
+            value={inputs.input || ''}
+            onChange={(e) => setInputs({ ...inputs, input: e.target.value })}
+            rows={8}
+            className="w-full p-3 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] font-mono text-xs text-[#111827] dark:text-[#F8FAFC] focus:outline-none focus:border-[#0F62FE]"
+            placeholder="Enter string here..."
+          />
+        </div>
+      </div>
+    );
+  }
+
+  // 10. Text Case Converter Input Panel
+  if (isTextCase) {
+    return (
+      <div className="space-y-3">
+        <div className="flex items-center gap-3 p-3 rounded-lg bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242]">
+          <label className="text-xs font-semibold text-[#111827] dark:text-zinc-200">Convert Format:</label>
+          <select
+            value={inputs.caseType || 'title'}
+            onChange={(e) => setInputs({ ...inputs, caseType: e.target.value })}
+            className="p-1.5 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+          >
+            <option value="title">Title Case</option>
+            <option value="upper">UPPERCASE</option>
+            <option value="lower">lowercase</option>
+            <option value="snake">snake_case</option>
+            <option value="camel">camelCase</option>
+            <option value="kebab">kebab-case</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-[#111827] dark:text-white mb-1.5">
+            Prose or Text to Convert
+          </label>
+          <textarea
+            value={inputs.input || ''}
+            onChange={(e) => setInputs({ ...inputs, input: e.target.value })}
+            rows={8}
+            className="w-full p-3 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] font-mono text-xs text-[#111827] dark:text-[#F8FAFC] focus:outline-none focus:border-[#0F62FE]"
+            placeholder="Type or paste text..."
+          />
+        </div>
+      </div>
+    );
+  }
+
+  // 11. Generic Tool Input Panel
+  return (
+    <div className="space-y-4">
+      {/* Show Drag & Drop ONLY if it's genuinely a file tool! */}
+      {isFileTool && onFileDrop && (
+        <div
+          onDragOver={(e) => { e.preventDefault(); setIsDragOver?.(true); }}
+          onDragLeave={() => setIsDragOver?.(false)}
+          onDrop={onFileDrop}
+          className={`p-6 rounded-lg border-2 border-dashed text-center transition-all cursor-pointer ${
+            isDragOver 
+              ? 'border-[#0F62FE] bg-[#EDF5FF] dark:bg-[#182238] animate-dropzone-dash' 
+              : 'border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] hover:border-[#CBD5E1]'
+          }`}
+        >
+          <Upload className="w-6 h-6 text-[#0F62FE] mx-auto mb-2" />
+          <p className="text-xs font-semibold text-[#111827] dark:text-[#F8FAFC]">
+            Drop file here or select to upload
+          </p>
+          <p className="text-[11px] text-[#6B7280]">
+            Processed 100% in client device RAM &bull; 0 bytes sent to external servers
+          </p>
+        </div>
+      )}
+
+      <div>
+        <label className="block text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider font-mono mb-1.5">
+          {tool.inputs[0]?.label || 'Input Parameters / Data'}
+        </label>
+        <textarea
+          value={inputs.input !== undefined ? inputs.input : ''}
+          onChange={(e) => setInputs({ ...inputs, input: e.target.value })}
+          rows={8}
+          className="w-full p-3 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] font-mono text-xs text-[#111827] dark:text-[#F8FAFC] focus:outline-none focus:border-[#0F62FE] leading-relaxed resize-none"
+          placeholder={tool.inputs[0]?.placeholder || "Enter or paste parameters..."}
+        />
+      </div>
+    </div>
+  );
+}
