@@ -18,6 +18,7 @@ import { BanaoBuzzLogo } from '@/components/BanaoBuzzLogo';
 import { ToolErrorState } from '@/components/ToolErrorState';
 import { InteractiveToolInputs } from '../InteractiveToolInputs';
 import { 
+  UniversalHumanResultViewer,
   YouTubeThumbnailViewer, 
   ColorPaletteViewer, 
   InvoiceViewer, 
@@ -69,10 +70,41 @@ export function MobileNativeShell({ initialTool }: MobileNativeShellProps) {
       ...defaultSample,
       input: defaultSample.input !== undefined ? defaultSample.input : (selectedTool.inputs[0]?.defaultValue || '')
     });
-    setOutput(null);
+    if (selectedTool.slug.includes('countdown-timer')) {
+      setOutput({
+        durationMinutes: 5,
+        durationSeconds: 300,
+        formattedTarget: '05:00',
+        alarmSound: 'chime',
+        autoLoop: false,
+        status: 'Ready',
+        presets: [
+          { label: '1m', minutes: 1, desc: 'Quick Check' },
+          { label: '3m', minutes: 3, desc: 'Tea / Boiling' },
+          { label: '5m', minutes: 5, desc: 'Quick Break' },
+          { label: '10m', minutes: 10, desc: 'Standup' },
+          { label: '15m', minutes: 15, desc: 'Break' },
+          { label: '25m', minutes: 25, desc: 'Pomodoro' },
+          { label: '30m', minutes: 30, desc: 'Meeting' },
+          { label: '45m', minutes: 45, desc: 'Deep Work' },
+          { label: '60m', minutes: 60, desc: '1 Hour' }
+        ]
+      });
+      setViewMode('output');
+    } else if (selectedTool.slug.includes('pomodoro') || selectedTool.slug.includes('focus-timer')) {
+      setOutput({
+        workDurationSeconds: 1500,
+        breakDurationSeconds: 300,
+        longBreakDurationSeconds: 900,
+        cycles: 4
+      });
+      setViewMode('output');
+    } else {
+      setOutput(null);
+      setViewMode('input');
+    }
     setErrorDetails(null);
     setExecutionTime(null);
-    setViewMode('input');
   }, [selectedTool]);
 
   const handleExecute = async () => {
@@ -292,61 +324,8 @@ export function MobileNativeShell({ initialTool }: MobileNativeShellProps) {
                       }}
                       toolName={selectedTool.title}
                     />
-                  ) : (selectedTool.slug.includes('youtube') || selectedTool.slug.includes('thumbnail')) && output?.thumbnails ? (
-                    <YouTubeThumbnailViewer data={output} />
-                  ) : (selectedTool.slug.includes('color') || selectedTool.slug.includes('palette') || selectedTool.slug.includes('hex')) && output?.hex && output?.analogous ? (
-                    <ColorPaletteViewer data={output} />
-                  ) : (selectedTool.slug.includes('invoice') || selectedTool.slug.includes('receipt') || selectedTool.slug.includes('pay-stub') || selectedTool.slug.includes('gst')) && output?.items && output?.seller ? (
-                    <InvoiceViewer data={output} />
-                  ) : (selectedTool.slug.includes('qr-code') || selectedTool.slug.includes('qr-generator')) && output?.dataUrl ? (
-                    <QRCodeViewer data={output} />
-                  ) : (selectedTool.slug.includes('countdown-timer')) && output?.durationSeconds ? (
-                    <CountdownTimerViewer data={output} />
-                  ) : (selectedTool.slug.includes('pomodoro') || selectedTool.slug.includes('focus-timer')) && output?.workDurationSeconds ? (
-                    <PomodoroTimerViewer data={output} />
-                  ) : (selectedTool.slug.includes('jwt')) && (output?.header || output?.payload) ? (
-                    <JWTViewer data={output} />
-                  ) : (selectedTool.slug.includes('contrast')) && output?.ratioString ? (
-                    <ContrastViewer data={output} />
-                  ) : (selectedTool.slug.includes('aspect-ratio')) && output?.ratioString && output?.gcd ? (
-                    <AspectRatioViewer data={output} />
-                  ) : (selectedTool.slug.includes('email-signature')) && output?.htmlSignature ? (
-                    <EmailSignatureViewer data={output} />
-                  ) : (selectedTool.slug.includes('pdf-merger')) && output?.dataUrl ? (
-                    <PDFMergerViewer data={output} />
-                  ) : (selectedTool.slug.includes('markdown') || selectedTool.slug.includes('md-to-html')) && output?.html ? (
-                    <MarkdownViewer data={output} />
-                  ) : (selectedTool.slug.includes('regex')) && output?.matches ? (
-                    <RegexViewer data={output} />
-                  ) : (selectedTool.slug.includes('timestamp') || selectedTool.slug.includes('epoch')) && output?.iso8601 ? (
-                    <TimestampViewer data={output} />
-                  ) : (selectedTool.slug.includes('discount') || selectedTool.slug.includes('tip') || selectedTool.slug.includes('bill-split')) && output?.totalBillFormatted ? (
-                    <DiscountTipViewer data={output} />
-                  ) : (selectedTool.slug.includes('storage') || selectedTool.slug.includes('byte') || selectedTool.slug.includes('yaml') || output?.yaml || output?.binaryUnits) ? (
-                    <DataConverterViewer data={output} />
                   ) : (
-                    <div className="space-y-3">
-                      {typeof output === 'object' && !Array.isArray(output) && (
-                        <div className="grid grid-cols-2 gap-2">
-                          {Object.entries(output)
-                            .filter(([key, val]) => typeof val === 'string' || typeof val === 'number')
-                            .slice(0, 4)
-                            .map(([key, val]) => (
-                              <div key={key} className="p-2.5 rounded-lg border border-[#E2E5EB] bg-[#F8F9FA]">
-                                <span className="text-[10px] font-mono uppercase text-[#6B7280] block truncate">
-                                  {key.replace(/([A-Z])/g, ' $1')}
-                                </span>
-                                <span className="text-xs font-bold font-mono text-[#111827] block truncate mt-0.5">
-                                  {String(val)}
-                                </span>
-                              </div>
-                            ))}
-                        </div>
-                      )}
-                      <pre className="max-h-60 p-3 rounded-lg border border-[#E2E5EB] bg-[#F8F9FA] text-xs font-mono text-[#111827] overflow-auto select-text leading-relaxed">
-                        {typeof output === 'object' ? JSON.stringify(output, null, 2) : String(output)}
-                      </pre>
-                    </div>
+                    <UniversalHumanResultViewer tool={selectedTool} output={output} />
                   )}
 
                   {/* Output Action Bar */}

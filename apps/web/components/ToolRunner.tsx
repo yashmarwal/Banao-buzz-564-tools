@@ -12,6 +12,7 @@ import { AnimatedToolIcon } from './AnimatedToolIcon';
 import { ToolErrorState } from './ToolErrorState';
 import { InteractiveToolInputs } from './surfaces/InteractiveToolInputs';
 import { 
+  UniversalHumanResultViewer,
   YouTubeThumbnailViewer, 
   ColorPaletteViewer, 
   InvoiceViewer, 
@@ -45,6 +46,38 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
   const [executionTime, setExecutionTime] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
+
+  // Initialize live timers on first mount so the user has an operational widget immediately
+  useEffect(() => {
+    if (tool.slug.includes('countdown-timer')) {
+      setOutput({
+        durationMinutes: 5,
+        durationSeconds: 300,
+        formattedTarget: '05:00',
+        alarmSound: 'chime',
+        autoLoop: false,
+        status: 'Ready',
+        presets: [
+          { label: '1m', minutes: 1, desc: 'Quick Check' },
+          { label: '3m', minutes: 3, desc: 'Tea / Boiling' },
+          { label: '5m', minutes: 5, desc: 'Quick Break' },
+          { label: '10m', minutes: 10, desc: 'Standup' },
+          { label: '15m', minutes: 15, desc: 'Break' },
+          { label: '25m', minutes: 25, desc: 'Pomodoro' },
+          { label: '30m', minutes: 30, desc: 'Meeting' },
+          { label: '45m', minutes: 45, desc: 'Deep Work' },
+          { label: '60m', minutes: 60, desc: '1 Hour' }
+        ]
+      });
+    } else if (tool.slug.includes('pomodoro') || tool.slug.includes('focus-timer')) {
+      setOutput({
+        workDurationSeconds: 1500,
+        breakDurationSeconds: 300,
+        longBreakDurationSeconds: 900,
+        cycles: 4
+      });
+    }
+  }, [tool.slug]);
 
   const handleFileDrop = (e: React.DragEvent) => {
     e.preventDefault();
@@ -261,42 +294,8 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
                 }}
                 toolName={tool.title}
               />
-            ) : (tool.slug.includes('youtube') || tool.slug.includes('thumbnail')) && output?.thumbnails ? (
-              <YouTubeThumbnailViewer data={output} />
-            ) : (tool.slug.includes('color') || tool.slug.includes('palette') || tool.slug.includes('hex')) && output?.hex && output?.analogous ? (
-              <ColorPaletteViewer data={output} />
-            ) : (tool.slug.includes('invoice') || tool.slug.includes('receipt') || tool.slug.includes('pay-stub') || tool.slug.includes('gst')) && output?.items && output?.seller ? (
-              <InvoiceViewer data={output} />
-            ) : (tool.slug.includes('qr-code') || tool.slug.includes('qr-generator')) && output?.dataUrl ? (
-              <QRCodeViewer data={output} />
-            ) : (tool.slug.includes('countdown-timer')) && output?.durationSeconds ? (
-              <CountdownTimerViewer data={output} />
-            ) : (tool.slug.includes('pomodoro') || tool.slug.includes('focus-timer')) && output?.workDurationSeconds ? (
-              <PomodoroTimerViewer data={output} />
-            ) : (tool.slug.includes('jwt')) && (output?.header || output?.payload) ? (
-              <JWTViewer data={output} />
-            ) : (tool.slug.includes('contrast')) && output?.ratioString ? (
-              <ContrastViewer data={output} />
-            ) : (tool.slug.includes('aspect-ratio')) && output?.ratioString && output?.gcd ? (
-              <AspectRatioViewer data={output} />
-            ) : (tool.slug.includes('email-signature')) && output?.htmlSignature ? (
-              <EmailSignatureViewer data={output} />
-            ) : (tool.slug.includes('pdf-merger')) && output?.dataUrl ? (
-              <PDFMergerViewer data={output} />
-            ) : (tool.slug.includes('markdown') || tool.slug.includes('md-to-html')) && output?.html ? (
-              <MarkdownViewer data={output} />
-            ) : (tool.slug.includes('regex')) && output?.matches ? (
-              <RegexViewer data={output} />
-            ) : (tool.slug.includes('timestamp') || tool.slug.includes('epoch')) && output?.iso8601 ? (
-              <TimestampViewer data={output} />
-            ) : (tool.slug.includes('discount') || tool.slug.includes('tip') || tool.slug.includes('bill-split')) && output?.totalBillFormatted ? (
-              <DiscountTipViewer data={output} />
-            ) : (tool.slug.includes('storage') || tool.slug.includes('byte') || tool.slug.includes('yaml') || output?.yaml || output?.binaryUnits) ? (
-              <DataConverterViewer data={output} />
             ) : (
-              <pre className="p-4 rounded-lg bg-[#F8F9FA] border border-[#E2E5EB] text-xs font-mono text-[#111827] overflow-x-auto leading-relaxed select-text shadow-inner">
-                {typeof output === 'object' ? JSON.stringify(output, null, 2) : String(output)}
-              </pre>
+              <UniversalHumanResultViewer tool={tool} output={output} />
             )}
           </div>
         )}

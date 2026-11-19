@@ -1234,14 +1234,25 @@ export function DataConverterViewer({ data }: { data: any }) {
 // 16. COUNTDOWN TIMER WITH ALARM PRESETS VIEWER
 // ============================================================
 export function CountdownTimerViewer({ data }: { data: CountdownTimerData | any }) {
-  const initialSeconds = Number(data?.durationSeconds) || 300;
+  const norm = Array.isArray(data) && data.length > 0 ? data[0] : (data || {});
+  const initialSeconds = Number(norm?.durationSeconds) || (Number(norm?.durationMinutes) ? Number(norm.durationMinutes) * 60 : 300);
   const [totalSeconds, setTotalSeconds] = useState(initialSeconds);
   const [secondsLeft, setSecondsLeft] = useState(initialSeconds);
   const [isRunning, setIsRunning] = useState(false);
-  const [alarmSound, setAlarmSound] = useState(data?.alarmSound || 'chime');
-  const [autoLoop, setAutoLoop] = useState(Boolean(data?.autoLoop));
+  const [alarmSound, setAlarmSound] = useState(norm?.alarmSound || 'chime');
+  const [autoLoop, setAutoLoop] = useState(Boolean(norm?.autoLoop));
   const [isCompleted, setIsCompleted] = useState(false);
   const [completedCount, setCompletedCount] = useState(0);
+
+  // Sync state if new duration props arrive
+  useEffect(() => {
+    const updatedSecs = Number(norm?.durationSeconds) || (Number(norm?.durationMinutes) ? Number(norm.durationMinutes) * 60 : 0);
+    if (updatedSecs > 0) {
+      setTotalSeconds(updatedSecs);
+      setSecondsLeft(updatedSecs);
+      setIsCompleted(false);
+    }
+  }, [norm?.durationSeconds, norm?.durationMinutes]);
 
   // Play synthesized Web Audio alarm tone (Zero external assets required)
   const playAlarmTone = (soundType: string) => {
@@ -1550,6 +1561,321 @@ export function CountdownTimerViewer({ data }: { data: CountdownTimerData | any 
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+// ============================================================
+// UNIVERSAL HUMAN RESULT VIEWER (Zero Raw JSON by default)
+// ============================================================
+export function UniversalHumanResultViewer({ 
+  tool, 
+  output 
+}: { 
+  tool: any; 
+  output: any; 
+}) {
+  const [copied, setCopied] = useState(false);
+  const [showRawJson, setShowRawJson] = useState(false);
+
+  // Normalize array outputs (e.g. if an engine wrapped in array or returned array of objects)
+  const data = Array.isArray(output) && output.length > 0 && typeof output[0] === 'object' && output[0] !== null
+    ? output[0]
+    : Array.isArray(output) && output.length === 1
+    ? output[0]
+    : output;
+  const slug = tool?.slug || '';
+
+  const handleCopy = (text: string) => {
+    navigator.clipboard?.writeText(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleDownloadText = (content: string, filename = `${slug}-result.txt`) => {
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  // 1. Specialized Viewers First
+  if ((slug.includes('countdown-timer') || slug === 'countdown-timer-with-alarm-presets')) {
+    return <CountdownTimerViewer data={data} />;
+  }
+  if ((slug.includes('pomodoro') || slug.includes('focus-timer')) && data?.workDurationSeconds) {
+    return <PomodoroTimerViewer data={data} />;
+  }
+  if ((slug.includes('youtube') || slug.includes('thumbnail')) && data?.thumbnails) {
+    return <YouTubeThumbnailViewer data={data} />;
+  }
+  if ((slug.includes('color') || slug.includes('palette') || slug.includes('hex')) && data?.hex && data?.analogous) {
+    return <ColorPaletteViewer data={data} />;
+  }
+  if ((slug.includes('invoice') || slug.includes('receipt') || slug.includes('pay-stub') || slug.includes('gst')) && data?.items && data?.seller) {
+    return <InvoiceViewer data={data} />;
+  }
+  if ((slug.includes('qr-code') || slug.includes('qr-generator')) && data?.dataUrl) {
+    return <QRCodeViewer data={data} />;
+  }
+  if (slug.includes('jwt') && (data?.header || data?.payload)) {
+    return <JWTViewer data={data} />;
+  }
+  if (slug.includes('contrast') && data?.ratioString) {
+    return <ContrastViewer data={data} />;
+  }
+  if (slug.includes('aspect-ratio') && data?.ratioString && data?.gcd) {
+    return <AspectRatioViewer data={data} />;
+  }
+  if (slug.includes('email-signature') && data?.htmlSignature) {
+    return <EmailSignatureViewer data={data} />;
+  }
+  if (slug.includes('pdf-merger') && data?.dataUrl) {
+    return <PDFMergerViewer data={data} />;
+  }
+  if ((slug.includes('markdown') || slug.includes('md-to-html')) && data?.html) {
+    return <MarkdownViewer data={data} />;
+  }
+  if (slug.includes('regex') && data?.matches) {
+    return <RegexViewer data={data} />;
+  }
+  if ((slug.includes('timestamp') || slug.includes('epoch')) && data?.iso8601) {
+    return <TimestampViewer data={data} />;
+  }
+  if ((slug.includes('discount') || slug.includes('tip') || slug.includes('bill-split')) && data?.totalBillFormatted) {
+    return <DiscountTipViewer data={data} />;
+  }
+  if ((slug.includes('storage') || slug.includes('byte') || slug.includes('yaml') || data?.yaml || data?.binaryUnits)) {
+    return <DataConverterViewer data={data} />;
+  }
+
+  // 2. Primary Generated Key / Password / Hash / UUID / Base64 Display
+  const primaryKey = data?.password || data?.uuid || data?.hash || data?.base64 || (typeof data === 'string' ? data : null);
+  if (primaryKey && typeof primaryKey === 'string') {
+    return (
+      <div className="space-y-4">
+        <div className="p-6 rounded-2xl border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#13161C] shadow-sm space-y-4">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#6B7280]">
+              Generated Output / Security Key
+            </span>
+            {data?.strength && (
+              <span className="text-[10px] font-mono font-bold text-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800">
+                {data.strength} {data.entropyBits ? `(${data.entropyBits} bits)` : ''}
+              </span>
+            )}
+          </div>
+
+          <div className="p-4 rounded-xl bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242] font-mono text-base font-bold text-[#111827] dark:text-white break-all select-all flex items-center justify-between gap-4">
+            <span>{primaryKey}</span>
+            <button
+              onClick={() => handleCopy(primaryKey)}
+              className="py-2 px-4 rounded-xl bg-[#0F62FE] hover:bg-[#0353E9] text-white text-xs font-semibold flex items-center gap-1.5 shrink-0 shadow-sm active:scale-95 transition-transform cursor-pointer"
+            >
+              {copied ? <Check className="w-4 h-4 text-white" /> : <Copy className="w-4 h-4" />}
+              <span>{copied ? 'Copied!' : 'Copy'}</span>
+            </button>
+          </div>
+
+          {typeof data === 'object' && !Array.isArray(data) && (
+            <div className="flex items-center gap-2 flex-wrap pt-1 text-xs font-mono text-[#6B7280]">
+              {Object.entries(data)
+                .filter(([k]) => !['password', 'uuid', 'hash', 'base64', 'strength', 'entropyBits'].includes(k))
+                .map(([k, v]) => (
+                  <span key={k} className="px-2 py-0.5 rounded bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242]">
+                    <strong>{k}:</strong> {String(v)}
+                  </span>
+                ))}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // 3. Formatted Document / Code / Text Result (e.g. Slug, Converted Text, License, NDA, DMCA, SQL, Minified, Gitignore, Compose)
+  const documentText = data?.content || data?.converted || data?.slug || data?.formatted || data?.minified || data?.escaped || data?.licenseText || data?.agreementText || data?.noticeText || data?.composeYaml || data?.text || data?.output;
+  if (documentText && typeof documentText === 'string') {
+    return (
+      <div className="space-y-4">
+        <div className="p-6 rounded-2xl border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#13161C] shadow-sm space-y-4">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#6B7280]">
+              Computed Result / Formatted Document
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => handleCopy(documentText)}
+                className="py-1.5 px-3 rounded-lg border border-[#CBD5E1] dark:border-[#2B3242] bg-white dark:bg-[#13161C] hover:border-[#0F62FE] text-xs font-semibold text-[#111827] dark:text-white flex items-center gap-1.5 active:scale-95 transition-transform"
+              >
+                {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copied ? 'Copied!' : 'Copy Result'}</span>
+              </button>
+              <button
+                onClick={() => handleDownloadText(documentText)}
+                className="py-1.5 px-3 rounded-lg bg-[#0F62FE] text-white text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition-transform"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Download</span>
+              </button>
+            </div>
+          </div>
+
+          <pre className="p-4 bg-[#F8F9FA] dark:bg-[#1C2029] rounded-xl border border-[#E2E5EB] dark:border-[#2B3242] font-mono text-xs text-[#111827] dark:text-[#F8FAFC] overflow-x-auto leading-relaxed select-text whitespace-pre-wrap max-h-[500px]">
+            {documentText}
+          </pre>
+
+          {typeof data === 'object' && !Array.isArray(data) && (
+            <div className="flex items-center gap-2 flex-wrap pt-1 text-[11px] font-mono text-[#6B7280]">
+              <span>Characters: {documentText.length}</span>
+              <span>&bull;</span>
+              <span>Words: {documentText.split(/\s+/).filter(Boolean).length}</span>
+              <span>&bull;</span>
+              <span>Lines: {documentText.split('\n').length}</span>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // 4. Mathematical & Financial Hero Calculation Card (Mortgage, Margin, Tax, BMI, Distance, Temp, Days)
+  if (typeof data === 'object' && data !== null && !Array.isArray(data)) {
+    const heroEntries = Object.entries(data).filter(([_, v]) => typeof v === 'string' || typeof v === 'number');
+    const primaryHero = heroEntries[0];
+
+    return (
+      <div className="space-y-4">
+        <div className="p-6 rounded-2xl border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#13161C] shadow-sm space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-[#E2E5EB] dark:border-[#2B3242]">
+            <div>
+              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#6B7280] block">
+                Calculated Outcome
+              </span>
+              {primaryHero && (
+                <span className="text-2xl sm:text-3xl font-mono font-black text-[#111827] dark:text-white block mt-0.5">
+                  {String(primaryHero[1])}
+                </span>
+              )}
+            </div>
+
+            <button
+              onClick={() => {
+                const summary = heroEntries.map(([k, v]) => `${k.replace(/([A-Z])/g, ' $1')}: ${v}`).join('\n');
+                handleCopy(summary);
+              }}
+              className="py-1.5 px-3 rounded-lg border border-[#CBD5E1] dark:border-[#2B3242] bg-white dark:bg-[#13161C] hover:border-[#0F62FE] text-xs font-semibold text-[#111827] dark:text-white flex items-center gap-1.5"
+            >
+              {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copied ? 'Copied Summary' : 'Copy Summary'}</span>
+            </button>
+          </div>
+
+          {/* Breakdown Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {heroEntries.map(([k, v]) => (
+              <div key={k} className="p-3 rounded-xl border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029]">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7280] block truncate">
+                  {k.replace(/([A-Z])/g, ' $1')}
+                </span>
+                <span className="text-sm font-bold text-[#111827] dark:text-white font-mono block truncate mt-0.5">
+                  {String(v)}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          {/* Amortization Table if Present (Loan / Mortgage calculators) */}
+          {data?.schedule && Array.isArray(data.schedule) && (
+            <div className="rounded-xl border border-[#E2E5EB] dark:border-[#2B3242] overflow-hidden mt-4">
+              <div className="px-4 py-2.5 bg-[#F8F9FA] dark:bg-[#1C2029] border-b border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono font-bold text-[#111827] dark:text-white uppercase tracking-wider">
+                Annual Amortization Schedule
+              </div>
+              <div className="max-h-60 overflow-y-auto">
+                <table className="w-full text-left text-xs font-mono">
+                  <thead className="bg-[#F8F9FA] dark:bg-[#1C2029] border-b border-[#E2E5EB] dark:border-[#2B3242] text-[10px] text-[#6B7280]">
+                    <tr>
+                      <th className="p-2.5">Year</th>
+                      <th className="p-2.5">Interest Paid</th>
+                      <th className="p-2.5">Principal Paid</th>
+                      <th className="p-2.5">Remaining Balance</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E2E5EB] dark:divide-[#2B3242] text-[11px]">
+                    {data.schedule.map((row: any) => (
+                      <tr key={row.year} className="hover:bg-[#F8F9FA] dark:hover:bg-[#1F242F]">
+                        <td className="p-2.5 font-bold">{row.year}</td>
+                        <td className="p-2.5 text-rose-600">${row.interestPaid}</td>
+                        <td className="p-2.5 text-emerald-600">${row.principalPaid}</td>
+                        <td className="p-2.5 font-bold">${row.balance}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Developer Raw JSON (Collapsed by Default) */}
+        <div className="pt-2">
+          <button
+            onClick={() => setShowRawJson(!showRawJson)}
+            className="text-[11px] font-mono text-[#6B7280] hover:text-[#111827] dark:hover:text-white flex items-center gap-1"
+          >
+            <span>{showRawJson ? '▲ Hide Developer JSON' : '▼ Inspect Raw Developer JSON'}</span>
+          </button>
+          {showRawJson && (
+            <pre className="mt-2 p-3 bg-[#F8F9FA] dark:bg-[#1C2029] rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono text-[#4B5563] dark:text-[#9CA3AF] overflow-x-auto">
+              {JSON.stringify(output, null, 2)}
+            </pre>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // 5. Fallback for Arrays / Lists
+  if (Array.isArray(data)) {
+    return (
+      <div className="space-y-4">
+        <div className="p-4 rounded-xl border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#13161C] shadow-sm space-y-3">
+          <div className="flex items-center justify-between text-xs font-mono">
+            <span className="font-bold text-[#111827] dark:text-white">{data.length} Results Generated</span>
+            <button
+              onClick={() => handleCopy(JSON.stringify(data, null, 2))}
+              className="py-1 px-2.5 rounded border border-[#CBD5E1] dark:border-[#2B3242] text-xs font-semibold flex items-center gap-1"
+            >
+              {copied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+              <span>{copied ? 'Copied' : 'Copy All'}</span>
+            </button>
+          </div>
+          <div className="divide-y divide-[#E2E5EB] dark:divide-[#2B3242] max-h-72 overflow-y-auto">
+            {data.map((item, idx) => (
+              <div key={idx} className="py-2 px-1 text-xs font-mono flex items-center justify-between">
+                <span className="truncate">{typeof item === 'object' ? JSON.stringify(item) : String(item)}</span>
+                <button
+                  onClick={() => handleCopy(typeof item === 'object' ? JSON.stringify(item) : String(item))}
+                  className="p-1 hover:text-[#0F62FE]"
+                >
+                  <Copy className="w-3 h-3" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-4 bg-[#F8F9FA] rounded-xl border border-[#E2E5EB] text-xs font-mono">
+      {String(output)}
     </div>
   );
 }

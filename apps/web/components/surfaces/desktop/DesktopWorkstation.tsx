@@ -19,6 +19,7 @@ import { BanaoBuzzLogo } from '@/components/BanaoBuzzLogo';
 import { ToolErrorState } from '@/components/ToolErrorState';
 import { InteractiveToolInputs } from '../InteractiveToolInputs';
 import { 
+  UniversalHumanResultViewer,
   YouTubeThumbnailViewer, 
   ColorPaletteViewer, 
   InvoiceViewer, 
@@ -147,6 +148,41 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
       window.location.reload();
     }
   };
+
+  // Pre-initialize interactive tools on selection so user immediately sees functional widget
+  useEffect(() => {
+    if (selectedTool.slug.includes('countdown-timer')) {
+      setOutput({
+        durationMinutes: 5,
+        durationSeconds: 300,
+        formattedTarget: '05:00',
+        alarmSound: 'chime',
+        autoLoop: false,
+        status: 'Ready',
+        presets: [
+          { label: '1m', minutes: 1, desc: 'Quick Check' },
+          { label: '3m', minutes: 3, desc: 'Tea / Boiling' },
+          { label: '5m', minutes: 5, desc: 'Quick Break' },
+          { label: '10m', minutes: 10, desc: 'Standup' },
+          { label: '15m', minutes: 15, desc: 'Break' },
+          { label: '25m', minutes: 25, desc: 'Pomodoro' },
+          { label: '30m', minutes: 30, desc: 'Meeting' },
+          { label: '45m', minutes: 45, desc: 'Deep Work' },
+          { label: '60m', minutes: 60, desc: '1 Hour' }
+        ]
+      });
+    } else if (selectedTool.slug.includes('pomodoro') || selectedTool.slug.includes('focus-timer')) {
+      setOutput({
+        workDurationSeconds: 1500,
+        breakDurationSeconds: 300,
+        longBreakDurationSeconds: 900,
+        cycles: 4
+      });
+    } else {
+      setOutput(null);
+    }
+    setErrorDetails(null);
+  }, [selectedTool.slug]);
 
   const handleExecute = async () => {
     if (executing) return;
@@ -784,100 +820,7 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
                       toolName={selectedTool.title}
                     />
                   ) : (
-                    <div className="space-y-4">
-                      {/* Domain Visualizer 1: YouTube Thumbnails */}
-                      {(selectedTool.slug.includes('youtube') || selectedTool.slug.includes('thumbnail')) && output?.thumbnails ? (
-                        <YouTubeThumbnailViewer data={output} />
-                      ) : (selectedTool.slug.includes('color') || selectedTool.slug.includes('palette') || selectedTool.slug.includes('hex')) && output?.hex && output?.analogous ? (
-                        <ColorPaletteViewer data={output} />
-                      ) : (selectedTool.slug.includes('invoice') || selectedTool.slug.includes('receipt') || selectedTool.slug.includes('pay-stub') || selectedTool.slug.includes('gst')) && output?.items && output?.seller ? (
-                        <InvoiceViewer data={output} />
-                      ) : (selectedTool.slug.includes('qr-code') || selectedTool.slug.includes('qr-generator')) && output?.dataUrl ? (
-                        <QRCodeViewer data={output} />
-                      ) : (selectedTool.slug.includes('countdown-timer')) && output?.durationSeconds ? (
-                        <CountdownTimerViewer data={output} />
-                      ) : (selectedTool.slug.includes('pomodoro') || selectedTool.slug.includes('focus-timer')) && output?.workDurationSeconds ? (
-                        <PomodoroTimerViewer data={output} />
-                      ) : (selectedTool.slug.includes('jwt')) && (output?.header || output?.payload) ? (
-                        <JWTViewer data={output} />
-                      ) : (selectedTool.slug.includes('contrast')) && output?.ratioString ? (
-                        <ContrastViewer data={output} />
-                      ) : (selectedTool.slug.includes('aspect-ratio')) && output?.ratioString && output?.gcd ? (
-                        <AspectRatioViewer data={output} />
-                      ) : (selectedTool.slug.includes('email-signature')) && output?.htmlSignature ? (
-                        <EmailSignatureViewer data={output} />
-                      ) : (selectedTool.slug.includes('pdf-merger')) && output?.dataUrl ? (
-                        <PDFMergerViewer data={output} />
-                      ) : (selectedTool.slug.includes('markdown') || selectedTool.slug.includes('md-to-html')) && output?.html ? (
-                        <MarkdownViewer data={output} />
-                      ) : (selectedTool.slug.includes('regex')) && output?.matches ? (
-                        <RegexViewer data={output} />
-                      ) : (selectedTool.slug.includes('timestamp') || selectedTool.slug.includes('epoch')) && output?.iso8601 ? (
-                        <TimestampViewer data={output} />
-                      ) : (selectedTool.slug.includes('discount') || selectedTool.slug.includes('tip') || selectedTool.slug.includes('bill-split')) && output?.totalBillFormatted ? (
-                        <DiscountTipViewer data={output} />
-                      ) : (selectedTool.slug.includes('storage') || selectedTool.slug.includes('byte') || selectedTool.slug.includes('yaml') || output?.yaml || output?.binaryUnits) ? (
-                        <DataConverterViewer data={output} />
-                      ) : (
-                        <>
-                          {/* Metric Stat Cards if Output is an Object */}
-                          {typeof output === 'object' && !Array.isArray(output) && (
-                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                              {Object.entries(output)
-                                .filter(([key, val]) => typeof val === 'string' || typeof val === 'number')
-                                .slice(0, 6)
-                                .map(([key, val]) => (
-                                  <div key={key} className="p-3 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029]">
-                                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7280] block truncate">
-                                      {key.replace(/([A-Z])/g, ' $1')}
-                                    </span>
-                                    <span className="text-sm font-bold text-[#111827] dark:text-white font-mono block truncate mt-0.5">
-                                      {String(val)}
-                                    </span>
-                                  </div>
-                                ))}
-                            </div>
-                          )}
-
-                          {/* Amortization Table if Present */}
-                          {output?.schedule && Array.isArray(output.schedule) && (
-                            <div className="rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] overflow-hidden">
-                              <div className="px-3 py-2 bg-[#F8F9FA] dark:bg-[#1C2029] border-b border-[#E2E5EB] dark:border-[#2B3242] text-xs font-semibold text-[#111827] dark:text-white flex items-center gap-1.5">
-                                <Table className="w-3.5 h-3.5 text-[#0F62FE]" />
-                                <span>Annual Amortization Schedule</span>
-                              </div>
-                              <div className="max-h-60 overflow-y-auto">
-                                <table className="w-full text-left text-xs">
-                                  <thead className="bg-gray-50 dark:bg-[#13161C] border-b border-[#E2E5EB] dark:border-[#2B3242] font-mono text-[10px] text-[#6B7280]">
-                                    <tr>
-                                      <th className="p-2">Year</th>
-                                      <th className="p-2">Interest Paid</th>
-                                      <th className="p-2">Principal Paid</th>
-                                      <th className="p-2">Remaining Balance</th>
-                                    </tr>
-                                  </thead>
-                                  <tbody className="divide-y divide-[#E2E5EB] dark:divide-[#2B3242] font-mono text-[11px]">
-                                    {output.schedule.map((row: any) => (
-                                      <tr key={row.year} className="hover:bg-gray-50 dark:hover:bg-[#1F242F]">
-                                        <td className="p-2 font-bold">{row.year}</td>
-                                        <td className="p-2 text-red-600">${row.interestPaid}</td>
-                                        <td className="p-2 text-emerald-600">${row.principalPaid}</td>
-                                        <td className="p-2">${row.balance}</td>
-                                      </tr>
-                                    ))}
-                                  </tbody>
-                                </table>
-                              </div>
-                            </div>
-                          )}
-
-                          {/* Full Formatted Output Block */}
-                          <pre className="p-4 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] font-mono text-xs text-[#111827] dark:text-[#F8FAFC] overflow-auto leading-relaxed select-text shadow-inner">
-                            {typeof output === 'object' ? JSON.stringify(output, null, 2) : String(output)}
-                          </pre>
-                        </>
-                      )}
-                    </div>
+                    <UniversalHumanResultViewer tool={selectedTool} output={output} />
                   )}
                 </div>
               )}
