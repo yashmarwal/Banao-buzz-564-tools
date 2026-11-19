@@ -3,6 +3,24 @@ import { ToolItem, ToolErrorDetails } from '@banao/shared-types';
 export function getSampleInputsForTool(tool: ToolItem): Record<string, any> {
   const slug = tool.slug;
 
+  if (slug.includes('jwt')) {
+    return { input: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkFsZXggTW9yZ2FuIiwiYWRtaW4iOnRydWUsImlhdCI6MTY3MjUzOTAwMCwiZXhwIjoyMDgwMDAwMDAwfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c' };
+  }
+  if (slug.includes('contrast')) {
+    return { fg: '#111827', bg: '#FFFFFF', input: '#111827' };
+  }
+  if (slug.includes('aspect-ratio')) {
+    return { width: 1920, height: 1080, input: '1920' };
+  }
+  if (slug.includes('email-signature')) {
+    return { fullName: 'Alex Morgan', jobTitle: 'Principal Systems Architect', companyName: 'Enterprise Cloud Solutions', email: 'alex.morgan@enterprise.io' };
+  }
+  if (slug.includes('resume') || slug.includes('ats')) {
+    return { 
+      input: 'Senior Full Stack Engineer with 8 years experience in TypeScript, React, Next.js, Node.js, and Cloud Architecture.',
+      jobDescription: 'Seeking Senior Full Stack Engineer with expertise in TypeScript, React, Next.js, and Cloud Architecture.'
+    };
+  }
   if (slug.includes('youtube') || slug.includes('thumbnail')) {
     return { input: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' };
   }

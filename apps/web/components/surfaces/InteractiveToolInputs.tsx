@@ -31,6 +31,10 @@ export function InteractiveToolInputs({
   const isYouTube = slug.includes('youtube') || slug.includes('thumbnail');
   const isQRCode = slug.includes('qr-code') || slug.includes('qr-generator');
   const isColor = slug.includes('color') || slug.includes('palette') || slug.includes('hex');
+  const isContrast = slug.includes('contrast');
+  const isAspectRatio = slug.includes('aspect-ratio');
+  const isJWT = slug.includes('jwt');
+  const isEmailSignature = slug.includes('email-signature');
   const isInvoice = slug.includes('invoice') || slug.includes('pay-stub') || slug.includes('receipt') || slug.includes('gst');
   const isPomodoro = slug.includes('pomodoro') || slug.includes('focus-timer') || slug.includes('timer');
   const isPassword = slug.includes('password');
@@ -40,7 +44,7 @@ export function InteractiveToolInputs({
   const isBase64 = slug.includes('base64');
   const isTextCase = slug.includes('case') || slug.includes('slug-generator');
 
-  const isFileTool = !isYouTube && !isQRCode && !isColor && !isInvoice && !isPomodoro && !isPassword && !isUUID && !isMortgage && !isTax &&
+  const isFileTool = !isYouTube && !isQRCode && !isColor && !isContrast && !isAspectRatio && !isJWT && !isEmailSignature && !isInvoice && !isPomodoro && !isPassword && !isUUID && !isMortgage && !isTax &&
     (tool.categoryId === 'pdf-documents' || tool.categoryId === 'image-design' || tool.categoryId === 'audio-video' || slug.includes('file') || slug.includes('extractor') || slug.includes('convert'));
 
   // 1. YouTube Thumbnail Downloader Input Panel
@@ -501,6 +505,256 @@ export function InteractiveToolInputs({
             className="w-full p-3 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] font-mono text-xs text-[#111827] dark:text-[#F8FAFC] focus:outline-none focus:border-[#0F62FE]"
             placeholder="Type or paste text..."
           />
+        </div>
+      </div>
+    );
+  }
+
+  // 11. JWT Token Inspector Input Panel
+  if (isJWT) {
+    return (
+      <div className="space-y-4">
+        <div>
+          <label className="block text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider font-mono mb-1.5">
+            JSON Web Token (JWT) String
+          </label>
+          <textarea
+            value={inputs.token || inputs.input || ''}
+            onChange={(e) => setInputs({ ...inputs, token: e.target.value, input: e.target.value })}
+            rows={7}
+            className="w-full p-3 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] font-mono text-xs text-[#111827] dark:text-[#F8FAFC] focus:outline-none focus:border-[#0F62FE] leading-relaxed break-all"
+            placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+          />
+        </div>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              const sample = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyXzk5NDgyMSIsIm5hbWUiOiJBbGV4IENoZW4iLCJyb2xlIjoiZGV2ZWxvcGVyIiwiaWF0IjoxNzAwMDAwMDAwLCJleHAiOjE4MDAwMDAwMDB9.sample_signature_only";
+              setInputs({ ...inputs, token: sample, input: sample });
+            }}
+            className="py-1.5 px-3 rounded bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] hover:border-[#0F62FE] text-xs font-mono text-[#0F62FE] cursor-pointer"
+          >
+            Load Sample Token
+          </button>
+          <button
+            type="button"
+            onClick={() => setInputs({ ...inputs, token: '', input: '' })}
+            className="py-1.5 px-3 rounded bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] hover:border-red-500 text-xs font-mono text-[#6B7280] hover:text-red-600 cursor-pointer"
+          >
+            Clear
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // 12. Color Contrast Checker Input Panel
+  if (isContrast) {
+    return (
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-4">
+          <div className="p-3.5 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] space-y-2">
+            <label className="block text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider font-mono">
+              Foreground (Text) Color
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                type="color"
+                value={inputs.fg || '#0F62FE'}
+                onChange={(e) => setInputs({ ...inputs, fg: e.target.value })}
+                className="w-10 h-10 rounded border border-[#CBD5E1] dark:border-[#4B5563] cursor-pointer"
+              />
+              <input
+                type="text"
+                value={inputs.fg || '#0F62FE'}
+                onChange={(e) => setInputs({ ...inputs, fg: e.target.value })}
+                className="flex-1 py-1.5 px-2.5 rounded border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#13161C] font-mono text-xs uppercase"
+              />
+            </div>
+          </div>
+
+          <div className="p-3.5 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] space-y-2">
+            <label className="block text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider font-mono">
+              Background Color
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                type="color"
+                value={inputs.bg || '#FFFFFF'}
+                onChange={(e) => setInputs({ ...inputs, bg: e.target.value })}
+                className="w-10 h-10 rounded border border-[#CBD5E1] dark:border-[#4B5563] cursor-pointer"
+              />
+              <input
+                type="text"
+                value={inputs.bg || '#FFFFFF'}
+                onChange={(e) => setInputs({ ...inputs, bg: e.target.value })}
+                className="flex-1 py-1.5 px-2.5 rounded border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#13161C] font-mono text-xs uppercase"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="p-3.5 rounded-lg bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242] space-y-2">
+          <span className="text-xs font-bold text-[#111827] dark:text-white font-mono uppercase">
+            Test Pairs
+          </span>
+          <div className="flex flex-wrap gap-2">
+            {[
+              { label: 'Black on White', fg: '#000000', bg: '#FFFFFF' },
+              { label: 'White on Blue', fg: '#FFFFFF', bg: '#0F62FE' },
+              { label: 'Cobalt on Gray', fg: '#0F62FE', bg: '#F8F9FA' },
+              { label: 'Muted Gray on White', fg: '#9CA3AF', bg: '#FFFFFF' }
+            ].map((p) => (
+              <button
+                key={p.label}
+                type="button"
+                onClick={() => setInputs({ ...inputs, fg: p.fg, bg: p.bg })}
+                className="py-1 px-2.5 rounded bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] hover:border-[#0F62FE] text-xs font-medium text-[#4B5563] dark:text-zinc-300 transition-colors cursor-pointer"
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 13. Aspect Ratio Calculator Input Panel
+  if (isAspectRatio) {
+    return (
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider font-mono mb-1.5">
+              Source Width (px)
+            </label>
+            <input
+              type="number"
+              value={inputs.width || 1920}
+              onChange={(e) => setInputs({ ...inputs, width: Number(e.target.value) })}
+              className="w-full p-2.5 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] font-mono text-xs text-[#111827] dark:text-white"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider font-mono mb-1.5">
+              Source Height (px)
+            </label>
+            <input
+              type="number"
+              value={inputs.height || 1080}
+              onChange={(e) => setInputs({ ...inputs, height: Number(e.target.value) })}
+              className="w-full p-2.5 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] font-mono text-xs text-[#111827] dark:text-white"
+            />
+          </div>
+        </div>
+
+        <div className="p-3.5 rounded-lg bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242] space-y-2">
+          <span className="text-xs font-bold text-[#111827] dark:text-white font-mono uppercase">
+            Common Resolution Presets
+          </span>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {[
+              { label: '1080p FHD (1920×1080)', w: 1920, h: 1080 },
+              { label: '4K UHD (3840×2160)', w: 3840, h: 2160 },
+              { label: 'Story / Reel (1080×1920)', w: 1080, h: 1920 },
+              { label: 'Square (1080×1080)', w: 1080, h: 1080 },
+              { label: 'Social Card (1200×675)', w: 1200, h: 675 },
+              { label: 'Open Graph (1200×630)', w: 1200, h: 630 }
+            ].map((preset) => (
+              <button
+                key={preset.label}
+                type="button"
+                onClick={() => setInputs({ ...inputs, width: preset.w, height: preset.h })}
+                className="py-1.5 px-2 rounded bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] hover:border-[#0F62FE] text-[11px] font-medium text-[#4B5563] dark:text-zinc-300 text-left transition-colors cursor-pointer"
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 14. HTML Email Signature Input Panel
+  if (isEmailSignature) {
+    return (
+      <div className="space-y-3">
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs font-semibold text-[#111827] dark:text-white mb-1">
+              Full Name
+            </label>
+            <input
+              type="text"
+              value={inputs.name || 'Alex Morgan'}
+              onChange={(e) => setInputs({ ...inputs, name: e.target.value })}
+              className="w-full p-2 rounded-md border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] text-xs font-mono text-[#111827] dark:text-white"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#111827] dark:text-white mb-1">
+              Job Title
+            </label>
+            <input
+              type="text"
+              value={inputs.title || 'Principal Solutions Architect'}
+              onChange={(e) => setInputs({ ...inputs, title: e.target.value })}
+              className="w-full p-2 rounded-md border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] text-xs font-mono text-[#111827] dark:text-white"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs font-semibold text-[#111827] dark:text-white mb-1">
+              Company
+            </label>
+            <input
+              type="text"
+              value={inputs.company || 'Enterprise Systems Ltd'}
+              onChange={(e) => setInputs({ ...inputs, company: e.target.value })}
+              className="w-full p-2 rounded-md border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] text-xs font-mono text-[#111827] dark:text-white"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#111827] dark:text-white mb-1">
+              Email Address
+            </label>
+            <input
+              type="email"
+              value={inputs.email || 'alex.morgan@example.com'}
+              onChange={(e) => setInputs({ ...inputs, email: e.target.value })}
+              className="w-full p-2 rounded-md border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] text-xs font-mono text-[#111827] dark:text-white"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs font-semibold text-[#111827] dark:text-white mb-1">
+              Phone Number
+            </label>
+            <input
+              type="text"
+              value={inputs.phone || '+1 (555) 019-2834'}
+              onChange={(e) => setInputs({ ...inputs, phone: e.target.value })}
+              className="w-full p-2 rounded-md border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] text-xs font-mono text-[#111827] dark:text-white"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#111827] dark:text-white mb-1">
+              Website URL
+            </label>
+            <input
+              type="text"
+              value={inputs.website || 'https://enterprise.example.com'}
+              onChange={(e) => setInputs({ ...inputs, website: e.target.value })}
+              className="w-full p-2 rounded-md border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] text-xs font-mono text-[#111827] dark:text-white"
+            />
+          </div>
         </div>
       </div>
     );

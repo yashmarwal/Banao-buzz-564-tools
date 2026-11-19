@@ -35,6 +35,7 @@ export interface InvoiceData {
   subtotal: number;
   totalTax: number;
   grandTotal: number;
+  total?: number;
 }
 
 export function generateInvoice(params: {
@@ -45,11 +46,13 @@ export function generateInvoice(params: {
   sellerEmail?: string;
   sellerAddress?: string;
   sellerTaxId?: string;
+  seller?: any;
   buyerName?: string;
   buyerEmail?: string;
   buyerAddress?: string;
   buyerTaxId?: string;
-  items?: InvoiceItem[];
+  buyer?: any;
+  items?: any[];
 }): InvoiceData {
   const currency = params.currency || 'USD';
   const symbols: Record<string, string> = {
@@ -75,8 +78,8 @@ export function generateInvoice(params: {
 
   const processedItems = rawItems.map(item => {
     const qty = Number(item.quantity) || 1;
-    const rate = Number(item.rate) || 0;
-    const taxRate = Number(item.taxPercent) || 0;
+    const rate = Number(item.rate ?? item.unitPrice ?? item.price ?? 0);
+    const taxRate = Number(item.taxPercent ?? item.tax ?? 0);
     const amount = qty * rate;
     const taxAmount = (amount * taxRate) / 100;
     const total = amount + taxAmount;
@@ -100,6 +103,9 @@ export function generateInvoice(params: {
   const dateStr = params.date || now.toISOString().split('T')[0];
   const due = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
 
+  const sellerObj = typeof params.seller === 'object' && params.seller !== null ? params.seller : {};
+  const buyerObj = typeof params.buyer === 'object' && params.buyer !== null ? params.buyer : {};
+
   return {
     invoiceNumber: params.invoiceNumber || `INV-${now.getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
     date: dateStr,
@@ -107,21 +113,22 @@ export function generateInvoice(params: {
     currency,
     currencySymbol,
     seller: {
-      name: params.sellerName || 'Acme Global Technologies Inc.',
-      email: params.sellerEmail || 'billing@acmeglobal.com',
-      address: params.sellerAddress || '100 Enterprise Way, Suite 400, San Francisco, CA 94107',
-      taxId: params.sellerTaxId || 'US-EIN-98-7654321'
+      name: params.sellerName || sellerObj.name || 'Acme Global Technologies Inc.',
+      email: params.sellerEmail || sellerObj.email || 'billing@acmeglobal.com',
+      address: params.sellerAddress || sellerObj.address || '100 Enterprise Way, Suite 400, San Francisco, CA 94107',
+      taxId: params.sellerTaxId || sellerObj.taxId || 'US-EIN-98-7654321'
     },
     buyer: {
-      name: params.buyerName || 'Apex Strategic Solutions LLC',
-      email: params.buyerEmail || 'accounts@apexsolutions.io',
-      address: params.buyerAddress || '742 Market Street, Floor 12, San Francisco, CA 94103',
-      taxId: params.buyerTaxId || 'VAT-US-12345678'
+      name: params.buyerName || buyerObj.name || 'Apex Strategic Solutions LLC',
+      email: params.buyerEmail || buyerObj.email || 'accounts@apexsolutions.io',
+      address: params.buyerAddress || buyerObj.address || '742 Market Street, Floor 12, San Francisco, CA 94103',
+      taxId: params.buyerTaxId || buyerObj.taxId || 'VAT-US-12345678'
     },
     items: processedItems,
     subtotal: Math.round(subtotal * 100) / 100,
     totalTax: Math.round(totalTax * 100) / 100,
-    grandTotal
+    grandTotal,
+    total: grandTotal
   };
 }
 

@@ -23,7 +23,11 @@ import {
   ColorPaletteViewer, 
   InvoiceViewer, 
   QRCodeViewer, 
-  PomodoroTimerViewer 
+  PomodoroTimerViewer,
+  JWTViewer,
+  ContrastViewer,
+  AspectRatioViewer,
+  EmailSignatureViewer
 } from '../InteractiveToolViewers';
 
 interface DesktopWorkstationProps {
@@ -247,13 +251,18 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
             {/* Staggered Popover of all 28 Categories */}
             <AnimatePresence>
               {appSwitcherOpen && (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.96, y: 6 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.96, y: 6 }}
-                  transition={{ duration: 0.15 }}
-                  className="absolute left-0 top-12 w-96 p-4 rounded-xl border border-[#E2E5EB] dark:border-[#232834] bg-white dark:bg-[#13161C] shadow-enterprise-lg grid grid-cols-3 gap-3 z-50 max-h-[460px] overflow-y-auto"
-                >
+                <>
+                  <div
+                    className="fixed inset-0 z-40"
+                    onClick={() => setAppSwitcherOpen(false)}
+                  />
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.96, y: 6 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.96, y: 6 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute left-0 top-12 w-96 p-4 rounded-xl border border-[#E2E5EB] dark:border-[#232834] bg-white dark:bg-[#13161C] shadow-enterprise-lg grid grid-cols-3 gap-3 z-50 max-h-[460px] overflow-y-auto"
+                  >
                   <div className="col-span-3 text-xs font-mono uppercase tracking-wider text-[#6B7280] pb-2 border-b border-[#F1F3F7] dark:border-[#232834]">
                     28 Enterprise Applications
                   </div>
@@ -279,6 +288,7 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
                     </motion.button>
                   ))}
                 </motion.div>
+                </>
               )}
             </AnimatePresence>
           </div>
@@ -435,6 +445,18 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
                   </button>
                 );
               })}
+              {filteredTools.length === 0 && !railCollapsed && (
+                <div className="p-4 text-center space-y-2">
+                  <p className="text-xs text-[#6B7280]">No tools found</p>
+                  <button
+                    type="button"
+                    onClick={() => { setSearchQuery(''); setSelectedCatId('all'); }}
+                    className="text-[11px] font-mono text-[#0F62FE] hover:underline cursor-pointer"
+                  >
+                    Clear filters
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </motion.aside>
@@ -682,6 +704,14 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
                         <QRCodeViewer data={output} />
                       ) : (selectedTool.slug.includes('pomodoro') || selectedTool.slug.includes('focus-timer') || selectedTool.slug.includes('timer')) && output?.workDurationSeconds ? (
                         <PomodoroTimerViewer data={output} />
+                      ) : (selectedTool.slug.includes('jwt')) && (output?.header || output?.payload) ? (
+                        <JWTViewer data={output} />
+                      ) : (selectedTool.slug.includes('contrast')) && output?.ratioString ? (
+                        <ContrastViewer data={output} />
+                      ) : (selectedTool.slug.includes('aspect-ratio')) && output?.ratioString && output?.gcd ? (
+                        <AspectRatioViewer data={output} />
+                      ) : (selectedTool.slug.includes('email-signature')) && output?.htmlSignature ? (
+                        <EmailSignatureViewer data={output} />
                       ) : (
                         <>
                           {/* Metric Stat Cards if Output is an Object */}

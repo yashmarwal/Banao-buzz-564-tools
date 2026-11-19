@@ -16,7 +16,11 @@ import {
   ColorPaletteViewer, 
   InvoiceViewer, 
   QRCodeViewer, 
-  PomodoroTimerViewer 
+  PomodoroTimerViewer,
+  JWTViewer,
+  ContrastViewer,
+  AspectRatioViewer,
+  EmailSignatureViewer
 } from './surfaces/InteractiveToolViewers';
 
 interface ToolRunnerProps {
@@ -238,6 +242,14 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
               <QRCodeViewer data={output} />
             ) : (tool.slug.includes('pomodoro') || tool.slug.includes('focus-timer') || tool.slug.includes('timer')) && output?.workDurationSeconds ? (
               <PomodoroTimerViewer data={output} />
+            ) : (tool.slug.includes('jwt')) && (output?.header || output?.payload) ? (
+              <JWTViewer data={output} />
+            ) : (tool.slug.includes('contrast')) && output?.ratioString ? (
+              <ContrastViewer data={output} />
+            ) : (tool.slug.includes('aspect-ratio')) && output?.ratioString && output?.gcd ? (
+              <AspectRatioViewer data={output} />
+            ) : (tool.slug.includes('email-signature')) && output?.htmlSignature ? (
+              <EmailSignatureViewer data={output} />
             ) : (
               <pre className="p-4 rounded-lg bg-[#F8F9FA] border border-[#E2E5EB] text-xs font-mono text-[#111827] overflow-x-auto leading-relaxed select-text shadow-inner">
                 {typeof output === 'object' ? JSON.stringify(output, null, 2) : String(output)}

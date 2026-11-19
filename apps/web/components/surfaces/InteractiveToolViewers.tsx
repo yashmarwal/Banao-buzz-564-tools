@@ -506,3 +506,202 @@ export function PomodoroTimerViewer({ data }: { data: any }) {
     </div>
   );
 }
+
+// ============================================================
+// 6. JWT DECODER VIEWER
+// ============================================================
+export function JWTViewer({ data }: { data: any }) {
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  const copy = (val: any, key: string) => {
+    navigator.clipboard?.writeText(typeof val === 'object' ? JSON.stringify(val, null, 2) : String(val));
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(null), 2000);
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Expiration Status Strip */}
+      <div className={`p-3 rounded-lg border flex items-center justify-between text-xs font-mono ${
+        data.isExpired 
+          ? 'bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-300' 
+          : 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-300'
+      }`}>
+        <div className="flex items-center gap-2">
+          <span className={`w-2.5 h-2.5 rounded-full ${data.isExpired ? 'bg-rose-500' : 'bg-emerald-500'}`} />
+          <span className="font-bold uppercase tracking-wider">
+            Token Status: {data.isExpired ? 'EXPIRED' : 'ACTIVE / VALID'}
+          </span>
+        </div>
+        <span>Algorithm: {data.algorithm || 'HS256'}</span>
+      </div>
+
+      {/* Header Card */}
+      <div className="rounded-xl border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#13161C] overflow-hidden shadow-xs">
+        <div className="px-4 py-2 bg-[#F8F9FA] dark:bg-[#1C2029] border-b border-[#E2E5EB] dark:border-[#2B3242] flex items-center justify-between">
+          <span className="text-xs font-bold font-mono uppercase tracking-wider text-purple-600 dark:text-purple-400">
+            1. Decoded Header
+          </span>
+          <button
+            onClick={() => copy(data.header, 'header')}
+            className="text-[11px] text-[#6B7280] hover:text-[#111827] flex items-center gap-1"
+          >
+            {copiedKey === 'header' ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+            <span>Copy</span>
+          </button>
+        </div>
+        <pre className="p-3 text-xs font-mono text-[#111827] dark:text-zinc-200 overflow-x-auto leading-relaxed">
+          {JSON.stringify(data.header, null, 2)}
+        </pre>
+      </div>
+
+      {/* Payload Card */}
+      <div className="rounded-xl border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#13161C] overflow-hidden shadow-xs">
+        <div className="px-4 py-2 bg-[#F8F9FA] dark:bg-[#1C2029] border-b border-[#E2E5EB] dark:border-[#2B3242] flex items-center justify-between">
+          <span className="text-xs font-bold font-mono uppercase tracking-wider text-[#0F62FE]">
+            2. Decoded Payload (Claims &amp; Timestamps)
+          </span>
+          <button
+            onClick={() => copy(data.payload, 'payload')}
+            className="text-[11px] text-[#6B7280] hover:text-[#111827] flex items-center gap-1"
+          >
+            {copiedKey === 'payload' ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+            <span>Copy</span>
+          </button>
+        </div>
+        <pre className="p-3 text-xs font-mono text-[#111827] dark:text-zinc-200 overflow-x-auto leading-relaxed">
+          {JSON.stringify(data.payload, null, 2)}
+        </pre>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// 7. WCAG COLOR CONTRAST VIEWER
+// ============================================================
+export function ContrastViewer({ data }: { data: any }) {
+  return (
+    <div className="space-y-4">
+      {/* Ratio Card */}
+      <div className="p-6 rounded-xl border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#13161C] shadow-sm text-center space-y-2">
+        <span className="text-xs font-mono uppercase tracking-wider text-[#6B7280]">Calculated Contrast Ratio</span>
+        <div className="text-4xl sm:text-5xl font-extrabold font-mono text-[#0F62FE] tracking-tight">
+          {data.ratioString}
+        </div>
+        <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold uppercase font-mono ${
+          data.rating === 'AAA' ? 'bg-emerald-100 text-emerald-800' : data.rating === 'AA' ? 'bg-blue-100 text-blue-800' : 'bg-rose-100 text-rose-800'
+        }`}>
+          WCAG Level: {data.rating}
+        </span>
+      </div>
+
+      {/* Compliance Matrix */}
+      <div className="grid grid-cols-2 gap-3 text-xs">
+        <div className="p-3 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029]">
+          <span className="font-semibold block mb-1">Normal Text (Body)</span>
+          <div className="space-y-1 font-mono text-[11px]">
+            <div className="flex justify-between">
+              <span>AA (&ge; 4.5:1)</span>
+              <span className={data.normalTextAA ? 'text-emerald-600 font-bold' : 'text-rose-600 font-bold'}>
+                {data.normalTextAA ? 'PASS ✓' : 'FAIL ✗'}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span>AAA (&ge; 7.0:1)</span>
+              <span className={data.normalTextAAA ? 'text-emerald-600 font-bold' : 'text-rose-600 font-bold'}>
+                {data.normalTextAAA ? 'PASS ✓' : 'FAIL ✗'}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="p-3 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029]">
+          <span className="font-semibold block mb-1">Large Text &amp; UI</span>
+          <div className="space-y-1 font-mono text-[11px]">
+            <div className="flex justify-between">
+              <span>Large AA (&ge; 3.0:1)</span>
+              <span className={data.largeTextAA ? 'text-emerald-600 font-bold' : 'text-rose-600 font-bold'}>
+                {data.largeTextAA ? 'PASS ✓' : 'FAIL ✗'}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span>UI Components (&ge; 3:1)</span>
+              <span className={data.uiComponentAA ? 'text-emerald-600 font-bold' : 'text-rose-600 font-bold'}>
+                {data.uiComponentAA ? 'PASS ✓' : 'FAIL ✗'}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// 8. ASPECT RATIO VIEWER
+// ============================================================
+export function AspectRatioViewer({ data }: { data: any }) {
+  return (
+    <div className="space-y-4">
+      <div className="p-6 rounded-xl border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#13161C] shadow-sm text-center space-y-2">
+        <span className="text-xs font-mono uppercase tracking-wider text-[#6B7280]">Simplified Aspect Ratio</span>
+        <div className="text-4xl font-extrabold font-mono text-[#0F62FE] tracking-tight">
+          {data.ratioString}
+        </div>
+        <p className="text-xs text-[#4B5563] dark:text-zinc-300 font-medium">{data.commonName}</p>
+      </div>
+
+      <div className="grid grid-cols-3 gap-2.5 text-xs font-mono text-center">
+        <div className="p-2.5 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029]">
+          <span className="text-[10px] text-[#6B7280] block">Width</span>
+          <span className="font-bold text-[#111827] dark:text-white">{data.width}px</span>
+        </div>
+        <div className="p-2.5 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029]">
+          <span className="text-[10px] text-[#6B7280] block">Height</span>
+          <span className="font-bold text-[#111827] dark:text-white">{data.height}px</span>
+        </div>
+        <div className="p-2.5 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029]">
+          <span className="text-[10px] text-[#6B7280] block">Decimal Multiplier</span>
+          <span className="font-bold text-[#0F62FE]">{data.decimal}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// 9. EMAIL SIGNATURE VIEWER
+// ============================================================
+export function EmailSignatureViewer({ data }: { data: any }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyHTML = () => {
+    if (data.htmlSignature) {
+      navigator.clipboard?.writeText(data.htmlSignature);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between pb-2 border-b border-[#E2E5EB] dark:border-[#2B3242]">
+        <span className="text-xs font-bold font-mono uppercase tracking-wider text-[#111827] dark:text-white">
+          Rendered HTML Email Signature
+        </span>
+        <button
+          onClick={handleCopyHTML}
+          className="py-1.5 px-3 rounded-md bg-[#0F62FE] hover:bg-[#0043CE] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+        >
+          {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+          <span>{copied ? 'HTML Copied!' : 'Copy HTML'}</span>
+        </button>
+      </div>
+
+      <div className="p-6 rounded-xl border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#13161C] shadow-sm">
+        <div dangerouslySetInnerHTML={{ __html: data.htmlSignature }} />
+      </div>
+    </div>
+  );
+}

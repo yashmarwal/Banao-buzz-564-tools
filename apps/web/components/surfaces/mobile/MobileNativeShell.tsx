@@ -22,7 +22,11 @@ import {
   ColorPaletteViewer, 
   InvoiceViewer, 
   QRCodeViewer, 
-  PomodoroTimerViewer 
+  PomodoroTimerViewer,
+  JWTViewer,
+  ContrastViewer,
+  AspectRatioViewer,
+  EmailSignatureViewer
 } from '../InteractiveToolViewers';
 
 interface MobileNativeShellProps {
@@ -326,6 +330,14 @@ export function MobileNativeShell({ initialTool }: MobileNativeShellProps) {
                       <QRCodeViewer data={output} />
                     ) : (selectedTool.slug.includes('pomodoro') || selectedTool.slug.includes('focus-timer') || selectedTool.slug.includes('timer')) && output?.workDurationSeconds ? (
                       <PomodoroTimerViewer data={output} />
+                    ) : (selectedTool.slug.includes('jwt')) && (output?.header || output?.payload) ? (
+                      <JWTViewer data={output} />
+                    ) : (selectedTool.slug.includes('contrast')) && output?.ratioString ? (
+                      <ContrastViewer data={output} />
+                    ) : (selectedTool.slug.includes('aspect-ratio')) && output?.ratioString && output?.gcd ? (
+                      <AspectRatioViewer data={output} />
+                    ) : (selectedTool.slug.includes('email-signature')) && output?.htmlSignature ? (
+                      <EmailSignatureViewer data={output} />
                     ) : (
                       <pre className="max-h-60 p-3 rounded-lg border border-[#E2E5EB] bg-[#F8F9FA] text-xs font-mono text-[#111827] overflow-auto select-text leading-relaxed">
                         {typeof output === 'object' ? JSON.stringify(output, null, 2) : String(output)}

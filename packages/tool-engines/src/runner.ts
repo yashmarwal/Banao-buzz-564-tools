@@ -8,6 +8,8 @@ import * as devopsEngine from './devops';
 import * as legalEngine from './legal';
 import * as mediaEngine from './media';
 import * as generatorsEngine from './generators';
+import * as devtoolsEngine from './devtools';
+import * as businessEngine from './business';
 import { parseToolError } from './error-parser';
 
 export async function executeTool(tool: ToolItem, inputs: Record<string, any>): Promise<ToolExecutionResult> {
@@ -232,16 +234,17 @@ export async function executeTool(tool: ToolItem, inputs: Record<string, any>): 
 
     // Productivity & Timers
     else if (slug.includes('pomodoro') || slug.includes('focus-timer') || slug.includes('stopwatch')) {
-      const workMin = parseInt(inputs.workDuration, 10) || 25;
-      const breakMin = parseInt(inputs.breakDuration, 10) || 5;
+      const workMin = parseInt(inputs.workDurationMinutes || inputs.workDuration || inputs.work, 10) || 25;
+      const breakMin = parseInt(inputs.breakDurationMinutes || inputs.breakDuration || inputs.break, 10) || 5;
       data = generatorsEngine.generatePomodoroCycle(workMin, breakMin, 4);
     }
 
     // QR Codes & Barcodes
     else if (slug.includes('qr-code') || slug.includes('qr-generator')) {
-      const textToEncode = String(inputVal || inputs.text || 'https://banaobuzz.com');
+      const textToEncode = String(inputs.text || inputs.url || inputVal || 'https://banaobuzz.com');
       const size = parseInt(inputs.size, 10) || 256;
       data = {
+        text: textToEncode,
         encodedText: textToEncode,
         format: 'QR Code (Quick Response)',
         eccLevel: inputs.ecc || 'M',
@@ -257,6 +260,29 @@ export async function executeTool(tool: ToolItem, inputs: Record<string, any>): 
         rendered: true,
         guardBars: true
       };
+    }
+
+    // Developer & Security Utilities
+    else if (slug.includes('jwt-decoder') || slug.includes('jwt')) {
+      const token = String(inputs.token || (inputs.input && inputs.input !== tool.inputs[0]?.defaultValue ? inputs.input : '') || inputVal || '').trim();
+      data = devtoolsEngine.decodeJWT(token);
+    } else if (slug.includes('contrast-checker') || slug.includes('contrast')) {
+      const fg = String(inputs.fg || inputs.textColor || (inputs.input && inputs.input !== tool.inputs[0]?.defaultValue ? inputs.input : '#111827'));
+      const bg = String(inputs.bg || inputs.backgroundColor || '#FFFFFF');
+      data = devtoolsEngine.checkColorContrast(fg, bg);
+    } else if (slug.includes('aspect-ratio')) {
+      const w = parseFloat(inputs.width) || (parseFloat(inputs.input) || 1920);
+      const h = parseFloat(inputs.height) || 1080;
+      data = devtoolsEngine.calculateAspectRatio(w, h);
+    }
+
+    // Business & Career Utilities
+    else if (slug.includes('email-signature')) {
+      data = businessEngine.generateEmailSignature(inputs);
+    } else if (slug.includes('resume') || slug.includes('ats')) {
+      const resume = String(inputVal || inputs.resumeText || '');
+      const jobDesc = String(inputs.jobDescription || inputs.jobText || '');
+      data = businessEngine.analyzeResumeATS(resume, jobDesc);
     }
 
     // Generic Fallback Engine
