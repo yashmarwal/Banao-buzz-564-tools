@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ShieldCheck, Zap, Download, Grid } from 'lucide-react';
+import { BanaoBuzzLogo } from '@/components/BanaoBuzzLogo';
 
 export function Footer() {
   return (
@@ -11,12 +12,9 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
           {/* Col 1: Brand & Enterprise Mission */}
           <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-md bg-[#0F62FE] flex items-center justify-center text-white font-bold text-xs">
-                <Grid className="w-3.5 h-3.5" />
-              </div>
-              <span className="font-extrabold text-[#111827] text-sm tracking-tight">Banao Buzz Suite</span>
-            </div>
+            <Link href="/" className="inline-block">
+              <BanaoBuzzLogo size="sm" showText={true} />
+            </Link>
             <p className="text-[#6B7280] leading-relaxed text-xs">
               Flagship enterprise browser workstation hosting 584 client-side tools running in local device RAM. Certified zero-server data retention.
             </p>

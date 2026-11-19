@@ -7,6 +7,7 @@ import { Footer } from '@/components/Footer';
 import { InteractiveTourHero } from '@/components/InteractiveTourHero';
 import { ZeroServerPipeline } from '@/components/ZeroServerPipeline';
 import { OdooCategoryGrid } from '@/components/OdooCategoryGrid';
+import { EnterpriseComparisonMatrix } from '@/components/EnterpriseComparisonMatrix';
 import { ToolCard } from '@/components/ToolCard';
 import { TOOL_CATEGORIES, searchTools } from '@banao/tool-registry';
 import { Search, ShieldCheck, Zap, Download, ArrowRight, Star } from 'lucide-react';
@@ -163,7 +164,14 @@ export default function PublicEnterpriseHomePage() {
         </section>
 
         {/* ============================================================ */}
-        {/* 5. ENTERPRISE CTA BANNER (Launch Suite) */}
+        {/* 5. ARCHITECTURAL COMPARISON MATRIX */}
+        {/* ============================================================ */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <EnterpriseComparisonMatrix />
+        </section>
+
+        {/* ============================================================ */}
+        {/* 6. ENTERPRISE CTA BANNER (Launch Suite) */}
         {/* ============================================================ */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="p-8 sm:p-12 rounded-xl bg-[#111827] text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-enterprise-lg">

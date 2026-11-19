@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { Search, Download, User, LogOut, LayoutDashboard, Shield, Grid, Menu, X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { AuthModal } from '@/components/AuthModal';
+import { BanaoBuzzLogo } from '@/components/BanaoBuzzLogo';
 import { CommandPalette } from '@/components/CommandPalette';
 import { useRouter } from 'next/navigation';
 
@@ -41,19 +42,9 @@ export function Navbar() {
     <>
       <header className="sticky top-0 z-40 w-full border-b border-[#E2E5EB] bg-white/95 backdrop-blur-md shadow-enterprise">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          {/* Odoo / Zoho Style Brand Mark */}
-          <Link href="/" className="flex items-center gap-3 group">
-            <div className="w-8 h-8 rounded-lg bg-[#0F62FE] flex items-center justify-center text-white font-extrabold text-xs shadow-sm">
-              <Grid className="w-4 h-4" />
-            </div>
-            <div className="flex flex-col">
-              <span className="font-extrabold text-base tracking-tight text-[#111827] group-hover:text-[#0F62FE] transition-colors">
-                Banao Buzz <span className="font-semibold text-xs text-[#6B7280]">Suite</span>
-              </span>
-              <span className="text-[10px] font-mono text-[#6B7280] uppercase tracking-wider hidden sm:inline">
-                584 Enterprise Browser Tools
-              </span>
-            </div>
+          {/* Odoo / Zoho Style Brand Mark (#banao-buzz-mark) */}
+          <Link href="/" className="flex items-center group">
+            <BanaoBuzzLogo size="md" showText={true} />
           </Link>
 
           {/* Nav Links (Desktop) */}

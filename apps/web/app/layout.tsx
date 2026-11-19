@@ -3,13 +3,13 @@ import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
 
 export const metadata: Metadata = {
-  title: 'Banao Buzz 564 — 560+ Free PWA Tools Suite',
-  description: '560+ high-performance browser utilities, calculators, formatters, and diagnostics running 100% client-side with zero server data retention.',
+  title: 'Banao Buzz — 584 Free Enterprise Browser Tools & Utilities',
+  description: 'Flagship enterprise utility workstation hosting 584 client-side tools running 100% in local device RAM with zero server data retention.',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
-    statusBarStyle: 'black-translucent',
-    title: 'Banao 564'
+    statusBarStyle: 'default',
+    title: 'Banao Buzz'
   },
   icons: {
     icon: '/icon.svg',
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#09090b',
+  themeColor: '#0F62FE',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
@@ -31,11 +31,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <head>
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
       </head>
-      <body className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col antialiased selection:bg-[#ff4400] selection:text-white">
+      <body className="min-h-screen bg-[#F6F7F9] text-[#111827] flex flex-col antialiased selection:bg-[#0F62FE] selection:text-white">
         <AuthProvider>
           {children}
         </AuthProvider>

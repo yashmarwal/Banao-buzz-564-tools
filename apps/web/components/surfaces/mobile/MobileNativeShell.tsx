@@ -1,28 +1,33 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Home, Grid, Plus, Search, User, Camera, Upload, 
-  Clipboard, X, Play, Copy, ArrowRight, Check, Share2, ArrowLeft 
+  Clipboard, X, Play, Copy, ArrowRight, Check, Share2, 
+  ArrowLeft, Star, Clock, Settings, ShieldCheck, Download,
+  Sliders, RefreshCw
 } from 'lucide-react';
 import { ToolItem } from '@banao/shared-types';
 import { ALL_TOOLS, TOOL_CATEGORIES, searchTools } from '@banao/tool-registry';
 import { executeTool } from '@banao/tool-engines';
 import { useAuth } from '@/context/AuthContext';
 import { AnimatedToolIcon } from '@/components/AnimatedToolIcon';
+import { BanaoBuzzLogo } from '@/components/BanaoBuzzLogo';
 
 interface MobileNativeShellProps {
   initialTool?: ToolItem;
 }
 
 export function MobileNativeShell({ initialTool }: MobileNativeShellProps) {
-  const { user, recordToolUsage } = useAuth();
-  const [activeTab, setActiveTab] = useState<'home' | 'apps' | 'search' | 'account'>('home');
+  const { user, usageMetrics, recordToolUsage } = useAuth();
+  
+  // 5 Tabs: 'tools' | 'search' | 'recents' | 'starred' | 'settings'
+  const [activeTab, setActiveTab] = useState<'tools' | 'search' | 'recents' | 'starred' | 'settings'>('tools');
   const [quickDropOpen, setQuickDropOpen] = useState(false);
   
-  // Active tool & step runner (Step 1: Input -> Step 2: Controls -> Step 3: Result)
+  // Active tool & step runner (Step 1: Input -> Step 2: Process -> Step 3: Result)
   const [selectedTool, setSelectedTool] = useState<ToolItem>(initialTool || ALL_TOOLS[0]);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [inputs, setInputs] = useState<Record<string, any>>({
@@ -33,6 +38,15 @@ export function MobileNativeShell({ initialTool }: MobileNativeShellProps) {
   const [executionTime, setExecutionTime] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [starredIds, setStarredIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    setInputs({ input: selectedTool.inputs[0]?.defaultValue || '' });
+    setOutput(null);
+    setExecutionTime(null);
+    setStep(1);
+  }, [selectedTool]);
 
   const handleExecute = async () => {
     setExecuting(true);
@@ -41,7 +55,7 @@ export function MobileNativeShell({ initialTool }: MobileNativeShellProps) {
       if (res.success) {
         setOutput(res.data);
         setExecutionTime(res.executionTimeMs || 0);
-        setStep(3); // Auto advance to step 3
+        setStep(3); // Auto-advance to result step
         await recordToolUsage(selectedTool.id, selectedTool.categoryId);
       } else {
         setOutput({ error: res.error });
@@ -78,101 +92,127 @@ export function MobileNativeShell({ initialTool }: MobileNativeShellProps) {
     }
   };
 
-  const filteredTools = searchTools(searchQuery);
+  const toggleStar = (toolId: string) => {
+    setStarredIds(prev => 
+      prev.includes(toolId) ? prev.filter(id => id !== toolId) : [...prev, toolId]
+    );
+  };
+
+  const filteredTools = searchTools(searchQuery, selectedCategory);
 
   return (
-    <div className="flex flex-col h-screen w-screen overflow-hidden bg-[#F6F7F9] text-[#111827] select-none font-sans">
+    <div className="flex flex-col h-[100dvh] w-screen overflow-hidden bg-[#F6F7F9] text-[#111827] select-none font-sans">
       {/* Top Mobile Bar */}
-      <header className="h-14 border-b border-[#E2E5EB] bg-white px-4 flex items-center justify-between shrink-0 shadow-enterprise">
-        <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-md bg-[#0F62FE] text-white font-bold text-xs flex items-center justify-center">
-            564
-          </div>
-          <span className="font-bold text-sm text-[#111827]">Banao Buzz</span>
-        </div>
+      <header className="h-14 border-b border-[#E2E5EB] bg-white px-4 flex items-center justify-between shrink-0 shadow-enterprise z-30">
+        <Link href="/" className="flex items-center">
+          <BanaoBuzzLogo size="sm" showText={true} />
+        </Link>
 
-        <div className="flex items-center gap-1.5 text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
-          <span>AIR-GAP READY</span>
+        <div className="flex items-center gap-1.5 text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
+          <span>100% LOCAL</span>
         </div>
       </header>
 
       {/* Main Dynamic View Surface */}
-      <main className="flex-1 overflow-y-auto p-4 pb-24">
-        {/* VIEW 1: HOME WORKBENCH (3-Step Tool Runner) */}
-        {activeTab === 'home' && (
-          <div className="space-y-4">
-            {/* Active Tool Header */}
-            <div className="p-4 rounded-xl border border-[#E2E5EB] bg-white shadow-enterprise flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <AnimatedToolIcon categoryId={selectedTool.categoryId} category={selectedTool.category} size="md" />
-                <div>
-                  <h2 className="font-bold text-sm text-[#111827] line-clamp-1">{selectedTool.title}</h2>
-                  <span className="text-[11px] font-mono text-[#6B7280]">{selectedTool.category}</span>
+      <main className="flex-1 overflow-y-auto pb-24">
+        {/* ============================================================ */}
+        {/* TAB 1: TOOLS (Category Grid + Active 3-Step Runner) */}
+        {/* ============================================================ */}
+        {activeTab === 'tools' && (
+          <div className="p-4 space-y-4">
+            {/* 3-Step Indicator */}
+            <div className="flex items-center justify-between px-3 py-2 bg-white rounded-lg border border-[#E2E5EB] text-xs font-mono text-[#6B7280]">
+              <button 
+                onClick={() => setStep(1)}
+                className={`flex items-center gap-1 ${step === 1 ? 'text-[#0F62FE] font-bold' : ''}`}
+              >
+                <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${step === 1 ? 'bg-[#0F62FE] text-white' : 'bg-gray-100'}`}>1</span>
+                <span>Input</span>
+              </button>
+              <span className="text-[#CBD5E1]">&rarr;</span>
+              <button 
+                onClick={() => setStep(2)}
+                className={`flex items-center gap-1 ${step === 2 ? 'text-[#0F62FE] font-bold' : ''}`}
+              >
+                <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${step === 2 ? 'bg-[#0F62FE] text-white' : 'bg-gray-100'}`}>2</span>
+                <span>Configure</span>
+              </button>
+              <span className="text-[#CBD5E1]">&rarr;</span>
+              <button 
+                onClick={() => setStep(3)}
+                className={`flex items-center gap-1 ${step === 3 ? 'text-[#0F62FE] font-bold' : ''}`}
+              >
+                <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${step === 3 ? 'bg-emerald-600 text-white' : 'bg-gray-100'}`}>3</span>
+                <span>Output</span>
+              </button>
+            </div>
+
+            {/* Active Tool Header Card */}
+            <div className="p-3 bg-white rounded-lg border border-[#E2E5EB] flex items-center justify-between shadow-enterprise">
+              <div className="flex items-center gap-2.5">
+                <AnimatedToolIcon categoryId={selectedTool.categoryId} category={selectedTool.category} size="sm" isProcessing={executing} />
+                <div className="min-w-0">
+                  <h2 className="text-xs font-bold text-[#111827] truncate">{selectedTool.title}</h2>
+                  <span className="text-[10px] font-mono text-[#6B7280]">{selectedTool.category}</span>
                 </div>
               </div>
               <button
-                onClick={() => setActiveTab('apps')}
-                className="px-2.5 py-1 rounded bg-[#F3F4F6] text-xs font-semibold text-[#0F62FE]"
+                onClick={() => toggleStar(selectedTool.id)}
+                className="p-1.5 text-gray-400 hover:text-amber-500 transition-colors"
               >
-                Switch
+                <Star className={`w-4 h-4 ${starredIds.includes(selectedTool.id) ? 'fill-amber-400 text-amber-500' : ''}`} />
               </button>
             </div>
 
-            {/* Segmented Step Progress Bar */}
-            <div className="flex items-center gap-2">
-              <button 
-                onClick={() => setStep(1)}
-                className={`flex-1 py-1 text-center text-xs font-semibold border-b-2 transition-colors ${
-                  step === 1 ? 'border-[#0F62FE] text-[#0F62FE]' : 'border-[#E2E5EB] text-[#9CA3AF]'
-                }`}
-              >
-                1. Input Data
-              </button>
-              <button 
-                onClick={() => setStep(2)}
-                className={`flex-1 py-1 text-center text-xs font-semibold border-b-2 transition-colors ${
-                  step === 2 ? 'border-[#0F62FE] text-[#0F62FE]' : 'border-[#E2E5EB] text-[#9CA3AF]'
-                }`}
-              >
-                2. Parameters
-              </button>
-              <button 
-                onClick={() => setStep(3)}
-                className={`flex-1 py-1 text-center text-xs font-semibold border-b-2 transition-colors ${
-                  step === 3 ? 'border-[#0F62FE] text-[#0F62FE]' : 'border-[#E2E5EB] text-[#9CA3AF]'
-                }`}
-              >
-                3. Live Result
-              </button>
-            </div>
-
-            {/* Step Content with Horizontal Slide Transitions */}
+            {/* Slide Transitions between Step 1, 2, 3 */}
             <AnimatePresence mode="wait">
               {step === 1 && (
                 <motion.div
                   key="step1"
-                  initial={{ opacity: 0, x: -20 }}
+                  initial={{ opacity: 0, x: -12 }}
                   animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: 20 }}
-                  transition={{ duration: 0.15 }}
-                  className="p-4 rounded-xl border border-[#E2E5EB] bg-white shadow-enterprise space-y-3"
+                  exit={{ opacity: 0, x: 12 }}
+                  className="space-y-3"
                 >
-                  <label className="block text-xs font-semibold text-[#111827]">
-                    {selectedTool.inputs[0]?.label || 'Provide Input Content'}
-                  </label>
-                  <textarea
-                    value={inputs.input}
-                    onChange={(e) => setInputs({ ...inputs, input: e.target.value })}
-                    rows={8}
-                    className="w-full p-3 rounded-lg border border-[#E2E5EB] bg-[#F8F9FA] font-mono text-xs text-[#111827] focus:outline-none focus:border-[#0F62FE]"
-                    placeholder="Enter or paste data..."
-                  />
+                  <div className="p-4 bg-white rounded-xl border border-[#E2E5EB] shadow-enterprise space-y-3">
+                    <label className="block text-xs font-semibold text-[#111827]">
+                      {selectedTool.inputs[0]?.label || 'Input Payload'}
+                    </label>
+                    <textarea
+                      value={inputs.input}
+                      onChange={(e) => setInputs({ ...inputs, input: e.target.value })}
+                      rows={6}
+                      placeholder="Paste or enter content here..."
+                      className="w-full p-3 rounded-lg border border-[#E2E5EB] bg-[#F8F9FA] text-xs font-mono text-[#111827] focus:outline-none focus:border-[#0F62FE]"
+                    />
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={async () => {
+                          try {
+                            const text = await navigator.clipboard.readText();
+                            setInputs({ input: text });
+                          } catch (e) {}
+                        }}
+                        className="px-3 py-1.5 rounded-md border border-[#E2E5EB] bg-white text-xs font-medium text-[#4B5563] flex items-center gap-1 shadow-sm"
+                      >
+                        <Clipboard className="w-3.5 h-3.5" />
+                        <span>Paste Clipboard</span>
+                      </button>
+                      <button
+                        onClick={() => setInputs({ input: '' })}
+                        className="px-3 py-1.5 rounded-md border border-[#E2E5EB] bg-white text-xs font-medium text-[#4B5563] shadow-sm ml-auto"
+                      >
+                        Clear
+                      </button>
+                    </div>
+                  </div>
+
                   <button
                     onClick={() => setStep(2)}
-                    className="w-full py-2.5 rounded-lg bg-[#0F62FE] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm"
+                    className="w-full py-3 rounded-lg bg-[#0F62FE] hover:bg-[#0043CE] text-white font-semibold text-xs flex items-center justify-center gap-2 shadow-sm transition-colors"
                   >
-                    <span>Proceed to Parameters</span>
+                    <span>Proceed to Configuration</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </motion.div>
@@ -181,216 +221,326 @@ export function MobileNativeShell({ initialTool }: MobileNativeShellProps) {
               {step === 2 && (
                 <motion.div
                   key="step2"
-                  initial={{ opacity: 0, x: -20 }}
+                  initial={{ opacity: 0, x: -12 }}
                   animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: 20 }}
-                  transition={{ duration: 0.15 }}
-                  className="p-4 rounded-xl border border-[#E2E5EB] bg-white shadow-enterprise space-y-4"
+                  exit={{ opacity: 0, x: 12 }}
+                  className="space-y-3"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-[#111827]">Engine Parameters</span>
-                    <button onClick={() => setStep(1)} className="text-xs text-[#0F62FE] font-medium flex items-center gap-1">
-                      <ArrowLeft className="w-3 h-3" /> Back
+                  <div className="p-4 bg-white rounded-xl border border-[#E2E5EB] shadow-enterprise space-y-4">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-[#111827]">
+                      <Sliders className="w-4 h-4 text-[#0F62FE]" />
+                      <span>Execution Parameters</span>
+                    </div>
+                    <div className="text-xs text-[#4B5563] space-y-2">
+                      <div className="flex items-center justify-between p-2.5 rounded-md bg-[#F8F9FA] border border-[#E2E5EB]">
+                        <span>Engine Mode</span>
+                        <span className="font-mono text-[#111827] font-semibold">Client V8 / WASM</span>
+                      </div>
+                      <div className="flex items-center justify-between p-2.5 rounded-md bg-[#F8F9FA] border border-[#E2E5EB]">
+                        <span>Cloud Transmission</span>
+                        <span className="font-mono text-emerald-600 font-semibold">0 Bytes</span>
+                      </div>
+                      <div className="flex items-center justify-between p-2.5 rounded-md bg-[#F8F9FA] border border-[#E2E5EB]">
+                        <span>Input Length</span>
+                        <span className="font-mono text-[#111827] font-semibold">{inputs.input?.length || 0} chars</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setStep(1)}
+                      className="px-4 py-3 rounded-lg border border-[#E2E5EB] bg-white text-xs font-medium text-[#4B5563]"
+                    >
+                      Back
+                    </button>
+                    <button
+                      onClick={handleExecute}
+                      disabled={executing}
+                      className="flex-1 py-3 rounded-lg bg-[#0F62FE] hover:bg-[#0043CE] text-white font-semibold text-xs flex items-center justify-center gap-2 shadow-sm transition-colors"
+                    >
+                      <Play className="w-4 h-4 fill-white" />
+                      <span>{executing ? 'Computing...' : 'Run Tool Locally'}</span>
                     </button>
                   </div>
-
-                  <div className="p-3 rounded-lg bg-[#F8F9FA] border border-[#E2E5EB] text-xs text-[#4B5563] space-y-1">
-                    <p className="font-semibold text-[#111827]">Local RAM Execution</p>
-                    <p>Processed in zero-leak client sandbox via WebAssembly.</p>
-                  </div>
-
-                  <button
-                    onClick={handleExecute}
-                    disabled={executing}
-                    className="w-full py-3 rounded-lg bg-[#0F62FE] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm"
-                  >
-                    <Play className="w-4 h-4 fill-white" />
-                    <span>{executing ? 'Computing in RAM...' : 'Execute Now'}</span>
-                  </button>
                 </motion.div>
               )}
 
               {step === 3 && (
                 <motion.div
                   key="step3"
-                  initial={{ opacity: 0, x: -20 }}
+                  initial={{ opacity: 0, x: -12 }}
                   animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: 20 }}
-                  transition={{ duration: 0.15 }}
-                  className="p-4 rounded-xl border border-[#E2E5EB] bg-white shadow-enterprise space-y-3"
+                  exit={{ opacity: 0, x: 12 }}
+                  className="space-y-3"
                 >
-                  <div className="flex items-center justify-between text-xs font-mono">
-                    <span className="font-semibold text-[#111827]">OUTPUT RESULT</span>
-                    {executionTime !== null && (
-                      <span className="text-emerald-700 font-bold">DONE IN {executionTime}ms</span>
-                    )}
-                  </div>
-
-                  {output === null ? (
-                    <div className="p-8 text-center text-xs text-[#9CA3AF]">
-                      No output. Tap &quot;Execute Now&quot;.
+                  <div className="p-4 bg-white rounded-xl border border-[#E2E5EB] shadow-enterprise space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-[#111827]">Computed Output</span>
+                      {executionTime !== null && (
+                        <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                          {executionTime}ms
+                        </span>
+                      )}
                     </div>
-                  ) : (
-                    <pre className="p-3 rounded-lg border border-[#E2E5EB] bg-[#F8F9FA] font-mono text-xs text-[#111827] overflow-x-auto select-text leading-relaxed max-h-60">
-                      {typeof output === 'object' ? JSON.stringify(output, null, 2) : String(output)}
-                    </pre>
-                  )}
 
-                  <div className="flex gap-2 pt-2">
-                    <button
-                      onClick={handleCopy}
-                      className="flex-1 py-2.5 rounded-lg border border-[#E2E5EB] bg-[#F8F9FA] text-xs font-semibold text-[#111827] flex items-center justify-center gap-1.5"
-                    >
-                      {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
-                      <span>{copied ? 'Copied' : 'Copy'}</span>
-                    </button>
-                    <button
-                      onClick={handleShare}
-                      className="flex-1 py-2.5 rounded-lg bg-[#0F62FE] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm"
-                    >
-                      <Share2 className="w-4 h-4" />
-                      <span>Share / Save</span>
-                    </button>
+                    {output === null ? (
+                      <p className="text-xs text-[#9CA3AF] py-4 text-center">No output computed yet.</p>
+                    ) : typeof output === 'object' && output.error ? (
+                      <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs font-mono text-red-700">
+                        {output.error}
+                      </div>
+                    ) : (
+                      <pre className="max-h-60 p-3 rounded-lg border border-[#E2E5EB] bg-[#F8F9FA] text-xs font-mono text-[#111827] overflow-auto select-text leading-relaxed">
+                        {typeof output === 'object' ? JSON.stringify(output, null, 2) : String(output)}
+                      </pre>
+                    )}
+
+                    <div className="grid grid-cols-2 gap-2 pt-2">
+                      <button
+                        onClick={handleCopy}
+                        disabled={!output}
+                        className="py-2.5 rounded-md border border-[#E2E5EB] bg-white text-xs font-medium text-[#4B5563] flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-transform"
+                      >
+                        {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                        <span>{copied ? 'Copied' : 'Copy'}</span>
+                      </button>
+                      <button
+                        onClick={handleShare}
+                        disabled={!output}
+                        className="py-2.5 rounded-md bg-[#0F62FE] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-transform"
+                      >
+                        <Share2 className="w-3.5 h-3.5" />
+                        <span>Share / Export</span>
+                      </button>
+                    </div>
                   </div>
+
+                  <button
+                    onClick={() => setStep(1)}
+                    className="w-full py-2.5 rounded-md border border-[#E2E5EB] bg-white text-xs font-medium text-[#4B5563]"
+                  >
+                    Run Another Input
+                  </button>
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
         )}
 
-        {/* VIEW 2: APPS DIRECTORY */}
-        {activeTab === 'apps' && (
-          <div className="space-y-4">
-            <h2 className="text-sm font-bold text-[#111827]">Browse All 584 Tools</h2>
-            <div className="grid grid-cols-1 gap-2.5">
-              {filteredTools.slice(0, 30).map((tool) => (
-                <div
-                  key={tool.id}
-                  onClick={() => {
-                    setSelectedTool(tool);
-                    setInputs({ input: tool.inputs[0]?.defaultValue || '' });
-                    setStep(1);
-                    setActiveTab('home');
-                  }}
-                  className="p-3 rounded-lg border border-[#E2E5EB] bg-white flex items-center gap-3 active:bg-[#F8F9FA] transition-colors cursor-pointer"
-                >
-                  <AnimatedToolIcon categoryId={tool.categoryId} category={tool.category} size="md" />
-                  <div className="flex-1 min-w-0">
-                    <div className="text-xs font-bold text-[#111827] truncate">{tool.title}</div>
-                    <div className="text-[10px] font-mono text-[#6B7280]">{tool.category}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* VIEW 3: SEARCH */}
+        {/* ============================================================ */}
+        {/* TAB 2: SEARCH */}
+        {/* ============================================================ */}
         {activeTab === 'search' && (
-          <div className="space-y-4">
+          <div className="p-4 space-y-3">
             <div className="relative">
               <Search className="w-4 h-4 text-[#9CA3AF] absolute left-3 top-3" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search tools by keyword..."
-                className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-[#E2E5EB] bg-white text-xs text-[#111827] focus:outline-none focus:border-[#0F62FE]"
+                placeholder="Search all 584 tools..."
+                className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-[#E2E5EB] bg-white text-xs text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#0F62FE] shadow-enterprise"
               />
             </div>
-            <div className="space-y-2">
-              {filteredTools.slice(0, 20).map((tool) => (
-                <div
+
+            <div className="space-y-1.5 pt-2">
+              {filteredTools.slice(0, 30).map((tool) => (
+                <button
                   key={tool.id}
                   onClick={() => {
                     setSelectedTool(tool);
-                    setInputs({ input: tool.inputs[0]?.defaultValue || '' });
+                    setActiveTab('tools');
                     setStep(1);
-                    setActiveTab('home');
                   }}
-                  className="p-3 rounded-lg border border-[#E2E5EB] bg-white text-left cursor-pointer"
+                  className="w-full p-2.5 rounded-lg border border-[#E2E5EB] bg-white flex items-center gap-2.5 text-left shadow-enterprise active:bg-gray-50 transition-colors"
                 >
-                  <div className="font-semibold text-xs text-[#111827]">{tool.title}</div>
-                  <div className="text-[11px] text-[#6B7280] line-clamp-1">{tool.description}</div>
-                </div>
+                  <AnimatedToolIcon categoryId={tool.categoryId} category={tool.category} size="sm" />
+                  <div className="min-w-0 flex-1">
+                    <div className="text-xs font-semibold text-[#111827] truncate">{tool.title}</div>
+                    <div className="text-[10px] font-mono text-[#6B7280]">{tool.category}</div>
+                  </div>
+                </button>
               ))}
             </div>
           </div>
         )}
 
-        {/* VIEW 4: ACCOUNT */}
-        {activeTab === 'account' && (
-          <div className="p-4 rounded-xl border border-[#E2E5EB] bg-white shadow-enterprise space-y-4">
-            <div className="flex items-center gap-3 pb-3 border-b border-[#E2E5EB]">
-              <div className="w-10 h-10 rounded-full bg-[#EDF5FF] text-[#0F62FE] font-bold text-sm flex items-center justify-center">
-                {user ? user.displayName.charAt(0) : 'U'}
+        {/* ============================================================ */}
+        {/* TAB 3: RECENTS */}
+        {/* ============================================================ */}
+        {activeTab === 'recents' && (
+          <div className="p-4 space-y-3">
+            <div className="text-xs font-mono uppercase tracking-wider text-[#6B7280]">
+              Recently Used Tools
+            </div>
+            {usageMetrics.length === 0 ? (
+              <div className="p-8 text-center bg-white rounded-xl border border-[#E2E5EB] text-xs text-[#6B7280]">
+                No recently used tools in this session.
               </div>
-              <div>
-                <h3 className="font-bold text-sm text-[#111827]">{user?.displayName || 'Guest User'}</h3>
-                <p className="text-xs text-[#6B7280]">{user?.email || 'Zero-Retention Session'}</p>
+            ) : (
+              usageMetrics.map((m) => {
+                const tool = ALL_TOOLS.find(t => t.id === m.toolId);
+                if (!tool) return null;
+                return (
+                  <button
+                    key={tool.id}
+                    onClick={() => {
+                      setSelectedTool(tool);
+                      setActiveTab('tools');
+                      setStep(1);
+                    }}
+                    className="w-full p-3 rounded-lg border border-[#E2E5EB] bg-white flex items-center justify-between text-left shadow-enterprise"
+                  >
+                    <div className="flex items-center gap-2.5 truncate">
+                      <AnimatedToolIcon categoryId={tool.categoryId} category={tool.category} size="sm" />
+                      <div className="truncate">
+                        <div className="text-xs font-semibold text-[#111827] truncate">{tool.title}</div>
+                        <div className="text-[10px] font-mono text-[#6B7280]">{tool.category}</div>
+                      </div>
+                    </div>
+                    <span className="text-[10px] font-mono text-[#0F62FE] bg-[#EDF5FF] px-2 py-0.5 rounded">
+                      {m.usageCount} uses
+                    </span>
+                  </button>
+                );
+              })
+            )}
+          </div>
+        )}
+
+        {/* ============================================================ */}
+        {/* TAB 4: STARRED */}
+        {/* ============================================================ */}
+        {activeTab === 'starred' && (
+          <div className="p-4 space-y-3">
+            <div className="text-xs font-mono uppercase tracking-wider text-[#6B7280]">
+              Starred Utilities ({starredIds.length})
+            </div>
+            {starredIds.length === 0 ? (
+              <div className="p-8 text-center bg-white rounded-xl border border-[#E2E5EB] text-xs text-[#6B7280]">
+                Tap the star icon on any tool to save it here for instant one-tap access.
+              </div>
+            ) : (
+              starredIds.map((id) => {
+                const tool = ALL_TOOLS.find(t => t.id === id);
+                if (!tool) return null;
+                return (
+                  <button
+                    key={tool.id}
+                    onClick={() => {
+                      setSelectedTool(tool);
+                      setActiveTab('tools');
+                      setStep(1);
+                    }}
+                    className="w-full p-3 rounded-lg border border-[#E2E5EB] bg-white flex items-center gap-2.5 text-left shadow-enterprise"
+                  >
+                    <AnimatedToolIcon categoryId={tool.categoryId} category={tool.category} size="sm" />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-semibold text-[#111827] truncate">{tool.title}</div>
+                      <div className="text-[10px] font-mono text-[#6B7280]">{tool.category}</div>
+                    </div>
+                  </button>
+                );
+              })
+            )}
+          </div>
+        )}
+
+        {/* ============================================================ */}
+        {/* TAB 5: SETTINGS & PRIVACY */}
+        {/* ============================================================ */}
+        {activeTab === 'settings' && (
+          <div className="p-4 space-y-4 text-xs">
+            <div className="p-4 bg-white rounded-xl border border-[#E2E5EB] shadow-enterprise space-y-3">
+              <div className="flex items-center gap-2 text-sm font-bold text-[#111827]">
+                <ShieldCheck className="w-5 h-5 text-emerald-600" />
+                <span>Zero-Retention Privacy Guarantee</span>
+              </div>
+              <p className="text-[#4B5563] leading-relaxed">
+                Banao Buzz guarantees that zero files, images, or documents processed on this device are ever transmitted to any external server.
+              </p>
+            </div>
+
+            <div className="p-4 bg-white rounded-xl border border-[#E2E5EB] shadow-enterprise space-y-2">
+              <span className="font-mono uppercase tracking-wider text-[#6B7280] text-[10px] block mb-1">
+                PWA &amp; System Telemetry
+              </span>
+              <div className="flex items-center justify-between py-1 border-b border-gray-100">
+                <span className="text-[#6B7280]">Application Version</span>
+                <span className="font-mono font-semibold text-[#111827]">v1.0 Enterprise</span>
+              </div>
+              <div className="flex items-center justify-between py-1 border-b border-gray-100">
+                <span className="text-[#6B7280]">Available Tools</span>
+                <span className="font-mono font-semibold text-[#111827]">584</span>
+              </div>
+              <div className="flex items-center justify-between py-1 border-b border-gray-100">
+                <span className="text-[#6B7280]">Offline Storage</span>
+                <span className="font-mono font-semibold text-emerald-600">Active (Service Worker)</span>
               </div>
             </div>
 
-            <div className="space-y-2 text-xs">
-              <Link href="/legal/data-guarantee" className="block text-[#0F62FE] font-medium py-1">Zero-Retention Guarantee &rarr;</Link>
-              <Link href="/legal/terms" className="block text-[#4B5563] py-1">Terms of Service &rarr;</Link>
-              <Link href="/legal/privacy" className="block text-[#4B5563] py-1">Privacy Policy &rarr;</Link>
-            </div>
+            <Link
+              href="/legal/data-guarantee"
+              className="block p-3 text-center rounded-lg border border-[#E2E5EB] bg-white font-semibold text-[#0F62FE] shadow-sm"
+            >
+              Read Legal Data Guarantee
+            </Link>
           </div>
         )}
       </main>
 
       {/* ============================================================ */}
-      {/* 5-TAB THUMB-ZONE FIXED BOTTOM NAVIGATION BAR */}
+      {/* 5-TAB NATIVE BOTTOM NAVIGATION BAR WITH ACTIVE PILL */}
       {/* ============================================================ */}
-      <nav className="h-16 border-t border-[#E2E5EB] bg-white flex items-center justify-around fixed bottom-0 left-0 right-0 z-40 shadow-enterprise-lg">
+      <nav className="h-16 border-t border-[#E2E5EB] bg-white flex items-center justify-around fixed bottom-0 left-0 right-0 z-40 shadow-enterprise-lg px-2">
         <button
-          onClick={() => setActiveTab('home')}
-          className={`flex flex-col items-center gap-1 text-[10px] font-semibold ${
-            activeTab === 'home' ? 'text-[#0F62FE]' : 'text-[#6B7280]'
-          }`}
-        >
-          <Home className="w-5 h-5" />
-          <span>Home</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('apps')}
-          className={`flex flex-col items-center gap-1 text-[10px] font-semibold ${
-            activeTab === 'apps' ? 'text-[#0F62FE]' : 'text-[#6B7280]'
+          onClick={() => setActiveTab('tools')}
+          className={`flex flex-col items-center gap-1 text-[10px] font-semibold transition-colors relative py-1 px-2.5 rounded-lg ${
+            activeTab === 'tools' ? 'text-[#0F62FE] bg-[#EDF5FF]' : 'text-[#6B7280]'
           }`}
         >
           <Grid className="w-5 h-5" />
-          <span>Apps</span>
-        </button>
-
-        {/* Center Quick Drop + Button */}
-        <button
-          onClick={() => setQuickDropOpen(true)}
-          className="w-12 h-12 rounded-full bg-[#0F62FE] text-white flex items-center justify-center -translate-y-3 shadow-lg active:scale-95 transition-transform"
-          title="Quick Drop"
-        >
-          <Plus className="w-6 h-6" />
+          <span>Tools</span>
         </button>
 
         <button
           onClick={() => setActiveTab('search')}
-          className={`flex flex-col items-center gap-1 text-[10px] font-semibold ${
-            activeTab === 'search' ? 'text-[#0F62FE]' : 'text-[#6B7280]'
+          className={`flex flex-col items-center gap-1 text-[10px] font-semibold transition-colors relative py-1 px-2.5 rounded-lg ${
+            activeTab === 'search' ? 'text-[#0F62FE] bg-[#EDF5FF]' : 'text-[#6B7280]'
           }`}
         >
           <Search className="w-5 h-5" />
           <span>Search</span>
         </button>
 
+        {/* Center Quick Ingestion Action Button */}
         <button
-          onClick={() => setActiveTab('account')}
-          className={`flex flex-col items-center gap-1 text-[10px] font-semibold ${
-            activeTab === 'account' ? 'text-[#0F62FE]' : 'text-[#6B7280]'
+          onClick={() => setQuickDropOpen(true)}
+          className="w-12 h-12 rounded-full bg-[#0F62FE] text-white flex items-center justify-center -translate-y-3 shadow-lg active:scale-95 transition-transform"
+          title="Quick Ingestion"
+        >
+          <Plus className="w-6 h-6" />
+        </button>
+
+        <button
+          onClick={() => setActiveTab('recents')}
+          className={`flex flex-col items-center gap-1 text-[10px] font-semibold transition-colors relative py-1 px-2.5 rounded-lg ${
+            activeTab === 'recents' ? 'text-[#0F62FE] bg-[#EDF5FF]' : 'text-[#6B7280]'
           }`}
         >
-          <User className="w-5 h-5" />
-          <span>Account</span>
+          <Clock className="w-5 h-5" />
+          <span>Recents</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('starred')}
+          className={`flex flex-col items-center gap-1 text-[10px] font-semibold transition-colors relative py-1 px-2.5 rounded-lg ${
+            activeTab === 'starred' ? 'text-[#0F62FE] bg-[#EDF5FF]' : 'text-[#6B7280]'
+          }`}
+        >
+          <Star className="w-5 h-5" />
+          <span>Starred</span>
         </button>
       </nav>
 
@@ -417,8 +567,11 @@ export function MobileNativeShell({ initialTool }: MobileNativeShellProps) {
               <div className="grid grid-cols-3 gap-3">
                 <button
                   onClick={() => {
+                    const ocrTool = ALL_TOOLS.find(t => t.id.includes('ocr') || t.title.toLowerCase().includes('ocr'));
+                    if (ocrTool) setSelectedTool(ocrTool);
                     setQuickDropOpen(false);
-                    setActiveTab('home');
+                    setActiveTab('tools');
+                    setStep(1);
                   }}
                   className="h-24 p-3 rounded-xl border border-[#E2E5EB] bg-[#F8F9FA] flex flex-col items-center justify-center gap-2 text-center"
                 >
@@ -429,7 +582,8 @@ export function MobileNativeShell({ initialTool }: MobileNativeShellProps) {
                 <button
                   onClick={() => {
                     setQuickDropOpen(false);
-                    setActiveTab('home');
+                    setActiveTab('tools');
+                    setStep(1);
                   }}
                   className="h-24 p-3 rounded-xl border border-[#E2E5EB] bg-[#F8F9FA] flex flex-col items-center justify-center gap-2 text-center"
                 >
@@ -443,14 +597,15 @@ export function MobileNativeShell({ initialTool }: MobileNativeShellProps) {
                       const text = await navigator.clipboard.readText();
                       setInputs({ input: text });
                       setQuickDropOpen(false);
-                      setActiveTab('home');
+                      setActiveTab('tools');
+                      setStep(1);
                     } catch (e) {
                       setQuickDropOpen(false);
                     }
                   }}
                   className="h-24 p-3 rounded-xl border border-[#E2E5EB] bg-[#F8F9FA] flex flex-col items-center justify-center gap-2 text-center"
                 >
-                  <Clipboard className="w-6 h-6 text-[#7C3AED]" />
+                  <Clipboard className="w-6 h-6 text-[#6D28D9]" />
                   <span className="text-xs font-semibold text-[#111827]">Paste Clip</span>
                 </button>
               </div>
