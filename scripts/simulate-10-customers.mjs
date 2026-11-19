@@ -1,7 +1,13 @@
 import { PassThrough } from 'stream';
-import { executeTool } from '../packages/tool-engines/dist/runner.js';
-import { parseToolError, getSampleInputsForTool } from '../packages/tool-engines/dist/error-parser.js';
-import { ALL_TOOLS, getToolBySlug } from '../packages/tool-registry/dist/index.js';
+import { fileURLToPath } from 'url';
+import { createRequire } from 'module';
+
+const require = createRequire(import.meta.url);
+const jiti = require('../node_modules/.pnpm/jiti@1.21.7/node_modules/jiti')(fileURLToPath(import.meta.url));
+
+const { executeTool } = jiti('../packages/tool-engines/src/runner.ts');
+const { parseToolError, getSampleInputsForTool } = jiti('../packages/tool-engines/src/error-parser.ts');
+const { ALL_TOOLS, getToolBySlug } = jiti('../packages/tool-registry/src/index.ts');
 
 // In-memory backend simulation matching apps/api/src/index.ts
 const inMemoryUsageStore = new Map();
