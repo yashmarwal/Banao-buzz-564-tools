@@ -172,7 +172,7 @@ export async function executeTool(tool: ToolItem, inputs: Record<string, any>): 
         paragraphs: text.split('\n\n'),
         wordCount: text.split(/\s+/).length
       };
-    } else if (slug.includes('days-until') || slug.includes('date-counter') || slug.includes('countdown')) {
+    } else if ((slug.includes('days-until') || slug.includes('date-counter') || slug.includes('countdown')) && !slug.includes('countdown-timer')) {
       const target = new Date(String(inputVal));
       const now = new Date();
       const diffMs = target.getTime() - now.getTime();
@@ -236,7 +236,12 @@ export async function executeTool(tool: ToolItem, inputs: Record<string, any>): 
     }
 
     // Productivity & Timers
-    else if (slug.includes('pomodoro') || slug.includes('focus-timer') || slug.includes('stopwatch')) {
+    else if (slug.includes('countdown-timer') || slug === 'countdown-timer-with-alarm-presets') {
+      const mins = parseFloat(inputs.durationMinutes || inputs.minutes || inputs.duration || inputVal) || 5;
+      const sound = String(inputs.alarmSound || inputs.sound || 'chime');
+      const loop = Boolean(inputs.autoLoop || inputs.repeat);
+      data = generatorsEngine.generateCountdownTimer(mins, sound, loop);
+    } else if (slug.includes('pomodoro') || slug.includes('focus-timer') || slug.includes('stopwatch')) {
       const workMin = parseInt(inputs.workDurationMinutes || inputs.workDuration || inputs.work, 10) || 25;
       const breakMin = parseInt(inputs.breakDurationMinutes || inputs.breakDuration || inputs.break, 10) || 5;
       data = generatorsEngine.generatePomodoroCycle(workMin, breakMin, 4);

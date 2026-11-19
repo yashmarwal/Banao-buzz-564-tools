@@ -126,8 +126,17 @@ async function testEngines() {
   if (!discRes.totalBillFormatted || discRes.discountAmount !== 18) throw new Error('Discount/Tip engine failed: ' + JSON.stringify(discRes));
   console.log('✓ Discount/Tip Engine PASS: total =', discRes.totalBillFormatted, 'savings =', discRes.savingsPercentage, 'perPerson =', discRes.perPersonBillFormatted);
 
+  // 16. Countdown Timer with Alarm Presets
+  const timerTool = getToolBySlug('countdown-timer-with-alarm-presets') || ALL_TOOLS.find(t => t.id.includes('countdown-timer'));
+  console.log('Testing Countdown Timer Tool:', timerTool?.title);
+  const timerRes = (await executeTool(timerTool, { durationMinutes: 5, alarmSound: 'chime', autoLoop: true })).data;
+  if (!timerRes.durationSeconds || timerRes.durationSeconds !== 300 || !timerRes.presets) {
+    throw new Error('Countdown timer engine failed: ' + JSON.stringify(timerRes));
+  }
+  console.log('✓ Countdown Timer Engine PASS: durationSeconds =', timerRes.durationSeconds, 'presets =', timerRes.presets.length, 'alarm =', timerRes.alarmSound);
+
   console.log('\n=========================================');
-  console.log('ALL 15 SPECIALIZED ENGINES PASSED 100%!');
+  console.log('ALL 16 SPECIALIZED ENGINES PASSED 100%!');
   console.log('=========================================');
 }
 

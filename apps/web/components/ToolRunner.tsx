@@ -26,7 +26,8 @@ import {
   RegexViewer,
   TimestampViewer,
   DiscountTipViewer,
-  DataConverterViewer
+  DataConverterViewer,
+  CountdownTimerViewer
 } from './surfaces/InteractiveToolViewers';
 
 interface ToolRunnerProps {
@@ -268,7 +269,9 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
               <InvoiceViewer data={output} />
             ) : (tool.slug.includes('qr-code') || tool.slug.includes('qr-generator')) && output?.dataUrl ? (
               <QRCodeViewer data={output} />
-            ) : (tool.slug.includes('pomodoro') || tool.slug.includes('focus-timer') || tool.slug.includes('timer')) && output?.workDurationSeconds ? (
+            ) : (tool.slug.includes('countdown-timer')) && output?.durationSeconds ? (
+              <CountdownTimerViewer data={output} />
+            ) : (tool.slug.includes('pomodoro') || tool.slug.includes('focus-timer')) && output?.workDurationSeconds ? (
               <PomodoroTimerViewer data={output} />
             ) : (tool.slug.includes('jwt')) && (output?.header || output?.payload) ? (
               <JWTViewer data={output} />

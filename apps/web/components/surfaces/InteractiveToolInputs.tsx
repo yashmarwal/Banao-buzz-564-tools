@@ -5,7 +5,7 @@ import {
   Sliders, Link2, Sparkles, Upload, Palette, QrCode, 
   FileText, Clock, Key, Calculator, Plus, Trash2,
   ArrowUp, ArrowDown, Code, Hash, Calendar, DollarSign,
-  Database, Percent, Users, RefreshCw
+  Database, Percent, Users, RefreshCw, Volume2, Bell
 } from 'lucide-react';
 import { ToolItem } from '@banao/shared-types';
 
@@ -60,7 +60,8 @@ export function InteractiveToolInputs({
   const isJWT = slug.includes('jwt');
   const isEmailSignature = slug.includes('email-signature');
   const isInvoice = slug.includes('invoice') || slug.includes('pay-stub') || slug.includes('receipt') || slug.includes('gst');
-  const isPomodoro = slug.includes('pomodoro') || slug.includes('focus-timer') || slug.includes('timer');
+  const isCountdownTimer = slug.includes('countdown-timer') || slug === 'countdown-timer-with-alarm-presets';
+  const isPomodoro = !isCountdownTimer && (slug.includes('pomodoro') || slug.includes('focus-timer') || slug.includes('stopwatch'));
   const isPassword = slug.includes('password');
   const isUUID = slug.includes('uuid') || slug.includes('guid');
   const isMortgage = slug.includes('mortgage') || slug.includes('amortization') || slug.includes('loan');
@@ -75,7 +76,7 @@ export function InteractiveToolInputs({
   const isDiscountTip = slug.includes('discount') || slug.includes('tip') || slug.includes('bill-split');
   const isStorageUnits = slug.includes('storage') || slug.includes('byte') || slug.includes('file-size');
 
-  const isFileTool = !isYouTube && !isQRCode && !isColor && !isContrast && !isAspectRatio && !isJWT && !isEmailSignature && !isInvoice && !isPomodoro && !isPassword && !isUUID && !isMortgage && !isTax && !isPDFMerger && !isMarkdown && !isRegex && !isTimestamp && !isYaml && !isDiscountTip && !isStorageUnits &&
+  const isFileTool = !isYouTube && !isQRCode && !isColor && !isContrast && !isAspectRatio && !isJWT && !isEmailSignature && !isInvoice && !isPomodoro && !isCountdownTimer && !isPassword && !isUUID && !isMortgage && !isTax && !isPDFMerger && !isMarkdown && !isRegex && !isTimestamp && !isYaml && !isDiscountTip && !isStorageUnits &&
     (tool.categoryId === 'pdf-documents' || tool.categoryId === 'image-design' || tool.categoryId === 'audio-video' || slug.includes('file') || slug.includes('extractor') || slug.includes('convert'));
 
   // 1. YouTube Thumbnail Downloader Input Panel
@@ -1401,6 +1402,198 @@ export function InteractiveToolInputs({
             </select>
           </div>
         </div>
+      </div>
+    );
+  }
+
+  // 22. Countdown Timer with Alarm Presets Input Panel
+  if (isCountdownTimer) {
+    const mins = inputs.durationMinutes !== undefined ? inputs.durationMinutes : (parseFloat(inputs.input) || 5);
+    const sound = inputs.alarmSound || 'chime';
+    const loop = Boolean(inputs.autoLoop);
+
+    const testTone = (type: string) => {
+      try {
+        const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === 'beep') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(880, now);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'marimba') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(440, now);
+          gain.gain.setValueAtTime(0.3, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+          osc.start(now);
+          osc.stop(now + 0.6);
+        } else if (type === 'pulse') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(600, now);
+          osc.frequency.linearRampToValueAtTime(800, now + 0.15);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else {
+          // Harmonic Chime
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.15);
+          gain.gain.setValueAtTime(0.25, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+          osc.start(now);
+          osc.stop(now + 0.8);
+        }
+      } catch (e) {}
+    };
+
+    const presets = [
+      { label: '1 min', val: 1 },
+      { label: '3 min', val: 3 },
+      { label: '5 min', val: 5 },
+      { label: '10 min', val: 10 },
+      { label: '15 min', val: 15 },
+      { label: '25 min', val: 25 },
+      { label: '30 min', val: 30 },
+      { label: '45 min', val: 45 },
+      { label: '60 min', val: 60 }
+    ];
+
+    return (
+      <div className="space-y-4">
+        {/* Preset Chips */}
+        <div>
+          <label className="block text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider font-mono mb-2">
+            Quick Duration Presets
+          </label>
+          <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+            {presets.map(p => (
+              <button
+                key={p.val}
+                type="button"
+                onClick={() => setInputs({ ...inputs, durationMinutes: p.val, input: String(p.val) })}
+                className={`py-2 px-3 rounded-lg border text-xs font-mono font-bold transition-all ${
+                  mins === p.val
+                    ? 'border-[#0F62FE] bg-[#EDF5FF] dark:bg-[#182238] text-[#0F62FE]'
+                    : 'border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] text-[#4B5563] dark:text-[#9CA3AF] hover:border-[#0F62FE]'
+                }`}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Custom Duration Input */}
+        <div>
+          <label className="block text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider font-mono mb-1.5">
+            Custom Duration (Minutes)
+          </label>
+          <div className="flex items-center gap-2">
+            <input
+              type="number"
+              min="0.1"
+              max="720"
+              step="any"
+              value={mins}
+              onChange={(e) => setInputs({ ...inputs, durationMinutes: parseFloat(e.target.value) || 0, input: e.target.value })}
+              className="flex-1 px-3 py-2.5 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] text-xs font-mono text-[#111827] dark:text-[#F8FAFC] focus:outline-none focus:border-[#0F62FE]"
+              placeholder="5"
+            />
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setInputs({ ...inputs, durationMinutes: Math.max(1, mins - 1), input: String(Math.max(1, mins - 1)) })}
+                className="px-2.5 py-2 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#13161C] text-xs font-mono font-bold hover:border-[#0F62FE]"
+              >
+                -1m
+              </button>
+              <button
+                type="button"
+                onClick={() => setInputs({ ...inputs, durationMinutes: mins + 1, input: String(mins + 1) })}
+                className="px-2.5 py-2 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#13161C] text-xs font-mono font-bold hover:border-[#0F62FE]"
+              >
+                +1m
+              </button>
+              <button
+                type="button"
+                onClick={() => setInputs({ ...inputs, durationMinutes: mins + 5, input: String(mins + 5) })}
+                className="px-2.5 py-2 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#13161C] text-xs font-mono font-bold hover:border-[#0F62FE]"
+              >
+                +5m
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Alarm Sound Presets with Web Audio Audition */}
+        <div>
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="block text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider font-mono">
+              Web Audio Alert Preset
+            </label>
+            <button
+              type="button"
+              onClick={() => testTone(sound)}
+              className="text-[11px] font-semibold text-[#0F62FE] hover:underline flex items-center gap-1 font-mono"
+            >
+              <Volume2 className="w-3 h-3" />
+              <span>Test Audio Alert</span>
+            </button>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {[
+              { id: 'chime', label: 'Harmonic Chime', desc: 'Pleasant 2-tone' },
+              { id: 'beep', label: 'Digital Beep', desc: 'Electronic pulse' },
+              { id: 'marimba', label: 'Soft Marimba', desc: 'Warm resonant' },
+              { id: 'pulse', label: 'Urgent Pulse', desc: 'High alert' }
+            ].map(s => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => {
+                  setInputs({ ...inputs, alarmSound: s.id });
+                  testTone(s.id);
+                }}
+                className={`p-2.5 rounded-lg border text-left transition-all ${
+                  sound === s.id
+                    ? 'border-[#0F62FE] bg-[#EDF5FF] dark:bg-[#182238] text-[#0F62FE]'
+                    : 'border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] text-[#6B7280]'
+                }`}
+              >
+                <div className="flex items-center gap-1 text-xs font-bold">
+                  <Bell className="w-3 h-3" />
+                  <span>{s.label}</span>
+                </div>
+                <span className="text-[10px] opacity-80 block truncate mt-0.5">{s.desc}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Auto-loop checkbox */}
+        <label className="flex items-center gap-2 cursor-pointer p-2.5 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029]">
+          <input
+            type="checkbox"
+            checked={loop}
+            onChange={(e) => setInputs({ ...inputs, autoLoop: e.target.checked })}
+            className="rounded border-[#CBD5E1] text-[#0F62FE] focus:ring-[#0F62FE] w-4 h-4"
+          />
+          <span className="text-xs font-semibold text-[#111827] dark:text-white">
+            Auto-repeat countdown when alarm rings
+          </span>
+        </label>
       </div>
     );
   }

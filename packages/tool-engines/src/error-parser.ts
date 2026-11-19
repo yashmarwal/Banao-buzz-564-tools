@@ -33,6 +33,9 @@ export function getSampleInputsForTool(tool: ToolItem): Record<string, any> {
   if (slug.includes('regex')) {
     return { pattern: '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}', flags: 'g', testString: 'Contact our architecture team at team@banaobuzz.com or enterprise-support@domain.org for inquiries.', input: 'team@banaobuzz.com' };
   }
+  if (slug.includes('countdown-timer')) {
+    return { durationMinutes: 5, alarmSound: 'chime', autoLoop: false };
+  }
   if (slug.includes('timestamp') || slug.includes('epoch')) {
     return { input: Math.floor(Date.now() / 1000).toString() };
   }

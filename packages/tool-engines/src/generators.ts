@@ -144,3 +144,49 @@ export function generatePomodoroCycle(workMinutes = 25, breakMinutes = 5, cycles
     status: 'Ready'
   };
 }
+
+export interface CountdownTimerData {
+  durationMinutes: number;
+  durationSeconds: number;
+  formattedTarget: string;
+  alarmSound: 'chime' | 'beep' | 'marimba' | 'pulse';
+  autoLoop: boolean;
+  status: 'Ready';
+  presets: { label: string; minutes: number; desc: string }[];
+}
+
+export function generateCountdownTimer(
+  minutes = 5,
+  alarmSound = 'chime',
+  autoLoop = false
+): CountdownTimerData {
+  const m = Math.max(0.1, Number(minutes) || 5);
+  const totalSeconds = Math.round(m * 60);
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  const formatted = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+
+  const validSound = ['chime', 'beep', 'marimba', 'pulse'].includes(alarmSound)
+    ? (alarmSound as 'chime' | 'beep' | 'marimba' | 'pulse')
+    : 'chime';
+
+  return {
+    durationMinutes: m,
+    durationSeconds: totalSeconds,
+    formattedTarget: formatted,
+    alarmSound: validSound,
+    autoLoop: Boolean(autoLoop),
+    status: 'Ready',
+    presets: [
+      { label: '1m', minutes: 1, desc: 'Quick Check' },
+      { label: '3m', minutes: 3, desc: 'Tea / Boiling' },
+      { label: '5m', minutes: 5, desc: 'Quick Break' },
+      { label: '10m', minutes: 10, desc: 'Standup' },
+      { label: '15m', minutes: 15, desc: 'Break' },
+      { label: '25m', minutes: 25, desc: 'Pomodoro' },
+      { label: '30m', minutes: 30, desc: 'Meeting' },
+      { label: '45m', minutes: 45, desc: 'Deep Work' },
+      { label: '60m', minutes: 60, desc: '1 Hour' }
+    ]
+  };
+}

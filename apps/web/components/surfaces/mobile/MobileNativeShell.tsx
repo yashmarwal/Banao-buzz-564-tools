@@ -32,7 +32,8 @@ import {
   RegexViewer,
   TimestampViewer,
   DiscountTipViewer,
-  DataConverterViewer
+  DataConverterViewer,
+  CountdownTimerViewer
 } from '../InteractiveToolViewers';
 
 interface MobileNativeShellProps {
@@ -299,7 +300,9 @@ export function MobileNativeShell({ initialTool }: MobileNativeShellProps) {
                     <InvoiceViewer data={output} />
                   ) : (selectedTool.slug.includes('qr-code') || selectedTool.slug.includes('qr-generator')) && output?.dataUrl ? (
                     <QRCodeViewer data={output} />
-                  ) : (selectedTool.slug.includes('pomodoro') || selectedTool.slug.includes('focus-timer') || selectedTool.slug.includes('timer')) && output?.workDurationSeconds ? (
+                  ) : (selectedTool.slug.includes('countdown-timer')) && output?.durationSeconds ? (
+                    <CountdownTimerViewer data={output} />
+                  ) : (selectedTool.slug.includes('pomodoro') || selectedTool.slug.includes('focus-timer')) && output?.workDurationSeconds ? (
                     <PomodoroTimerViewer data={output} />
                   ) : (selectedTool.slug.includes('jwt')) && (output?.header || output?.payload) ? (
                     <JWTViewer data={output} />

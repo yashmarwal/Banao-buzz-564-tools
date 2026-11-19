@@ -4,7 +4,8 @@ import React, { useState, useEffect } from 'react';
 import { 
   Download, Copy, Check, ExternalLink, Image as ImageIcon, 
   Printer, Play, Pause, RotateCcw, Key, QrCode, Table, Sparkles,
-  Code, Eye, Calendar, DollarSign, Users, Database, Layers, CheckCircle2, AlertCircle
+  Code, Eye, Calendar, DollarSign, Users, Database, Layers, CheckCircle2, AlertCircle,
+  Bell, Volume2, Plus, Minus, Repeat
 } from 'lucide-react';
 import { 
   YouTubeThumbnailResult, 
@@ -14,7 +15,8 @@ import {
   RegexTestResult,
   TimestampResult,
   DiscountTipResult,
-  StorageUnitsResult
+  StorageUnitsResult,
+  CountdownTimerData
 } from '@banao/tool-engines';
 
 // ============================================================
@@ -1224,6 +1226,330 @@ export function DataConverterViewer({ data }: { data: any }) {
       <pre className="p-4 bg-[#F8F9FA] dark:bg-[#1C2029] rounded-xl border border-[#E2E5EB] dark:border-[#2B3242] font-mono text-xs text-[#111827] dark:text-[#F8FAFC] overflow-x-auto leading-relaxed select-text max-h-[500px]">
         {displayText}
       </pre>
+    </div>
+  );
+}
+
+// ============================================================
+// 16. COUNTDOWN TIMER WITH ALARM PRESETS VIEWER
+// ============================================================
+export function CountdownTimerViewer({ data }: { data: CountdownTimerData | any }) {
+  const initialSeconds = Number(data?.durationSeconds) || 300;
+  const [totalSeconds, setTotalSeconds] = useState(initialSeconds);
+  const [secondsLeft, setSecondsLeft] = useState(initialSeconds);
+  const [isRunning, setIsRunning] = useState(false);
+  const [alarmSound, setAlarmSound] = useState(data?.alarmSound || 'chime');
+  const [autoLoop, setAutoLoop] = useState(Boolean(data?.autoLoop));
+  const [isCompleted, setIsCompleted] = useState(false);
+  const [completedCount, setCompletedCount] = useState(0);
+
+  // Play synthesized Web Audio alarm tone (Zero external assets required)
+  const playAlarmTone = (soundType: string) => {
+    try {
+      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      if (soundType === 'beep') {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(880, now);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      } else if (soundType === 'marimba') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, now);
+        gain.gain.setValueAtTime(0.35, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+        osc.start(now);
+        osc.stop(now + 0.7);
+      } else if (soundType === 'pulse') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(600, now);
+        osc.frequency.linearRampToValueAtTime(900, now + 0.2);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+        osc.start(now);
+        osc.stop(now + 0.4);
+      } else {
+        // Harmonic Chime (C5 -> E5)
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.2);
+        gain.gain.setValueAtTime(0.35, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+        osc.start(now);
+        osc.stop(now + 1.2);
+      }
+    } catch (e) {}
+  };
+
+  // Live countdown timer loop
+  useEffect(() => {
+    let interval: any = null;
+    if (isRunning && secondsLeft > 0) {
+      interval = setInterval(() => {
+        setSecondsLeft((prev: number) => {
+          if (prev <= 1) {
+            playAlarmTone(alarmSound);
+            setIsCompleted(true);
+            setCompletedCount(c => c + 1);
+            if (autoLoop) {
+              return totalSeconds;
+            } else {
+              setIsRunning(false);
+              return 0;
+            }
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    }
+    return () => clearInterval(interval);
+  }, [isRunning, secondsLeft, alarmSound, autoLoop, totalSeconds]);
+
+  // Tab Title synchronization
+  useEffect(() => {
+    if (isRunning) {
+      const h = Math.floor(secondsLeft / 3600);
+      const m = Math.floor((secondsLeft % 3600) / 60);
+      const s = secondsLeft % 60;
+      const timeStr = h > 0 
+        ? `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`
+        : `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+      document.title = `(${timeStr}) Countdown Timer — Banao Buzz`;
+    } else {
+      document.title = 'Banao Buzz — 584 Free Enterprise Browser Tools & Utilities';
+    }
+    return () => {
+      document.title = 'Banao Buzz — 584 Free Enterprise Browser Tools & Utilities';
+    };
+  }, [isRunning, secondsLeft]);
+
+  // Time format calculations
+  const formatTime = (secs: number) => {
+    const h = Math.floor(secs / 3600);
+    const m = Math.floor((secs % 3600) / 60);
+    const s = secs % 60;
+    if (h > 0) {
+      return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    }
+    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  };
+
+  const handleReset = () => {
+    setIsRunning(false);
+    setIsCompleted(false);
+    setSecondsLeft(totalSeconds);
+  };
+
+  const adjustTime = (deltaSecs: number) => {
+    setSecondsLeft(prev => Math.max(0, prev + deltaSecs));
+    setTotalSeconds(prev => Math.max(1, prev + deltaSecs));
+    setIsCompleted(false);
+  };
+
+  const setPreset = (mins: number) => {
+    const secs = mins * 60;
+    setTotalSeconds(secs);
+    setSecondsLeft(secs);
+    setIsCompleted(false);
+  };
+
+  const radius = 88;
+  const circumference = 2 * Math.PI * radius;
+  const progressRatio = totalSeconds > 0 ? Math.min(1, Math.max(0, secondsLeft / totalSeconds)) : 0;
+  const strokeDashoffset = circumference * (1 - progressRatio);
+
+  return (
+    <div className="space-y-6">
+      {/* Main Radial Clock Card */}
+      <div className="p-8 rounded-2xl border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#13161C] shadow-sm flex flex-col items-center justify-center text-center space-y-6">
+        {/* Top Status & Alarm Header */}
+        <div className="flex items-center gap-3">
+          <span className={`px-2.5 py-1 rounded-md text-xs font-mono font-bold uppercase tracking-wider border ${
+            isCompleted 
+              ? 'bg-rose-50 text-rose-700 border-rose-200 animate-pulse'
+              : isRunning 
+              ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
+              : 'bg-blue-50 text-[#0F62FE] border-blue-200'
+          }`}>
+            {isCompleted ? "TIME'S UP! ALARM SOUNDING" : isRunning ? 'COUNTDOWN RUNNING' : 'TIMER PAUSED / READY'}
+          </span>
+
+          <button
+            type="button"
+            onClick={() => playAlarmTone(alarmSound)}
+            className="flex items-center gap-1 text-xs font-mono text-[#0F62FE] hover:underline"
+          >
+            <Bell className="w-3.5 h-3.5" />
+            <span className="capitalize">{alarmSound} Alert</span>
+          </button>
+        </div>
+
+        {/* Circular SVG Gauge & Giant Clock */}
+        <div className="relative w-56 h-56 flex items-center justify-center my-2">
+          <svg className="w-full h-full -rotate-90 transform" viewBox="0 0 200 200">
+            {/* Background Track */}
+            <circle
+              cx="100"
+              cy="100"
+              r={radius}
+              stroke="currentColor"
+              strokeWidth="8"
+              fill="transparent"
+              className="text-[#E2E5EB] dark:text-[#272A30]"
+            />
+            {/* Progress Stroke */}
+            <circle
+              cx="100"
+              cy="100"
+              r={radius}
+              stroke="currentColor"
+              strokeWidth="8"
+              strokeDasharray={circumference}
+              strokeDashoffset={strokeDashoffset}
+              strokeLinecap="round"
+              fill="transparent"
+              className={`transition-all duration-500 ${
+                isCompleted 
+                  ? 'text-rose-600 animate-pulse' 
+                  : progressRatio < 0.15 
+                  ? 'text-amber-500' 
+                  : 'text-[#0F62FE]'
+              }`}
+            />
+          </svg>
+
+          {/* Central Time Typography */}
+          <div className="absolute inset-0 flex flex-col items-center justify-center space-y-1">
+            <span className="text-4xl sm:text-5xl font-extrabold font-mono tracking-tight text-[#111827] dark:text-white tabular-nums">
+              {formatTime(secondsLeft)}
+            </span>
+            <span className="text-[11px] font-mono text-[#6B7280]">
+              of {formatTime(totalSeconds)} target
+            </span>
+          </div>
+        </div>
+
+        {/* Live +/- Bump Controls */}
+        <div className="flex items-center gap-2 flex-wrap justify-center">
+          <button
+            onClick={() => adjustTime(-60)}
+            disabled={secondsLeft <= 60}
+            className="py-1.5 px-3 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] text-xs font-mono font-bold text-[#4B5563] dark:text-[#9CA3AF] hover:border-[#0F62FE] disabled:opacity-30"
+          >
+            -1m
+          </button>
+          <button
+            onClick={() => adjustTime(30)}
+            className="py-1.5 px-3 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] text-xs font-mono font-bold text-[#4B5563] dark:text-[#9CA3AF] hover:border-[#0F62FE]"
+          >
+            +30s
+          </button>
+          <button
+            onClick={() => adjustTime(60)}
+            className="py-1.5 px-3 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] text-xs font-mono font-bold text-[#4B5563] dark:text-[#9CA3AF] hover:border-[#0F62FE]"
+          >
+            +1m
+          </button>
+          <button
+            onClick={() => adjustTime(300)}
+            className="py-1.5 px-3 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] text-xs font-mono font-bold text-[#4B5563] dark:text-[#9CA3AF] hover:border-[#0F62FE]"
+          >
+            +5m
+          </button>
+        </div>
+
+        {/* Main Action Buttons */}
+        <div className="flex items-center gap-3 pt-2">
+          <button
+            onClick={() => {
+              if (secondsLeft === 0) setSecondsLeft(totalSeconds);
+              setIsRunning(!isRunning);
+              setIsCompleted(false);
+            }}
+            className={`h-12 px-8 rounded-xl text-white text-xs font-mono uppercase tracking-wider font-bold flex items-center gap-2 shadow-enterprise active:scale-[0.98] transition-all cursor-pointer ${
+              isRunning ? 'bg-amber-600 hover:bg-amber-700' : 'bg-[#0F62FE] hover:bg-[#0043CE]'
+            }`}
+          >
+            {isRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 fill-white" />}
+            <span>{isRunning ? 'Pause Countdown' : secondsLeft === 0 ? 'Restart Timer' : 'Start Countdown'}</span>
+          </button>
+
+          <button
+            onClick={handleReset}
+            className="h-12 px-5 rounded-xl bg-white dark:bg-[#1C2029] hover:bg-[#F8F9FA] dark:hover:bg-[#252B37] text-[#4B5563] dark:text-zinc-300 border border-[#CBD5E1] dark:border-[#2B3242] text-xs font-mono font-bold flex items-center gap-1.5 active:scale-[0.98] transition-all cursor-pointer"
+          >
+            <RotateCcw className="w-4 h-4" />
+            <span>Reset</span>
+          </button>
+        </div>
+
+        {/* Preset Duration Selector Bar */}
+        <div className="pt-4 border-t border-[#E2E5EB] dark:border-[#2B3242] w-full space-y-2">
+          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#6B7280] block text-left">
+            Select Preset Duration:
+          </span>
+          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+            {[1, 3, 5, 10, 15, 25, 30, 45, 60].map(mins => (
+              <button
+                key={mins}
+                onClick={() => setPreset(mins)}
+                className={`py-1.5 px-2 rounded-lg border text-xs font-mono font-bold transition-colors ${
+                  totalSeconds === mins * 60
+                    ? 'border-[#0F62FE] bg-[#EDF5FF] dark:bg-[#182238] text-[#0F62FE]'
+                    : 'border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] text-[#4B5563] dark:text-[#9CA3AF] hover:border-[#0F62FE]'
+                }`}
+              >
+                {mins}m
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Bottom Metas: Alarm Selector & Repeat Toggle */}
+        <div className="pt-4 border-t border-[#E2E5EB] dark:border-[#2B3242] w-full flex items-center justify-between flex-wrap gap-4 text-xs font-mono text-[#6B7280]">
+          <div className="flex items-center gap-2">
+            <Bell className="w-3.5 h-3.5 text-[#0F62FE]" />
+            <span>Alarm:</span>
+            <select
+              value={alarmSound}
+              onChange={(e) => {
+                setAlarmSound(e.target.value);
+                playAlarmTone(e.target.value);
+              }}
+              className="py-1 px-2 rounded-md border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#1C2029] text-xs font-mono text-[#111827] dark:text-white"
+            >
+              <option value="chime">Harmonic Chime</option>
+              <option value="beep">Digital Beep</option>
+              <option value="marimba">Soft Marimba</option>
+              <option value="pulse">Urgent Pulse</option>
+            </select>
+          </div>
+
+          <label className="flex items-center gap-1.5 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={autoLoop}
+              onChange={(e) => setAutoLoop(e.target.checked)}
+              className="rounded border-[#CBD5E1] text-[#0F62FE] focus:ring-[#0F62FE] w-3.5 h-3.5"
+            />
+            <span className="text-[11px] font-semibold text-[#111827] dark:text-white">Repeat when finished</span>
+          </label>
+
+          <div>
+            <span>Completed: </span>
+            <span className="font-bold text-[#111827] dark:text-white">{completedCount}</span>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
