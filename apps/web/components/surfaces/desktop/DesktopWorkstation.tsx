@@ -21,7 +21,7 @@ interface DesktopWorkstationProps {
 }
 
 export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
-  const { user, usageMetrics, recordToolUsage, signOut } = useAuth();
+  const { user, usageMetrics = [], recordToolUsage, signOut } = useAuth();
   
   // App Switcher Popover State
   const [appSwitcherOpen, setAppSwitcherOpen] = useState(false);
@@ -68,10 +68,10 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
       if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
         e.preventDefault();
         handleExecute();
-      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+      } else if ((e.metaKey || e.ctrlKey) && e.key?.toLowerCase() === 's') {
         e.preventDefault();
         handleCopy();
-      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      } else if ((e.metaKey || e.ctrlKey) && e.key?.toLowerCase() === 'k') {
         e.preventDefault();
         searchInputRef.current?.focus();
       }
@@ -153,8 +153,8 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
   const filteredTools = searchTools(searchQuery, selectedCatId);
 
   // Inspector telemetry calculations
-  const inputBytes = new Blob([inputs.input || '']).size;
-  const outputBytes = output ? new Blob([typeof output === 'object' ? JSON.stringify(output) : String(output)]).size : 0;
+  const inputBytes = typeof inputs?.input === 'string' ? new TextEncoder().encode(inputs.input).length : 0;
+  const outputBytes = output ? (typeof output === 'object' ? new TextEncoder().encode(JSON.stringify(output)).length : new TextEncoder().encode(String(output)).length) : 0;
   const compressionRatio = inputBytes > 0 && outputBytes > 0 ? ((1 - outputBytes / inputBytes) * 100).toFixed(1) : null;
 
   return (

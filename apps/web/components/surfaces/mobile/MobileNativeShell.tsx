@@ -21,7 +21,7 @@ interface MobileNativeShellProps {
 }
 
 export function MobileNativeShell({ initialTool }: MobileNativeShellProps) {
-  const { user, usageMetrics, recordToolUsage } = useAuth();
+  const { user, usageMetrics = [], recordToolUsage } = useAuth();
   
   // 5 Tabs: 'tools' | 'search' | 'recents' | 'starred' | 'settings'
   const [activeTab, setActiveTab] = useState<'tools' | 'search' | 'recents' | 'starred' | 'settings'>('tools');
