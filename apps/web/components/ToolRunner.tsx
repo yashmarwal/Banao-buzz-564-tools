@@ -5,10 +5,11 @@ import {
   Play, Copy, Trash2, Download, Check, Sparkles, Clock, 
   ShieldCheck, Globe, Zap, RotateCcw, Share2, Star
 } from 'lucide-react';
-import { ToolItem } from '@banao/shared-types';
-import { executeTool } from '@banao/tool-engines';
+import { ToolItem, ToolErrorDetails } from '@banao/shared-types';
+import { executeTool, parseToolError } from '@banao/tool-engines';
 import { useAuth } from '@/context/AuthContext';
 import { AnimatedToolIcon } from './AnimatedToolIcon';
+import { ToolErrorState } from './ToolErrorState';
 
 interface ToolRunnerProps {
   tool: ToolItem;
@@ -20,6 +21,7 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
     input: tool.inputs[0]?.defaultValue || ''
   });
   const [output, setOutput] = useState<any>(null);
+  const [errorDetails, setErrorDetails] = useState<ToolErrorDetails | null>(null);
   const [executing, setExecuting] = useState(false);
   const [executionTime, setExecutionTime] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
@@ -29,21 +31,28 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
       input: tool.inputs[0]?.defaultValue || ''
     });
     setOutput(null);
+    setErrorDetails(null);
     setExecutionTime(null);
   }, [tool]);
 
   const handleExecute = async () => {
     setExecuting(true);
+    setErrorDetails(null);
     try {
       const res = await executeTool(tool, inputs);
       if (res.success) {
         setOutput(res.data);
+        setErrorDetails(null);
         setExecutionTime(res.executionTimeMs || 0);
         await recordToolUsage(tool.id, tool.categoryId);
       } else {
+        const errDet = res.errorDetails || parseToolError(res.error, tool, inputs);
+        setErrorDetails(errDet);
         setOutput({ error: res.error });
       }
     } catch (e: any) {
+      const errDet = parseToolError(e, tool, inputs);
+      setErrorDetails(errDet);
       setOutput({ error: e.message || 'Execution error' });
     } finally {
       setExecuting(false);
@@ -242,10 +251,36 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
               </div>
             </div>
 
-            {typeof output === 'object' && output.error ? (
-              <div className="p-4 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-mono">
-                Error: {output.error}
-              </div>
+            {errorDetails ? (
+              <ToolErrorState
+                error={errorDetails}
+                onLoadSample={(sample) => {
+                  setInputs(prev => ({ ...prev, ...sample }));
+                  setErrorDetails(null);
+                  setOutput(null);
+                }}
+                onReset={() => {
+                  setInputs({ input: '' });
+                  setErrorDetails(null);
+                  setOutput(null);
+                }}
+                toolName={tool.title}
+              />
+            ) : typeof output === 'object' && output.error ? (
+              <ToolErrorState
+                error={parseToolError(output.error, tool, inputs)}
+                onLoadSample={(sample) => {
+                  setInputs(prev => ({ ...prev, ...sample }));
+                  setErrorDetails(null);
+                  setOutput(null);
+                }}
+                onReset={() => {
+                  setInputs({ input: '' });
+                  setErrorDetails(null);
+                  setOutput(null);
+                }}
+                toolName={tool.title}
+              />
             ) : (
               <pre className="p-4 rounded-lg bg-[#F8F9FA] border border-[#E2E5EB] text-xs font-mono text-[#111827] overflow-x-auto leading-relaxed select-text shadow-inner">
                 {typeof output === 'object' ? JSON.stringify(output, null, 2) : String(output)}

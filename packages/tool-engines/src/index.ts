@@ -5,4 +5,5 @@ export * from './converters';
 export * from './text';
 export * from './devops';
 export * from './legal';
+export * from './error-parser';
 export * from './runner';

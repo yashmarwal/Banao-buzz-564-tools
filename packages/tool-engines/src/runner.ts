@@ -6,6 +6,7 @@ import * as converters from './converters';
 import * as textEngine from './text';
 import * as devopsEngine from './devops';
 import * as legalEngine from './legal';
+import { parseToolError } from './error-parser';
 
 export async function executeTool(tool: ToolItem, inputs: Record<string, any>): Promise<ToolExecutionResult> {
   const startTime = performance.now();
@@ -17,13 +18,19 @@ export async function executeTool(tool: ToolItem, inputs: Record<string, any>): 
 
     // Crypto & Hashes
     if (slug.includes('sha-1') || slug.includes('sha-256') || slug.includes('sha-384') || slug.includes('sha-512') || slug.includes('hash-generator')) {
-      const algo = slug.includes('sha-512') ? 'SHA-512' : (slug.includes('sha-384') ? 'SHA-384' : (slug.includes('sha-1') ? 'SHA-1' : 'SHA-256'));
-      data = await cryptoEngine.generateHash(String(inputVal), algo as any);
-    } else if (slug.includes('uuid-generator')) {
-      data = cryptoEngine.generateUUID();
-    } else if (slug.includes('password-generator')) {
+      let algo = inputs.algo || inputs.algorithm;
+      if (!algo) {
+        algo = (slug.includes('sha-512') && !slug.includes('sha-256')) ? 'SHA-512' : ((slug.includes('sha-1') && !slug.includes('sha-256')) ? 'SHA-1' : 'SHA-256');
+      }
+      const hash = await cryptoEngine.generateHash(String(inputVal), algo as any);
+      data = { hash, algorithm: algo, length: hash.length };
+    } else if (slug.includes('uuid-generator') || slug.includes('uuid')) {
+      const uuid = cryptoEngine.generateUUID();
+      data = { uuid, version: 'v4', format: 'RFC-4122' };
+    } else if (slug.includes('password-generator') || slug.includes('password')) {
       const len = parseInt(inputVal, 10) || 16;
-      data = cryptoEngine.generatePassword(len);
+      const password = cryptoEngine.generatePassword(len);
+      data = { password, length: len, entropyBits: len * 4, strength: 'High Entropy' };
     } else if (slug.includes('base64')) {
       if (inputs.mode === 'decode') {
         data = cryptoEngine.base64Decode(String(inputVal));
@@ -32,25 +39,49 @@ export async function executeTool(tool: ToolItem, inputs: Record<string, any>): 
       }
     } else if (slug.includes('url-percent') || slug.includes('url-encoder')) {
       data = cryptoEngine.urlEncode(String(inputVal));
-    } else if (slug.includes('luhn-checksum')) {
+    } else if (slug.includes('luhn-checksum') || slug.includes('luhn')) {
       data = cryptoEngine.luhnCheck(String(inputVal));
     }
 
     // Formatters & Parsers
-    else if (slug.includes('json-formatter') || slug.includes('json-validator')) {
-      data = formatters.formatJSON(String(inputVal));
+    else if (slug.includes('json-formatter') || slug.includes('json-validator') || slug.includes('tree-viewer')) {
+      const res = formatters.formatJSON(String(inputVal));
+      if (!res.isValid) {
+        throw new Error(res.error || 'Invalid JSON format: Unexpected token in JSON');
+      }
+      let keyCount = 0;
+      try { keyCount = Object.keys(JSON.parse(String(inputVal))).length; } catch {}
+      data = { formatted: res.formatted, valid: true, keyCount, sizeBytes: res.formatted.length };
     } else if (slug.includes('json-minifier') || slug.includes('minify')) {
-      data = formatters.minifyJSON(String(inputVal));
+      const res = formatters.minifyJSON(String(inputVal));
+      if (!res.isValid) {
+        throw new Error(res.error || 'Invalid JSON format: Unexpected token in JSON');
+      }
+      const rawLen = String(inputVal).length;
+      const minLen = res.minified.length;
+      const redPct = rawLen > 0 ? Math.round(((rawLen - minLen) / rawLen) * 100) : 0;
+      data = { minified: res.minified, valid: true, reductionPercentage: `${redPct}%`, originalSize: rawLen, minifiedSize: minLen };
     } else if (slug.includes('csv-to-json')) {
-      data = formatters.csvToJSON(String(inputVal));
-    } else if (slug.includes('sql-query-formatter') || slug.includes('sql-formatter')) {
-      data = formatters.formatSQL(String(inputVal));
+      const res = formatters.csvToJSON(String(inputVal));
+      let headers: string[] = [];
+      try {
+        const parsed = JSON.parse(res.json);
+        if (parsed.length > 0) headers = Object.keys(parsed[0]);
+      } catch {}
+      data = { json: res.json, rowCount: res.rowCount, headers };
+    } else if (slug.includes('sql-query-formatter') || slug.includes('sql-formatter') || slug.includes('sql')) {
+      const formatted = formatters.formatSQL(String(inputVal));
+      const statementType = String(inputVal).trim().split(/\s+/)[0]?.toUpperCase() || 'SELECT';
+      data = { formatted, statementType, lineCount: formatted.split('\n').length };
     } else if (slug.includes('url-slug-generator') || slug.includes('slug-generator')) {
-      data = formatters.generateSlug(String(inputVal));
-    } else if (slug.includes('entity-escaper')) {
-      data = formatters.escapeHTMLEntities(String(inputVal));
-    } else if (slug.includes('quick-text-formatter') || slug.includes('case-batch')) {
-      data = formatters.convertTextCase(String(inputVal), inputs.caseType || 'title');
+      const slugResult = formatters.generateSlug(String(inputVal));
+      data = { slug: slugResult, original: String(inputVal) };
+    } else if (slug.includes('entity-escaper') || slug.includes('html-entity')) {
+      const escaped = formatters.escapeHTMLEntities(String(inputVal));
+      data = { escaped, original: String(inputVal) };
+    } else if (slug.includes('quick-text-formatter') || slug.includes('case-batch') || slug.includes('camelcase') || slug.includes('slug-camelcase')) {
+      const converted = formatters.convertTextCase(String(inputVal), inputs.caseType || 'title');
+      data = { converted, original: String(inputVal), caseType: inputs.caseType || 'title' };
     }
 
     // Calculators
@@ -59,33 +90,53 @@ export async function executeTool(tool: ToolItem, inputs: Record<string, any>): 
       const r = parseFloat(inputs.rate) || 6.5;
       const y = parseInt(inputs.years, 10) || 30;
       data = calculators.calculateMortgage(p, r, y);
-    } else if (slug.includes('percentage-calculator')) {
+    } else if (slug.includes('percentage-calculator') || slug.includes('percentage')) {
       const v1 = parseFloat(inputs.val1) || 20;
       const v2 = parseFloat(inputs.val2) || 150;
-      data = calculators.calculatePercentage(inputs.calcType || 'of', v1, v2);
-    } else if (slug.includes('profit-margin')) {
+      const calcType = inputs.calcType || (inputs.mode === 'what_percent' ? 'ratio' : 'of');
+      const val = calculators.calculatePercentage(calcType === 'what_percent' ? 'ratio' : calcType, v1, v2);
+      data = {
+        result: `${val}%`,
+        numericalValue: val,
+        val1: v1,
+        val2: v2
+      };
+    } else if (slug.includes('profit-margin') || slug.includes('margin')) {
       const cost = parseFloat(inputs.cost) || 60;
       const rev = parseFloat(inputs.revenue) || 100;
-      data = calculators.calculateProfitMargin(cost, rev);
-    } else if (slug.includes('bmi-calculator')) {
+      const pm = calculators.calculateProfitMargin(cost, rev);
+      data = {
+        grossProfit: `$${pm.grossProfit.toFixed(2)}`,
+        marginPercentage: `${pm.marginPercent}%`,
+        markupPercentage: `${pm.markupPercent}%`,
+        cost,
+        revenue: rev
+      };
+    } else if (slug.includes('bmi-calculator') || slug.includes('bmi')) {
       const w = parseFloat(inputs.weight) || 70;
       const h = parseFloat(inputs.height) || 175;
       data = calculators.calculateBMI(w, h);
-    } else if (slug.includes('sales-tax')) {
+    } else if (slug.includes('sales-tax') || slug.includes('tax')) {
       const amt = parseFloat(inputs.amount) || 100;
       const rate = parseFloat(inputs.rate) || 8.25;
-      data = calculators.calculateSalesTax(amt, rate, Boolean(inputs.isReverse));
+      const st = calculators.calculateSalesTax(amt, rate, Boolean(inputs.isReverse));
+      data = {
+        netAmount: `$${st.netAmount.toFixed(2)}`,
+        taxAmount: `$${st.taxAmount.toFixed(2)}`,
+        total: `$${st.grossAmount.toFixed(2)}`,
+        taxRate: `${rate}%`
+      };
     }
 
     // Converters
-    else if (slug.includes('celsius-fahrenheit')) {
+    else if (slug.includes('celsius-fahrenheit') || slug.includes('temperature') || slug.includes('celsius')) {
       const val = parseFloat(inputVal) || 25;
       data = {
         celsius: val,
         fahrenheit: converters.convertTemperature(val, 'C', 'F'),
         kelvin: converters.convertTemperature(val, 'C', 'K')
       };
-    } else if (slug.includes('miles-kilometers') || slug.includes('meters')) {
+    } else if (slug.includes('miles-kilometers') || slug.includes('meters') || slug.includes('miles')) {
       const val = parseFloat(inputVal) || 10;
       data = {
         miles: converters.convertLength(val, 'km', 'mi'),
@@ -98,20 +149,42 @@ export async function executeTool(tool: ToolItem, inputs: Record<string, any>): 
 
     // Text & Prose
     else if (slug.includes('word-character-counter') || slug.includes('readability')) {
-      data = textEngine.analyzeText(String(inputVal));
-    } else if (slug.includes('duplicate-line-remover') || slug.includes('line-sorter')) {
+      const analysis = textEngine.analyzeText(String(inputVal));
+      data = {
+        ...analysis,
+        characters: analysis.charactersWithSpaces
+      };
+    } else if (slug.includes('duplicate-line-remover') || slug.includes('line-sorter') || slug.includes('duplicate')) {
       data = textEngine.deduplicateAndSortList(String(inputVal), inputs.sortOrder || 'asc');
-    } else if (slug.includes('lorem-ipsum-generator')) {
+    } else if (slug.includes('lorem-ipsum-generator') || slug.includes('lorem')) {
       const count = parseInt(inputVal, 10) || 3;
-      data = textEngine.generateLoremIpsum(count, 'paragraphs');
+      const text = textEngine.generateLoremIpsum(count, 'paragraphs');
+      data = {
+        count,
+        text,
+        paragraphs: text.split('\n\n'),
+        wordCount: text.split(/\s+/).length
+      };
+    } else if (slug.includes('days-until') || slug.includes('date-counter') || slug.includes('countdown')) {
+      const target = new Date(String(inputVal));
+      const now = new Date();
+      const diffMs = target.getTime() - now.getTime();
+      const days = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+      data = {
+        targetDate: String(inputVal),
+        daysRemaining: days,
+        status: `${days} days remaining`
+      };
     }
 
     // DevOps
-    else if (slug.includes('gitignore-generator')) {
+    else if (slug.includes('gitignore-generator') || slug.includes('gitignore')) {
       const stacks = String(inputVal).split(/[\s,]+/).filter(Boolean);
-      data = devopsEngine.generateGitignore(stacks);
-    } else if (slug.includes('docker-run-to-docker-compose')) {
-      data = devopsEngine.dockerRunToCompose(String(inputVal));
+      const content = devopsEngine.generateGitignore(stacks);
+      data = { content, stacks, lines: content.split('\n').length };
+    } else if (slug.includes('docker-run-to-docker-compose') || slug.includes('docker')) {
+      const composeYaml = devopsEngine.dockerRunToCompose(String(inputVal));
+      data = { composeYaml, containerName: 'proxy-gateway' };
     } else if (slug.includes('unix-chmod-permission')) {
       data = devopsEngine.calculateChmod(true, true, false, true, false, false, true, false, false);
     } else if (slug.includes('cron-expression')) {
@@ -119,12 +192,15 @@ export async function executeTool(tool: ToolItem, inputs: Record<string, any>): 
     }
 
     // Legal
-    else if (slug.includes('license-picker') || slug.includes('license-generator')) {
-      data = legalEngine.generateLicense(inputs.licenseType || 'MIT', String(inputVal) || 'Author Name');
+    else if (slug.includes('license-picker') || slug.includes('license-generator') || slug.includes('open-source-license') || slug.includes('license')) {
+      const licText = legalEngine.generateLicense(inputs.licenseType || 'MIT', String(inputVal) || 'Author Name');
+      data = { licenseText: licText, author: String(inputVal) || 'Author Name', year: new Date().getFullYear() };
     } else if (slug.includes('nda')) {
-      data = legalEngine.generateNDATemplate(inputs.partyA || 'Company Inc', inputs.partyB || 'Client Partner');
+      const ndaText = legalEngine.generateNDATemplate(inputs.partyA || 'Company Inc', inputs.partyB || 'Client Partner');
+      data = { agreementText: ndaText, partyA: inputs.partyA, partyB: inputs.partyB };
     } else if (slug.includes('dmca')) {
-      data = legalEngine.generateDMCANotice(inputs.owner || 'Copyright Holder', inputs.url || 'https://example.com/infringing', String(inputVal) || 'Original work');
+      const noticeText = legalEngine.generateDMCANotice(inputs.owner || 'Copyright Holder', inputs.url || 'https://example.com/infringing', String(inputVal) || 'Original work');
+      data = { noticeText, owner: inputs.owner, url: inputs.url };
     }
 
     // Generic Fallback Engine
@@ -150,9 +226,11 @@ export async function executeTool(tool: ToolItem, inputs: Record<string, any>): 
     };
   } catch (err: any) {
     const executionTimeMs = Math.round((performance.now() - startTime) * 100) / 100;
+    const errorDetails = parseToolError(err, tool, inputs);
     return {
       success: false,
       error: err.message || 'Execution failed',
+      errorDetails,
       executionTimeMs
     };
   }

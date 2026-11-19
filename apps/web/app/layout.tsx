@@ -57,8 +57,8 @@ export default function RootLayout({
             __html: `
               if ('serviceWorker' in navigator) {
                 window.addEventListener('load', () => {
-                  navigator.serviceWorker.register('/sw.js').catch(err => {
-                    console.log('SW registration skipped in dev:', err);
+                  navigator.serviceWorker.register('/sw.js').catch(() => {
+                    // Fail silently in development/restricted environments
                   });
                 });
               }

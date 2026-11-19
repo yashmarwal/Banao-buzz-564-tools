@@ -9,12 +9,13 @@ import {
   ArrowLeft, Star, Clock, Settings, ShieldCheck, Download,
   Sliders, RefreshCw
 } from 'lucide-react';
-import { ToolItem } from '@banao/shared-types';
+import { ToolItem, ToolErrorDetails } from '@banao/shared-types';
 import { ALL_TOOLS, TOOL_CATEGORIES, searchTools } from '@banao/tool-registry';
-import { executeTool } from '@banao/tool-engines';
+import { executeTool, parseToolError } from '@banao/tool-engines';
 import { useAuth } from '@/context/AuthContext';
 import { AnimatedToolIcon } from '@/components/AnimatedToolIcon';
 import { BanaoBuzzLogo } from '@/components/BanaoBuzzLogo';
+import { ToolErrorState } from '@/components/ToolErrorState';
 
 interface MobileNativeShellProps {
   initialTool?: ToolItem;
@@ -34,6 +35,7 @@ export function MobileNativeShell({ initialTool }: MobileNativeShellProps) {
     input: (initialTool || ALL_TOOLS[0]).inputs[0]?.defaultValue || ''
   });
   const [output, setOutput] = useState<any>(null);
+  const [errorDetails, setErrorDetails] = useState<ToolErrorDetails | null>(null);
   const [executing, setExecuting] = useState(false);
   const [executionTime, setExecutionTime] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
@@ -44,24 +46,31 @@ export function MobileNativeShell({ initialTool }: MobileNativeShellProps) {
   useEffect(() => {
     setInputs({ input: selectedTool.inputs[0]?.defaultValue || '' });
     setOutput(null);
+    setErrorDetails(null);
     setExecutionTime(null);
     setStep(1);
   }, [selectedTool]);
 
   const handleExecute = async () => {
     setExecuting(true);
+    setErrorDetails(null);
     try {
       const res = await executeTool(selectedTool, inputs);
       if (res.success) {
         setOutput(res.data);
+        setErrorDetails(null);
         setExecutionTime(res.executionTimeMs || 0);
         setStep(3); // Auto-advance to result step
         await recordToolUsage(selectedTool.id, selectedTool.categoryId);
       } else {
+        const errDet = res.errorDetails || parseToolError(res.error, selectedTool, inputs);
+        setErrorDetails(errDet);
         setOutput({ error: res.error });
         setStep(3);
       }
     } catch (e: any) {
+      const errDet = parseToolError(e, selectedTool, inputs);
+      setErrorDetails(errDet);
       setOutput({ error: e.message });
       setStep(3);
     } finally {
@@ -284,12 +293,42 @@ export function MobileNativeShell({ initialTool }: MobileNativeShellProps) {
                       )}
                     </div>
 
-                    {output === null ? (
+                    {output === null && !errorDetails ? (
                       <p className="text-xs text-[#9CA3AF] py-4 text-center">No output computed yet.</p>
+                    ) : errorDetails ? (
+                      <ToolErrorState
+                        error={errorDetails}
+                        onLoadSample={(sample) => {
+                          setInputs(prev => ({ ...prev, ...sample }));
+                          setErrorDetails(null);
+                          setOutput(null);
+                          setStep(2); // Go back to inputs to review
+                        }}
+                        onReset={() => {
+                          setInputs({ input: '' });
+                          setErrorDetails(null);
+                          setOutput(null);
+                          setStep(2);
+                        }}
+                        toolName={selectedTool.title}
+                      />
                     ) : typeof output === 'object' && output.error ? (
-                      <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs font-mono text-red-700">
-                        {output.error}
-                      </div>
+                      <ToolErrorState
+                        error={parseToolError(output.error, selectedTool, inputs)}
+                        onLoadSample={(sample) => {
+                          setInputs(prev => ({ ...prev, ...sample }));
+                          setErrorDetails(null);
+                          setOutput(null);
+                          setStep(2);
+                        }}
+                        onReset={() => {
+                          setInputs({ input: '' });
+                          setErrorDetails(null);
+                          setOutput(null);
+                          setStep(2);
+                        }}
+                        toolName={selectedTool.title}
+                      />
                     ) : (
                       <pre className="max-h-60 p-3 rounded-lg border border-[#E2E5EB] bg-[#F8F9FA] text-xs font-mono text-[#111827] overflow-auto select-text leading-relaxed">
                         {typeof output === 'object' ? JSON.stringify(output, null, 2) : String(output)}

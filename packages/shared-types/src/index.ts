@@ -74,6 +74,44 @@ export interface ToolExecutionResult {
   success: boolean;
   data?: any;
   error?: string;
+  errorDetails?: ToolErrorDetails;
   executionTimeMs?: number;
   ephemeralNote?: string;
+}
+
+export type ToolExecutionStatus = 'idle' | 'validating' | 'executing' | 'success' | 'error';
+
+export type ToolErrorCategory =
+  | 'syntax'
+  | 'bounds'
+  | 'missing_input'
+  | 'encoding'
+  | 'runtime';
+
+export interface ToolErrorDetails {
+  code: string;
+  title: string;
+  message: string;
+  suggestion: string;
+  category: ToolErrorCategory;
+  rawError?: string;
+  sampleInputs?: Record<string, any>;
+}
+
+export type ToolLifecycleState =
+  | { status: 'idle' }
+  | { status: 'validating'; startedAt: number }
+  | { status: 'executing'; startedAt: number; progress?: number }
+  | { status: 'success'; data: any; executionTimeMs: number; completedAt: number }
+  | { status: 'error'; error: ToolErrorDetails; attemptedInputs?: Record<string, any>; failedAt: number };
+
+export type FileDropStatus = 'idle' | 'hovering' | 'inspecting' | 'ready' | 'rejected';
+
+export interface FileDropState {
+  status: FileDropStatus;
+  fileName?: string;
+  fileSize?: number;
+  detectedType?: string;
+  rejectionReason?: string;
+  preview?: string;
 }

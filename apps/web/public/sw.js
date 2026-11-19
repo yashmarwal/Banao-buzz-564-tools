@@ -19,9 +19,32 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Network-First strategy so updates and daylight theme always load instantly
+// Robust Network-First strategy with strict protocol, origin, and error boundaries
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+
+  let url;
+  try {
+    url = new URL(event.request.url);
+  } catch {
+    return;
+  }
+
+  // Strictly ignore unsupported schemes (chrome-extension:, moz-extension:, blob:, data:)
+  // This prevents TypeError: Failed to execute 'put' on 'Cache': Request scheme 'chrome-extension' is unsupported
+  if (!url.protocol.startsWith('http')) {
+    return;
+  }
+
+  // Only intercept same-origin requests for the PWA app shell and static assets
+  if (url.origin !== self.location.origin) {
+    return;
+  }
+
+  // Skip dynamic API and telemetry endpoints
+  if (url.pathname.startsWith('/api/')) {
+    return;
+  }
 
   event.respondWith(
     fetch(event.request)
@@ -29,13 +52,27 @@ self.addEventListener('fetch', (event) => {
         if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
           const responseToCache = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseToCache);
-          });
+            cache.put(event.request, responseToCache).catch(() => {
+              // Silently ignore cache storage errors (e.g. storage quota, private window)
+            });
+          }).catch(() => {});
         }
         return networkResponse;
       })
-      .catch(() => {
-        return caches.match(event.request);
+      .catch(async () => {
+        try {
+          const cachedResponse = await caches.match(event.request);
+          if (cachedResponse) {
+            return cachedResponse;
+          }
+        } catch {
+          // Ignore cache read failures
+        }
+        return new Response('Offline - network unavailable', {
+          status: 503,
+          statusText: 'Service Unavailable',
+          headers: new Headers({ 'Content-Type': 'text/plain' })
+        });
       })
   );
 });

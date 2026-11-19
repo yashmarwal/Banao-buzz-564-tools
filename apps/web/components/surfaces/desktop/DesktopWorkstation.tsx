@@ -10,12 +10,13 @@ import {
   Sliders, Info, FileSpreadsheet, AlertCircle, ArrowRight,
   Sun, Moon, RotateCcw, Table
 } from 'lucide-react';
-import { ToolItem, ToolCategory } from '@banao/shared-types';
+import { ToolItem, ToolCategory, ToolErrorDetails } from '@banao/shared-types';
 import { ALL_TOOLS, TOOL_CATEGORIES, searchTools, getToolBySlug } from '@banao/tool-registry';
-import { executeTool } from '@banao/tool-engines';
+import { executeTool, parseToolError } from '@banao/tool-engines';
 import { useAuth } from '@/context/AuthContext';
 import { AnimatedToolIcon } from '@/components/AnimatedToolIcon';
 import { BanaoBuzzLogo } from '@/components/BanaoBuzzLogo';
+import { ToolErrorState } from '@/components/ToolErrorState';
 
 interface DesktopWorkstationProps {
   initialTool?: ToolItem;
@@ -56,6 +57,7 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
     mode: 'encode'
   });
   const [output, setOutput] = useState<any>(null);
+  const [errorDetails, setErrorDetails] = useState<ToolErrorDetails | null>(null);
   const [executing, setExecuting] = useState(false);
   const [executionTime, setExecutionTime] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
@@ -78,6 +80,7 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
       input: selectedTool.inputs[0]?.defaultValue || ''
     }));
     setOutput(null);
+    setErrorDetails(null);
     setExecutionTime(null);
     setFileSuggestion(null);
   }, [selectedTool]);
@@ -127,16 +130,22 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
   const handleExecute = async () => {
     if (executing) return;
     setExecuting(true);
+    setErrorDetails(null);
     try {
       const res = await executeTool(selectedTool, inputs);
       if (res.success) {
         setOutput(res.data);
+        setErrorDetails(null);
         setExecutionTime(res.executionTimeMs || 0);
         await recordToolUsage(selectedTool.id, selectedTool.categoryId);
       } else {
+        const errDet = res.errorDetails || parseToolError(res.error, selectedTool, inputs);
+        setErrorDetails(errDet);
         setOutput({ error: res.error });
       }
     } catch (e: any) {
+      const errDet = parseToolError(e, selectedTool, inputs);
+      setErrorDetails(errDet);
       setOutput({ error: e.message });
     } finally {
       setExecuting(false);
@@ -690,7 +699,13 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
             </div>
 
             {/* Right Split: Live Output Canvas / Inspector (WordPress style) */}
-            <div className="w-1/2 rounded-xl border border-[#E2E5EB] dark:border-[#232834] bg-white dark:bg-[#13161C] flex flex-col shadow-enterprise overflow-hidden">
+            <div 
+              data-testid="workstation-output-surface"
+              data-tool-id={selectedTool.id}
+              data-tool-state={executing ? 'executing' : errorDetails || (typeof output === 'object' && output?.error) ? 'error' : output !== null ? 'success' : 'idle'}
+              data-ax-status={executing ? 'busy' : errorDetails ? 'error' : output ? 'ready' : 'idle'}
+              className="w-1/2 rounded-xl border border-[#E2E5EB] dark:border-[#232834] bg-white dark:bg-[#13161C] flex flex-col shadow-enterprise overflow-hidden"
+            >
               <div className="px-4 py-2 border-b border-[#E2E5EB] dark:border-[#232834] bg-[#FAFAFC] dark:bg-[#171B23] flex items-center justify-between">
                 {/* Tab Switcher */}
                 <div className="flex items-center gap-1">
@@ -726,26 +741,60 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
                   </button>
                 </div>
 
-                {executionTime !== null && (
+                {executing ? (
+                  <span className="text-[10px] font-mono text-[#0F62FE] bg-blue-50 dark:bg-blue-950/40 dark:text-blue-400 px-2 py-0.5 rounded border border-blue-200 dark:border-blue-800 flex items-center gap-1">
+                    <RefreshCw className="w-2.5 h-2.5 animate-spin" /> RUNNING
+                  </span>
+                ) : (errorDetails || (typeof output === 'object' && output?.error)) ? (
+                  <span className="text-[10px] font-mono text-rose-700 bg-rose-50 dark:bg-rose-950/40 dark:text-rose-400 px-2 py-0.5 rounded border border-rose-200 dark:border-rose-800">
+                    ATTENTION NEEDED
+                  </span>
+                ) : executionTime !== null ? (
                   <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 dark:text-emerald-400 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800">
                     DONE IN {executionTime}ms
                   </span>
-                )}
+                ) : null}
               </div>
 
               {/* Tab 1: Output Canvas with Executive Metric Cards */}
               {activeRightTab === 'canvas' && (
                 <div className="flex-1 p-5 overflow-y-auto">
-                  {output === null ? (
+                  {output === null && !errorDetails ? (
                     <div className="h-full flex flex-col items-center justify-center text-center text-[#9CA3AF] p-8 space-y-2">
                       <Terminal className="w-8 h-8 text-[#CBD5E1] dark:text-[#334155]" />
                       <p className="text-xs font-medium text-[#4B5563] dark:text-[#94A3B8]">Press &quot;Run Tool&quot; to compute results.</p>
                       <p className="text-[11px] text-[#9CA3AF]">Zero cloud dependencies &bull; 100% private execution</p>
                     </div>
+                  ) : errorDetails ? (
+                    <ToolErrorState
+                      error={errorDetails}
+                      onLoadSample={(sample) => {
+                        setInputs(prev => ({ ...prev, ...sample }));
+                        setErrorDetails(null);
+                        setOutput(null);
+                      }}
+                      onReset={() => {
+                        setInputs(prev => ({ ...prev, input: '' }));
+                        setErrorDetails(null);
+                        setOutput(null);
+                      }}
+                      toolName={selectedTool.title}
+                    />
                   ) : typeof output === 'object' && output.error ? (
-                    <div className="p-4 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-xs font-mono text-red-700 dark:text-red-400">
-                      Error: {output.error}
-                    </div>
+                    <ToolErrorState
+                      error={parseToolError(output.error, selectedTool, inputs)}
+                      onLoadSample={(sample) => {
+                        setInputs(prev => ({ ...prev, ...sample }));
+                        setErrorDetails(null);
+                        setOutput(null);
+                      }}
+                      onReset={() => {
+                        setInputs(prev => ({ ...prev, input: '' }));
+                        setErrorDetails(null);
+                        setOutput(null);
+                      }}
+                      toolName={selectedTool.title}
+                    />
                   ) : (
                     <div className="space-y-4">
                       {/* Metric Stat Cards if Output is an Object */}

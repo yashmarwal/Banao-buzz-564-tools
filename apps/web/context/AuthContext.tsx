@@ -161,8 +161,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           p_tool_id: toolId,
           p_category_id: categoryId
         });
-      } catch (e) {
-        console.warn('Telemetry sync error', e);
+      } catch {
+        // Preserved in local storage; sync gracefully degrades when offline
       }
     }
   };

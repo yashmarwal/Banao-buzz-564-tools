@@ -3,6 +3,7 @@ export function calculateMortgage(principal: number, annualRate: number, years: 
   totalPayment: number;
   totalInterest: number;
   amortizationSummary: { year: number; balance: number; interestPaid: number; principalPaid: number }[];
+  schedule: { year: number; balance: number; interestPaid: number; principalPaid: number }[];
 } {
   const monthlyRate = (annualRate / 100) / 12;
   const numberOfPayments = years * 12;
@@ -42,7 +43,8 @@ export function calculateMortgage(principal: number, annualRate: number, years: 
     monthlyPayment: Math.round(monthlyPayment * 100) / 100,
     totalPayment: Math.round(totalPayment * 100) / 100,
     totalInterest: Math.round(totalInterest * 100) / 100,
-    amortizationSummary
+    amortizationSummary,
+    schedule: amortizationSummary
   };
 }
 

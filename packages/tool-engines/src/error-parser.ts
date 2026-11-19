@@ -1,0 +1,143 @@
+import { ToolItem, ToolErrorDetails } from '@banao/shared-types';
+
+export function getSampleInputsForTool(tool: ToolItem): Record<string, any> {
+  const slug = tool.slug;
+
+  if (slug.includes('json')) {
+    return { input: '{\n  "suite": "Banao Buzz",\n  "tier": "enterprise",\n  "tools": 560,\n  "offline": true\n}' };
+  }
+  if (slug.includes('base64')) {
+    return { input: 'Banao Buzz Enterprise Suite 2026', mode: 'encode' };
+  }
+  if (slug.includes('mortgage') || slug.includes('amortization')) {
+    return { principal: '300000', rate: '6.5', years: '30' };
+  }
+  if (slug.includes('profit-margin')) {
+    return { cost: '65', revenue: '100' };
+  }
+  if (slug.includes('sales-tax')) {
+    return { amount: '120', rate: '8.25', isReverse: false };
+  }
+  if (slug.includes('percentage')) {
+    return { calcType: 'of', val1: '20', val2: '150' };
+  }
+  if (slug.includes('bmi')) {
+    return { weight: '70', height: '175' };
+  }
+  if (slug.includes('csv-to-json')) {
+    return { input: 'id,name,role,status\n1,Alex,Admin,Active\n2,Sam,Developer,Active\n3,Jordan,Viewer,Pending' };
+  }
+  if (slug.includes('sql')) {
+    return { input: 'SELECT id, username, email, created_at FROM users WHERE status = \'active\' AND tier = \'enterprise\' ORDER BY created_at DESC LIMIT 50;' };
+  }
+  if (slug.includes('slug-generator') || slug.includes('url-slug')) {
+    return { input: 'Enterprise Privacy & Zero Retention Architecture in 2026' };
+  }
+  if (slug.includes('word-character') || slug.includes('readability')) {
+    return { input: 'Banao Buzz is an enterprise-grade utility suite providing 560+ high-craft browser tools with zero cloud retention.' };
+  }
+  if (slug.includes('docker-run')) {
+    return { input: 'docker run -d -p 8080:80 --name web-gateway --restart always nginx:alpine' };
+  }
+  if (slug.includes('gitignore')) {
+    return { input: 'Node, React, Python, macOS, Windows' };
+  }
+  if (slug.includes('license')) {
+    return { input: 'Banao Systems Corp', licenseType: 'MIT' };
+  }
+  if (slug.includes('nda')) {
+    return { partyA: 'Banao Systems Inc', partyB: 'Global Enterprise Corp' };
+  }
+  if (slug.includes('dmca')) {
+    return { owner: 'Banao Enterprise', url: 'https://example.com/unauthorized-copy', input: 'Proprietary Source Asset v2' };
+  }
+
+  // Generic fallback from tool inputs
+  const sample: Record<string, any> = {};
+  if (tool.inputs && tool.inputs.length > 0) {
+    for (const inp of tool.inputs) {
+      if (inp.defaultValue !== undefined && inp.defaultValue !== '') {
+        sample[inp.id] = inp.defaultValue;
+      } else if (inp.type === 'number') {
+        sample[inp.id] = 100;
+      } else {
+        sample[inp.id] = 'Sample input text';
+      }
+    }
+  } else {
+    sample.input = 'Sample input text';
+  }
+  return sample;
+}
+
+export function parseToolError(
+  rawError: any,
+  tool: ToolItem,
+  inputs?: Record<string, any>
+): ToolErrorDetails {
+  const errMsg = typeof rawError === 'string' ? rawError : (rawError?.message || String(rawError || 'Unknown execution error'));
+  const sample = getSampleInputsForTool(tool);
+
+  // 1. JSON parsing issues
+  if (/JSON|position|token|syntax/i.test(errMsg)) {
+    return {
+      code: 'ERR_SYNTAX_JSON',
+      title: 'Invalid JSON Formatting',
+      message: 'The text provided could not be parsed into valid JSON structure.',
+      suggestion: 'Check for unquoted keys, mismatched curly braces {}, or trailing commas after the last item.',
+      category: 'syntax',
+      rawError: errMsg,
+      sampleInputs: sample
+    };
+  }
+
+  // 2. Base64 encoding/decoding issues
+  if (/atob|btoa|base64|character.*bounds|invalid character/i.test(errMsg)) {
+    return {
+      code: 'ERR_ENCODING_BASE64',
+      title: 'Base64 Format Incompatibility',
+      message: 'The string contains characters that are not valid Base64 encoded data.',
+      suggestion: 'Ensure the input consists of valid Base64 characters (A-Z, a-z, 0-9, +, /, =) or switch mode to "Encode".',
+      category: 'encoding',
+      rawError: errMsg,
+      sampleInputs: sample
+    };
+  }
+
+  // 3. Mathematical / Numerical bounds
+  if (/NaN|division by zero|infinite|out of range|invalid number/i.test(errMsg)) {
+    return {
+      code: 'ERR_NUMERIC_BOUNDS',
+      title: 'Numerical Calculation Boundary',
+      message: 'A calculation resulted in an undefined or out-of-bounds numerical value.',
+      suggestion: 'Verify that loan amounts, interest rates, or dimensional values are positive non-zero numbers.',
+      category: 'bounds',
+      rawError: errMsg,
+      sampleInputs: sample
+    };
+  }
+
+  // 4. Missing inputs
+  if (/missing|required|empty|cannot read propert/i.test(errMsg)) {
+    return {
+      code: 'ERR_INPUT_REQUIRED',
+      title: 'Missing Required Parameters',
+      message: 'One or more required fields are empty or not formatted correctly.',
+      suggestion: 'Please provide valid input in the fields above, or load the pre-verified sample.',
+      category: 'missing_input',
+      rawError: errMsg,
+      sampleInputs: sample
+    };
+  }
+
+  // 5. Default Runtime fallback
+  return {
+    code: 'ERR_PROCESS_RUNTIME',
+    title: 'Execution Attention Required',
+    message: 'The client-side engine encountered an unexpected condition while processing this utility.',
+    suggestion: 'Verify input syntax and data types, or load the verified sample below to test standard execution.',
+    category: 'runtime',
+    rawError: errMsg,
+    sampleInputs: sample
+  };
+}
