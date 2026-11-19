@@ -36,6 +36,6 @@ server.on('error', (err) => {
   }
 });
 
-server.listen(PORT, '127.0.0.1', () => {
-  console.log(`Companion health responder active on http://127.0.0.1:${PORT}/health`);
+server.listen(PORT, () => {
+  console.log(`Companion health responder active on port ${PORT} (http://127.0.0.1:${PORT}/health)`);
 });
