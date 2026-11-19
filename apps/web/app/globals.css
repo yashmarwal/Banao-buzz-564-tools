@@ -33,6 +33,41 @@ body {
   letter-spacing: -0.015em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+/* Eliminate 300ms mobile tap delay */
+button, a, input, select, textarea, [role="button"] {
+  touch-action: manipulation;
+}
+
+/* Prevent iOS Safari auto-zoom on input focus while maintaining accessibility */
+@media (max-width: 768px) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Emil Kowalski active press physics for mobile-native feedback */
+button:active:not(:disabled),
+.touch-press:active {
+  transform: scale(0.98);
+  transition: transform 0.08s cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Safe-area insets utilities for mobile notches & home indicator */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.h-dvh {
+  height: 100dvh;
+}
+.min-h-dvh {
+  min-height: 100dvh;
 }
 
 /* Odoo / Zoho Style Tabular Data */

@@ -21,7 +21,12 @@ import {
   ContrastViewer,
   AspectRatioViewer,
   EmailSignatureViewer,
-  PDFMergerViewer
+  PDFMergerViewer,
+  MarkdownViewer,
+  RegexViewer,
+  TimestampViewer,
+  DiscountTipViewer,
+  DataConverterViewer
 } from './surfaces/InteractiveToolViewers';
 
 interface ToolRunnerProps {
@@ -275,6 +280,16 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
               <EmailSignatureViewer data={output} />
             ) : (tool.slug.includes('pdf-merger')) && output?.dataUrl ? (
               <PDFMergerViewer data={output} />
+            ) : (tool.slug.includes('markdown') || tool.slug.includes('md-to-html')) && output?.html ? (
+              <MarkdownViewer data={output} />
+            ) : (tool.slug.includes('regex')) && output?.matches ? (
+              <RegexViewer data={output} />
+            ) : (tool.slug.includes('timestamp') || tool.slug.includes('epoch')) && output?.iso8601 ? (
+              <TimestampViewer data={output} />
+            ) : (tool.slug.includes('discount') || tool.slug.includes('tip') || tool.slug.includes('bill-split')) && output?.totalBillFormatted ? (
+              <DiscountTipViewer data={output} />
+            ) : (tool.slug.includes('storage') || tool.slug.includes('byte') || tool.slug.includes('yaml') || output?.yaml || output?.binaryUnits) ? (
+              <DataConverterViewer data={output} />
             ) : (
               <pre className="p-4 rounded-lg bg-[#F8F9FA] border border-[#E2E5EB] text-xs font-mono text-[#111827] overflow-x-auto leading-relaxed select-text shadow-inner">
                 {typeof output === 'object' ? JSON.stringify(output, null, 2) : String(output)}

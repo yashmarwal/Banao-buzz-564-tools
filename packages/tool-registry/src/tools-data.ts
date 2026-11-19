@@ -3746,15 +3746,15 @@ export const ALL_TOOLS: ToolItem[] = [
       "video"
     ],
     "isOnline": true,
-    "engineType": "audio-synth",
-    "outputType": "audio",
+    "engineType": "canvas-graphics",
+    "outputType": "canvas",
     "inputs": [
       {
         "id": "input",
-        "label": "Primary Input / Data",
-        "type": "textarea",
-        "defaultValue": "Sample input data for testing",
-        "placeholder": "Enter values, text, or parameters..."
+        "label": "YouTube Video URL or Video ID",
+        "type": "text",
+        "defaultValue": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        "placeholder": "https://www.youtube.com/watch?v=dQw4w9WgXcQ or 11-char ID"
       }
     ]
   },

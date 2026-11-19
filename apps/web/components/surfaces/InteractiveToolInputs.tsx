@@ -4,7 +4,8 @@ import React from 'react';
 import { 
   Sliders, Link2, Sparkles, Upload, Palette, QrCode, 
   FileText, Clock, Key, Calculator, Plus, Trash2,
-  ArrowUp, ArrowDown
+  ArrowUp, ArrowDown, Code, Hash, Calendar, DollarSign,
+  Database, Percent, Users, RefreshCw
 } from 'lucide-react';
 import { ToolItem } from '@banao/shared-types';
 
@@ -67,8 +68,14 @@ export function InteractiveToolInputs({
   const isBase64 = slug.includes('base64');
   const isTextCase = slug.includes('case') || slug.includes('slug-generator');
   const isPDFMerger = slug.includes('pdf-merger') || slug === 'pdf-merger';
+  const isMarkdown = slug.includes('markdown') || slug.includes('md-to-html');
+  const isRegex = slug.includes('regex');
+  const isTimestamp = slug.includes('timestamp') || slug.includes('epoch');
+  const isYaml = slug.includes('yaml');
+  const isDiscountTip = slug.includes('discount') || slug.includes('tip') || slug.includes('bill-split');
+  const isStorageUnits = slug.includes('storage') || slug.includes('byte') || slug.includes('file-size');
 
-  const isFileTool = !isYouTube && !isQRCode && !isColor && !isContrast && !isAspectRatio && !isJWT && !isEmailSignature && !isInvoice && !isPomodoro && !isPassword && !isUUID && !isMortgage && !isTax && !isPDFMerger &&
+  const isFileTool = !isYouTube && !isQRCode && !isColor && !isContrast && !isAspectRatio && !isJWT && !isEmailSignature && !isInvoice && !isPomodoro && !isPassword && !isUUID && !isMortgage && !isTax && !isPDFMerger && !isMarkdown && !isRegex && !isTimestamp && !isYaml && !isDiscountTip && !isStorageUnits &&
     (tool.categoryId === 'pdf-documents' || tool.categoryId === 'image-design' || tool.categoryId === 'audio-video' || slug.includes('file') || slug.includes('extractor') || slug.includes('convert'));
 
   // 1. YouTube Thumbnail Downloader Input Panel
@@ -988,6 +995,412 @@ export function InteractiveToolInputs({
             </button>
           </div>
         )}
+      </div>
+    );
+  }
+
+  // 16. Markdown Previewer Input Panel
+  if (isMarkdown) {
+    const handleInsert = (prefix: string, suffix = '') => {
+      const cur = String(inputs.input || '');
+      setInputs({ ...inputs, input: `${cur}\n${prefix}Sample Text${suffix}\n` });
+    };
+
+    return (
+      <div className="space-y-4">
+        <div>
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="block text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider font-mono">
+              Markdown Prose / Code Editor
+            </label>
+            <button
+              type="button"
+              onClick={() => setInputs({
+                ...inputs,
+                input: '# Enterprise Privacy & Security Protocol 2026\n\nBanao Buzz processes **100% in client RAM** with *zero server storage*.\n\n### Core Tenets\n- Zero cloud telemetry\n- Local WebAssembly compilation\n- Instant sub-millisecond execution\n\n```typescript\nconst architecture = {\n  runtime: "client-ram",\n  retentionBytes: 0\n};\n```\n\n> "Security by architecture, not by promise."'
+              })}
+              className="text-[11px] font-semibold text-[#0F62FE] hover:underline flex items-center gap-1"
+            >
+              <Sparkles className="w-3 h-3" />
+              <span>Load Template</span>
+            </button>
+          </div>
+
+          {/* Quick Syntax Insertion Bar */}
+          <div className="flex items-center gap-1.5 p-1.5 bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242] rounded-t-lg border-b-0 text-xs flex-wrap">
+            <button type="button" onClick={() => handleInsert('# ')} className="px-2 py-1 rounded bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] font-bold text-[#111827] dark:text-white">H1</button>
+            <button type="button" onClick={() => handleInsert('## ')} className="px-2 py-1 rounded bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] font-semibold text-[#111827] dark:text-white">H2</button>
+            <button type="button" onClick={() => handleInsert('**', '**')} className="px-2 py-1 rounded bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] font-bold text-[#111827] dark:text-white">B</button>
+            <button type="button" onClick={() => handleInsert('*', '*')} className="px-2 py-1 rounded bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] italic text-[#111827] dark:text-white">I</button>
+            <button type="button" onClick={() => handleInsert('```\n', '\n```')} className="px-2 py-1 rounded bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] font-mono text-[#0F62FE]">Code</button>
+            <button type="button" onClick={() => handleInsert('> ')} className="px-2 py-1 rounded bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-[#4B5563]">Quote</button>
+            <button type="button" onClick={() => handleInsert('- ')} className="px-2 py-1 rounded bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-[#4B5563]">List</button>
+          </div>
+
+          <textarea
+            value={inputs.input !== undefined ? inputs.input : ''}
+            onChange={(e) => setInputs({ ...inputs, input: e.target.value })}
+            rows={10}
+            className="w-full p-3 rounded-b-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] font-mono text-xs text-[#111827] dark:text-[#F8FAFC] focus:outline-none focus:border-[#0F62FE] leading-relaxed resize-none"
+            placeholder="# Enter markdown prose here..."
+          />
+        </div>
+      </div>
+    );
+  }
+
+  // 17. Regex Tester Input Panel
+  if (isRegex) {
+    const activeFlags = String(inputs.flags || 'g');
+    const toggleFlag = (f: string) => {
+      let nextFlags = activeFlags.includes(f) ? activeFlags.replace(f, '') : activeFlags + f;
+      setInputs({ ...inputs, flags: nextFlags });
+    };
+
+    return (
+      <div className="space-y-4">
+        <div>
+          <label className="block text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider font-mono mb-1.5">
+            Regular Expression Pattern
+          </label>
+          <div className="flex items-center rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] px-3 focus-within:border-[#0F62FE]">
+            <span className="text-sm font-mono font-bold text-[#0F62FE] select-none">/</span>
+            <input
+              type="text"
+              value={inputs.pattern !== undefined ? inputs.pattern : (inputs.input || '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}')}
+              onChange={(e) => setInputs({ ...inputs, pattern: e.target.value, input: e.target.value })}
+              placeholder="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"
+              className="w-full px-2 py-2.5 bg-transparent text-xs font-mono text-[#111827] dark:text-[#F8FAFC] focus:outline-none"
+            />
+            <span className="text-sm font-mono font-bold text-[#0F62FE] select-none">/{activeFlags}</span>
+          </div>
+        </div>
+
+        {/* Regex Flags Toggles */}
+        <div>
+          <label className="block text-[11px] font-bold text-[#6B7280] uppercase tracking-wider font-mono mb-1.5">
+            Execution Flags
+          </label>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {[
+              { id: 'g', label: 'Global (g)', desc: 'Find all matches' },
+              { id: 'i', label: 'Case Insensitive (i)', desc: 'Ignore uppercase' },
+              { id: 'm', label: 'Multiline (m)', desc: '^/$ match per line' },
+              { id: 's', label: 'DotAll (s)', desc: '. matches newlines' }
+            ].map(flag => (
+              <button
+                key={flag.id}
+                type="button"
+                onClick={() => toggleFlag(flag.id)}
+                className={`p-2 rounded-lg border text-left transition-all ${
+                  activeFlags.includes(flag.id)
+                    ? 'border-[#0F62FE] bg-[#EDF5FF] dark:bg-[#182238] text-[#0F62FE]'
+                    : 'border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] text-[#6B7280]'
+                }`}
+              >
+                <span className="text-xs font-bold block">{flag.label}</span>
+                <span className="text-[10px] opacity-80 block truncate">{flag.desc}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Test String Input */}
+        <div>
+          <label className="block text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider font-mono mb-1.5">
+            Test String (Corpus)
+          </label>
+          <textarea
+            value={inputs.testString !== undefined ? inputs.testString : 'Contact our architecture team at team@banaobuzz.com or enterprise-support@domain.org for inquiries.'}
+            onChange={(e) => setInputs({ ...inputs, testString: e.target.value })}
+            rows={5}
+            className="w-full p-3 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] font-mono text-xs text-[#111827] dark:text-[#F8FAFC] focus:outline-none focus:border-[#0F62FE] leading-relaxed resize-none"
+            placeholder="Enter test text corpus here to evaluate regex matches..."
+          />
+        </div>
+
+        {/* Quick Presets */}
+        <div className="flex items-center gap-1.5 flex-wrap text-xs">
+          <span className="text-[11px] font-mono text-[#6B7280]">Presets:</span>
+          <button
+            type="button"
+            onClick={() => setInputs({
+              ...inputs,
+              pattern: '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}',
+              flags: 'g',
+              testString: 'Mail info@banao.io or security@company.org'
+            })}
+            className="px-2 py-0.5 rounded bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-[#0F62FE] text-[11px] font-semibold"
+          >
+            Email Address
+          </button>
+          <button
+            type="button"
+            onClick={() => setInputs({
+              ...inputs,
+              pattern: 'https?:\\/\\/(www\\.)?[-a-zA-Z0-9@:%._\\+~#=]{1,256}\\.[a-zA-Z0-9()]{1,6}\\b([-a-zA-Z0-9()@:%_\\+.~#?&//=]*)',
+              flags: 'gi',
+              testString: 'Visit https://banaobuzz.com and http://localhost:3000/dashboard today.'
+            })}
+            className="px-2 py-0.5 rounded bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-[#0F62FE] text-[11px] font-semibold"
+          >
+            Web URL
+          </button>
+          <button
+            type="button"
+            onClick={() => setInputs({
+              ...inputs,
+              pattern: '\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b',
+              flags: 'g',
+              testString: 'Loopback 127.0.0.1 and DNS gateway 8.8.8.8 active.'
+            })}
+            className="px-2 py-0.5 rounded bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-[#0F62FE] text-[11px] font-semibold"
+          >
+            IPv4 Address
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // 18. Unix Timestamp Converter Input Panel
+  if (isTimestamp) {
+    return (
+      <div className="space-y-4">
+        <div>
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="block text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider font-mono">
+              Timestamp or Date Input
+            </label>
+            <button
+              type="button"
+              onClick={() => setInputs({ ...inputs, input: Math.floor(Date.now() / 1000).toString() })}
+              className="text-[11px] font-semibold text-[#0F62FE] hover:underline flex items-center gap-1 font-mono"
+            >
+              <Clock className="w-3 h-3" />
+              <span>Current Epoch (Now)</span>
+            </button>
+          </div>
+          <input
+            type="text"
+            value={inputs.input !== undefined ? inputs.input : Math.floor(Date.now() / 1000).toString()}
+            onChange={(e) => setInputs({ ...inputs, input: e.target.value })}
+            placeholder="e.g. 1774000000 or 2026-11-19T18:00:00Z"
+            className="w-full px-3 py-2.5 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] text-xs font-mono text-[#111827] dark:text-[#F8FAFC] focus:outline-none focus:border-[#0F62FE]"
+          />
+          <span className="text-[11px] text-[#6B7280] mt-1 block">
+            Accepts Unix seconds (10 digits), milliseconds (13 digits), or ISO-8601 strings.
+          </span>
+        </div>
+
+        {/* Quick Interval Modifiers */}
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            onClick={() => {
+              const cur = Number(inputs.input) || Math.floor(Date.now() / 1000);
+              setInputs({ ...inputs, input: (cur - 86400).toString() });
+            }}
+            className="px-2.5 py-1 rounded bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono text-[#4B5563] dark:text-[#9CA3AF] hover:border-[#0F62FE]"
+          >
+            -1 Day
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const cur = Number(inputs.input) || Math.floor(Date.now() / 1000);
+              setInputs({ ...inputs, input: (cur + 3600).toString() });
+            }}
+            className="px-2.5 py-1 rounded bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono text-[#4B5563] dark:text-[#9CA3AF] hover:border-[#0F62FE]"
+          >
+            +1 Hour
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const cur = Number(inputs.input) || Math.floor(Date.now() / 1000);
+              setInputs({ ...inputs, input: (cur + 86400).toString() });
+            }}
+            className="px-2.5 py-1 rounded bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono text-[#4B5563] dark:text-[#9CA3AF] hover:border-[#0F62FE]"
+          >
+            +1 Day
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // 19. YAML / JSON Converter Input Panel
+  if (isYaml) {
+    return (
+      <div className="space-y-4">
+        <div>
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="block text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider font-mono">
+              YAML / JSON Source Text
+            </label>
+            <button
+              type="button"
+              onClick={() => setInputs({
+                ...inputs,
+                input: 'version: "3.9"\nservices:\n  gateway:\n    image: "nginx:alpine"\n    ports:\n      - "80:80"\n    environment:\n      NODE_ENV: "production"\n      CLUSTER_ID: "buzz-564"'
+              })}
+              className="text-[11px] font-semibold text-[#0F62FE] hover:underline flex items-center gap-1 font-mono"
+            >
+              <Sparkles className="w-3 h-3" />
+              <span>Load Compose Sample</span>
+            </button>
+          </div>
+          <textarea
+            value={inputs.input !== undefined ? inputs.input : 'version: "3.9"\nservices:\n  gateway:\n    image: "nginx:alpine"'}
+            onChange={(e) => setInputs({ ...inputs, input: e.target.value })}
+            rows={9}
+            className="w-full p-3 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] font-mono text-xs text-[#111827] dark:text-[#F8FAFC] focus:outline-none focus:border-[#0F62FE] leading-relaxed resize-none"
+            placeholder="Paste YAML or JSON data here..."
+          />
+        </div>
+      </div>
+    );
+  }
+
+  // 20. Discount & Tip Calculator Input Panel
+  if (isDiscountTip) {
+    const orig = inputs.originalPrice !== undefined ? inputs.originalPrice : 120;
+    const disc = inputs.discountPercent !== undefined ? inputs.discountPercent : 15;
+    const tax = inputs.taxPercent !== undefined ? inputs.taxPercent : 8.5;
+    const tip = inputs.tipPercent !== undefined ? inputs.tipPercent : 18;
+    const split = inputs.splitCount !== undefined ? inputs.splitCount : 2;
+
+    return (
+      <div className="space-y-4">
+        <div>
+          <label className="block text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider font-mono mb-1.5">
+            Bill / Purchase Amount ($)
+          </label>
+          <div className="relative">
+            <DollarSign className="w-4 h-4 text-[#9CA3AF] absolute left-3 top-3" />
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              value={orig}
+              onChange={(e) => setInputs({ ...inputs, originalPrice: parseFloat(e.target.value) || 0, input: e.target.value })}
+              className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] text-xs font-mono text-[#111827] dark:text-[#F8FAFC] focus:outline-none focus:border-[#0F62FE]"
+              placeholder="120.00"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <div className="flex justify-between text-xs mb-1">
+              <span className="font-bold text-[#111827] dark:text-white font-mono">Discount (%):</span>
+              <span className="font-mono text-[#0F62FE] font-bold">{disc}%</span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="90"
+              step="1"
+              value={disc}
+              onChange={(e) => setInputs({ ...inputs, discountPercent: parseInt(e.target.value, 10) })}
+              className="w-full accent-[#0F62FE]"
+            />
+          </div>
+
+          <div>
+            <div className="flex justify-between text-xs mb-1">
+              <span className="font-bold text-[#111827] dark:text-white font-mono">Tip (%):</span>
+              <span className="font-mono text-[#0F62FE] font-bold">{tip}%</span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="40"
+              step="1"
+              value={tip}
+              onChange={(e) => setInputs({ ...inputs, tipPercent: parseInt(e.target.value, 10) })}
+              className="w-full accent-[#0F62FE]"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <div className="flex justify-between text-xs mb-1">
+              <span className="font-bold text-[#111827] dark:text-white font-mono">Sales Tax (%):</span>
+              <span className="font-mono text-[#0F62FE] font-bold">{tax}%</span>
+            </div>
+            <input
+              type="number"
+              min="0"
+              step="0.1"
+              value={tax}
+              onChange={(e) => setInputs({ ...inputs, taxPercent: parseFloat(e.target.value) || 0 })}
+              className="w-full px-3 py-2 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] text-xs font-mono text-[#111827] dark:text-[#F8FAFC]"
+            />
+          </div>
+
+          <div>
+            <div className="flex justify-between text-xs mb-1">
+              <span className="font-bold text-[#111827] dark:text-white font-mono">Split Between (People):</span>
+              <span className="font-mono text-[#0F62FE] font-bold">{split}</span>
+            </div>
+            <input
+              type="number"
+              min="1"
+              max="50"
+              value={split}
+              onChange={(e) => setInputs({ ...inputs, splitCount: Math.max(1, parseInt(e.target.value, 10) || 1) })}
+              className="w-full px-3 py-2 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] text-xs font-mono text-[#111827] dark:text-[#F8FAFC]"
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 21. Data Storage Converter Input Panel
+  if (isStorageUnits) {
+    const val = inputs.value !== undefined ? inputs.value : (parseFloat(inputs.input) || 2048);
+    const unit = inputs.fromUnit || 'MB';
+
+    return (
+      <div className="space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider font-mono mb-1.5">
+              Magnitude / Quantity
+            </label>
+            <input
+              type="number"
+              min="0"
+              step="any"
+              value={val}
+              onChange={(e) => setInputs({ ...inputs, value: parseFloat(e.target.value) || 0, input: e.target.value })}
+              className="w-full px-3 py-2.5 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] text-xs font-mono text-[#111827] dark:text-[#F8FAFC] focus:outline-none focus:border-[#0F62FE]"
+              placeholder="2048"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider font-mono mb-1.5">
+              Source Unit
+            </label>
+            <select
+              value={unit}
+              onChange={(e) => setInputs({ ...inputs, fromUnit: e.target.value })}
+              className="w-full px-3 py-2.5 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] text-xs font-mono text-[#111827] dark:text-[#F8FAFC] focus:outline-none focus:border-[#0F62FE]"
+            >
+              <option value="B">Bytes (B)</option>
+              <option value="KB">Kilobytes (KB)</option>
+              <option value="MB">Megabytes (MB)</option>
+              <option value="GB">Gigabytes (GB)</option>
+              <option value="TB">Terabytes (TB)</option>
+              <option value="PB">Petabytes (PB)</option>
+            </select>
+          </div>
+        </div>
       </div>
     );
   }

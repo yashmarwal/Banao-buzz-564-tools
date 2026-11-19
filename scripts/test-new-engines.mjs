@@ -87,8 +87,47 @@ async function testEngines() {
   }
   console.log('✓ PDF Merger Engine PASS: merged docs =', pdfRes.totalDocuments, 'pages =', pdfRes.totalPageCount, 'bytes =', pdfRes.totalSizeBytes);
 
+  // 11. Markdown Previewer
+  const mdTool = getToolBySlug('markdown-to-html-preview') || ALL_TOOLS.find(t => t.id.includes('markdown'));
+  console.log('Testing Markdown Tool:', mdTool?.title);
+  const mdRes = (await executeTool(mdTool, { input: '# Architecture\n\n**RAM-only** execution.\n\n- Zero cloud\n- Sub-ms latency' })).data;
+  if (!mdRes.html || !mdRes.wordCount) throw new Error('Markdown engine failed: ' + JSON.stringify(mdRes));
+  console.log('✓ Markdown Preview Engine PASS: words =', mdRes.wordCount, 'headings =', mdRes.headingCount);
+
+  // 12. Regex Tester
+  const regexTool = getToolBySlug('regex-tester') || ALL_TOOLS.find(t => t.id.includes('regex'));
+  console.log('Testing Regex Tool:', regexTool?.title);
+  const regexRes = (await executeTool(regexTool, {
+    pattern: '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}',
+    flags: 'g',
+    testString: 'Contact us at team@banaobuzz.com and support@company.org'
+  })).data;
+  if (!regexRes.valid || regexRes.matchCount !== 2) throw new Error('Regex engine failed: ' + JSON.stringify(regexRes));
+  console.log('✓ Regex Tester Engine PASS: matchCount =', regexRes.matchCount, 'matches =', regexRes.matches.map(m => m.fullMatch));
+
+  // 13. Unix Timestamp Converter
+  const timeTool = getToolBySlug('unix-timestamp') || ALL_TOOLS.find(t => t.id.includes('timestamp') || t.id.includes('epoch'));
+  console.log('Testing Timestamp Tool:', timeTool?.title);
+  const timeRes = (await executeTool(timeTool, { input: 1774000000 })).data;
+  if (!timeRes.iso8601 || !timeRes.unixSeconds) throw new Error('Timestamp engine failed: ' + JSON.stringify(timeRes));
+  console.log('✓ Timestamp Converter Engine PASS: iso8601 =', timeRes.iso8601, 'relative =', timeRes.relativeTime);
+
+  // 14. YAML Converter
+  const yamlTool = getToolBySlug('json-to-yaml') || ALL_TOOLS.find(t => t.id.includes('yaml'));
+  console.log('Testing YAML Tool:', yamlTool?.title);
+  const yamlRes = (await executeTool(yamlTool, { input: '{\n  "service": "gateway",\n  "port": 8080\n}' })).data;
+  if (!yamlRes.yaml || !yamlRes.lineCount) throw new Error('YAML engine failed: ' + JSON.stringify(yamlRes));
+  console.log('✓ YAML Converter Engine PASS: lineCount =', yamlRes.lineCount);
+
+  // 15. Discount & Tip Calculator
+  const discTool = getToolBySlug('discount-calculator') || ALL_TOOLS.find(t => t.id.includes('discount') || t.id.includes('tip'));
+  console.log('Testing Discount/Tip Tool:', discTool?.title);
+  const discRes = (await executeTool(discTool, { originalPrice: 120, discountPercent: 15, taxPercent: 8.5, tipPercent: 18, splitCount: 2 })).data;
+  if (!discRes.totalBillFormatted || discRes.discountAmount !== 18) throw new Error('Discount/Tip engine failed: ' + JSON.stringify(discRes));
+  console.log('✓ Discount/Tip Engine PASS: total =', discRes.totalBillFormatted, 'savings =', discRes.savingsPercentage, 'perPerson =', discRes.perPersonBillFormatted);
+
   console.log('\n=========================================');
-  console.log('ALL 10 SPECIALIZED ENGINES PASSED 100%!');
+  console.log('ALL 15 SPECIALIZED ENGINES PASSED 100%!');
   console.log('=========================================');
 }
 

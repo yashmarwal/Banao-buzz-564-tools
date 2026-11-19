@@ -3,9 +3,19 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Download, Copy, Check, ExternalLink, Image as ImageIcon, 
-  Printer, Play, Pause, RotateCcw, Key, QrCode, Table, Sparkles
+  Printer, Play, Pause, RotateCcw, Key, QrCode, Table, Sparkles,
+  Code, Eye, Calendar, DollarSign, Users, Database, Layers, CheckCircle2, AlertCircle
 } from 'lucide-react';
-import { YouTubeThumbnailResult, ColorPaletteResult, InvoiceData } from '@banao/tool-engines';
+import { 
+  YouTubeThumbnailResult, 
+  ColorPaletteResult, 
+  InvoiceData,
+  MarkdownResult,
+  RegexTestResult,
+  TimestampResult,
+  DiscountTipResult,
+  StorageUnitsResult
+} from '@banao/tool-engines';
 
 // ============================================================
 // 1. YOUTUBE THUMBNAIL VIEWER
@@ -775,6 +785,445 @@ export function PDFMergerViewer({ data }: { data: any }) {
           title="Merged PDF Document"
         />
       </div>
+    </div>
+  );
+}
+
+// ============================================================
+// 11. MARKDOWN VIEWER
+// ============================================================
+export function MarkdownViewer({ data }: { data: MarkdownResult }) {
+  const [tab, setTab] = useState<'preview' | 'html'>('preview');
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = () => {
+    navigator.clipboard?.writeText(data.html);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Header Stat Strip */}
+      <div className="p-3 bg-white dark:bg-[#13161C] rounded-xl border border-[#E2E5EB] dark:border-[#2B3242] flex items-center justify-between flex-wrap gap-2">
+        <div className="flex items-center gap-4 text-xs font-mono text-[#4B5563] dark:text-[#9CA3AF]">
+          <span><strong>{data.wordCount}</strong> words</span>
+          <span>&bull;</span>
+          <span><strong>{data.headingCount}</strong> headings</span>
+          <span>&bull;</span>
+          <span><strong>{data.paragraphCount}</strong> paragraphs</span>
+          <span>&bull;</span>
+          <span><strong>{data.linkCount}</strong> links</span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <div className="flex items-center p-0.5 rounded-lg bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono">
+            <button
+              onClick={() => setTab('preview')}
+              className={`px-2.5 py-1 rounded-md transition-colors ${
+                tab === 'preview' 
+                  ? 'bg-white dark:bg-[#13161C] text-[#0F62FE] font-bold shadow-xs' 
+                  : 'text-[#6B7280]'
+              }`}
+            >
+              <Eye className="w-3 h-3 inline mr-1" />
+              Preview
+            </button>
+            <button
+              onClick={() => setTab('html')}
+              className={`px-2.5 py-1 rounded-md transition-colors ${
+                tab === 'html' 
+                  ? 'bg-white dark:bg-[#13161C] text-[#0F62FE] font-bold shadow-xs' 
+                  : 'text-[#6B7280]'
+              }`}
+            >
+              <Code className="w-3 h-3 inline mr-1" />
+              HTML
+            </button>
+          </div>
+
+          <button
+            onClick={handleCopy}
+            className="py-1 px-2.5 rounded-lg border border-[#CBD5E1] dark:border-[#2B3242] bg-white dark:bg-[#13161C] hover:border-[#0F62FE] text-xs font-semibold text-[#111827] dark:text-white flex items-center gap-1"
+          >
+            {copied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+            <span>{copied ? 'Copied' : 'Copy HTML'}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Main Canvas */}
+      <div className="rounded-xl border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#13161C] p-6 shadow-sm overflow-hidden min-h-[300px]">
+        {tab === 'preview' ? (
+          <div 
+            className="prose dark:prose-invert max-w-none text-xs leading-relaxed"
+            dangerouslySetInnerHTML={{ __html: data.html }}
+          />
+        ) : (
+          <pre className="p-4 bg-[#F8F9FA] dark:bg-[#1C2029] rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] font-mono text-xs text-[#111827] dark:text-[#F8FAFC] overflow-x-auto whitespace-pre-wrap select-text">
+            {data.html}
+          </pre>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// 12. REGEX VIEWER
+// ============================================================
+export function RegexViewer({ data }: { data: RegexTestResult }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyMatches = () => {
+    const list = data.matches.map(m => m.fullMatch).join('\n');
+    navigator.clipboard?.writeText(list);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Pattern Status Bar */}
+      <div className="p-4 bg-white dark:bg-[#13161C] rounded-xl border border-[#E2E5EB] dark:border-[#2B3242] flex items-center justify-between flex-wrap gap-2">
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 text-xs font-mono font-bold">
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+            <span>PATTERN VALID</span>
+          </div>
+          <span className="text-xs font-mono font-bold text-[#111827] dark:text-white">
+            /{data.pattern}/{data.flags}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-mono text-[#0F62FE] bg-blue-50 dark:bg-blue-950/40 px-2.5 py-1 rounded border border-blue-200 dark:border-blue-800 font-bold">
+            {data.matchCount} {data.matchCount === 1 ? 'match' : 'matches'} found
+          </span>
+          {data.matchCount > 0 && (
+            <button
+              onClick={handleCopyMatches}
+              className="py-1 px-2.5 rounded-lg border border-[#CBD5E1] dark:border-[#2B3242] bg-white dark:bg-[#13161C] hover:border-[#0F62FE] text-xs font-semibold text-[#111827] dark:text-white flex items-center gap-1"
+            >
+              {copied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+              <span>{copied ? 'Copied' : 'Copy Matches'}</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Visual Match Highlighter */}
+      <div className="rounded-xl border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#13161C] p-4 shadow-sm space-y-2">
+        <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#6B7280] block">
+          Highlighted Match Corpus
+        </span>
+        <div className="p-4 bg-[#F8F9FA] dark:bg-[#1C2029] rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] font-mono text-xs leading-relaxed overflow-x-auto">
+          {data.highlightedSegments.map((seg, idx) => (
+            seg.isMatch ? (
+              <span
+                key={idx}
+                className="bg-amber-200 dark:bg-amber-900/60 text-amber-950 dark:text-amber-100 font-bold px-1 rounded mx-0.5 border border-amber-300 dark:border-amber-700"
+                title={`Match #${seg.matchIndex}`}
+              >
+                {seg.text}
+              </span>
+            ) : (
+              <span key={idx} className="text-[#374151] dark:text-[#D1D5DB]">{seg.text}</span>
+            )
+          ))}
+        </div>
+      </div>
+
+      {/* Matches List / Capture Groups Table */}
+      {data.matchCount > 0 && (
+        <div className="rounded-xl border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#13161C] overflow-hidden shadow-sm">
+          <div className="px-4 py-2.5 border-b border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] flex items-center justify-between text-xs font-mono font-bold">
+            <span>Match List & Capture Groups</span>
+            <span className="text-[#6B7280] font-normal">{data.explanation.flagsDescription}</span>
+          </div>
+          <div className="divide-y divide-[#E2E5EB] dark:divide-[#2B3242] max-h-60 overflow-y-auto">
+            {data.matches.map((m, idx) => (
+              <div key={idx} className="p-3 text-xs font-mono flex items-center justify-between gap-4">
+                <div className="flex items-center gap-2">
+                  <span className="w-5 h-5 rounded-full bg-[#EDF5FF] dark:bg-[#182238] text-[#0F62FE] flex items-center justify-center font-bold text-[10px]">
+                    {idx + 1}
+                  </span>
+                  <span className="font-bold text-[#111827] dark:text-white truncate max-w-xs">{m.fullMatch}</span>
+                </div>
+                <div className="text-[11px] text-[#6B7280]">
+                  <span>Index: {m.index}</span> &bull; <span>Len: {m.length}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============================================================
+// 13. TIMESTAMP VIEWER
+// ============================================================
+export function TimestampViewer({ data }: { data: TimestampResult }) {
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  const copyVal = (val: string, key: string) => {
+    navigator.clipboard?.writeText(val);
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(null), 2000);
+  };
+
+  const formats = [
+    { label: 'Local Time', value: data.localString, key: 'local' },
+    { label: 'UTC / GMT Time', value: data.utcString, key: 'utc' },
+    { label: 'ISO-8601 (Standard)', value: data.iso8601, key: 'iso' },
+    { label: 'Unix Seconds (Epoch)', value: data.unixSeconds.toString(), key: 'sec' },
+    { label: 'Unix Milliseconds', value: data.unixMilliseconds.toString(), key: 'ms' },
+    { label: 'Relative Time', value: data.relativeTime, key: 'rel' },
+    { label: 'Day of Week', value: `${data.dayOfWeek} (Day ${data.dayOfYear} of year)`, key: 'day' },
+    { label: 'System Timezone', value: data.timezone, key: 'tz' }
+  ];
+
+  return (
+    <div className="space-y-4">
+      {/* Featured Primary Card */}
+      <div className="p-5 bg-white dark:bg-[#13161C] rounded-xl border border-[#E2E5EB] dark:border-[#2B3242] shadow-sm flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#6B7280] block">
+            Target Moment in Time
+          </span>
+          <span className="text-lg font-mono font-extrabold text-[#111827] dark:text-white block mt-0.5">
+            {data.localString}
+          </span>
+          <span className="text-xs font-mono text-[#0F62FE] font-bold block mt-1">
+            {data.relativeTime} &bull; {data.dayOfWeek}
+          </span>
+        </div>
+
+        <div className="text-right">
+          <span className="text-xs font-mono font-bold text-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 rounded border border-emerald-200 dark:border-emerald-800">
+            {data.isLeapYear ? 'Leap Year' : 'Regular Year'}
+          </span>
+        </div>
+      </div>
+
+      {/* Complete Format Matrix */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {formats.map((fmt) => (
+          <div
+            key={fmt.key}
+            className="p-3.5 rounded-xl border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] flex items-center justify-between group hover:border-[#0F62FE] transition-colors"
+          >
+            <div className="min-w-0 pr-2">
+              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#6B7280] block">
+                {fmt.label}
+              </span>
+              <span className="text-xs font-mono font-bold text-[#111827] dark:text-white block truncate mt-0.5">
+                {fmt.value}
+              </span>
+            </div>
+            <button
+              onClick={() => copyVal(fmt.value, fmt.key)}
+              className="p-1.5 rounded-md hover:bg-white dark:hover:bg-[#13161C] border border-transparent hover:border-[#E2E5EB] dark:hover:border-[#2B3242] text-[#6B7280] hover:text-[#0F62FE] shrink-0"
+              title="Copy value"
+            >
+              {copiedKey === fmt.key ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// 14. DISCOUNT & TIP CALCULATOR VIEWER
+// ============================================================
+export function DiscountTipViewer({ data }: { data: DiscountTipResult }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopySummary = () => {
+    const summary = `Bill Summary:\nOriginal Price: ${data.originalPriceFormatted}\nDiscount (${data.discountPercent}%): -${data.discountAmountFormatted}\nTax (${data.taxPercent}%): +${data.taxAmountFormatted}\nTip (${data.tipPercent}%): +${data.tipAmountFormatted}\nGrand Total: ${data.totalBillFormatted}\nPer Person (${data.splitCount} people): ${data.perPersonBillFormatted}`;
+    navigator.clipboard?.writeText(summary);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Executive Financial Hero Banner */}
+      <div className="p-5 bg-white dark:bg-[#13161C] rounded-xl border border-[#E2E5EB] dark:border-[#2B3242] shadow-sm flex items-center justify-between flex-wrap gap-4">
+        <div>
+          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#6B7280] block">
+            Final Total Due
+          </span>
+          <span className="text-2xl font-mono font-black text-[#111827] dark:text-white block mt-0.5">
+            {data.totalBillFormatted}
+          </span>
+          {data.splitCount > 1 && (
+            <span className="text-xs font-mono font-bold text-[#0F62FE] block mt-1">
+              {data.perPersonBillFormatted} per person ({data.splitCount} people)
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2">
+          {data.discountAmount > 0 && (
+            <div className="text-right px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800">
+              <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 font-bold block">
+                SAVINGS
+              </span>
+              <span className="text-sm font-mono font-black text-emerald-800 dark:text-emerald-300">
+                -{data.discountAmountFormatted} ({data.savingsPercentage})
+              </span>
+            </div>
+          )}
+          <button
+            onClick={handleCopySummary}
+            className="py-2 px-3 rounded-lg border border-[#CBD5E1] dark:border-[#2B3242] bg-white dark:bg-[#13161C] hover:border-[#0F62FE] text-xs font-semibold text-[#111827] dark:text-white flex items-center gap-1.5"
+          >
+            {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+            <span>{copied ? 'Copied' : 'Copy Summary'}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Itemized Commercial Receipt Table */}
+      <div className="rounded-xl border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#13161C] overflow-hidden shadow-sm">
+        <div className="px-4 py-2.5 bg-[#F8F9FA] dark:bg-[#1C2029] border-b border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono font-bold text-[#111827] dark:text-white uppercase tracking-wider">
+          Itemized Financial Breakdown
+        </div>
+        <div className="p-4 space-y-2.5 text-xs font-mono">
+          <div className="flex justify-between py-1 text-[#4B5563] dark:text-[#9CA3AF]">
+            <span>Original Price</span>
+            <span className="font-bold text-[#111827] dark:text-white">{data.originalPriceFormatted}</span>
+          </div>
+          {data.discountPercent > 0 && (
+            <div className="flex justify-between py-1 text-emerald-700 dark:text-emerald-400 font-bold">
+              <span>Discount ({data.discountPercent}%)</span>
+              <span>-{data.discountAmountFormatted}</span>
+            </div>
+          )}
+          <div className="flex justify-between py-1 text-[#4B5563] dark:text-[#9CA3AF] border-t border-dashed border-[#E2E5EB] dark:border-[#2B3242] pt-2">
+            <span>Subtotal After Discount</span>
+            <span className="font-bold text-[#111827] dark:text-white">{data.priceAfterDiscountFormatted}</span>
+          </div>
+          <div className="flex justify-between py-1 text-[#4B5563] dark:text-[#9CA3AF]">
+            <span>Sales Tax ({data.taxPercent}%)</span>
+            <span className="font-bold text-[#111827] dark:text-white">+{data.taxAmountFormatted}</span>
+          </div>
+          <div className="flex justify-between py-1 text-[#4B5563] dark:text-[#9CA3AF]">
+            <span>Tip / Gratuity ({data.tipPercent}%)</span>
+            <span className="font-bold text-[#111827] dark:text-white">+{data.tipAmountFormatted}</span>
+          </div>
+          <div className="flex justify-between py-2 border-t-2 border-[#111827] dark:border-white text-sm font-black text-[#111827] dark:text-white">
+            <span>Grand Total</span>
+            <span>{data.totalBillFormatted}</span>
+          </div>
+          {data.splitCount > 1 && (
+            <div className="flex justify-between py-1.5 bg-[#F0F5FF] dark:bg-[#182238] px-3 rounded-lg text-xs font-bold text-[#0F62FE]">
+              <span>Split Amount ({data.splitCount} people)</span>
+              <span>{data.perPersonBillFormatted} each</span>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// 15. DATA CONVERTER & STORAGE VIEWER
+// ============================================================
+export function DataConverterViewer({ data }: { data: any }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = () => {
+    const text = typeof data === 'object' ? JSON.stringify(data, null, 2) : String(data);
+    navigator.clipboard?.writeText(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  // If storage units result
+  if (data?.binaryUnits && data?.decimalUnits) {
+    const res = data as StorageUnitsResult;
+    return (
+      <div className="space-y-4">
+        <div className="p-4 bg-white dark:bg-[#13161C] rounded-xl border border-[#E2E5EB] dark:border-[#2B3242] shadow-sm flex items-center justify-between">
+          <div>
+            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#6B7280] block">
+              Base Size in Bytes
+            </span>
+            <span className="text-xl font-mono font-black text-[#111827] dark:text-white block mt-0.5">
+              {res.inputBytes.toLocaleString()} Bytes ({res.bits.toLocaleString()} bits)
+            </span>
+          </div>
+          <button
+            onClick={handleCopy}
+            className="py-1 px-2.5 rounded-lg border border-[#CBD5E1] dark:border-[#2B3242] bg-white dark:bg-[#13161C] hover:border-[#0F62FE] text-xs font-semibold text-[#111827] dark:text-white flex items-center gap-1"
+          >
+            {copied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+            <span>{copied ? 'Copied' : 'Copy'}</span>
+          </button>
+        </div>
+
+        {/* Binary vs Decimal Table */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="rounded-xl border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#13161C] overflow-hidden shadow-sm">
+            <div className="px-4 py-2 bg-[#F8F9FA] dark:bg-[#1C2029] border-b border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono font-bold text-[#111827] dark:text-white">
+              Binary Standard (Base-2 / 1024)
+            </div>
+            <div className="divide-y divide-[#E2E5EB] dark:divide-[#2B3242] p-2">
+              {res.binaryUnits.map((u) => (
+                <div key={u.unit} className="py-1.5 px-2 flex justify-between text-xs font-mono">
+                  <span className="text-[#6B7280]">{u.name}</span>
+                  <span className="font-bold text-[#111827] dark:text-white">{u.valueFormatted}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#13161C] overflow-hidden shadow-sm">
+            <div className="px-4 py-2 bg-[#F8F9FA] dark:bg-[#1C2029] border-b border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono font-bold text-[#111827] dark:text-white">
+              Decimal Standard (Base-10 / 1000)
+            </div>
+            <div className="divide-y divide-[#E2E5EB] dark:divide-[#2B3242] p-2">
+              {res.decimalUnits.map((u) => (
+                <div key={u.unit} className="py-1.5 px-2 flex justify-between text-xs font-mono">
+                  <span className="text-[#6B7280]">{u.name}</span>
+                  <span className="font-bold text-[#111827] dark:text-white">{u.valueFormatted}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Generic syntax-highlighted code viewer (YAML, JSON, text)
+  const displayText = data?.yaml || data?.json || (typeof data === 'object' ? JSON.stringify(data, null, 2) : String(data));
+
+  return (
+    <div className="space-y-3">
+      <div className="p-3 bg-white dark:bg-[#13161C] rounded-xl border border-[#E2E5EB] dark:border-[#2B3242] flex items-center justify-between text-xs font-mono">
+        <span className="font-bold text-[#111827] dark:text-white">
+          {data?.yaml ? 'Formatted YAML Output' : data?.json ? 'Formatted JSON Output' : 'Computed Result'}
+        </span>
+        <button
+          onClick={handleCopy}
+          className="py-1 px-2.5 rounded-lg border border-[#CBD5E1] dark:border-[#2B3242] bg-white dark:bg-[#13161C] hover:border-[#0F62FE] font-semibold text-[#111827] dark:text-white flex items-center gap-1"
+        >
+          {copied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+          <span>{copied ? 'Copied' : 'Copy'}</span>
+        </button>
+      </div>
+
+      <pre className="p-4 bg-[#F8F9FA] dark:bg-[#1C2029] rounded-xl border border-[#E2E5EB] dark:border-[#2B3242] font-mono text-xs text-[#111827] dark:text-[#F8FAFC] overflow-x-auto leading-relaxed select-text max-h-[500px]">
+        {displayText}
+      </pre>
     </div>
   );
 }

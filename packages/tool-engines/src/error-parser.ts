@@ -24,6 +24,27 @@ export function getSampleInputsForTool(tool: ToolItem): Record<string, any> {
   if (slug.includes('youtube') || slug.includes('thumbnail')) {
     return { input: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' };
   }
+  if (slug.includes('pdf-merger')) {
+    return { outputName: 'merged-enterprise-document.pdf', files: [] };
+  }
+  if (slug.includes('markdown') || slug.includes('md-to-html')) {
+    return { input: '# Enterprise Architecture 2026\n\nBanao Buzz runs **100% in client-side RAM** with *zero server storage*.\n\n### Core Tenets\n- Zero data retention\n- High-velocity WebAssembly processing\n- Daylight Enterprise UI standard\n\n```ts\nconst privacy = "airtight";\n```\n\n[Explore Documentation](https://banaobuzz.com)' };
+  }
+  if (slug.includes('regex')) {
+    return { pattern: '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}', flags: 'g', testString: 'Contact our architecture team at team@banaobuzz.com or enterprise-support@domain.org for inquiries.', input: 'team@banaobuzz.com' };
+  }
+  if (slug.includes('timestamp') || slug.includes('epoch')) {
+    return { input: Math.floor(Date.now() / 1000).toString() };
+  }
+  if (slug.includes('yaml')) {
+    return { input: 'version: "3.9"\nservices:\n  gateway:\n    image: "nginx:alpine"\n    ports:\n      - "80:80"\n    environment:\n      NODE_ENV: "production"' };
+  }
+  if (slug.includes('discount') || slug.includes('tip') || slug.includes('bill-split')) {
+    return { originalPrice: 120, discountPercent: 15, taxPercent: 8.5, tipPercent: 18, splitCount: 2, price: 120 };
+  }
+  if (slug.includes('storage') || slug.includes('byte') || slug.includes('file-size')) {
+    return { value: 2048, fromUnit: 'MB', input: '2048' };
+  }
   if (slug.includes('qr-code') || slug.includes('qr')) {
     return { input: 'https://banaobuzz.com', text: 'https://banaobuzz.com', size: 256 };
   }

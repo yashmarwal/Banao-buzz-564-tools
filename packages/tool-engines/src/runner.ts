@@ -11,6 +11,8 @@ import * as generatorsEngine from './generators';
 import * as devtoolsEngine from './devtools';
 import * as businessEngine from './business';
 import * as pdfEngine from './pdf';
+import * as convertersExt from './converters-extended';
+import * as textExt from './text-extended';
 import { parseToolError } from './error-parser';
 
 export async function executeTool(tool: ToolItem, inputs: Record<string, any>): Promise<ToolExecutionResult> {
@@ -301,17 +303,65 @@ export async function executeTool(tool: ToolItem, inputs: Record<string, any>): 
       data = await pdfEngine.mergePDFs(filesToMerge, inputs.outputName || 'merged-document.pdf');
     }
 
+    // Markdown Preview & Conversion
+    else if (slug.includes('markdown') || slug.includes('md-to-html')) {
+      data = textExt.renderMarkdownToHtml(String(inputs.input !== undefined ? inputs.input : inputVal));
+    }
+
+    // Regular Expression Tester & Explainer
+    else if (slug.includes('regex')) {
+      const pat = String(inputs.pattern || inputs.regex || (typeof inputs.input === 'string' && inputs.input.startsWith('/') ? inputs.input.slice(1, inputs.input.lastIndexOf('/')) : inputs.input) || '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}');
+      const flg = String(inputs.flags || 'g');
+      const txt = String(inputs.testString || inputs.text || 'Contact team@banaobuzz.com or support@example.com for assistance.');
+      data = textExt.testRegex(pat, flg, txt);
+    }
+
+    // Unix Timestamp & Epoch Converter
+    else if (slug.includes('timestamp') || slug.includes('epoch')) {
+      const raw = inputs.timestamp !== undefined ? inputs.timestamp : (inputs.input !== undefined ? inputs.input : inputVal);
+      data = convertersExt.convertTimestamp(raw);
+    }
+
+    // YAML <-> JSON Converters
+    else if (slug.includes('yaml-to-json')) {
+      data = convertersExt.convertYamlToJson(String(inputs.yaml || inputs.input || inputVal || ''));
+    } else if (slug.includes('json-to-yaml') || slug.includes('yaml')) {
+      data = convertersExt.convertJsonToYaml(String(inputs.json || inputs.input || inputVal || '{}'));
+    }
+
+    // Discount, Tip & Split Bill Financial Calculators
+    else if (slug.includes('discount') || slug.includes('tip') || slug.includes('bill-split')) {
+      const orig = parseFloat(inputs.originalPrice || inputs.price || inputs.amount || inputVal) || 120;
+      const disc = parseFloat(inputs.discountPercent || inputs.discount) || (slug.includes('discount') ? 15 : 0);
+      const tax = parseFloat(inputs.taxPercent || inputs.tax) || 8.5;
+      const tip = parseFloat(inputs.tipPercent || inputs.tip) || (slug.includes('tip') ? 18 : 0);
+      const split = parseInt(inputs.splitCount || inputs.people, 10) || 1;
+      data = textExt.calculateDiscountAndTip(orig, disc, tax, tip, split);
+    }
+
+    // Data Storage & Unit Byte Converter
+    else if (slug.includes('storage') || slug.includes('byte') || slug.includes('file-size')) {
+      const val = parseFloat(inputs.value || inputs.bytes || inputVal) || 2048;
+      const unit = String(inputs.fromUnit || inputs.unit || 'MB');
+      data = convertersExt.convertStorageUnits(val, unit);
+    }
+
     // Generic Fallback Engine
     else {
+      let parsedOutput: any = String(inputVal).trim();
+      try {
+        if (parsedOutput.startsWith('{') || parsedOutput.startsWith('[')) {
+          parsedOutput = JSON.parse(parsedOutput);
+        }
+      } catch {}
+
       data = {
         tool: tool.title,
-        status: 'Processed Ephemerally',
-        output: String(inputVal).trim(),
-        meta: {
-          category: tool.category,
-          timestamp: new Date().toISOString(),
-          privacy: '100% Client-Side. No telemetry or server storage of content.'
-        }
+        status: 'Processed in Client RAM',
+        output: parsedOutput,
+        category: tool.category,
+        timestamp: new Date().toISOString(),
+        privacyGuarantee: '100% Client-Side WebAssembly/RAM. Zero server retention.'
       };
     }
 

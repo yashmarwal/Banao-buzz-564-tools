@@ -28,7 +28,12 @@ import {
   ContrastViewer,
   AspectRatioViewer,
   EmailSignatureViewer,
-  PDFMergerViewer
+  PDFMergerViewer,
+  MarkdownViewer,
+  RegexViewer,
+  TimestampViewer,
+  DiscountTipViewer,
+  DataConverterViewer
 } from '../InteractiveToolViewers';
 
 interface DesktopWorkstationProps {
@@ -800,6 +805,16 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
                         <EmailSignatureViewer data={output} />
                       ) : (selectedTool.slug.includes('pdf-merger')) && output?.dataUrl ? (
                         <PDFMergerViewer data={output} />
+                      ) : (selectedTool.slug.includes('markdown') || selectedTool.slug.includes('md-to-html')) && output?.html ? (
+                        <MarkdownViewer data={output} />
+                      ) : (selectedTool.slug.includes('regex')) && output?.matches ? (
+                        <RegexViewer data={output} />
+                      ) : (selectedTool.slug.includes('timestamp') || selectedTool.slug.includes('epoch')) && output?.iso8601 ? (
+                        <TimestampViewer data={output} />
+                      ) : (selectedTool.slug.includes('discount') || selectedTool.slug.includes('tip') || selectedTool.slug.includes('bill-split')) && output?.totalBillFormatted ? (
+                        <DiscountTipViewer data={output} />
+                      ) : (selectedTool.slug.includes('storage') || selectedTool.slug.includes('byte') || selectedTool.slug.includes('yaml') || output?.yaml || output?.binaryUnits) ? (
+                        <DataConverterViewer data={output} />
                       ) : (
                         <>
                           {/* Metric Stat Cards if Output is an Object */}

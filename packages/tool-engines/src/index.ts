@@ -10,5 +10,7 @@ export * from './generators';
 export * from './devtools';
 export * from './business';
 export * from './pdf';
+export * from './converters-extended';
+export * from './text-extended';
 export * from './error-parser';
 export * from './runner';
