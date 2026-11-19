@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Search, Download, User, LogOut, LayoutDashboard, Shield, Grid, Menu, X } from 'lucide-react';
+import { Search, Download, User, LogOut, LayoutDashboard, Shield, Grid, Menu, X, Sun, Moon, RotateCcw } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { AuthModal } from '@/components/AuthModal';
 import { BanaoBuzzLogo } from '@/components/BanaoBuzzLogo';
@@ -18,6 +18,31 @@ export function Navbar() {
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
+  const [isDarkMode, setIsDarkMode] = useState(false);
+
+  const toggleTheme = () => {
+    if (isDarkMode) {
+      document.documentElement.classList.remove('dark');
+      setIsDarkMode(false);
+    } else {
+      document.documentElement.classList.add('dark');
+      setIsDarkMode(true);
+    }
+  };
+
+  const handleHardPurge = () => {
+    try {
+      if ('caches' in window) {
+        caches.keys().then(keys => {
+          keys.forEach(k => caches.delete(k));
+        });
+      }
+      localStorage.clear();
+      window.location.reload();
+    } catch (e) {
+      window.location.reload();
+    }
+  };
 
   useEffect(() => {
     const handleBeforeInstall = (e: any) => {
@@ -44,7 +69,7 @@ export function Navbar() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           {/* Odoo / Zoho Style Brand Mark (#banao-buzz-mark) */}
           <Link href="/" className="flex items-center group">
-            <BanaoBuzzLogo size="md" showText={true} />
+            <BanaoBuzzLogo size="md" showText={true} isDark={isDarkMode} />
           </Link>
 
           {/* Nav Links (Desktop) */}
@@ -81,6 +106,24 @@ export function Navbar() {
               <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[9px] font-mono rounded bg-white border border-[#E2E5EB] text-[#6B7280]">
                 ⌘K
               </kbd>
+            </button>
+
+            {/* Daylight / Carbon Dark Toggle */}
+            <button
+              onClick={toggleTheme}
+              className="p-1.5 rounded-md border border-[#E2E5EB] bg-white hover:bg-[#F8F9FA] text-[#4B5563] hover:text-[#111827] transition-colors shadow-enterprise"
+              title={isDarkMode ? 'Switch to Daylight Light Mode' : 'Switch to Carbon Dark Mode'}
+            >
+              {isDarkMode ? <Sun className="w-3.5 h-3.5 text-amber-500" /> : <Moon className="w-3.5 h-3.5" />}
+            </button>
+
+            {/* Cache Reset Button */}
+            <button
+              onClick={handleHardPurge}
+              className="hidden sm:inline-flex p-1.5 rounded-md border border-[#E2E5EB] bg-white hover:bg-[#F8F9FA] text-[#6B7280] hover:text-[#111827] transition-colors shadow-enterprise"
+              title="Purge Local Cache & Refresh"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
             </button>
 
             {/* Install PWA Button */}

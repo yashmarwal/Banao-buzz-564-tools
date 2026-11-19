@@ -7,7 +7,8 @@ import {
   Search, Grid, ChevronLeft, ChevronRight, Play, Copy, Download, 
   Trash2, Check, Star, ShieldCheck, Zap, Upload, FileCode,
   LayoutDashboard, LogOut, User, RefreshCw, Database, Terminal,
-  Sliders, Info, FileSpreadsheet, AlertCircle, ArrowRight
+  Sliders, Info, FileSpreadsheet, AlertCircle, ArrowRight,
+  Sun, Moon, RotateCcw, Table
 } from 'lucide-react';
 import { ToolItem, ToolCategory } from '@banao/shared-types';
 import { ALL_TOOLS, TOOL_CATEGORIES, searchTools, getToolBySlug } from '@banao/tool-registry';
@@ -34,9 +35,25 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
   const [selectedCatId, setSelectedCatId] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   
-  // Active Workbench States
+  // Theme Toggle: Daylight (Default) / Carbon Dark
+  const [isDarkMode, setIsDarkMode] = useState(false);
+
+  // Active Workbench States & Dynamic Parameters
   const [inputs, setInputs] = useState<Record<string, any>>({
-    input: (initialTool || ALL_TOOLS[0]).inputs[0]?.defaultValue || ''
+    input: (initialTool || ALL_TOOLS[0]).inputs[0]?.defaultValue || '',
+    principal: 300000,
+    rate: 6.5,
+    years: 30,
+    amount: 100,
+    cost: 60,
+    revenue: 100,
+    weight: 70,
+    height: 175,
+    val1: 20,
+    val2: 150,
+    calcType: 'of',
+    caseType: 'title',
+    mode: 'encode'
   });
   const [output, setOutput] = useState<any>(null);
   const [executing, setExecuting] = useState(false);
@@ -56,7 +73,10 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
 
   // Sync inputs on tool change
   useEffect(() => {
-    setInputs({ input: selectedTool.inputs[0]?.defaultValue || '' });
+    setInputs(prev => ({
+      ...prev,
+      input: selectedTool.inputs[0]?.defaultValue || ''
+    }));
     setOutput(null);
     setExecutionTime(null);
     setFileSuggestion(null);
@@ -79,6 +99,30 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [inputs, selectedTool, output]);
+
+  const toggleTheme = () => {
+    if (isDarkMode) {
+      document.documentElement.classList.remove('dark');
+      setIsDarkMode(false);
+    } else {
+      document.documentElement.classList.add('dark');
+      setIsDarkMode(true);
+    }
+  };
+
+  const handleHardPurge = () => {
+    try {
+      if ('caches' in window) {
+        caches.keys().then(keys => {
+          keys.forEach(k => caches.delete(k));
+        });
+      }
+      localStorage.clear();
+      window.location.reload();
+    } catch (e) {
+      window.location.reload();
+    }
+  };
 
   const handleExecute = async () => {
     if (executing) return;
@@ -138,7 +182,7 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
       if (matchedTool && matchedTool.id !== selectedTool.id) {
         setFileSuggestion({ file, suggestedTool: matchedTool, content });
       } else {
-        setInputs({ ...inputs, input: content });
+        setInputs(prev => ({ ...prev, input: content }));
       }
     };
     reader.readAsText(file);
@@ -152,23 +196,31 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
 
   const filteredTools = searchTools(searchQuery, selectedCatId);
 
-  // Inspector telemetry calculations
+  // Inspector telemetry calculations (safe UTF-8 byte count)
   const inputBytes = typeof inputs?.input === 'string' ? new TextEncoder().encode(inputs.input).length : 0;
   const outputBytes = output ? (typeof output === 'object' ? new TextEncoder().encode(JSON.stringify(output)).length : new TextEncoder().encode(String(output)).length) : 0;
-  const compressionRatio = inputBytes > 0 && outputBytes > 0 ? ((1 - outputBytes / inputBytes) * 100).toFixed(1) : null;
+
+  // Tool categorization flags
+  const isMortgage = selectedTool.slug.includes('mortgage') || selectedTool.slug.includes('amortization');
+  const isTax = selectedTool.slug.includes('sales-tax');
+  const isProfit = selectedTool.slug.includes('profit-margin');
+  const isBMI = selectedTool.slug.includes('bmi-calculator');
+  const isPercentage = selectedTool.slug.includes('percentage-calculator');
+  const isTextCase = selectedTool.slug.includes('quick-text-formatter') || selectedTool.slug.includes('case-batch');
+  const isBase64 = selectedTool.slug.includes('base64');
 
   return (
-    <div className="flex flex-col h-screen w-screen overflow-hidden bg-[#F6F7F9] text-[#111827] select-none font-sans">
+    <div className={`flex flex-col h-screen w-screen overflow-hidden select-none font-sans ${isDarkMode ? 'dark bg-[#0B0D11] text-[#F8FAFC]' : 'bg-[#F6F7F9] text-[#111827]'}`}>
       {/* ============================================================ */}
       {/* 1. TOP SUITE HEADER (52px, Zoho One / Odoo Discipline) */}
       {/* ============================================================ */}
-      <header className="h-[52px] border-b border-[#E2E5EB] bg-white px-4 flex items-center justify-between shrink-0 z-40 shadow-enterprise">
+      <header className="h-[52px] border-b border-[#E2E5EB] dark:border-[#232834] bg-white dark:bg-[#13161C] px-4 flex items-center justify-between shrink-0 z-40 shadow-enterprise">
         <div className="flex items-center gap-3">
           {/* Odoo 9-Dot App Switcher Button */}
           <div className="relative">
             <button
               onClick={() => setAppSwitcherOpen(!appSwitcherOpen)}
-              className="p-1.5 rounded-md hover:bg-[#F3F4F6] text-[#4B5563] hover:text-[#111827] transition-colors"
+              className="p-1.5 rounded-md hover:bg-[#F3F4F6] dark:hover:bg-[#1F242F] text-[#4B5563] dark:text-[#94A3B8] hover:text-[#111827] dark:hover:text-white transition-colors"
               title="Odoo-style App Grid Switcher"
             >
               <Grid className="w-5 h-5" />
@@ -182,9 +234,9 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.96, y: 6 }}
                   transition={{ duration: 0.15 }}
-                  className="absolute left-0 top-12 w-96 p-4 rounded-xl border border-[#E2E5EB] bg-white shadow-enterprise-lg grid grid-cols-3 gap-3 z-50 max-h-[460px] overflow-y-auto"
+                  className="absolute left-0 top-12 w-96 p-4 rounded-xl border border-[#E2E5EB] dark:border-[#232834] bg-white dark:bg-[#13161C] shadow-enterprise-lg grid grid-cols-3 gap-3 z-50 max-h-[460px] overflow-y-auto"
                 >
-                  <div className="col-span-3 text-xs font-mono uppercase tracking-wider text-[#6B7280] pb-2 border-b border-[#F1F3F7]">
+                  <div className="col-span-3 text-xs font-mono uppercase tracking-wider text-[#6B7280] pb-2 border-b border-[#F1F3F7] dark:border-[#232834]">
                     28 Enterprise Applications
                   </div>
                   {TOOL_CATEGORIES.map((cat, idx) => (
@@ -197,10 +249,10 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
                         setSelectedCatId(cat.id);
                         setAppSwitcherOpen(false);
                       }}
-                      className="p-2.5 rounded-lg border border-[#E2E5EB] hover:border-[#CBD5E1] hover:bg-[#F8F9FA] flex flex-col items-center text-center gap-1.5 transition-all"
+                      className="p-2.5 rounded-lg border border-[#E2E5EB] dark:border-[#232834] hover:border-[#CBD5E1] hover:bg-[#F8F9FA] dark:hover:bg-[#1F242F] flex flex-col items-center text-center gap-1.5 transition-all"
                     >
                       <AnimatedToolIcon categoryId={cat.id} category={cat.title} size="sm" />
-                      <span className="text-[11px] font-semibold text-[#111827] line-clamp-1">
+                      <span className="text-[11px] font-semibold text-[#111827] dark:text-[#F8FAFC] line-clamp-1">
                         {cat.title}
                       </span>
                       <span className="text-[9px] font-mono text-[#6B7280]">
@@ -215,7 +267,7 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
 
           {/* Logo & Brand (#banao-buzz-mark) */}
           <Link href="/" className="flex items-center group">
-            <BanaoBuzzLogo size="sm" showText={true} />
+            <BanaoBuzzLogo size="sm" showText={true} isDark={isDarkMode} />
           </Link>
         </div>
 
@@ -229,28 +281,48 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search 584 tools (⌘K)..."
-              className="w-full pl-9 pr-12 py-1.5 rounded-md bg-[#F6F7F9] border border-[#E2E5EB] text-xs text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#0F62FE] transition-colors"
+              className="w-full pl-9 pr-12 py-1.5 rounded-md bg-[#F6F7F9] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242] text-xs text-[#111827] dark:text-[#F8FAFC] placeholder-[#9CA3AF] focus:outline-none focus:border-[#0F62FE] transition-colors"
             />
-            <kbd className="absolute right-3 top-2 px-1.5 py-0.5 text-[9px] font-mono rounded bg-white border border-[#E2E5EB] text-[#6B7280]">
+            <kbd className="absolute right-3 top-2 px-1.5 py-0.5 text-[9px] font-mono rounded bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-[#6B7280]">
               ⌘K
             </kbd>
           </div>
         </div>
 
-        {/* Right Status Pill & User Avatar */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5 text-xs font-mono text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
+        {/* Right Status Controls, Theme Toggle, & User Avatar */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          {/* Air-gap Privacy Pill */}
+          <div className="hidden sm:flex items-center gap-1.5 text-xs font-mono text-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 dark:text-emerald-400 px-2.5 py-1 rounded-md border border-emerald-200 dark:border-emerald-800">
             <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
-            <span>100% LOCAL AIR-GAP</span>
+            <span>100% LOCAL</span>
           </div>
 
-          <div className="flex items-center gap-2 pl-3 border-l border-[#E2E5EB]">
+          {/* Daylight / Carbon Dark Toggle */}
+          <button
+            onClick={toggleTheme}
+            className="p-1.5 rounded-md border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] text-[#4B5563] dark:text-[#94A3B8] hover:text-[#111827] dark:hover:text-white transition-colors"
+            title={isDarkMode ? 'Switch to Daylight Light Mode' : 'Switch to Carbon Dark Mode'}
+          >
+            {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+          </button>
+
+          {/* Hard Cache Purge Button */}
+          <button
+            onClick={handleHardPurge}
+            className="p-1.5 rounded-md border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] text-[#6B7280] hover:text-[#111827] dark:hover:text-white transition-colors"
+            title="Purge Local Cache & Reset"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+          </button>
+
+          {/* User Profile & Sign Out */}
+          <div className="flex items-center gap-2 pl-2 border-l border-[#E2E5EB] dark:border-[#2B3242]">
             <div className="w-7 h-7 rounded-full bg-[#EDF5FF] text-[#0F62FE] border border-[#D0E2FF] flex items-center justify-center font-bold text-xs">
               {user ? user.displayName.charAt(0).toUpperCase() : 'U'}
             </div>
             <button
               onClick={() => signOut()}
-              className="p-1.5 rounded hover:bg-[#F3F4F6] text-[#6B7280] hover:text-red-600 transition-colors"
+              className="p-1.5 rounded hover:bg-[#F3F4F6] dark:hover:bg-[#1F242F] text-[#6B7280] hover:text-red-600 transition-colors"
               title="Sign Out"
             >
               <LogOut className="w-4 h-4" />
@@ -267,10 +339,10 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
         <motion.aside
           animate={{ width: railCollapsed ? 64 : 260 }}
           transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-          className="border-r border-[#E2E5EB] bg-white flex flex-col shrink-0 overflow-hidden shadow-enterprise z-20"
+          className="border-r border-[#E2E5EB] dark:border-[#232834] bg-white dark:bg-[#13161C] flex flex-col shrink-0 overflow-hidden shadow-enterprise z-20"
         >
           {/* Rail Header with Toggle */}
-          <div className="p-3 border-b border-[#E2E5EB] flex items-center justify-between">
+          <div className="p-3 border-b border-[#E2E5EB] dark:border-[#232834] flex items-center justify-between">
             {!railCollapsed && (
               <span className="text-xs font-mono uppercase tracking-wider text-[#6B7280]">
                 Workspace Rail
@@ -278,7 +350,7 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
             )}
             <button
               onClick={() => setRailCollapsed(!railCollapsed)}
-              className="p-1 rounded hover:bg-[#F3F4F6] text-[#6B7280] ml-auto"
+              className="p-1 rounded hover:bg-[#F3F4F6] dark:hover:bg-[#1F242F] text-[#6B7280] ml-auto"
               title={railCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             >
               {railCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
@@ -298,14 +370,16 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
                     key={tool.id}
                     onClick={() => setSelectedTool(tool)}
                     className={`w-full p-2 rounded-md flex items-center justify-between text-left transition-colors ${
-                      tool.id === selectedTool.id ? 'bg-[#EDF5FF] text-[#0F62FE] font-semibold' : 'hover:bg-[#F8F9FA] text-[#4B5563]'
+                      tool.id === selectedTool.id 
+                        ? 'bg-[#EDF5FF] dark:bg-[#182238] text-[#0F62FE] font-semibold' 
+                        : 'hover:bg-[#F8F9FA] dark:hover:bg-[#1F242F] text-[#4B5563] dark:text-[#94A3B8]'
                     }`}
                   >
                     <div className="flex items-center gap-2 truncate">
                       <AnimatedToolIcon categoryId={tool.categoryId} category={tool.category} size="sm" />
                       <span className="text-xs truncate">{tool.title}</span>
                     </div>
-                    <span className="text-[10px] font-mono text-[#0F62FE] bg-white px-1.5 py-0.5 rounded border border-[#D0E2FF]">
+                    <span className="text-[10px] font-mono text-[#0F62FE] bg-white dark:bg-[#13161C] px-1.5 py-0.5 rounded border border-[#D0E2FF] dark:border-[#2B3242]">
                       {count}
                     </span>
                   </button>
@@ -327,14 +401,16 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
                     key={tool.id}
                     onClick={() => setSelectedTool(tool)}
                     className={`w-full p-2 rounded-md flex items-center gap-2 text-left transition-colors ${
-                      isSelected ? 'bg-[#EDF5FF] text-[#0F62FE] font-semibold border border-[#D0E2FF]' : 'hover:bg-[#F8F9FA] text-[#4B5563]'
+                      isSelected 
+                        ? 'bg-[#EDF5FF] dark:bg-[#182238] text-[#0F62FE] font-semibold border border-[#D0E2FF] dark:border-[#2B3242]' 
+                        : 'hover:bg-[#F8F9FA] dark:hover:bg-[#1F242F] text-[#4B5563] dark:text-[#94A3B8]'
                     }`}
                     title={tool.title}
                   >
                     <AnimatedToolIcon categoryId={tool.categoryId} category={tool.category} size="sm" />
                     {!railCollapsed && (
                       <div className="flex-1 min-w-0">
-                        <div className="text-xs truncate text-[#111827]">{tool.title}</div>
+                        <div className="text-xs truncate text-[#111827] dark:text-[#F8FAFC]">{tool.title}</div>
                         <div className="text-[10px] font-mono text-[#6B7280] truncate">{tool.category}</div>
                       </div>
                     )}
@@ -346,13 +422,13 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
         </motion.aside>
 
         {/* Main Workstation Canvas */}
-        <main className="flex-1 flex flex-col overflow-hidden bg-[#F6F7F9]">
+        <main className="flex-1 flex flex-col overflow-hidden bg-[#F6F7F9] dark:bg-[#0B0D11]">
           {/* Active Tool Header Strip */}
-          <div className="h-14 border-b border-[#E2E5EB] bg-white px-6 flex items-center justify-between shadow-enterprise">
+          <div className="h-14 border-b border-[#E2E5EB] dark:border-[#232834] bg-white dark:bg-[#13161C] px-6 flex items-center justify-between shadow-enterprise">
             <div className="flex items-center gap-3">
               <AnimatedToolIcon categoryId={selectedTool.categoryId} category={selectedTool.category} size="md" isProcessing={executing} isComplete={output !== null && !output?.error} />
               <div>
-                <h1 className="font-bold text-base text-[#111827]">{selectedTool.title}</h1>
+                <h1 className="font-bold text-base text-[#111827] dark:text-[#F8FAFC]">{selectedTool.title}</h1>
                 <span className="text-xs font-mono text-[#6B7280]">{selectedTool.category} &bull; 100% In-Browser Execution</span>
               </div>
             </div>
@@ -361,11 +437,26 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => {
-                  setInputs({ input: '' });
+                  setInputs({
+                    input: '',
+                    principal: 300000,
+                    rate: 6.5,
+                    years: 30,
+                    amount: 100,
+                    cost: 60,
+                    revenue: 100,
+                    weight: 70,
+                    height: 175,
+                    val1: 20,
+                    val2: 150,
+                    calcType: 'of',
+                    caseType: 'title',
+                    mode: 'encode'
+                  });
                   setOutput(null);
                   setFileSuggestion(null);
                 }}
-                className="px-3 py-1.5 rounded-md border border-[#E2E5EB] bg-white hover:bg-[#F8F9FA] text-xs font-medium text-[#4B5563] flex items-center gap-1.5 shadow-enterprise"
+                className="px-3 py-1.5 rounded-md border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#1C2029] hover:bg-[#F8F9FA] text-xs font-medium text-[#4B5563] dark:text-[#94A3B8] flex items-center gap-1.5 shadow-enterprise"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Reset</span>
@@ -374,7 +465,7 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
               <button
                 onClick={handleCopy}
                 disabled={!output}
-                className="px-3 py-1.5 rounded-md border border-[#E2E5EB] bg-white hover:bg-[#F8F9FA] text-xs font-medium text-[#4B5563] disabled:opacity-40 flex items-center gap-1.5 shadow-enterprise"
+                className="px-3 py-1.5 rounded-md border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#1C2029] hover:bg-[#F8F9FA] text-xs font-medium text-[#4B5563] dark:text-[#94A3B8] disabled:opacity-40 flex items-center gap-1.5 shadow-enterprise"
                 title="Copy Result (⌘S)"
               >
                 {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
@@ -402,7 +493,7 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                className="bg-amber-50 border-b border-amber-200 px-6 py-2.5 flex items-center justify-between text-xs text-amber-900"
+                className="bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-800 px-6 py-2.5 flex items-center justify-between text-xs text-amber-900 dark:text-amber-200"
               >
                 <div className="flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
@@ -414,7 +505,7 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
                   <button
                     onClick={() => {
                       setSelectedTool(fileSuggestion.suggestedTool);
-                      setInputs({ input: fileSuggestion.content });
+                      setInputs(prev => ({ ...prev, input: fileSuggestion.content }));
                       setFileSuggestion(null);
                     }}
                     className="px-3 py-1 rounded-md bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs flex items-center gap-1 transition-colors"
@@ -424,12 +515,12 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
                   </button>
                   <button
                     onClick={() => {
-                      setInputs({ input: fileSuggestion.content });
+                      setInputs(prev => ({ ...prev, input: fileSuggestion.content }));
                       setFileSuggestion(null);
                     }}
                     className="px-2.5 py-1 rounded-md bg-white border border-amber-300 text-amber-800 font-medium hover:bg-amber-100 transition-colors"
                   >
-                    Load in Current Tool
+                    Load Here
                   </button>
                 </div>
               </motion.div>
@@ -438,9 +529,9 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
 
           {/* WordPress / Gutenberg Side-by-Side Split Workspace */}
           <div className="flex-1 flex overflow-hidden p-6 gap-6">
-            {/* Left Split: Input & Controls */}
-            <div className="w-1/2 rounded-xl border border-[#E2E5EB] bg-white flex flex-col shadow-enterprise overflow-hidden">
-              <div className="px-4 py-3 border-b border-[#E2E5EB] bg-[#FAFAFC] flex items-center justify-between text-xs font-semibold text-[#111827]">
+            {/* Left Split: Input Parameters & Form */}
+            <div className="w-1/2 rounded-xl border border-[#E2E5EB] dark:border-[#232834] bg-white dark:bg-[#13161C] flex flex-col shadow-enterprise overflow-hidden">
+              <div className="px-4 py-3 border-b border-[#E2E5EB] dark:border-[#232834] bg-[#FAFAFC] dark:bg-[#171B23] flex items-center justify-between text-xs font-semibold text-[#111827] dark:text-[#F8FAFC]">
                 <div className="flex items-center gap-2">
                   <Sliders className="w-3.5 h-3.5 text-[#6B7280]" />
                   <span>INPUT PARAMETERS</span>
@@ -451,6 +542,118 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
               </div>
 
               <div className="flex-1 p-5 overflow-y-auto space-y-4">
+                {/* Specialized Dynamic Input Controls */}
+                {isMortgage && (
+                  <div className="p-4 rounded-lg bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242] space-y-3">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#0F62FE] font-bold block">
+                      Mortgage Calculation Settings
+                    </span>
+                    <div className="grid grid-cols-3 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">
+                          Principal ($)
+                        </label>
+                        <input
+                          type="number"
+                          value={inputs.principal}
+                          onChange={(e) => setInputs({ ...inputs, principal: e.target.value })}
+                          className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">
+                          Interest Rate (%)
+                        </label>
+                        <input
+                          type="number"
+                          step="0.05"
+                          value={inputs.rate}
+                          onChange={(e) => setInputs({ ...inputs, rate: e.target.value })}
+                          className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">
+                          Term (Years)
+                        </label>
+                        <input
+                          type="number"
+                          value={inputs.years}
+                          onChange={(e) => setInputs({ ...inputs, years: e.target.value })}
+                          className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {isTax && (
+                  <div className="p-4 rounded-lg bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242] space-y-3">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#0F62FE] font-bold block">
+                      Tax Parameters
+                    </span>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Amount ($)</label>
+                        <input
+                          type="number"
+                          value={inputs.amount}
+                          onChange={(e) => setInputs({ ...inputs, amount: e.target.value })}
+                          className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Tax Rate (%)</label>
+                        <input
+                          type="number"
+                          step="0.25"
+                          value={inputs.rate}
+                          onChange={(e) => setInputs({ ...inputs, rate: e.target.value })}
+                          className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {isBase64 && (
+                  <div className="flex items-center gap-3 p-3 rounded-lg bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242]">
+                    <span className="text-xs font-semibold text-[#111827] dark:text-zinc-200">Operation Mode:</span>
+                    <div className="flex items-center gap-1">
+                      <button
+                        onClick={() => setInputs({ ...inputs, mode: 'encode' })}
+                        className={`px-3 py-1 rounded text-xs font-semibold ${inputs.mode !== 'decode' ? 'bg-[#0F62FE] text-white shadow-sm' : 'bg-white dark:bg-[#13161C] text-[#4B5563]'}`}
+                      >
+                        Encode
+                      </button>
+                      <button
+                        onClick={() => setInputs({ ...inputs, mode: 'decode' })}
+                        className={`px-3 py-1 rounded text-xs font-semibold ${inputs.mode === 'decode' ? 'bg-[#0F62FE] text-white shadow-sm' : 'bg-white dark:bg-[#13161C] text-[#4B5563]'}`}
+                      >
+                        Decode
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {isTextCase && (
+                  <div className="flex items-center gap-3 p-3 rounded-lg bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242]">
+                    <label className="text-xs font-semibold text-[#111827] dark:text-zinc-200">Convert Format:</label>
+                    <select
+                      value={inputs.caseType || 'title'}
+                      onChange={(e) => setInputs({ ...inputs, caseType: e.target.value })}
+                      className="p-1.5 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs"
+                    >
+                      <option value="title">Title Case</option>
+                      <option value="upper">UPPERCASE</option>
+                      <option value="lower">lowercase</option>
+                      <option value="snake">snake_case</option>
+                      <option value="camel">camelCase</option>
+                      <option value="kebab">kebab-case</option>
+                    </select>
+                  </div>
+                )}
+
                 {/* Smart Drag & Dropzone with magnetic dashed border animation */}
                 <div
                   onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
@@ -458,12 +661,12 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
                   onDrop={handleFileDrop}
                   className={`p-6 rounded-lg border-2 border-dashed text-center transition-all cursor-pointer ${
                     isDragOver 
-                      ? 'border-[#0F62FE] bg-[#EDF5FF] animate-dropzone-dash' 
-                      : 'border-[#E2E5EB] bg-[#F8F9FA] hover:border-[#CBD5E1]'
+                      ? 'border-[#0F62FE] bg-[#EDF5FF] dark:bg-[#182238] animate-dropzone-dash' 
+                      : 'border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] hover:border-[#CBD5E1]'
                   }`}
                 >
                   <Upload className="w-6 h-6 text-[#0F62FE] mx-auto mb-2" />
-                  <p className="text-xs font-semibold text-[#111827]">
+                  <p className="text-xs font-semibold text-[#111827] dark:text-[#F8FAFC]">
                     Drop file here or paste contents below
                   </p>
                   <p className="text-[11px] text-[#6B7280]">
@@ -472,14 +675,14 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#111827] mb-1.5">
-                    {selectedTool.inputs[0]?.label || 'Raw Input Data'}
+                  <label className="block text-xs font-semibold text-[#111827] dark:text-[#F8FAFC] mb-1.5">
+                    {selectedTool.inputs[0]?.label || 'Raw Input / Parameters'}
                   </label>
                   <textarea
                     value={inputs.input}
                     onChange={(e) => setInputs({ ...inputs, input: e.target.value })}
-                    rows={12}
-                    className="w-full p-3 rounded-lg border border-[#E2E5EB] bg-[#F8F9FA] font-mono text-xs text-[#111827] focus:outline-none focus:border-[#0F62FE] leading-relaxed resize-none"
+                    rows={8}
+                    className="w-full p-3 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] font-mono text-xs text-[#111827] dark:text-[#F8FAFC] focus:outline-none focus:border-[#0F62FE] leading-relaxed resize-none"
                     placeholder="Enter or paste data here..."
                   />
                 </div>
@@ -487,16 +690,16 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
             </div>
 
             {/* Right Split: Live Output Canvas / Inspector (WordPress style) */}
-            <div className="w-1/2 rounded-xl border border-[#E2E5EB] bg-white flex flex-col shadow-enterprise overflow-hidden">
-              <div className="px-4 py-2 border-b border-[#E2E5EB] bg-[#FAFAFC] flex items-center justify-between">
+            <div className="w-1/2 rounded-xl border border-[#E2E5EB] dark:border-[#232834] bg-white dark:bg-[#13161C] flex flex-col shadow-enterprise overflow-hidden">
+              <div className="px-4 py-2 border-b border-[#E2E5EB] dark:border-[#232834] bg-[#FAFAFC] dark:bg-[#171B23] flex items-center justify-between">
                 {/* Tab Switcher */}
                 <div className="flex items-center gap-1">
                   <button
                     onClick={() => setActiveRightTab('canvas')}
                     className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
                       activeRightTab === 'canvas'
-                        ? 'bg-white text-[#111827] shadow-sm border border-[#E2E5EB]'
-                        : 'text-[#6B7280] hover:text-[#111827]'
+                        ? 'bg-white dark:bg-[#1C2029] text-[#111827] dark:text-white shadow-sm border border-[#E2E5EB] dark:border-[#2B3242]'
+                        : 'text-[#6B7280] hover:text-[#111827] dark:hover:text-white'
                     }`}
                   >
                     Output Canvas
@@ -505,8 +708,8 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
                     onClick={() => setActiveRightTab('inspector')}
                     className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
                       activeRightTab === 'inspector'
-                        ? 'bg-white text-[#111827] shadow-sm border border-[#E2E5EB]'
-                        : 'text-[#6B7280] hover:text-[#111827]'
+                        ? 'bg-white dark:bg-[#1C2029] text-[#111827] dark:text-white shadow-sm border border-[#E2E5EB] dark:border-[#2B3242]'
+                        : 'text-[#6B7280] hover:text-[#111827] dark:hover:text-white'
                     }`}
                   >
                     Inspector
@@ -515,8 +718,8 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
                     onClick={() => setActiveRightTab('raw')}
                     className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
                       activeRightTab === 'raw'
-                        ? 'bg-white text-[#111827] shadow-sm border border-[#E2E5EB]'
-                        : 'text-[#6B7280] hover:text-[#111827]'
+                        ? 'bg-white dark:bg-[#1C2029] text-[#111827] dark:text-white shadow-sm border border-[#E2E5EB] dark:border-[#2B3242]'
+                        : 'text-[#6B7280] hover:text-[#111827] dark:hover:text-white'
                     }`}
                   >
                     Raw JSON
@@ -524,32 +727,82 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
                 </div>
 
                 {executionTime !== null && (
-                  <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                  <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 dark:text-emerald-400 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800">
                     DONE IN {executionTime}ms
                   </span>
                 )}
               </div>
 
-              {/* Tab 1: Output Canvas */}
+              {/* Tab 1: Output Canvas with Executive Metric Cards */}
               {activeRightTab === 'canvas' && (
                 <div className="flex-1 p-5 overflow-y-auto">
                   {output === null ? (
                     <div className="h-full flex flex-col items-center justify-center text-center text-[#9CA3AF] p-8 space-y-2">
-                      <Terminal className="w-8 h-8 text-[#CBD5E1]" />
-                      <p className="text-xs font-medium text-[#4B5563]">Press &quot;Run Tool&quot; to compute results.</p>
+                      <Terminal className="w-8 h-8 text-[#CBD5E1] dark:text-[#334155]" />
+                      <p className="text-xs font-medium text-[#4B5563] dark:text-[#94A3B8]">Press &quot;Run Tool&quot; to compute results.</p>
                       <p className="text-[11px] text-[#9CA3AF]">Zero cloud dependencies &bull; 100% private execution</p>
                     </div>
+                  ) : typeof output === 'object' && output.error ? (
+                    <div className="p-4 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-xs font-mono text-red-700 dark:text-red-400">
+                      Error: {output.error}
+                    </div>
                   ) : (
-                    <div className="h-full flex flex-col">
-                      {typeof output === 'object' && output.error ? (
-                        <div className="p-4 rounded-lg bg-red-50 border border-red-200 text-xs font-mono text-red-700">
-                          Error: {output.error}
+                    <div className="space-y-4">
+                      {/* Metric Stat Cards if Output is an Object */}
+                      {typeof output === 'object' && !Array.isArray(output) && (
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                          {Object.entries(output)
+                            .filter(([key, val]) => typeof val === 'string' || typeof val === 'number')
+                            .slice(0, 6)
+                            .map(([key, val]) => (
+                              <div key={key} className="p-3 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029]">
+                                <span className="text-[10px] font-mono uppercase tracking-wider text-[#6B7280] block truncate">
+                                  {key.replace(/([A-Z])/g, ' $1')}
+                                </span>
+                                <span className="text-sm font-bold text-[#111827] dark:text-white font-mono block truncate mt-0.5">
+                                  {String(val)}
+                                </span>
+                              </div>
+                            ))}
                         </div>
-                      ) : (
-                        <pre className="flex-1 p-4 rounded-lg border border-[#E2E5EB] bg-[#F8F9FA] font-mono text-xs text-[#111827] overflow-auto leading-relaxed select-text shadow-inner">
-                          {typeof output === 'object' ? JSON.stringify(output, null, 2) : String(output)}
-                        </pre>
                       )}
+
+                      {/* Amortization Table if Present */}
+                      {output?.schedule && Array.isArray(output.schedule) && (
+                        <div className="rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] overflow-hidden">
+                          <div className="px-3 py-2 bg-[#F8F9FA] dark:bg-[#1C2029] border-b border-[#E2E5EB] dark:border-[#2B3242] text-xs font-semibold text-[#111827] dark:text-white flex items-center gap-1.5">
+                            <Table className="w-3.5 h-3.5 text-[#0F62FE]" />
+                            <span>Annual Amortization Schedule</span>
+                          </div>
+                          <div className="max-h-60 overflow-y-auto">
+                            <table className="w-full text-left text-xs">
+                              <thead className="bg-gray-50 dark:bg-[#13161C] border-b border-[#E2E5EB] dark:border-[#2B3242] font-mono text-[10px] text-[#6B7280]">
+                                <tr>
+                                  <th className="p-2">Year</th>
+                                  <th className="p-2">Interest Paid</th>
+                                  <th className="p-2">Principal Paid</th>
+                                  <th className="p-2">Remaining Balance</th>
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-[#E2E5EB] dark:divide-[#2B3242] font-mono text-[11px]">
+                                {output.schedule.map((row: any) => (
+                                  <tr key={row.year} className="hover:bg-gray-50 dark:hover:bg-[#1F242F]">
+                                    <td className="p-2 font-bold">{row.year}</td>
+                                    <td className="p-2 text-red-600">${row.interestPaid}</td>
+                                    <td className="p-2 text-emerald-600">${row.principalPaid}</td>
+                                    <td className="p-2">${row.balance}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Full Formatted Output Block */}
+                      <pre className="p-4 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] font-mono text-xs text-[#111827] dark:text-[#F8FAFC] overflow-auto leading-relaxed select-text shadow-inner">
+                        {typeof output === 'object' ? JSON.stringify(output, null, 2) : String(output)}
+                      </pre>
                     </div>
                   )}
                 </div>
@@ -558,36 +811,36 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
               {/* Tab 2: WordPress-Style Inspector Panel */}
               {activeRightTab === 'inspector' && (
                 <div className="flex-1 p-5 overflow-y-auto space-y-4">
-                  <div className="text-xs font-mono uppercase tracking-wider text-[#6B7280] border-b border-[#F1F3F7] pb-2">
+                  <div className="text-xs font-mono uppercase tracking-wider text-[#6B7280] border-b border-[#F1F3F7] dark:border-[#2B3242] pb-2">
                     Execution Telemetry &amp; Metadata
                   </div>
                   <div className="grid grid-cols-2 gap-3 text-xs">
-                    <div className="p-3 rounded-lg border border-[#E2E5EB] bg-[#F8F9FA]">
+                    <div className="p-3 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029]">
                       <span className="text-[10px] font-mono text-[#6B7280] block">INPUT SIZE</span>
-                      <span className="text-sm font-bold text-[#111827] font-mono">{inputBytes} B</span>
+                      <span className="text-sm font-bold text-[#111827] dark:text-white font-mono">{inputBytes} B</span>
                     </div>
-                    <div className="p-3 rounded-lg border border-[#E2E5EB] bg-[#F8F9FA]">
+                    <div className="p-3 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029]">
                       <span className="text-[10px] font-mono text-[#6B7280] block">OUTPUT SIZE</span>
-                      <span className="text-sm font-bold text-[#111827] font-mono">{outputBytes} B</span>
+                      <span className="text-sm font-bold text-[#111827] dark:text-white font-mono">{outputBytes} B</span>
                     </div>
-                    <div className="p-3 rounded-lg border border-[#E2E5EB] bg-[#F8F9FA]">
+                    <div className="p-3 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029]">
                       <span className="text-[10px] font-mono text-[#6B7280] block">EXECUTION LATENCY</span>
                       <span className="text-sm font-bold text-emerald-600 font-mono">
                         {executionTime !== null ? `${executionTime}ms` : '0ms'}
                       </span>
                     </div>
-                    <div className="p-3 rounded-lg border border-[#E2E5EB] bg-[#F8F9FA]">
+                    <div className="p-3 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029]">
                       <span className="text-[10px] font-mono text-[#6B7280] block">NETWORK TRANSMISSION</span>
                       <span className="text-sm font-bold text-[#0F62FE] font-mono">0 BYTES</span>
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-lg border border-emerald-200 bg-emerald-50 text-xs text-emerald-800 space-y-1">
+                  <div className="p-4 rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-xs text-emerald-900 dark:text-emerald-300 space-y-1">
                     <div className="flex items-center gap-1.5 font-semibold">
                       <ShieldCheck className="w-4 h-4 text-emerald-600" />
                       <span>Zero-Retention Verification</span>
                     </div>
-                    <p className="text-[11px] text-emerald-700 leading-relaxed">
+                    <p className="text-[11px] leading-relaxed opacity-90">
                       All calculations run in your local V8 JavaScript heap and WebAssembly sandbox. No cookies, telemetry payloads, or files leave your device.
                     </p>
                   </div>
@@ -597,7 +850,7 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
               {/* Tab 3: Raw JSON */}
               {activeRightTab === 'raw' && (
                 <div className="flex-1 p-5 overflow-y-auto">
-                  <pre className="h-full p-4 rounded-lg border border-[#E2E5EB] bg-[#F8F9FA] font-mono text-[11px] text-[#111827] overflow-auto select-text">
+                  <pre className="h-full p-4 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] font-mono text-[11px] text-[#111827] dark:text-[#F8FAFC] overflow-auto select-text">
                     {JSON.stringify({
                       toolId: selectedTool.id,
                       toolTitle: selectedTool.title,
@@ -605,7 +858,8 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
                       executionTimeMs: executionTime,
                       inputBytes,
                       outputBytes,
-                      output: output
+                      inputs,
+                      output
                     }, null, 2)}
                   </pre>
                 </div>
@@ -616,9 +870,9 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
           {/* ============================================================ */}
           {/* 3. PERSISTENT TELEMETRY STATUS BAR (Zoho One Discipline) */}
           {/* ============================================================ */}
-          <footer className="h-7 border-t border-[#E2E5EB] bg-white px-4 flex items-center justify-between text-[10px] font-mono text-[#6B7280] shrink-0">
+          <footer className="h-7 border-t border-[#E2E5EB] dark:border-[#232834] bg-white dark:bg-[#13161C] px-4 flex items-center justify-between text-[10px] font-mono text-[#6B7280] shrink-0">
             <div className="flex items-center gap-4">
-              <span className="flex items-center gap-1.5 text-emerald-700 font-semibold">
+              <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-semibold">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
                 EXECUTION: 100% LOCAL
               </span>
@@ -637,7 +891,7 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
               <span>&bull;</span>
               <span>⌘K Search</span>
               <span>&bull;</span>
-              <span className="font-semibold text-[#111827]">584 TOOLS ACTIVE</span>
+              <span className="font-semibold text-[#111827] dark:text-white">584 TOOLS ACTIVE</span>
             </div>
           </footer>
         </main>
