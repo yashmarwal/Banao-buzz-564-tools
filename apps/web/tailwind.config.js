@@ -9,25 +9,56 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        industrial: {
-          orange: '#FF4400',
-          blue: '#0052FF',
-          amber: '#F59E0B',
-          emerald: '#10B981'
+        canvas: {
+          light: '#F6F7F9',
+          dark: '#0C0D0E'
+        },
+        panel: {
+          light: '#FFFFFF',
+          dark: '#141517'
+        },
+        border: {
+          subtle: '#E2E5EB',
+          dark: '#272A30'
+        },
+        ink: {
+          primary: '#111827',
+          secondary: '#4B5563',
+          muted: '#6B7280',
+          dark: '#F3F4F6'
+        },
+        cobalt: {
+          DEFAULT: '#0F62FE',
+          hover: '#0353E9',
+          light: '#EDF5FF'
+        },
+        semantic: {
+          pdf: { bg: '#FEF2F2', border: '#FEE2E2', icon: '#DC2626' },
+          image: { bg: '#F0F9FF', border: '#E0F2FE', icon: '#0284C7' },
+          media: { bg: '#F5F3FF', border: '#EDE9FE', icon: '#7C3AED' },
+          dev: { bg: '#F0FDFA', border: '#CCFBF1', icon: '#0F766E' },
+          finance: { bg: '#FFFBEB', border: '#FEF3C7', icon: '#B45309' },
+          ai: { bg: '#EFF6FF', border: '#DBEAFE', icon: '#1D4ED8' },
+          cad: { bg: '#EEF2FF', border: '#E0E7FF', icon: '#4F46E5' },
+          security: { bg: '#ECFDF5', border: '#D1FAE5', icon: '#059669' },
+          misc: { bg: '#F3F4F6', border: '#E5E7EB', icon: '#4B5563' }
         }
       },
       fontFamily: {
-        sans: ['Geist', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-        mono: ['Geist Mono', 'JetBrains Mono', 'Menlo', 'Monaco', 'Courier New', 'monospace']
+        sans: ['Plus Jakarta Sans', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        mono: ['JetBrains Mono', 'Geist Mono', 'Menlo', 'Monaco', 'Courier New', 'monospace']
       },
-      borderWidth: {
-        DEFAULT: '1px'
+      boxShadow: {
+        enterprise: '0 1px 2px rgba(15, 23, 42, 0.04)',
+        'enterprise-hover': '0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04)',
+        'enterprise-lg': '0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04)'
       },
       borderRadius: {
-        DEFAULT: '4px',
-        sm: '2px',
-        md: '4px',
-        lg: '6px'
+        DEFAULT: '6px',
+        sm: '4px',
+        md: '6px',
+        lg: '8px',
+        xl: '12px'
       }
     },
   },

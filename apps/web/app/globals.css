@@ -3,32 +3,83 @@
 @tailwind utilities;
 
 :root {
-  --bg-primary: #09090b;
-  --bg-secondary: #121215;
-  --bg-tertiary: #18181b;
-  --border-hairline: #27272a;
-  --border-focus: #ff4400;
-  --text-primary: #f4f4f5;
-  --text-muted: #a1a1aa;
-  --accent-color: #ff4400;
+  --canvas-bg: #F6F7F9;
+  --panel-bg: #FFFFFF;
+  --border-subtle: #E2E5EB;
+  --ink-primary: #111827;
+  --ink-secondary: #4B5563;
+  --ink-muted: #6B7280;
+  --brand-cobalt: #0F62FE;
+  --brand-cobalt-hover: #0353E9;
+  --brand-cobalt-light: #EDF5FF;
+}
+
+.dark {
+  --canvas-bg: #0C0D0E;
+  --panel-bg: #141517;
+  --border-subtle: #272A30;
+  --ink-primary: #F3F4F6;
+  --ink-secondary: #9CA3AF;
+  --ink-muted: #6B7280;
+  --brand-cobalt: #0F62FE;
+  --brand-cobalt-hover: #0353E9;
+  --brand-cobalt-light: #182238;
 }
 
 body {
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--canvas-bg);
+  color: var(--ink-primary);
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   letter-spacing: -0.015em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Swiss Industrial Utility Precision Details */
-.hairline-border {
-  border: 1px solid var(--border-hairline);
+/* Odoo / Zoho Style Tabular Data */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-.tabular-numbers {
-  font-variant-numeric: tabular-nums;
+/* Custom Dashed Border Animation for Smart Dropzone */
+@keyframes dash-animation {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+.animate-dropzone-dash {
+  animation: dash-animation 1s linear infinite;
+}
+
+/* Micro Equalizer Animation for Audio */
+@keyframes equalizer-bar-1 {
+  0%, 100% { height: 4px; }
+  50% { height: 16px; }
+}
+@keyframes equalizer-bar-2 {
+  0%, 100% { height: 14px; }
+  50% { height: 6px; }
+}
+@keyframes equalizer-bar-3 {
+  0%, 100% { height: 8px; }
+  50% { height: 18px; }
+}
+
+.eq-bar-1 { animation: equalizer-bar-1 0.8s ease-in-out infinite; }
+.eq-bar-2 { animation: equalizer-bar-2 0.6s ease-in-out infinite; }
+.eq-bar-3 { animation: equalizer-bar-3 0.9s ease-in-out infinite; }
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .eq-bar-1, .eq-bar-2, .eq-bar-3, .animate-dropzone-dash {
+    animation: none !important;
+  }
 }
 
 /* Scrollbar Styling */
@@ -36,21 +87,13 @@ body {
   width: 6px;
   height: 6px;
 }
-
 ::-webkit-scrollbar-track {
-  background: #09090b;
+  background: transparent;
 }
-
 ::-webkit-scrollbar-thumb {
-  background: #27272a;
-  border-radius: 2px;
+  background: #CBD5E1;
+  border-radius: 4px;
 }
-
-::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46;
-}
-
-/* Touch action optimization for mobile */
-.touch-pan-y {
-  touch-action: pan-y;
+.dark ::-webkit-scrollbar-thumb {
+  background: #272A30;
 }

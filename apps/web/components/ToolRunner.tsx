@@ -8,6 +8,7 @@ import {
 import { ToolItem } from '@banao/shared-types';
 import { executeTool } from '@banao/tool-engines';
 import { useAuth } from '@/context/AuthContext';
+import { AnimatedToolIcon } from './AnimatedToolIcon';
 
 interface ToolRunnerProps {
   tool: ToolItem;
@@ -77,50 +78,61 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
 
   return (
     <div className="w-full max-w-4xl mx-auto space-y-6">
-      {/* Top Banner Card */}
-      <div className="p-6 rounded-xl bg-[#0c0c0e] border border-zinc-800 space-y-2">
+      {/* Top Banner Card with Enterprise Badging */}
+      <div className="p-6 rounded-xl bg-white border border-[#E2E5EB] shadow-enterprise space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-mono uppercase tracking-wider text-zinc-400 bg-zinc-900 px-2.5 py-0.5 rounded border border-zinc-800">
-              {tool.category}
-            </span>
-            {tool.isOnline ? (
-              <span className="inline-flex items-center gap-1 text-xs font-mono text-amber-400">
-                <Globe className="w-3 h-3" /> Online Endpoint
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 text-xs font-mono text-emerald-400">
-                <Zap className="w-3 h-3" /> In-Browser Sandbox
-              </span>
-            )}
+          <div className="flex items-center gap-3">
+            <AnimatedToolIcon
+              categoryId={tool.categoryId}
+              category={tool.category}
+              size="lg"
+              isProcessing={executing}
+              isComplete={output !== null && !output?.error}
+            />
+            <div>
+              <div className="flex items-center gap-2 mb-0.5">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-[#6B7280]">
+                  {tool.category}
+                </span>
+                {tool.isOnline ? (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-mono text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200">
+                    <Globe className="w-2.5 h-2.5" /> Online Endpoint
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-mono text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
+                    <Zap className="w-2.5 h-2.5" /> Client WASM Sandbox
+                  </span>
+                )}
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-[#111827] tracking-tight">
+                {tool.title}
+              </h1>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2 text-xs font-mono text-zinc-500">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#ff4400]" />
-            <span>Zero Server Logging</span>
+          <div className="flex items-center gap-1.5 text-xs font-mono text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+            <span>0 Bytes Uploaded</span>
           </div>
         </div>
 
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-          {tool.title}
-        </h1>
-        <p className="text-sm text-zinc-400 leading-relaxed">
+        <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed pt-1">
           {tool.description}
         </p>
       </div>
 
       {/* Main Interactive Tool Card */}
-      <div className="p-6 rounded-xl bg-[#0c0c0e] border border-zinc-800 space-y-6">
+      <div className="p-6 rounded-xl bg-white border border-[#E2E5EB] shadow-enterprise space-y-6">
         {/* Input Controls */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-semibold text-zinc-200">
+            <label className="text-xs font-bold text-[#111827]">
               {tool.inputs[0]?.label || 'Input Values / Data'}
             </label>
             <div className="flex items-center gap-2">
               <button
                 onClick={handleReset}
-                className="inline-flex items-center gap-1 text-xs text-zinc-500 hover:text-zinc-300 transition-colors"
+                className="inline-flex items-center gap-1 text-xs text-[#6B7280] hover:text-[#111827] transition-colors"
                 title="Reset to default sample"
               >
                 <RotateCcw className="w-3 h-3" />
@@ -134,18 +146,18 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
             onChange={(e) => setInputs({ ...inputs, input: e.target.value })}
             placeholder={tool.inputs[0]?.placeholder || 'Enter input value or text...'}
             rows={8}
-            className="w-full p-4 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-[#ff4400] transition-colors leading-relaxed"
+            className="w-full p-4 rounded-lg bg-[#F8F9FA] border border-[#E2E5EB] text-xs font-mono text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#0F62FE] transition-colors leading-relaxed"
           />
 
           {/* Conditional Controls for specialized tools */}
           {tool.slug.includes('quick-text-formatter') && (
-            <div className="flex items-center gap-3">
-              <label className="text-xs text-zinc-400 font-medium">Target Case:</label>
+            <div className="flex items-center gap-3 pt-1">
+              <label className="text-xs text-[#4B5563] font-semibold">Target Case:</label>
               <select
                 value={inputs.caseType || 'title'}
                 onChange={(e) => setInputs({ ...inputs, caseType: e.target.value })}
                 aria-label="Target case conversion format"
-                className="p-1.5 rounded bg-zinc-950 border border-zinc-800 text-xs text-white"
+                className="p-1.5 rounded-md bg-white border border-[#E2E5EB] text-xs text-[#111827] shadow-enterprise"
               >
                 <option value="title">Title Case</option>
                 <option value="upper">UPPERCASE</option>
@@ -158,7 +170,7 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
           )}
 
           {tool.slug.includes('base64') && (
-            <div className="flex items-center gap-4 text-xs text-zinc-300">
+            <div className="flex items-center gap-4 text-xs text-[#4B5563] pt-1">
               <label className="flex items-center gap-1.5 cursor-pointer">
                 <input
                   type="radio"
@@ -186,26 +198,27 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
           <button
             onClick={handleExecute}
             disabled={executing}
-            className="w-full sm:w-auto px-6 py-3 rounded-lg bg-[#ff4400] hover:bg-[#ff5511] disabled:opacity-50 text-xs font-bold text-white flex items-center justify-center gap-2 shadow-md transition-colors"
+            className="w-full sm:w-auto px-6 py-3 rounded-md bg-[#0F62FE] hover:bg-[#0353E9] disabled:opacity-50 text-xs font-bold text-white flex items-center justify-center gap-2 shadow-sm transition-colors"
           >
             <Play className="w-3.5 h-3.5 fill-white" />
-            <span>{executing ? 'Processing in Browser...' : 'Calculate / Run Now'}</span>
+            <span>{executing ? 'Processing in Browser RAM...' : 'Calculate / Run Now'}</span>
           </button>
 
-          <span className="text-[11px] font-mono text-zinc-500">
+          <span className="text-[11px] font-mono text-[#6B7280]">
             Press Ctrl+Enter to run instantly
           </span>
         </div>
 
-        {/* Output Presentation Box */}
+        {/* Output Presentation Box with animated completion badge */}
         {output !== null && (
-          <div className="space-y-3 pt-4 border-t border-zinc-800 animate-in fade-in duration-150">
+          <div className="space-y-3 pt-4 border-t border-[#E2E5EB]">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-semibold text-zinc-200">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#111827]">
                 <span>Output Result</span>
                 {executionTime !== null && (
-                  <span className="text-emerald-400 font-mono text-[10px]">
-                    &bull; Completed in {executionTime}ms
+                  <span className="inline-flex items-center gap-1 text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                    <Check className="w-3 h-3 text-emerald-600" />
+                    <span>DONE IN {executionTime}ms</span>
                   </span>
                 )}
               </div>
@@ -213,15 +226,15 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
               <div className="flex items-center gap-2">
                 <button
                   onClick={handleCopy}
-                  className="inline-flex items-center gap-1 px-3 py-1 rounded bg-zinc-900 border border-zinc-700 hover:border-zinc-500 text-xs font-medium text-white transition-colors"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-white border border-[#E2E5EB] hover:border-[#CBD5E1] text-xs font-semibold text-[#111827] transition-colors shadow-enterprise"
                 >
-                  {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                  {copied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
                   <span>{copied ? 'Copied to Clipboard' : 'Copy'}</span>
                 </button>
 
                 <button
                   onClick={handleDownload}
-                  className="inline-flex items-center gap-1 px-3 py-1 rounded bg-zinc-900 border border-zinc-700 hover:border-zinc-500 text-xs font-medium text-white transition-colors"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-white border border-[#E2E5EB] hover:border-[#CBD5E1] text-xs font-semibold text-[#111827] transition-colors shadow-enterprise"
                 >
                   <Download className="w-3 h-3" />
                   <span>Download</span>
@@ -230,11 +243,11 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
             </div>
 
             {typeof output === 'object' && output.error ? (
-              <div className="p-4 rounded-lg bg-red-950/40 border border-red-800 text-xs text-red-300 font-mono">
+              <div className="p-4 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-mono">
                 Error: {output.error}
               </div>
             ) : (
-              <pre className="p-4 rounded-lg bg-zinc-950 border border-zinc-800 text-xs font-mono text-zinc-200 overflow-x-auto whitespace-pre-wrap leading-relaxed select-text shadow-inner">
+              <pre className="p-4 rounded-lg bg-[#F8F9FA] border border-[#E2E5EB] text-xs font-mono text-[#111827] overflow-x-auto leading-relaxed select-text shadow-inner">
                 {typeof output === 'object' ? JSON.stringify(output, null, 2) : String(output)}
               </pre>
             )}
