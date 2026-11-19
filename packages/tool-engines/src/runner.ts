@@ -97,6 +97,22 @@ export async function executeTool(tool: ToolItem, inputs: Record<string, any>): 
       const r = parseFloat(inputs.rate) || 6.5;
       const y = parseInt(inputs.years, 10) || 30;
       data = calculators.calculateMortgage(p, r, y);
+    } else if (slug.includes('loan-payment') || (slug.includes('loan') && !slug.includes('countdown'))) {
+      const p = parseFloat(inputs.principal || inputs.amount) || 25000;
+      const r = parseFloat(inputs.rate) || 5.5;
+      const y = parseInt(inputs.years, 10) || 5;
+      data = calculators.calculateMortgage(p, r, y);
+    } else if (slug.includes('investment') || slug.includes('compound-growth')) {
+      const p = parseFloat(inputs.principal || inputs.initialAmount) || 10000;
+      const m = parseFloat(inputs.monthlyContribution) || 500;
+      const r = parseFloat(inputs.rate || inputs.interestRate) || 8.0;
+      const y = parseInt(inputs.years, 10) || 20;
+      data = calculators.calculateInvestmentGrowth(p, m, r, y);
+    } else if (slug.includes('salary-converter') || slug.includes('salary') || slug.includes('hourly-to-annual')) {
+      const rate = parseFloat(inputs.hourlyRate || inputs.rate || inputVal) || 45;
+      const h = parseFloat(inputs.hoursPerWeek) || 40;
+      const w = parseFloat(inputs.weeksPerYear) || 52;
+      data = calculators.calculateSalary(rate, h, w);
     } else if (slug.includes('percentage-calculator') || slug.includes('percentage')) {
       const v1 = parseFloat(inputs.val1) || 20;
       const v2 = parseFloat(inputs.val2) || 150;
@@ -108,7 +124,7 @@ export async function executeTool(tool: ToolItem, inputs: Record<string, any>): 
         val1: v1,
         val2: v2
       };
-    } else if (slug.includes('profit-margin') || slug.includes('margin')) {
+    } else if (slug.includes('profit-margin') || slug.includes('markup')) {
       const cost = parseFloat(inputs.cost) || 60;
       const rev = parseFloat(inputs.revenue) || 100;
       const pm = calculators.calculateProfitMargin(cost, rev);
@@ -116,8 +132,8 @@ export async function executeTool(tool: ToolItem, inputs: Record<string, any>): 
         grossProfit: `$${pm.grossProfit.toFixed(2)}`,
         marginPercentage: `${pm.marginPercent}%`,
         markupPercentage: `${pm.markupPercent}%`,
-        cost,
-        revenue: rev
+        cost: `$${cost}`,
+        revenue: `$${rev}`
       };
     } else if (slug.includes('bmi-calculator') || slug.includes('bmi')) {
       const w = parseFloat(inputs.weight) || 70;

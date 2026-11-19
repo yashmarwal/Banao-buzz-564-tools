@@ -123,3 +123,68 @@ export function calculateSalesTax(amount: number, taxRatePercent: number, isReve
     };
   }
 }
+
+export function calculateInvestmentGrowth(
+  initialPrincipal: number,
+  monthlyContribution: number,
+  annualRatePercent: number,
+  years: number
+): {
+  finalBalance: number;
+  totalContributed: number;
+  totalInterestEarned: number;
+  formattedBalance: string;
+  formattedInterest: string;
+  formattedPrincipal: string;
+} {
+  const r = (annualRatePercent / 100) / 12;
+  const totalMonths = years * 12;
+  let balance = initialPrincipal;
+  let totalContributed = initialPrincipal;
+
+  for (let m = 1; m <= totalMonths; m++) {
+    balance = balance * (1 + r) + monthlyContribution;
+    totalContributed += monthlyContribution;
+  }
+
+  const totalInterest = Math.max(0, balance - totalContributed);
+  return {
+    finalBalance: Math.round(balance * 100) / 100,
+    totalContributed: Math.round(totalContributed * 100) / 100,
+    totalInterestEarned: Math.round(totalInterest * 100) / 100,
+    formattedBalance: `$${Math.round(balance).toLocaleString('en-US')}`,
+    formattedInterest: `$${Math.round(totalInterest).toLocaleString('en-US')}`,
+    formattedPrincipal: `$${Math.round(totalContributed).toLocaleString('en-US')}`
+  };
+}
+
+export function calculateSalary(
+  hourlyRate: number,
+  hoursPerWeek = 40,
+  weeksPerYear = 52
+): {
+  hourlyRate: number;
+  weeklyPay: number;
+  biweeklyPay: number;
+  monthlyPay: number;
+  annualSalary: number;
+  formattedAnnual: string;
+  formattedMonthly: string;
+  formattedWeekly: string;
+} {
+  const annualSalary = hourlyRate * hoursPerWeek * weeksPerYear;
+  const monthlyPay = annualSalary / 12;
+  const weeklyPay = annualSalary / weeksPerYear;
+  const biweeklyPay = weeklyPay * 2;
+
+  return {
+    hourlyRate,
+    weeklyPay: Math.round(weeklyPay * 100) / 100,
+    biweeklyPay: Math.round(biweeklyPay * 100) / 100,
+    monthlyPay: Math.round(monthlyPay * 100) / 100,
+    annualSalary: Math.round(annualSalary * 100) / 100,
+    formattedAnnual: `$${Math.round(annualSalary).toLocaleString('en-US')}`,
+    formattedMonthly: `$${Math.round(monthlyPay).toLocaleString('en-US')}`,
+    formattedWeekly: `$${Math.round(weeklyPay).toLocaleString('en-US')}`
+  };
+}

@@ -72,6 +72,15 @@ export function getSampleInputsForTool(tool: ToolItem): Record<string, any> {
   if (slug.includes('mortgage') || slug.includes('amortization')) {
     return { principal: '300000', rate: '6.5', years: '30' };
   }
+  if (slug.includes('loan-payment') || slug.includes('loan')) {
+    return { principal: '25000', rate: '5.5', years: '5' };
+  }
+  if (slug.includes('investment') || slug.includes('compound-growth')) {
+    return { principal: '10000', monthlyContribution: '500', rate: '8.0', years: '20' };
+  }
+  if (slug.includes('salary-converter') || slug.includes('salary')) {
+    return { hourlyRate: '45', hoursPerWeek: '40', weeksPerYear: '52' };
+  }
   if (slug.includes('profit-margin')) {
     return { cost: '65', revenue: '100' };
   }

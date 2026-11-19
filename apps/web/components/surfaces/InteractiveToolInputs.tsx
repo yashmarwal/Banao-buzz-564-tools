@@ -64,8 +64,14 @@ export function InteractiveToolInputs({
   const isPomodoro = !isCountdownTimer && (slug.includes('pomodoro') || slug.includes('focus-timer') || slug.includes('stopwatch'));
   const isPassword = slug.includes('password');
   const isUUID = slug.includes('uuid') || slug.includes('guid');
-  const isMortgage = slug.includes('mortgage') || slug.includes('amortization') || slug.includes('loan');
-  const isTax = slug.includes('tax') || slug.includes('margin') || slug.includes('profit');
+  const isMortgage = (slug.includes('mortgage') || slug.includes('amortization')) && !slug.includes('loan');
+  const isLoan = (slug.includes('loan-payment') || slug.includes('loan')) && !slug.includes('mortgage');
+  const isInvestment = slug.includes('investment') || slug.includes('compound-growth') || slug.includes('retirement');
+  const isSalary = slug.includes('salary') || slug.includes('hourly-to-annual') || slug.includes('paycheck');
+  const isProfit = slug.includes('profit-margin') || slug.includes('margin') || slug.includes('markup');
+  const isTax = slug.includes('sales-tax') || (slug.includes('tax') && !slug.includes('paycheck') && !isProfit);
+  const isPercentage = slug.includes('percentage');
+  const isBMI = slug.includes('bmi');
   const isBase64 = slug.includes('base64');
   const isTextCase = slug.includes('case') || slug.includes('slug-generator');
   const isPDFMerger = slug.includes('pdf-merger') || slug === 'pdf-merger';
@@ -76,7 +82,7 @@ export function InteractiveToolInputs({
   const isDiscountTip = slug.includes('discount') || slug.includes('tip') || slug.includes('bill-split');
   const isStorageUnits = slug.includes('storage') || slug.includes('byte') || slug.includes('file-size');
 
-  const isFileTool = !isYouTube && !isQRCode && !isColor && !isContrast && !isAspectRatio && !isJWT && !isEmailSignature && !isInvoice && !isPomodoro && !isCountdownTimer && !isPassword && !isUUID && !isMortgage && !isTax && !isPDFMerger && !isMarkdown && !isRegex && !isTimestamp && !isYaml && !isDiscountTip && !isStorageUnits &&
+  const isFileTool = !isYouTube && !isQRCode && !isColor && !isContrast && !isAspectRatio && !isJWT && !isEmailSignature && !isInvoice && !isPomodoro && !isCountdownTimer && !isPassword && !isUUID && !isMortgage && !isLoan && !isInvestment && !isSalary && !isProfit && !isTax && !isPercentage && !isBMI && !isPDFMerger && !isMarkdown && !isRegex && !isTimestamp && !isYaml && !isDiscountTip && !isStorageUnits &&
     (tool.categoryId === 'pdf-documents' || tool.categoryId === 'image-design' || tool.categoryId === 'audio-video' || slug.includes('file') || slug.includes('extractor') || slug.includes('convert'));
 
   // 1. YouTube Thumbnail Downloader Input Panel
@@ -394,11 +400,11 @@ export function InteractiveToolInputs({
     return (
       <div className="space-y-3 p-4 rounded-lg bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242]">
         <span className="text-[10px] font-mono uppercase tracking-wider text-[#0F62FE] font-bold block">
-          Mortgage Parameters
+          Mortgage &amp; Amortization Parameters
         </span>
         <div className="grid grid-cols-3 gap-3">
           <div>
-            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Principal ($)</label>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Home Loan ($)</label>
             <input
               type="number"
               value={inputs.principal || 300000}
@@ -430,16 +436,178 @@ export function InteractiveToolInputs({
     );
   }
 
-  // 8. Tax / Margin Input Panel
+  // 7b. Loan Payment Calculator Input Panel
+  if (isLoan) {
+    return (
+      <div className="space-y-3 p-4 rounded-lg bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242]">
+        <span className="text-[10px] font-mono uppercase tracking-wider text-[#0F62FE] font-bold block">
+          Loan Payment Parameters
+        </span>
+        <div className="grid grid-cols-3 gap-3">
+          <div>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Loan Amount ($)</label>
+            <input
+              type="number"
+              value={inputs.principal || 25000}
+              onChange={(e) => setInputs({ ...inputs, principal: e.target.value })}
+              className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Annual Rate (%)</label>
+            <input
+              type="number"
+              step="0.1"
+              value={inputs.rate || 5.5}
+              onChange={(e) => setInputs({ ...inputs, rate: e.target.value })}
+              className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Term (Years)</label>
+            <input
+              type="number"
+              value={inputs.years || 5}
+              onChange={(e) => setInputs({ ...inputs, years: e.target.value })}
+              className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 7c. Investment & Compound Growth Input Panel
+  if (isInvestment) {
+    return (
+      <div className="space-y-3 p-4 rounded-lg bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242]">
+        <span className="text-[10px] font-mono uppercase tracking-wider text-[#0F62FE] font-bold block">
+          Investment &amp; Compound Growth Parameters
+        </span>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Initial ($)</label>
+            <input
+              type="number"
+              value={inputs.principal || 10000}
+              onChange={(e) => setInputs({ ...inputs, principal: e.target.value })}
+              className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Monthly ($)</label>
+            <input
+              type="number"
+              value={inputs.monthlyContribution || 500}
+              onChange={(e) => setInputs({ ...inputs, monthlyContribution: e.target.value })}
+              className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Return (%)</label>
+            <input
+              type="number"
+              step="0.5"
+              value={inputs.rate || 8.0}
+              onChange={(e) => setInputs({ ...inputs, rate: e.target.value })}
+              className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Years</label>
+            <input
+              type="number"
+              value={inputs.years || 20}
+              onChange={(e) => setInputs({ ...inputs, years: e.target.value })}
+              className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 7d. Salary & Wage Converter Input Panel
+  if (isSalary) {
+    return (
+      <div className="space-y-3 p-4 rounded-lg bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242]">
+        <span className="text-[10px] font-mono uppercase tracking-wider text-[#0F62FE] font-bold block">
+          Salary &amp; Wage Conversion Parameters
+        </span>
+        <div className="grid grid-cols-3 gap-3">
+          <div>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Hourly Wage ($)</label>
+            <input
+              type="number"
+              value={inputs.hourlyRate || 45}
+              onChange={(e) => setInputs({ ...inputs, hourlyRate: e.target.value })}
+              className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Hours / Week</label>
+            <input
+              type="number"
+              value={inputs.hoursPerWeek || 40}
+              onChange={(e) => setInputs({ ...inputs, hoursPerWeek: e.target.value })}
+              className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Weeks / Year</label>
+            <input
+              type="number"
+              value={inputs.weeksPerYear || 52}
+              onChange={(e) => setInputs({ ...inputs, weeksPerYear: e.target.value })}
+              className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 7e. Profit Margin & Markup Panel
+  if (isProfit) {
+    return (
+      <div className="space-y-3 p-4 rounded-lg bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242]">
+        <span className="text-[10px] font-mono uppercase tracking-wider text-[#0F62FE] font-bold block">
+          Profit Margin &amp; Markup Parameters
+        </span>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Cost to Produce / Buy ($)</label>
+            <input
+              type="number"
+              value={inputs.cost || 60}
+              onChange={(e) => setInputs({ ...inputs, cost: e.target.value })}
+              className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Selling Price / Revenue ($)</label>
+            <input
+              type="number"
+              value={inputs.revenue || 100}
+              onChange={(e) => setInputs({ ...inputs, revenue: e.target.value })}
+              className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 8. Sales Tax Input Panel
   if (isTax) {
     return (
       <div className="space-y-3 p-4 rounded-lg bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242]">
         <span className="text-[10px] font-mono uppercase tracking-wider text-[#0F62FE] font-bold block">
-          Financial Calculation Inputs
+          Sales Tax Parameters
         </span>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Base Amount ($)</label>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Amount ($)</label>
             <input
               type="number"
               value={inputs.amount || 100}
@@ -448,12 +616,86 @@ export function InteractiveToolInputs({
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Tax / Rate (%)</label>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Tax Rate (%)</label>
             <input
               type="number"
               step="0.25"
               value={inputs.rate || 8.25}
               onChange={(e) => setInputs({ ...inputs, rate: e.target.value })}
+              className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 8b. Percentage Calculator Panel
+  if (isPercentage) {
+    return (
+      <div className="space-y-3 p-4 rounded-lg bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242]">
+        <span className="text-[10px] font-mono uppercase tracking-wider text-[#0F62FE] font-bold block">
+          Percentage Parameters
+        </span>
+        <div className="grid grid-cols-3 gap-3">
+          <div>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Mode</label>
+            <select
+              value={inputs.calcType || 'of'}
+              onChange={(e) => setInputs({ ...inputs, calcType: e.target.value })}
+              className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+            >
+              <option value="of">What is X% of Y?</option>
+              <option value="ratio">X is what % of Y?</option>
+              <option value="increase">% Change from X to Y</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Value X</label>
+            <input
+              type="number"
+              value={inputs.val1 !== undefined ? inputs.val1 : 20}
+              onChange={(e) => setInputs({ ...inputs, val1: e.target.value })}
+              className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Value Y</label>
+            <input
+              type="number"
+              value={inputs.val2 !== undefined ? inputs.val2 : 150}
+              onChange={(e) => setInputs({ ...inputs, val2: e.target.value })}
+              className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 8c. BMI Calculator Panel
+  if (isBMI) {
+    return (
+      <div className="space-y-3 p-4 rounded-lg bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242]">
+        <span className="text-[10px] font-mono uppercase tracking-wider text-[#0F62FE] font-bold block">
+          Body Mass Index (BMI) Parameters
+        </span>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Weight (kg)</label>
+            <input
+              type="number"
+              value={inputs.weight || 70}
+              onChange={(e) => setInputs({ ...inputs, weight: e.target.value })}
+              className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Height (cm)</label>
+            <input
+              type="number"
+              value={inputs.height || 175}
+              onChange={(e) => setInputs({ ...inputs, height: e.target.value })}
               className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
             />
           </div>

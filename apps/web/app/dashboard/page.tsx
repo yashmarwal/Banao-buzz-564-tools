@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import dynamic from 'next/dynamic';
+import { useSearchParams } from 'next/navigation';
+import { ALL_TOOLS } from '@banao/tool-registry';
 import { ClientErrorBoundary } from '@/components/ClientErrorBoundary';
 
 const WorkstationLoadingFallback = () => (
@@ -27,9 +29,17 @@ const MobileNativeShell = dynamic(
   }
 );
 
-export default function DashboardRoute() {
+function DashboardContent() {
   const [mounted, setMounted] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const searchParams = useSearchParams();
+
+  const toolParam = searchParams.get('tool');
+  const categoryParam = searchParams.get('category');
+
+  const initialTool = toolParam 
+    ? ALL_TOOLS.find(t => t.slug === toolParam || t.id === toolParam) 
+    : undefined;
 
   useEffect(() => {
     setMounted(true);
@@ -50,7 +60,19 @@ export default function DashboardRoute() {
       fallbackTitle="Workstation State Recovery"
       fallbackMessage="The interactive workstation encountered a client render anomaly. No user inputs were transferred outside local RAM."
     >
-      {isMobile ? <MobileNativeShell /> : <DesktopWorkstation />}
+      {isMobile ? (
+        <MobileNativeShell initialTool={initialTool} />
+      ) : (
+        <DesktopWorkstation initialTool={initialTool} initialCategory={categoryParam || undefined} />
+      )}
     </ClientErrorBoundary>
+  );
+}
+
+export default function DashboardRoute() {
+  return (
+    <Suspense fallback={<WorkstationLoadingFallback />}>
+      <DashboardContent />
+    </Suspense>
   );
 }

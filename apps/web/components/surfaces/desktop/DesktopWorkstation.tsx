@@ -40,9 +40,10 @@ import {
 
 interface DesktopWorkstationProps {
   initialTool?: ToolItem;
+  initialCategory?: string;
 }
 
-export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
+export function DesktopWorkstation({ initialTool, initialCategory }: DesktopWorkstationProps) {
   const { user, usageMetrics = [], recordToolUsage, signOut } = useAuth();
   
   // App Switcher Popover State
@@ -53,28 +54,20 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
   
   // Category & Tool selection
   const [selectedTool, setSelectedTool] = useState<ToolItem>(initialTool || ALL_TOOLS[0]);
-  const [selectedCatId, setSelectedCatId] = useState<string>('all');
+  const [selectedCatId, setSelectedCatId] = useState<string>(initialCategory || 'all');
   const [searchQuery, setSearchQuery] = useState('');
   
   // Theme Toggle: Daylight (Default) / Carbon Dark
   const [isDarkMode, setIsDarkMode] = useState(false);
 
   // Active Workbench States & Dynamic Parameters
-  const [inputs, setInputs] = useState<Record<string, any>>({
-    input: (initialTool || ALL_TOOLS[0]).inputs[0]?.defaultValue || '',
-    principal: 300000,
-    rate: 6.5,
-    years: 30,
-    amount: 100,
-    cost: 60,
-    revenue: 100,
-    weight: 70,
-    height: 175,
-    val1: 20,
-    val2: 150,
-    calcType: 'of',
-    caseType: 'title',
-    mode: 'encode'
+  const [inputs, setInputs] = useState<Record<string, any>>(() => {
+    const activeTool = initialTool || ALL_TOOLS[0];
+    const sample = getSampleInputsForTool(activeTool);
+    return {
+      ...sample,
+      input: sample.input !== undefined ? sample.input : (activeTool.inputs[0]?.defaultValue || '')
+    };
   });
   const [output, setOutput] = useState<any>(null);
   const [errorDetails, setErrorDetails] = useState<ToolErrorDetails | null>(null);
@@ -94,6 +87,16 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const dragCounter = useRef(0);
 
+  // Unified Tool Selection with URL synchronization & Clean Input Resets
+  const handleSelectTool = (tool: ToolItem) => {
+    setSelectedTool(tool);
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('tool', tool.slug);
+      window.history.replaceState({}, '', url.toString());
+    } catch (e) {}
+  };
+
   // Sync inputs on tool change with intelligent archetype sample initialization
   useEffect(() => {
     const defaultSample = getSampleInputsForTool(selectedTool);
@@ -101,11 +104,41 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
       ...defaultSample,
       input: defaultSample.input !== undefined ? defaultSample.input : (selectedTool.inputs[0]?.defaultValue || '')
     });
-    setOutput(null);
+
+    if (selectedTool.slug.includes('countdown-timer')) {
+      setOutput({
+        durationMinutes: 5,
+        durationSeconds: 300,
+        formattedTarget: '05:00',
+        alarmSound: 'chime',
+        autoLoop: false,
+        status: 'Ready',
+        presets: [
+          { label: '1m', minutes: 1, desc: 'Quick Check' },
+          { label: '3m', minutes: 3, desc: 'Tea / Boiling' },
+          { label: '5m', minutes: 5, desc: 'Quick Break' },
+          { label: '10m', minutes: 10, desc: 'Standup' },
+          { label: '15m', minutes: 15, desc: 'Break' },
+          { label: '25m', minutes: 25, desc: 'Pomodoro' },
+          { label: '30m', minutes: 30, desc: 'Meeting' },
+          { label: '45m', minutes: 45, desc: 'Deep Work' },
+          { label: '60m', minutes: 60, desc: '1 Hour' }
+        ]
+      });
+    } else if (selectedTool.slug.includes('pomodoro') || selectedTool.slug.includes('focus-timer')) {
+      setOutput({
+        workDurationSeconds: 1500,
+        breakDurationSeconds: 300,
+        longBreakDurationSeconds: 900,
+        cycles: 4
+      });
+    } else {
+      setOutput(null);
+    }
     setErrorDetails(null);
     setExecutionTime(null);
     setFileSuggestion(null);
-  }, [selectedTool]);
+  }, [selectedTool.id]);
 
   // Global Keyboard Shortcuts (Cmd+Enter = Run, Cmd+S = Copy/Save, Cmd+K = Focus Search)
   useEffect(() => {
@@ -148,41 +181,6 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
       window.location.reload();
     }
   };
-
-  // Pre-initialize interactive tools on selection so user immediately sees functional widget
-  useEffect(() => {
-    if (selectedTool.slug.includes('countdown-timer')) {
-      setOutput({
-        durationMinutes: 5,
-        durationSeconds: 300,
-        formattedTarget: '05:00',
-        alarmSound: 'chime',
-        autoLoop: false,
-        status: 'Ready',
-        presets: [
-          { label: '1m', minutes: 1, desc: 'Quick Check' },
-          { label: '3m', minutes: 3, desc: 'Tea / Boiling' },
-          { label: '5m', minutes: 5, desc: 'Quick Break' },
-          { label: '10m', minutes: 10, desc: 'Standup' },
-          { label: '15m', minutes: 15, desc: 'Break' },
-          { label: '25m', minutes: 25, desc: 'Pomodoro' },
-          { label: '30m', minutes: 30, desc: 'Meeting' },
-          { label: '45m', minutes: 45, desc: 'Deep Work' },
-          { label: '60m', minutes: 60, desc: '1 Hour' }
-        ]
-      });
-    } else if (selectedTool.slug.includes('pomodoro') || selectedTool.slug.includes('focus-timer')) {
-      setOutput({
-        workDurationSeconds: 1500,
-        breakDurationSeconds: 300,
-        longBreakDurationSeconds: 900,
-        cycles: 4
-      });
-    } else {
-      setOutput(null);
-    }
-    setErrorDetails(null);
-  }, [selectedTool.slug]);
 
   const handleExecute = async () => {
     if (executing) return;
@@ -338,6 +336,10 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
                       transition={{ delay: idx * 0.012 }}
                       onClick={() => {
                         setSelectedCatId(cat.id);
+                        const firstToolInCat = ALL_TOOLS.find(t => t.categoryId === cat.id);
+                        if (firstToolInCat && selectedTool.categoryId !== cat.id) {
+                          handleSelectTool(firstToolInCat);
+                        }
                         setAppSwitcherOpen(false);
                       }}
                       className="p-2.5 rounded-lg border border-[#E2E5EB] dark:border-[#232834] hover:border-[#CBD5E1] hover:bg-[#F8F9FA] dark:hover:bg-[#1F242F] flex flex-col items-center text-center gap-1.5 transition-all"
@@ -460,7 +462,7 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
                 {topUsed.map(({ tool, count }) => (
                   <button
                     key={tool.id}
-                    onClick={() => setSelectedTool(tool)}
+                    onClick={() => handleSelectTool(tool)}
                     className={`w-full p-2 rounded-md flex items-center justify-between text-left transition-colors ${
                       tool.id === selectedTool.id 
                         ? 'bg-[#EDF5FF] dark:bg-[#182238] text-[#0F62FE] font-semibold' 
@@ -491,7 +493,7 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
                 return (
                   <button
                     key={tool.id}
-                    onClick={() => setSelectedTool(tool)}
+                    onClick={() => handleSelectTool(tool)}
                     className={`w-full p-2 rounded-md flex items-center gap-2 text-left transition-colors ${
                       isSelected 
                         ? 'bg-[#EDF5FF] dark:bg-[#182238] text-[#0F62FE] font-semibold border border-[#D0E2FF] dark:border-[#2B3242]' 
@@ -671,7 +673,7 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => {
-                      setSelectedTool(fileSuggestion.suggestedTool);
+                      handleSelectTool(fileSuggestion.suggestedTool);
                       setInputs(prev => ({ ...prev, input: fileSuggestion.content }));
                       setFileSuggestion(null);
                     }}
