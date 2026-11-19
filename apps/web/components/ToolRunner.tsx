@@ -37,6 +37,25 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
   const [executing, setExecuting] = useState(false);
   const [executionTime, setExecutionTime] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
+  const [isDragOver, setIsDragOver] = useState(false);
+
+  const handleFileDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragOver(false);
+    const file = e.dataTransfer?.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const content = (event.target?.result as string) || '';
+      setInputs((prev) => ({ ...prev, input: content, fileName: file.name }));
+    };
+    if (file.type.startsWith('image/')) {
+      reader.readAsDataURL(file);
+    } else {
+      reader.readAsText(file);
+    }
+  };
 
   useEffect(() => {
     const defaultSample = getSampleInputsForTool(tool);
@@ -151,6 +170,9 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
           tool={tool}
           inputs={inputs}
           setInputs={setInputs}
+          onFileDrop={handleFileDrop}
+          isDragOver={isDragOver}
+          setIsDragOver={setIsDragOver}
         />
 
         {/* Primary Action Button */}

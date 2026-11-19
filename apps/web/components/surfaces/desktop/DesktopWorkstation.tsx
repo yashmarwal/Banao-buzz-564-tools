@@ -84,6 +84,7 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
   } | null>(null);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const dragCounter = useRef(0);
 
   // Sync inputs on tool change with intelligent archetype sample initialization
   useEffect(() => {
@@ -173,11 +174,8 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  // Smart file drop with auto-category detection
-  const handleFileDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragOver(false);
-    const file = e.dataTransfer.files[0];
+  // Smart file processor with auto-category detection
+  const processSelectedFile = (file: File) => {
     if (!file) return;
 
     const extension = file.name.split('.').pop()?.toLowerCase() || '';
@@ -199,15 +197,38 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
     }
 
     const reader = new FileReader();
+    const isImage = ['png', 'jpg', 'jpeg', 'webp', 'gif'].includes(extension);
+
     reader.onload = (event) => {
       const content = (event.target?.result as string) || '';
       if (matchedTool && matchedTool.id !== selectedTool.id) {
         setFileSuggestion({ file, suggestedTool: matchedTool, content });
-      } else {
-        setInputs(prev => ({ ...prev, input: content }));
       }
+      setInputs(prev => ({ ...prev, input: content, fileName: file.name }));
     };
-    reader.readAsText(file);
+
+    if (isImage) {
+      reader.readAsDataURL(file);
+    } else {
+      reader.readAsText(file);
+    }
+  };
+
+  const handleFileDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragOver(false);
+    const file = e.dataTransfer?.files?.[0];
+    if (file) {
+      processSelectedFile(file);
+    }
+  };
+
+  const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      processSelectedFile(file);
+    }
   };
 
   // Top Most Used from Supabase Telemetry
@@ -462,7 +483,70 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
         </motion.aside>
 
         {/* Main Workstation Canvas */}
-        <main className="flex-1 flex flex-col overflow-hidden bg-[#F6F7F9] dark:bg-[#0B0D11]">
+        <main
+          onDragEnter={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dragCounter.current += 1;
+            if (e.dataTransfer?.items && e.dataTransfer.items.length > 0) {
+              setIsDragOver(true);
+            }
+          }}
+          onDragLeave={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dragCounter.current -= 1;
+            if (dragCounter.current <= 0) {
+              dragCounter.current = 0;
+              setIsDragOver(false);
+            }
+          }}
+          onDragOver={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+          }}
+          onDrop={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dragCounter.current = 0;
+            setIsDragOver(false);
+            handleFileDrop(e);
+          }}
+          className="relative flex-1 flex flex-col overflow-hidden bg-[#F6F7F9] dark:bg-[#0B0D11]"
+        >
+          {/* Universal Full-Canvas Drag Overlay */}
+          <AnimatePresence>
+            {isDragOver && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  dragCounter.current = 0;
+                  setIsDragOver(false);
+                  handleFileDrop(e);
+                }}
+                className="absolute inset-0 z-50 bg-[#0F62FE]/10 dark:bg-[#0F62FE]/20 backdrop-blur-xs border-4 border-dashed border-[#0F62FE] flex flex-col items-center justify-center p-8 pointer-events-auto"
+              >
+                <div className="bg-white dark:bg-[#13161C] p-8 rounded-2xl shadow-enterprise-lg border border-[#D0E2FF] dark:border-[#2B3242] flex flex-col items-center gap-3 text-center max-w-sm pointer-events-none animate-in fade-in zoom-in-95 duration-150">
+                  <div className="w-16 h-16 rounded-full bg-[#EDF5FF] dark:bg-[#182238] flex items-center justify-center text-[#0F62FE] shadow-inner">
+                    <Upload className="w-8 h-8 animate-bounce" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-[#111827] dark:text-white">
+                      Drop File to Load in RAM
+                    </h3>
+                    <p className="text-xs text-[#6B7280] dark:text-[#94A3B8] mt-1.5 leading-relaxed">
+                      Auto-detects format &bull; 100% Private Client Execution &bull; 0 Bytes Uploaded
+                    </p>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
           {/* Active Tool Header Strip */}
           <div className="h-14 border-b border-[#E2E5EB] dark:border-[#232834] bg-white dark:bg-[#13161C] px-6 flex items-center justify-between shadow-enterprise">
             <div className="flex items-center gap-3">
@@ -587,6 +671,7 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
                   inputs={inputs}
                   setInputs={setInputs}
                   onFileDrop={handleFileDrop}
+                  onFileInputChange={handleFileInputChange}
                   isDragOver={isDragOver}
                   setIsDragOver={setIsDragOver}
                   inputBytes={inputBytes}

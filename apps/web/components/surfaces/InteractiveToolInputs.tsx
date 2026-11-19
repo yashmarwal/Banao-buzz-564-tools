@@ -12,6 +12,7 @@ interface ToolInputProps {
   inputs: Record<string, any>;
   setInputs: React.Dispatch<React.SetStateAction<Record<string, any>>>;
   onFileDrop?: (e: React.DragEvent) => void;
+  onFileInputChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   isDragOver?: boolean;
   setIsDragOver?: (over: boolean) => void;
   inputBytes?: number;
@@ -22,11 +23,32 @@ export function InteractiveToolInputs({
   inputs,
   setInputs,
   onFileDrop,
+  onFileInputChange,
   isDragOver = false,
   setIsDragOver,
   inputBytes = 0
 }: ToolInputProps) {
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
   const slug = tool.slug;
+
+  const handleInternalFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (onFileInputChange) {
+      onFileInputChange(e);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const content = (event.target?.result as string) || '';
+      setInputs((prev) => ({ ...prev, input: content, fileName: file.name }));
+    };
+    if (file.type.startsWith('image/')) {
+      reader.readAsDataURL(file);
+    } else {
+      reader.readAsText(file);
+    }
+  };
 
   const isYouTube = slug.includes('youtube') || slug.includes('thumbnail');
   const isQRCode = slug.includes('qr-code') || slug.includes('qr-generator');
@@ -763,38 +785,65 @@ export function InteractiveToolInputs({
   // 11. Generic Tool Input Panel
   return (
     <div className="space-y-4">
-      {/* Show Drag & Drop ONLY if it's genuinely a file tool! */}
-      {isFileTool && onFileDrop && (
+      {/* Universal Dropzone for Files & Data */}
+      {onFileDrop && (
         <div
-          onDragOver={(e) => { e.preventDefault(); setIsDragOver?.(true); }}
-          onDragLeave={() => setIsDragOver?.(false)}
-          onDrop={onFileDrop}
+          onClick={() => fileInputRef.current?.click()}
+          onDragOver={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setIsDragOver?.(true);
+          }}
+          onDragLeave={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setIsDragOver?.(false);
+          }}
+          onDrop={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setIsDragOver?.(false);
+            onFileDrop(e);
+          }}
           className={`p-6 rounded-lg border-2 border-dashed text-center transition-all cursor-pointer ${
             isDragOver 
-              ? 'border-[#0F62FE] bg-[#EDF5FF] dark:bg-[#182238] animate-dropzone-dash' 
-              : 'border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] hover:border-[#CBD5E1]'
+              ? 'border-[#0F62FE] bg-[#EDF5FF] dark:bg-[#182238] animate-dropzone-dash scale-[1.01]' 
+              : 'border-[#CBD5E1] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] hover:border-[#0F62FE] hover:bg-[#F0F5FF] dark:hover:bg-[#1F242F]'
           }`}
         >
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={onFileInputChange || handleInternalFileInput}
+            className="hidden"
+          />
           <Upload className="w-6 h-6 text-[#0F62FE] mx-auto mb-2" />
           <p className="text-xs font-semibold text-[#111827] dark:text-[#F8FAFC]">
-            Drop file here or select to upload
+            Drop file here or click to browse
           </p>
-          <p className="text-[11px] text-[#6B7280]">
-            Processed 100% in client device RAM &bull; 0 bytes sent to external servers
+          <p className="text-[11px] text-[#6B7280] mt-0.5">
+            Auto-detects file format &bull; Processed 100% in client device RAM &bull; 0 bytes uploaded
           </p>
         </div>
       )}
 
       <div>
-        <label className="block text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider font-mono mb-1.5">
-          {tool.inputs[0]?.label || 'Input Parameters / Data'}
-        </label>
+        <div className="flex items-center justify-between mb-1.5">
+          <label className="block text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider font-mono">
+            {tool.inputs[0]?.label || 'Input Parameters / Data'}
+          </label>
+          {inputs.fileName && (
+            <span className="text-[11px] font-mono text-[#0F62FE] bg-blue-50 dark:bg-blue-950/40 px-2 py-0.5 rounded border border-blue-200 dark:border-blue-800">
+              File: {inputs.fileName}
+            </span>
+          )}
+        </div>
         <textarea
           value={inputs.input !== undefined ? inputs.input : ''}
           onChange={(e) => setInputs({ ...inputs, input: e.target.value })}
           rows={8}
           className="w-full p-3 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] font-mono text-xs text-[#111827] dark:text-[#F8FAFC] focus:outline-none focus:border-[#0F62FE] leading-relaxed resize-none"
-          placeholder={tool.inputs[0]?.placeholder || "Enter or paste parameters..."}
+          placeholder={tool.inputs[0]?.placeholder || "Enter, paste, or drop file contents..."}
         />
       </div>
     </div>
