@@ -1,0 +1,615 @@
+Part 1: Core 164 Tools
+1. Calculators & Units (38 Tools)
+Mortgage & Amortization Calculator — Calculate monthly payments, total interest, and full year-by-year amortization schedules.
+Loan Payment Calculator — Compute fixed monthly installments and total borrowing cost for personal or auto loans.
+Investment & Compound Growth Calculator — Project portfolio value over time with recurring contributions and compounding frequency.
+Retirement (4% Rule) Savings Projector — Estimate safe annual retirement withdrawals and savings runway by target age.
+Salary Converter (Hourly / Weekly / Monthly / Annual) — Convert pay rates across all pay periods based on weekly hours worked.
+Paycheck & Tax Deduction Estimator — Estimate net take-home pay after income tax and payroll deductions.
+Sales Tax & Reverse-Tax Calculator — Add sales/GST tax to a subtotal or extract pre-tax price from a gross total.
+Profit Margin & Markup Calculator — Compute gross profit, margin percentage, and markup percentage from cost and revenue.
+ROI (Total & Annualized) Calculator — Measure total return on investment and annualized CAGR between dates.
+Commission Calculator — Calculate tiered or flat sales commissions and net payout amounts.
+Tip & Bill Splitter Calculator — Calculate tip percentages and split the total bill evenly across any group size.
+Discount & Sale Price Calculator — Find final price and total savings from single or stacked percentage discounts.
+Percentage Calculator — Solve X% of Y, percentage increase/decrease, and part-to-whole ratios.
+Fraction Simplifier & Arithmetic Calculator — Add, subtract, multiply, and divide fractions with simplified mixed-number results.
+BMI Calculator — Compute Body Mass Index and standard weight category in metric or imperial units.
+Daily Calorie, BMR & TDEE Calculator — Estimate basal metabolic rate and daily maintenance/deficit calories by activity level.
+Pregnancy Due Date & Milestone Calculator — Estimate due date and gestational week milestones from LMP, conception, or IVF date.
+GPA Calculator — Calculate semester and cumulative GPA from course credits and letter grades.
+Random Number Generator — Generate cryptographically fair random integers or decimals within any min/max range.
+Countdown Timer with Alarm Presets — Run browser countdown timers with preset durations and Web Audio alerts.
+Days-Until Date Counter — Count exact days, weeks, and hours remaining until any deadline or event.
+Word & Character Counter — Count words, characters (with/without spaces), sentences, paragraphs, and reading time.
+Word Unscrambler — Find valid English words formed from any set of scrambled letters offline.
+Time Zone Converter — Convert dates and meeting times across global IANA time zones with DST awareness.
+Live 170+ Currency Converter (Online) — Convert between 170+ world currencies using free live exchange-rate feeds.
+Celsius ↔ Fahrenheit Converter — Convert temperatures between Celsius, Fahrenheit, and Kelvin instantly.
+Liters ↔ Gallons Converter — Convert liquid volumes between liters, US gallons, and UK imperial gallons.
+Miles ↔ Kilometers Converter — Convert road and running distances between miles and kilometers.
+Ounces ↔ Grams / Kg / Lbs Converter — Convert weights across ounces, grams, kilograms, milligrams, and pounds.
+Hours ↔ Minutes / Seconds / Days Converter — Convert durations across seconds, minutes, hours, days, and weeks.
+CM ↔ Meters Converter — Convert metric lengths between centimeters, millimeters, and meters.
+Feet ↔ CM / Meters / Miles Converter — Convert feet into centimeters, meters, and miles simultaneously.
+Foot ↔ Inch Converter — Convert height and construction measurements between feet and inches.
+Inch ↔ CM / MM Converter — Convert inches to centimeters and millimeters for hardware and print specs.
+Inches ↔ Feet Converter — Convert total inches into decimal feet and feet-plus-inches notation.
+Meters ↔ Inches / Miles Converter — Convert metric meters into imperial inches, yards, and miles.
+Milliliters ↔ Ounces Converter — Convert kitchen and lab volumes between milliliters and fluid ounces.
+Lbs ↔ KG Converter — Convert body weight and shipping weights between pounds and kilograms.
+2. PDF & Documents (30 Tools)
+PDF Merger — Combine multiple PDF files into a single document in custom page order.
+PDF Splitter — Extract specific page ranges or split every page into separate PDF files.
+PDF Compressor — Shrink PDF file size locally by optimizing embedded images and streams.
+PDF Direct Text Editor — Edit or replace text directly inside existing PDF pages without overlays.
+PDF True Text Redactor — Permanently black out and strip underlying sensitive text from PDF streams.
+PDF E-Signature Pad (Draw / Type / Upload) — Draw, type, or upload a signature and place it onto any PDF page.
+PDF Highlighter, Underline & Strikethrough — Annotate PDF text passages with color highlights, underlines, or strikethroughs.
+PDF Add Text Watermark — Stamp configurable diagonal or tiled text watermarks (e.g., DRAFT) onto PDF pages.
+PDF Add Image / Logo Watermark — Overlay transparent PNG logos onto PDF pages with adjustable opacity and scale.
+PDF Password Protect & Permissions — Encrypt PDFs with user/owner passwords and restrict printing or copying.
+PDF Unlock / Remove Password — Strip password protection from authorized PDFs locally.
+PDF Rotate Pages — Rotate individual or all PDF pages by 90°, 180°, or 270° and save cleanly.
+PDF Delete Pages — Remove unwanted pages from a PDF document with visual thumbnail previews.
+PDF Page Reorder & Duplicate — Drag-and-drop page thumbnails to rearrange or duplicate PDF pages.
+PDF Image Extractor — Extract all embedded raster images out of a PDF into downloadable PNG/JPG files.
+PDF to Word (.docx) Converter — Convert PDF text and layout into editable Microsoft Word .docx files.
+PDF to Excel (.xlsx) Table Extractor — Detect and export tabular data from PDFs into .xlsx or CSV sheets.
+PDF to PowerPoint (.pptx) Converter — Convert PDF pages into editable PowerPoint presentation slides.
+PDF to Markdown Converter — Extract structured headings, lists, and paragraphs from PDFs as clean Markdown.
+PDF to Plain Text (.txt) Converter — Extract raw plain text from multi-page PDF documents locally.
+PDF to JPG Converter — Render PDF pages as high-resolution JPG images at selectable DPI.
+PDF to PNG Converter — Render PDF pages as lossless PNG images with crisp typography.
+Word (.docx) to PDF Converter — Convert .docx documents to formatted PDFs preserving layout and fonts.
+PowerPoint (.pptx) to PDF Converter — Convert .pptx slide decks into printable PDF handouts locally.
+Markdown to PDF Converter — Render .md files with clean typography and code blocks into downloadable PDFs.
+Images / PNG / HEIC to PDF Converter — Bundle one or many photos into a single multi-page PDF document.
+EPUB / MOBI to PDF Converter — Convert eBook files into formatted, printable PDF documents.
+ODF (ODT / ODS / ODP) to PDF Converter — Convert OpenDocument text, spreadsheet, and presentation files to PDF.
+Email (.eml) to PDF Converter — Render saved .eml email files with headers and body into clean PDFs.
+URL / Webpage to PDF Converter (Online) — Capture a public webpage URL and export it as a formatted PDF.
+3. Image & Design (26 Tools)
+Image Compressor — Shrink JPG, PNG, and WebP file sizes with live quality-vs-size preview.
+Image Resizer — Resize images by exact pixel dimensions, percentage, or locked aspect ratio.
+Image Flipper & Rotator — Flip images horizontally/vertically or rotate to any angle on Canvas.
+Image Color Picker (HEX / RGB / HSL) — Sample exact pixel colors from any uploaded image using an eyedropper loupe.
+Image Watermark Eraser (Smart Fill / Blur) — Paint over unwanted objects or watermarks using local inpainting, blur, or pixelation.
+EXIF & GPS Metadata Remover — Strip camera model, timestamps, and GPS coordinates from photos before sharing.
+GPS Photo Stamper — Overlay location coordinates, address text, and capture timestamp onto photos.
+GIF Maker from Images — Combine sequential photos or frames into an animated GIF with custom frame delay.
+Animated GIF Compressor — Reduce animated GIF file size by resizing, dropping frames, or quantizing colors.
+HEIC to JPG / PNG Converter — Convert Apple iPhone HEIC/HEIF photos into universal JPG or PNG files locally.
+AVIF to JPG / PNG Converter — Decode next-gen AVIF images into JPG or transparent PNGs.
+WebP to JPG / PNG / SVG Converter — Convert WebP images into standard JPG, PNG, or traced SVG formats.
+JPG ↔ PNG Converter — Convert between lossy JPG and lossless transparent PNG images.
+PNG ↔ SVG Converter — Trace raster logos into vector SVG paths or rasterize SVGs to crisp PNGs.
+Adobe Illustrator (.ai) to PNG Converter — Render .ai vector files to high-resolution PNGs without Illustrator installed.
+ODF to JPG / PNG Converter — Export OpenDocument pages as JPG or lossless PNG images.
+LinkedIn Profile Frame Editor — Add custom circular status rings, borders, and badges to profile headshots.
+Color Palette Generator (Analogous / Complementary) — Generate harmonious 5-color palettes using color-theory rules.
+CSS Linear / Radial / Conic Gradient Generator — Build multi-stop gradients visually and copy CSS or Tailwind classes.
+CSS Mesh Gradient Generator & PNG Exporter — Position color mesh points on Canvas and export as CSS or 4K PNG.
+CSS Box-Shadow Visual Generator — Stack multi-layer inset/outset shadows with live X, Y, blur, and spread controls.
+CSS Glassmorphism Generator — Tune frosted-glass blur, transparency, and border rules with live preview.
+Halftone & Image Filter Studio — Apply halftone dots, grayscale, sepia, sharpen, and vignette filters on Canvas.
+Image Cropper — Crop images freely or to preset 1:1, 16:9, 4:5, and 9:16 social ratios.
+Bulk Image Format Converter — Convert and resize dozens of images at once and download as a ZIP.
+Webpage Full-Page PNG Screenshot (Online) — Capture a full-length PNG screenshot of any public website URL.
+4. Developer & Security (24 Tools)
+JSON Formatter, Validator & Tree Viewer — Pretty-print, minify, repair, and inspect JSON with pinpoint syntax error lines.
+CSV to JSON Converter — Parse CSV files with custom delimiters into structured JSON arrays.
+SQL Query Formatter (Multi-Dialect) — Format and indent SQL queries for PostgreSQL, MySQL, SQLite, and BigQuery.
+HTML / CSS / JS Minifier & Beautifier — Compress or format web source code and inspect exact bytes saved.
+JavaScript Regex Tester & Match Highlighter — Test regex patterns live with capture-group highlights and replace previews.
+JWT (JSON Web Token) Decoder — Decode JWT headers, payloads, and expiration timestamps locally without sending tokens.
+Base64 Text & File Encoder / Decoder — Encode/decode Base64 strings (standard or URL-safe) and convert files to Data URIs.
+URL Percent Encoder / Decoder — Encode and decode query parameters and full URLs safely.
+UUID Generator (v1 / v4 / v7 / nil) — Generate single or bulk UUIDs across versions v1, v4, and time-ordered v7.
+Strong Password Generator — Generate high-entropy random passwords with custom character sets via crypto.getRandomValues.
+SHA-1 / SHA-256 / SHA-384 / SHA-512 Hash Generator — Compute cryptographic hashes for text or dropped files using Web Crypto.
+ZIP Archive Extractor — Inspect and extract files from .zip archives directly in browser memory.
+cURL-to-Code (Fetch / Python / Go) Converter — Translate pasted cURL commands into ready-to-run client code snippets.
+ERD Database Studio (Export SQL / Prisma / Drizzle) — Design database tables and foreign keys visually and export schema code.
+Docker run to docker-compose.yml Converter — Convert long docker run CLI commands into clean Compose YAML files.
+URL-to-Responsive Breakpoint Previewer — Preview any URL across mobile, tablet, and desktop viewport widths side-by-side.
+Binary ↔ Text Translator — Convert ASCII/UTF-8 text into 8-bit binary strings and back.
+Date to Age Calculator — Calculate exact age in years, months, and days from any birth date.
+XML / HTML Entity Escaper — Escape or unescape special HTML/XML characters (<, &, etc.).
+List Converter & Duplicate Line Remover — Deduplicate, trim, sort, and transform newline-separated lists.
+URL Slug Generator — Convert article titles into clean, lowercase, hyphenated SEO URL slugs.
+Color Code Converter (HEX / RGB / HSL / CMYK) — Convert color values across HEX, RGB, RGBA, HSL, and CMYK formats.
+Quick Text Formatter — Batch-change text to Title Case, UPPERCASE, lowercase, or Sentence case.
+Text Replacement Tool — Perform fast bulk find-and-replace across large pasted text blocks.
+5. Audio & Video (14 Tools)
+In-Browser Video Compressor (MP4 / MOV / WebM) — Shrink video file sizes locally using ffmpeg.wasm with zero uploads.
+Video Trimmer & Cutter — Set start and end timestamps to clip MP4/WebM videos cleanly in-browser.
+Video-to-GIF Converter — Convert short video clips into optimized animated GIFs with FPS and width controls.
+Video Format Converter — Transcode videos locally between MP4, WebM, MOV, and MKV containers.
+Screen + Webcam Bubble Recorder — Record your screen with an optional circular webcam overlay via MediaRecorder.
+Browser Tab Audio Recorder — Capture audio playing inside a browser tab and download it as WAV/WebM.
+Audio Format Converter (MP3 / WAV / OGG / FLAC) — Convert audio files across major codecs locally via ffmpeg.wasm.
+Audio Volume Decibel Booster — Amplify quiet audio tracks by a specified decibel gain without re-recording.
+Audio Trimmer & Clipper — Cut audio tracks at exact timestamps with waveform scrubbing.
+Microphone Voice Recorder — Record clean voice memos directly from your microphone and export locally.
+Video Audio Extractor (MP4 → MP3/WAV) — Strip and download the audio track from any video file.
+Video Mute / Strip Audio Track — Remove audio streams from video clips instantly without re-encoding video.
+Video Frame-to-PNG Extractor — Scrub to any exact video frame and export a full-resolution PNG still.
+YouTube Thumbnail Downloader (Online) — Fetch and download max-resolution (maxresdefault) thumbnails from any YouTube URL.
+6. Business & Creators (12 Tools)
+GST / VAT Invoice Generator (PDF) — Build itemized invoices with tax rates, logos, and instant A4 PDF export.
+Pay Stub Generator — Create formatted employee pay stubs with earnings and deduction breakdowns.
+Payment Receipt Generator with PAID Stamp — Generate clean customer payment receipts with customizable PAID stamps.
+ATS-Friendly Resume Builder (A4 PDF) — Build clean, single-column ATS-compliant resumes with live A4 PDF export.
+HTML Email Signature Generator — Design responsive Gmail/Outlook email signatures and copy clean HTML.
+Email Subject Line Inbox Previewer — Preview how email subject lines and sender names truncate on mobile and desktop.
+QR Code Generator — Generate custom PNG/SVG QR codes for URLs, text, or contact details.
+Barcode Generator (Code 128 / EAN-13 / UPC) — Generate scannable retail and inventory barcodes in SVG/PNG.
+Pomodoro Focus Timer — Classic 25/5 minute work-and-break interval timer with audio notifications.
+Tweet / X Post Previewer — Preview post formatting, line breaks, and character limits before publishing.
+Open Graph Meta Tag Checker (Online) — Inspect how any public URL renders in social share cards.
+Website Link Shortener (Online) — Create short, shareable redirect links for long URLs.
+7. Local AI & OCR (10 Tools)
+AI Image Background Remover (MODNet) — Remove photo backgrounds locally using in-browser neural segmentation (zero credits).
+Tesseract Image-to-Text OCR — Extract editable text from screenshots, scans, and photos in 100+ languages offline.
+Searchable OCR PDF Generator — Embed an invisible OCR text layer into scanned PDFs so they become searchable.
+Whisper Audio/Video Speech-to-Text (SRT / VTT) — Transcribe spoken audio locally into plain text, SRT, and VTT subtitles.
+Local WebLLM Private PDF Chat & Summarizer — Summarize and ask questions about local PDFs using in-browser WebGPU LLMs.
+AI Face Detection & Privacy Blur (BlazeFace) — Automatically detect and blur faces in photos locally before publishing.
+AI Depth Map Generator (Depth Anything) — Generate grayscale 3D depth maps from any 2D photograph in-browser.
+AI Object Detection & Bounding Box Viewer — Identify and label objects inside images locally via ONNX models.
+Offline Text-to-Speech Voice Generator — Synthesize spoken audio from text locally using neural/browser voices.
+Image-to-Handwriting / Sketch Stylizer — Convert photos into clean pencil-sketch or ink-drawing styles on Canvas.
+8. P2P & Interactive (10 Tools)
+Serverless WebRTC + OPFS P2P File Drop — Send large files directly browser-to-browser without uploading to a server.
+P2P Ephemeral Scrum Poker — Run live story-point estimation rooms over WebRTC with zero database storage.
+2048 Offline Puzzle Game — Play the classic sliding-tile number puzzle offline with saved high scores.
+Vintage Typewriter Simulator with Sound — Type with mechanical keystroke audio, carriage returns, and margin bells.
+Hacker Typer Simulator — Press any key to stream realistic source code across a retro terminal screen.
+Tweet / X Post Mockup PNG Generator — Create retina PNG mockups of social posts with light/dark themes.
+Lorem Ipsum Generator — Generate custom counts of placeholder paragraphs, sentences, words, or list items.
+ASCII Art & Glitch / Vaporwave Text Generator — Style text into banner ASCII art, Zalgo glitch text, or full-width vaporwave.
+Braille, Morse, Leetspeak & Wingdings Translators — Convert plain text into Unicode Braille, Morse dots/dashes, 1337, or symbols.
+Roman Numerals & Numbers-to-Words Converters — Convert integers to Roman numerals or spelled-out English words.
+Part 2: 210 Expansion Features (Data, 3D, Hardware, Security, Music & More)
+1. Data Analytics, SQL & Spreadsheets (21 Features)
+In-Browser SQL Workbench on Local CSV/Parquet — Drop a CSV, JSON, or Parquet file and query it with full SQL via DuckDB-Wasm.
+Parquet File Viewer & Schema Inspector — Inspect column types, row-group stats, and sample rows without uploading.
+Interactive Pivot Table Builder — Drag-and-drop rows, columns, and aggregations on local spreadsheets.
+CSV Deduplicator & Dirty-Row Cleaner — Strip duplicate rows, trim whitespace, and fix broken quotes locally.
+CSV Column Splitter & Merger — Split full names or addresses into columns, or merge multiple columns with custom delimiters.
+JSON-to-SQL INSERT Statement Generator — Convert JSON arrays into ready-to-run PostgreSQL, MySQL, or SQLite seed scripts.
+Excel (.xlsx) Multi-Sheet Splitter — Export each tab of an Excel workbook as separate CSV or JSON files.
+Data Profiler & Summary Stats Generator — Auto-compute min, max, median, null %, and distinct counts per column.
+SQLite .db / .sqlite Browser Explorer — Open local SQLite database files, browse tables, and run SELECT queries.
+Python-in-Browser Data Notebook (Pyodide) — Run lightweight Pandas/NumPy scripts locally via WebAssembly.
+Mock Dataset Generator (CSV / JSON / SQL) — Generate thousands of realistic fake rows (names, dates, transactions) locally.
+TSV / Pipe-Delimited / Fixed-Width Converter — Convert legacy fixed-width text files into clean CSV or JSON.
+JSON Schema Validator & Generator — Infer a JSON Schema from sample payloads and validate incoming JSON against it.
+YAML ↔ JSON ↔ TOML ↔ XML Four-Way Converter — Convert config files cleanly between all four formats.
+.env File Diff & Duplicate Key Checker — Compare staging vs. production .env files locally without exposing secrets.
+Markdown Table Generator & Formatter — Paste Excel/CSV cells and auto-align them into clean GitHub-flavored Markdown tables.
+ASCII / Unicode Box Table Generator — Turn CSV data into monospace terminal-friendly ASCII tables.
+Log File Filter & Timestamp Highlighter — Drop large .log files, filter by severity (ERROR, WARN), and highlight timestamps.
+GeoJSON Viewer & Coordinate Validator — Drop a .geojson file to preview polygons/points on a canvas and validate winding order.
+GPX / KML Track Analyzer — Calculate distance, elevation gain, and pace splits from GPS workout exports locally.
+vCard (.vcf) Contact Splitter & CSV Exporter — Convert bulk phone contact backups into clean, editable CSV sheets.
+2. 3D, CAD & Spatial Browser Tools (21 Features)
+STL 3D Print Model Viewer & Dimension Checker — Orbit .stl meshes, inspect wireframes, and check bounding-box millimeters before slicing.
+GLTF / GLB PBR Model Inspector — Preview .glb / .gltf assets with animations, lighting presets, and Draco decompression.
+OBJ & MTL Mesh Viewer — Inspect Wavefront .obj topology, vertex/triangle counts, and material groups.
+STEP / STP CAD File Viewer — View engineering .step parts and dimensions locally without a CAD license.
+FBX Rigged Animation Player — Preview .fbx meshes, skeletons, and embedded animation clips in-browser.
+PLY & 3D Gaussian Splat Viewer — Inspect point clouds and .ply scans with camera orbit controls.
+3MF & USDZ Quick Previewer — Open Apple AR .usdz and modern 3D-printing .3mf packages in a tab.
+SVG-to-3D Extruder (Export STL) — Turn any 2D SVG logo or icon into a 3D printable .stl keychain or badge.
+Photo-to-Lithophane 3D Generator — Convert grayscale photos into curved or flat .stl lithophane lamps locally.
+3D Text-to-STL Generator — Type text, choose font/depth, and download a ready-to-print .stl nameplate.
+Mesh Simplifier / Polygon Reducer — Decimate high-poly .obj or .stl models in-browser for faster web loading.
+Normal Map Generator from 2D Textures — Turn diffuse PNG textures into tangent-space normal, bump, and roughness maps.
+Seamless Tileable Texture Maker — Offset and blend image edges to create seamless game/3D textures.
+3D Model Screenshot & Turntable GIF Maker — Render transparent PNG snapshots or 360° turntable GIFs of any .glb.
+3D Print Filament Cost & Weight Estimator — Calculate print cost from filament spool price, density, and slicer grams.
+FOV (Field of View) & Aspect Ratio Visualizer — Compare camera sensor/lens focal lengths and 3D viewport angles.
+Equirectangular 360° Panorama Viewer — Drop 360° spherical photos to pan and zoom smoothly in WebGL.
+Cubemap ↔ Equirectangular Skybox Splitter — Convert 360° HDRI/PNG panoramas into 6 individual skybox faces.
+Floor Plan Grid & Room Area Sketcher — Draw scaled 2D room layouts on canvas with automatic square-footage math.
+Sun Path & Shadow Angle Estimator — Calculate solar azimuth and elevation for any latitude, date, and hour locally.
+Golden Ratio & Rule-of-Thirds Overlay Tool — Test compositions by overlaying Fibonacci spirals or grids onto uploaded images.
+3. Hardware, Device & Browser Diagnostics (21 Features)
+Gamepad & Stick-Drift Tester — Visualize Xbox, PlayStation, and Switch controller buttons, triggers, and analog deadzones.
+Controller Vibration / Haptic Motor Tester — Test dual-rumble actuators on connected USB/Bluetooth gamepads.
+Keyboard Key-Rollover & Ghosting Tester — Live visual keyboard map showing every pressed key and N-key rollover limits.
+Mechanical Switch / Double-Click Mouse Tester — Detect faulty mouse microswitches and measure click-release debounce times.
+Mouse Polling Rate (Hz) & DPI Analyzer — Measure real-time mouse report frequency (125 Hz to 8000 Hz) on canvas.
+Scroll Wheel & Touchpad Gesture Inspector — Test smooth scrolling deltas, pinch-zoom, and multi-touch pointer events.
+Monitor Refresh Rate (Hz) & Frame-Skip Tester — Measure actual display refresh rate and animation frame pacing.
+Dead Pixel & Uniformity Screen Checker — Fullscreen solid RGB, black, white, and gradient sweeps to spot stuck pixels.
+Webcam Resolution, FPS & Mirror Tester — Check camera feed quality, actual frame rate, and framing without recording.
+Microphone Live Frequency Spectrum & Spectrogram — Diagnose mic noise floors and clipping using Web Audio FFT analysis.
+Headphone Stereo Left/Right & Phase Checker — Play isolated L/R channel sweeps and polarity checks for speakers/IEMs.
+Audio Tone & Frequency Sweep Generator (20 Hz–20 kHz) — Generate sine, square, triangle, and sawtooth test tones.
+Speaker Water-Eject Low-Frequency Pulse Tool — Play calibrated low-frequency pulses to clear phone speaker grilles.
+Web MIDI Keyboard & Controller Monitor — Connect any USB MIDI keyboard to inspect notes, velocity, pitch bend, and CC values.
+GPU Renderer & WebGL/WebGPU Capability Inspector — Display detected GPU string, max texture size, and WebGPU adapter limits.
+Battery Status & Charging Rate Monitor — Read Browser Battery API level and estimated charge/discharge time (where supported).
+Device Motion, Gyroscope & Accelerometer Viewer — Live 3D tilt/orientation readout on phones and tablets.
+Touchscreen Multi-Touch & Stylus Pressure Tester — Test Apple Pencil / stylus tilt, pressure sensitivity, and palm rejection.
+Browser Fingerprint & Privacy Exposure Checker — Show what headers, canvas hash, and WebRTC local IPs sites can read.
+Clipboard Inspector (MIME Types & Raw HTML/RTF) — Paste anything to see every hidden format (text/html, image/png) stored on the clipboard.
+Local Network & Download Speed Estimator — Measure browser throughput and latency using Network Information API + timed fetches.
+4. Security, Cryptography & Networking (21 Features)
+AES-256-GCM Client-Side File Encryptor & Decryptor — Lock any file with a passphrase locally; outputs an encrypted .enc blob.
+Image Steganography (Hide & Extract Secret Text in PNG) — Embed encrypted or plain messages inside PNG LSB pixels invisibly.
+IPv4 & IPv6 CIDR Subnet Calculator — Compute network address, broadcast, usable host range, and wildcard masks.
+IPv4-to-Binary, Hex & Integer Converter — Convert IP addresses across dotted-decimal, binary, and 32-bit integer formats.
+UNIX chmod Permission Calculator — Toggle Read/Write/Execute checkboxes to get octal (755) and symbolic (rwxr-xr-x) flags.
+Cron Expression Builder & Next-Run Simulator — Translate cron strings (0 */6 * * 1-5) into plain English and next 10 run times.
+TOTP 2FA Authenticator Code Verifier — Paste an otpauth:// secret locally to generate and test 6-digit 30-second codes.
+SSH / Ed25519 / RSA Keypair Generator — Generate public/private keypairs in-browser using Web Crypto without touching a terminal.
+X.509 SSL/TLS Certificate Decoder — Paste a .pem certificate to inspect issuer, SANs, fingerprint, and expiry date.
+CSR (Certificate Signing Request) Parser — Decode .csr blocks locally to verify common name and organization fields.
+HMAC Signature Generator & Verifier — Compute SHA-256/512 HMAC signatures for webhook debugging.
+Bcrypt / Argon2 / PBKDF2 Hash Tester — Hash and verify test passwords locally with configurable salt rounds.
+Password Entropy & Crack-Time Estimator — Offline zxcvbn-style strength analysis showing pattern weaknesses.
+Passphrase (Diceware) Generator — Generate memorable 4–8 word EFF-wordlist passphrases locally.
+Content Security Policy (CSP) Header Builder — Visually construct strict default-src / script-src headers and spot unsafe directives.
+CORS Header & Preflight Debugger — Interactive checklist to diagnose Access-Control-Allow-Origin mismatches.
+HTTP Status Code & Header Reference Explorer — Instant searchable guide to 1xx–5xx codes and cache-control directives.
+MAC Address OUI Vendor Lookup & Formatter — Format MACs (AA:BB:CC vs AABB.CCDD) and identify local/multicast bits.
+SRI (Subresource Integrity) Hash Generator — Paste a CDN script or local file to generate sha384-... integrity attributes.
+Credit Card Luhn Checksum Validator & Test Generator — Validate card number check digits and generate sandbox test numbers.
+IBAN / BIC Format & Checksum Validator — Verify international bank account number structure and mod-97 checksums offline.
+5. Web Design, CSS, SVG & Accessibility (21 Features)
+WCAG AA / AAA Color Contrast Checker — Test foreground/background pairs with automatic closest-compliant color suggestions.
+Color-Blindness Simulator (Protanopia, Deuteranopia, Tritanopia) — Preview any uploaded UI screenshot or palette through 8 vision filters.
+Full PWA Icon Pack & manifest.json Generator — Upload one 1024×1024 logo and export all 192px, 512px, maskable, and favicon.ico sizes in a ZIP.
+SVG Path Optimizer & Minifier — Strip Figma/Illustrator metadata, round decimals, and shrink SVG file sizes by 40–70%.
+SVG-to-React (JSX) / Vue Component Converter — Convert raw <svg> markup into clean, typed camelCase components.
+SVG-to-CSS Data URI Encoder — Convert small SVG icons into URL-encoded background-image: url("data:image/svg+xml,...") CSS.
+SVG Wave, Blob & Divider Generator — Customize organic section dividers and copy clean inline <svg> code.
+CSS Grid Layout Visual Builder — Drag columns, rows, gaps, and named areas, then export responsive CSS.
+CSS Flexbox Interactive Playground — Toggle justify-content, align-items, and flex-wrap with live copyable code.
+CSS clip-path Polygon & Shape Editor — Drag vertex handles over an image to generate custom clip-path CSS.
+CSS cubic-bezier() Easing Curve Editor — Drag animation handles and preview live motion timing side-by-side.
+Fluid Typography clamp() Calculator — Compute responsive font-size: clamp(min, vw, max) rules between viewport breakpoints.
+PX ↔ REM ↔ EM ↔ PT Converter — Convert typography units with customizable root html font size.
+Tailwind CSS Arbitrary Value & Color Matcher — Paste any HEX color to find the closest built-in Tailwind v3/v4 palette token.
+CSS filter & Backdrop-Filter Studio — Tune blur, brightness, contrast, hue-rotate, and sepia with live image preview.
+Neumorphism & Claymorphism UI Generator — Generate soft-UI shadow and highlight CSS rules visually.
+Responsive Device Viewport Frame Previewer — Preview local HTML or screenshots inside iPhone, iPad, and desktop frames.
+Font Pairing & Typographic Scale Calculator — Test Google Fonts pairings with Major Third / Perfect Fourth modular scales.
+Variable Font Axis Inspector (.ttf / .woff2) — Drop any font file to test weight (wght), width (wdth), and slant sliders live.
+robots.txt & XML sitemap.xml Generator — Build crawler allow/disallow rules and formatted XML sitemaps locally.
+Schema.org JSON-LD Rich Snippet Builder — Generate validated FAQ, Article, Product, and LocalBusiness structured data.
+6. Music, Audio Production & Creative Studios (21 Features)
+Chromatic Instrument & Guitar Tuner — Real-time pitch detection from the device microphone with cent-offset needle.
+Interactive Metronome with Tap Tempo — Precision Web Audio scheduler supporting odd time signatures (5/4, 7/8) and accents.
+Ambient Focus Sound Mixer (Rain, Brown/Pink Noise, Cafe) — Synthesize and layer white, pink, and brown noise + procedural rain locally.
+8-Track Browser Drum Machine & Step Sequencer — Program beats with synthesized Web Audio drums and export WAV loops.
+Polyphonic Web Synth & Chord Pad — Play chords with computer keyboard or MIDI and tweak ADSR envelopes and filters.
+Circle of Fifths & Scale/Chord Explorer — Interactive theory wheel showing relative minors, modes, and guitar/piano fingerings.
+BPM Tapper & Delay/Reverb Millisecond Calculator — Tap a beat to get exact 1/4, 1/8, dotted, and triplet delay times in ms.
+Audio Waveform Poster Generator — Turn any MP3/WAV into a minimalist printable SVG/PNG soundwave artwork.
+Audio Speed & Pitch Shifter — Slow down music or podcasts (0.5x–2x) or shift semitones locally for practice.
+Silence Trimmer & Audio Splitter — Automatically detect quiet gaps in voice recordings and split or trim dead air.
+Podcast Loudness (LUFS) & Peak Meter — Analyze local audio tracks for clipping and RMS/loudness targets.
+Pixel Art & Sprite Sheet Editor — Draw 16×16 to 64×64 pixel art with onion-skinning and export animated GIFs or sprite sheets.
+Sprite Sheet Slicer & Frame Extractor — Slice game sprite sheets into individual PNG frames or preview animations.
+ASCII & Braille Art Camera / Image Studio — Convert photos or live webcam feeds into crisp copyable ASCII art.
+Dithering & Retro Gameboy/1-Bit Photo Filter — Apply Floyd-Steinberg, Atkinson, or ordered Bayer dithering to images.
+Photo Collage & Polaroid Grid Maker — Arrange multiple photos into clean grids or Polaroid strips with custom borders.
+Passport / ID Photo Cropper & Print Sheet Maker — Crop portraits to standard 2×2" or 35×45mm ratios and tile them onto an A4/4×6 sheet.
+Meme & Quote Card Studio — Add top/bottom Impact or editorial typography onto images locally with zero watermarks.
+Mockup Frame Generator (Browser / Phone / Laptop) — Drop a screenshot and wrap it in a clean device frame with shadow/gradient backdrop.
+Color Extraction & Dominant Palette Poster — Extract the top 5–8 dominant colors from any photo and export a palette card.
+Generative Geometric Wallpaper Maker — Create 4K procedural Voronoi, wave, or dot-grid wallpapers and download as PNG.
+7. Math, Science, Engineering & Education (21 Features)
+LaTeX Equation Editor & High-Res PNG/SVG Exporter — Type math notation with live KaTeX preview and download transparent SVG/PNG.
+2D Function Graphing Calculator — Plot multiple equations (f(x), polar, parametric) with zoom, pan, and root/intersection markers.
+Matrix Operations Calculator — Compute determinants, inverses, transposes, eigenvalues, and RREF row reduction step-by-step.
+Boolean Algebra & Truth Table Generator — Enter logic expressions ((A AND B) OR NOT C) to generate full truth tables.
+Base-N Programmer Calculator (BIN / OCT / DEC / HEX) — Instant 64-bit bitwise operations (AND, OR, XOR, <<, >>, two's complement).
+IEEE-754 Floating-Point Inspector — Visualize sign, exponent, and mantissa bits for 32-bit floats and 64-bit doubles.
+Descriptive Statistics & Standard Deviation Calculator — Paste a number list to get mean, median, mode, variance, IQR, and box plot.
+Linear & Polynomial Regression Fitter — Paste (x, y) pairs to compute trendlines, R^2, and scatter SVG plots.
+Probability Distribution Calculator (Normal, Binomial, Poisson) — Compute z-scores, p-values, and shaded bell-curve SVGs.
+Ohm's Law, Resistor Color Code & LED Resistor Calculator — Decode 4/5/6-band resistors visually and size circuit components.
+Chemical Equation Balancer & Molar Mass Calculator — Enter formulas like H2SO4 or reactions to compute molar mass and balance coefficients.
+Interactive Periodic Table Explorer — Filter elements by state, electronegativity, electron shell, and atomic mass offline.
+Prime Factorization, GCD/LCM & Modular Arithmetic Tool — Instant big-integer factorization and Euclidean GCD steps.
+Roman ↔ Arabic ↔ Binary Clock & Number Explorer — Educational number-system visualizer.
+Spaced-Repetition Flashcard Studio (Anki .apkg / CSV) — Study flashcards offline with SM-2 scheduling stored in IndexedDB.
+Typing Speed (WPM) & Code-Typing Trainer — Practice prose or real JS/Python/Rust syntax with accuracy and WPM telemetry.
+Morse Code Audio Trainer & Decoder — Practice listening to Morse beeps at adjustable WPM or decode tapped rhythms.
+Braille Tactile Pattern Practice Tool — Interactive 6-dot Braille cell trainer for learning Grade 1 patterns.
+International Phonetic Alphabet (IPA) & Nato Phonetic Converter — Convert callsigns or text into NATO phonetic words (Alpha Bravo).
+Pomodoro + Eisenhower Matrix Study Planner — Local-only 2×2 urgency/importance task board synced to IndexedDB.
+Reading Speed & Audiobook Time Estimator — Paste text or page count to estimate reading and TTS listening duration.
+8. Reading, Writing, eBooks, Subtitles & Fonts (21 Features)
+Offline EPUB eBook Reader — Open .epub files in-browser with customizable fonts, sepia/dark themes, and local bookmarking.
+CBZ / CBR Comic & Manga Reader — Read zipped .cbz image archives in single-page, double-page, or vertical webtoon mode.
+Speed-Reader (RSVP / Bionic Highlighting) — Paste any article to read at 250–800 WPM with focal-point word flashing.
+Voice Teleprompter with Auto-Scroll & Mirror Mode — Fullscreen teleprompter with adjustable WPM speed and webcam-mirror flip.
+Distraction-Free Markdown & Zen Writer — Minimalist offline editor with live word count, focus-line mode, and .md/.html export.
+Readability & Prose Grader (Flesch-Kincaid / Passive Voice) — Highlight overly long sentences, adverbs, and passive voice locally.
+Text-to-Speech (TTS) Article & Document Reader — Read pasted text aloud using native browser voices with speed/pitch controls.
+Browser Speech-to-Text Dictation Pad — Continuous voice-to-text note taking using the Web Speech API.
+Subtitle (.srt / .vtt / .ass) Time-Shifter & Converter — Shift subtitle timestamps forward/backward by milliseconds or convert SRT ↔ VTT.
+Subtitle Transcript Extractor — Strip timestamps from .srt files to get clean, readable paragraph transcripts.
+Font Glyph & Unicode Character Map Inspector — Drop .ttf/.otf/.woff2 files to browse every glyph, ligature, and kerning pair.
+Text-to-Handwriting SVG/PNG Paper Generator — Render typed notes onto lined or grid notebook paper with slight natural jitter.
+Text Diff & Side-by-Side Redline Comparer — Compare two versions of a contract or essay with word-level green/red highlights.
+Find & Replace with Regex Batch Processor — Run multi-step find/replace pipelines on large text blocks locally.
+Line Sorter, Shuffler, Prefix/Suffix Adder — Wrap every line in quotes, HTML <li> tags, or number them in one click.
+Zero-Width & Homoglyph Spoof Detector — Reveal invisible characters or lookalike Cyrillic characters hidden in pasted text.
+Smart Quote & Typographic Punctuation Fixer — Convert straight quotes, --, and ... into curly quotes, em-dashes, and ellipses.
+Slug, CamelCase, Snake_Case, PascalCase Batch Converter — Convert lists of variable names or URLs across all programming cases.
+Citation & BibTeX Formatter (APA / MLA / Chicago) — Format structured book/article metadata into clean bibliography entries offline.
+Word Frequency & N-Gram Cloud Analyzer — Count top keywords, 2-word phrases, and keyword density for SEO drafts.
+JSON / Markdown Flashcard-to-Quiz Converter — Turn simple Q: / A: notes into an interactive self-test quiz locally.
+9. Business, Finance, Freelance & Productivity (21 Features)
+Freelance Project Quote & Proposal PDF Builder — Build itemized scope-of-work estimates with tax/discount and export clean PDFs.
+Purchase Order (PO) & Proforma Invoice Generator — Create formatted POs with supplier/buyer details and SKU tables.
+Billable Time Tracker & Timesheet CSV/PDF Exporter — Start/stop project timers stored in IndexedDB and export weekly timesheets.
+Kanban Board & Sprint Backlog (100% Local) — Drag-and-drop To-Do / Doing / Done boards saved to browser storage with JSON backup.
+Meeting Agenda & Action-Item Minutes Builder — Structured timer-backed meeting notes that export cleanly to Markdown or PDF.
+Splitwise-Style Group Expense Splitter — Add shared trip/roommate expenses and compute minimum settlement transfers offline.
+Subscription & Recurring Cost Auditor — Log monthly/annual tools to visualize true annual burn rate locally.
+Break-Even Point & Unit Economics Calculator — Calculate fixed vs. variable costs, contribution margin, and break-even units.
+SaaS Pricing Tier & Churn/LTV Simulator — Model MRR, churn impact, CAC payback, and LTV without spreadsheets.
+Freelance Hourly Rate Calculator — Reverse-engineer target annual income, non-billable hours, taxes, and PTO into an hourly rate.
+GST / VAT Inclusive & Exclusive Bulk Calculator — Compute tax breakdowns across multiple line items and tax slabs.
+Compound Interest & Debt Snowball/Avalanche Planner — Compare payoff timelines and interest saved across multiple debts.
+Emergency Fund & Runway Calculator — Calculate months of personal or startup runway from cash reserves and monthly burn.
+Unit Price / Grocery Value Comparator — Compare price-per-gram or price-per-ml across different package sizes.
+Business Card & vCard QR Studio — Design printable front/back business cards with scannable contact QR codes.
+Wi-Fi QR Code Poster Generator — Create printable guest Wi-Fi cards (WIFI:T:WPA;S:...) that phones scan to join instantly.
+UPI / Payment Link QR Generator — Build clean payment QR posters with custom merchant name and amount fields.
+UTM Campaign URL Builder & Batch Tagger — Generate clean utm_source / utm_medium / utm_campaign links with QR export.
+Shipping Label & Packing Slip PDF Generator — Format sender/recipient addresses and item checklists for printing.
+Habit Streak & Daily Check-In Grid — GitHub-style contribution heatmap for personal habits stored locally in OPFS/IndexedDB.
+World Clock & Overlapping Working-Hours Finder — Pick 3–6 cities to highlight shared 9-to-5 meeting windows visually.
+10. Camera, QR/AR, P2P & Interactive Micro-Apps (21 Features)
+Live Camera QR & Barcode Scanner — Scan QR codes, EAN-13, UPC, and Code 128 barcodes offline using the device camera.
+Batch QR Code Generator (CSV → ZIP of PNGs) — Upload a CSV of 500 URLs or ticket IDs and download a ZIP of labeled QR codes.
+QR Code Customizer (Logo, Rounded Dots, Gradients) — Style scannable QR codes with error-correction validation.
+Document Scanner with Perspective Deskew & B&W Filter — Snap a skewed receipt/page and flatten it into a crisp, high-contrast scan.
+Offline Whiteboard & Sticky-Note Canvas — Infinite pan/zoom drawing board with arrows, shapes, and PNG/SVG export.
+Flowchart & Sequence Diagram Studio (Mermaid) — Live text-to-diagram editor with instant SVG/PNG export.
+Mind Map & Tree Outliner — Keyboard-driven hierarchical mind map that exports to Markdown or SVG.
+Ephemeral P2P Encrypted Chat Room (WebRTC) — Zero-database chat room where keys stay in the URL #hash fragment.
+P2P Screen-Share & Presentation Laser Pointer — Share a browser tab or window peer-to-peer over WebRTC without accounts.
+Spin-the-Wheel & Raffle Picker — Weighted random wheel with sound effects for giveaways and team decisions.
+Tournament Bracket Generator (Single/Double Elimination) — Manage 4-to-32 player brackets locally and export results.
+Dice Roller & Tabletop RPG Probability Visualizer — Roll 3d6+2 or 1d20 with physics animation and outcome histograms.
+Chess Clock & Multi-Player Turn Timer — Offline increment/delay timer for board games and debates.
+Color Memory & Reaction-Time Benchmark — Test millisecond visual/audio reaction speed and aim accuracy on canvas.
+Sudoku, Nonogram & Wordle-Style Daily Puzzle Pack — Procedural offline puzzles that work in Airplane Mode.
+TAR / GZ / 7z Archive Inspector & Extractor — Browse contents of .tar, .tar.gz, and .zip files in-browser and extract single files.
+Image-to-Favicon & Apple-Touch-Icon Tester — Preview how any icon looks in dark/light browser tabs and iOS home screens.
+Browser Storage Inspector & Quota Cleaner — View how much IndexedDB, Cache Storage, and OPFS space your PWA uses and clear cached AI models in one click.
+Smart File Type Identifier (Magic Bytes Inspector) — Drop any unknown file without an extension to read its true binary header signature.
+Hex & Binary File Viewer — Inspect raw bytes of small files in classic offset/hex/ASCII columns locally.
+Custom Tool Workflow Chainer (Pipes) — Chain 2–3 local tools together (e.g., Image → Resize → Strip EXIF → Convert to WebP → ZIP) in one automated pass.
+Part 3: 210 Deep-Niche Features (GIS, Bio, Cinema, IoT, Legal, DevOps & More)
+1. GIS, Maps, Astronomy & Geospatial Tools (21 Features)
+Shapefile (.shp + .dbf) to GeoJSON Converter — Drop zipped ESRI shapefiles to convert them to GeoJSON in-browser.
+GeoJSON-to-SVG Vector Map Exporter — Render any GeoJSON boundary into a clean, stylized SVG map for reports.
+Great-Circle Distance & Bearing Calculator — Compute Haversine/Vincenty distance and initial/final compass bearings between coordinates.
+Polygon Area & Perimeter Calculator — Measure acres, hectares, and km^2 for any pasted GeoJSON or coordinate ring.
+Point-in-Polygon Batch Filter — Upload a CSV of lat/lon points and a GeoJSON boundary to tag which points fall inside.
+Coordinate Format Converter (DD ↔ DMS ↔ UTM ↔ MGRS) — Batch-convert GPS coordinates across decimal degrees, degrees-minutes-seconds, and military grids.
+GPX Track Simplifier (Douglas-Peucker) — Reduce bloated GPS watch tracks by 80% while preserving route shape.
+GPX Route Merger & Splitter — Combine multi-day hike files into one GPX or split a long track at a waypoint.
+Elevation Profile SVG Chart Generator — Turn .gpx or .kml elevation arrays into clean, downloadable SVG climb profiles.
+Sunrise, Sunset, Golden Hour & Blue Hour Calculator — Offline solar ephemeris for any latitude, longitude, and date.
+Moon Phase, Illumination & Lunar Rise/Set Calendar — Monthly lunar cycle chart computed locally via astronomical formulas.
+Star, Planet & ISS Pass Geometry Estimator — Offline celestial azimuth/altitude calculator for photographers.
+Offline Lat/Lon to IANA Timezone Lookup — Resolve coordinates to exact timezone IDs without calling a geocoding API.
+Radius Ring & Buffer Zone GeoJSON Generator — Generate 1 km, 5 km, or 10 km circular GeoJSON buffers around any point.
+WKT (Well-Known Text) ↔ GeoJSON Converter — Convert PostGIS POLYGON((...)) strings to GeoJSON and back.
+Encoded Polyline Decoder & Encoder — Decode and visualize compact Google/OSRM route polylines on canvas.
+Geohash Encoder, Decoder & Neighbor Grid — Convert coordinates to precision-1–12 geohashes and list adjacent cells.
+KML / KMZ to CSV & GPX Extractor — Unpack Google Earth .kmz archives locally and export placemarks as CSV.
+Solar Panel Optimal Tilt & Azimuth Calculator — Estimate seasonal and annual fixed-tilt angles from site latitude.
+Magnetic Declination & True-North Offset Estimator — Calculate compass correction angles using offline WMM coefficients.
+Map Scale, Ground Resolution & Print DPI Calculator — Convert map ratios (1:25,000) to meters-per-pixel for print layouts.
+2. Genetics, Bioinformatics, Health & Fitness Lab (21 Features)
+DNA / RNA Complement & Reverse-Complement Tool — Instant 5' to 3' sequence transformation for lab prep.
+DNA-to-mRNA-to-Protein Codon Translator — Translate nucleotide sequences across all 6 reading frames with stop-codon highlights.
+FASTA Sequence Length, GC% & N50 Analyzer — Drop .fasta files to compute GC content, base counts, and assembly N50.
+FASTQ Phred Quality Score Visualizer — Plot per-base quality distributions from local .fastq snippets on Canvas.
+Restriction Enzyme Cut-Site Finder — Scan DNA sequences for EcoRI, BamHI, HindIII, and 100+ palindromic cut sites.
+PCR Primer Melting Temp (Tm) & GC% Calculator — Estimate primer annealing temperatures and check for self-dimers.
+Punnett Square Genetic Cross Simulator — Generate monohybrid and dihybrid inheritance grids with phenotype ratios.
+Sequence Alignment Dot-Plot Visualizer — Compare two short sequences visually on Canvas to spot repeats and inversions.
+1-Rep Max (1RM) & Training Percentage Table — Compute Epley/Brzycki 1RM and 60%–95% working-set weights.
+Running/Cycling Pace, Split & VO2max Estimator — Calculate negative splits, min/km ↔ min/mile, and Cooper/VDOT estimates.
+Heart-Rate Zone (Karvonen) Calculator — Compute Zone 1–5 BPM ranges from resting and max heart rate.
+Macro & Protein-Per-Kg Meal Target Planner — Split daily calories into protein, carb, and fat gram targets.
+Daily Hydration & Sweat-Loss Estimator — Estimate fluid and electrolyte targets by body weight and workout duration.
+Sleep-Cycle Bedtime & Wake-Time Planner — Calculate 90-minute REM/deep-sleep cycle windows with wind-down buffers.
+Body Surface Area (BSA) & Lean Body Mass Calculator — Compute Mosteller/DuBois BSA and Boer/James lean mass locally.
+Race-Time Predictor (Riegel Formula) — Project 10K, half-marathon, and marathon times from a recent 5K benchmark.
+HIIT / Tabata / EMOM Interval Audio Timer — Configurable work/rest rounds with Web Audio countdown beeps.
+Guided Breathing Pacer (Box / 4-7-8 / Coherent) — Smooth Canvas animation with optional Web Audio chime cues.
+20-20-20 Eye-Strain & Posture Break Reminder — Offline PWA notification/chime timer for desk workers.
+Ergonomic Desk, Chair & Monitor Height Calculator — Compute ideal seated/standing desk heights from user height.
+Local Health-Log CSV Charting (BP / Glucose / Weight) — Plot personal CSV logs privately with 7-day moving averages.
+3. Photography, Cinema, Color Science & Print Production (21 Features)
+3D LUT (.cube) Photo & Frame Grader — Drop any .cube color-grading LUT and preview it on photos in WebGL.
+Camera Crop-Factor & Equivalent Focal Length Tool — Compare Full Frame, APS-C, Micro Four Thirds, and 1-inch fields of view.
+Depth of Field (DoF) & Hyperfocal Distance Calculator — Calculate near/far sharp limits from focal length, aperture, and distance.
+ND Filter Long-Exposure Shutter Calculator — Convert base shutter speeds across 3-stop to 16-stop ND filters.
+Timelapse Interval, Clip-Length & Storage Calculator — Plan shot intervals, total frames, and GB card space needed.
+Video Bitrate & File-Size Estimator — Estimate MP4/ProRes sizes from resolution, fps, bit depth, and duration.
+Anamorphic Desqueeze Previewer — Preview 1.33×, 1.5×, 1.8×, and 2× anamorphic stills and export corrected images.
+Focus-Peaking & Zebra-Exposure Overlay Viewer — Inspect image sharpness edges and clipped highlights (>95% IRE).
+False-Color IRE Exposure Map Viewer — Render cinema-monitor false-color exposure zones on any uploaded frame.
+RGB Parade, Luma Waveform & Vectorscope Analyzer — Real-time Canvas scopes for color-grading accuracy.
+OKLCH ↔ Lab ↔ CMYK ↔ HEX Color-Space Converter — Convert across perceptual modern CSS color spaces accurately.
+Print Bleed, Trim & Safe-Margin Overlay Checker — Drop a flyer/poster PDF or PNG to verify 3 mm bleed and trim marks.
+Book Spine Width & Full Cover-Wrap Calculator — Compute exact spine mm from page count and paper GSM.
+Paper GSM, Thickness & Opacity Reference — Compare 70 gsm copy paper to 350 gsm cardstock with US bond/cover equivalents.
+Halftone Screen Angle & LPI Print Previewer — Simulate CMYK rosette halftone dots on Canvas before screen printing.
+Aspect-Ratio & Letterbox / Pillarbox Calculator — Compute exact pixel dimensions for 16:9, 2.39:1, 4:5, and 9:16 crops.
+Film Grain, Halation & Vintage Emulsion Styler — Procedural WebGL film-grain and highlight-halation filter for stills.
+Local Spot-Heal & Blemish Blur Brush — Paint over dust spots or skin blemishes on Canvas with radial patch blending.
+Ken Burns Pan-and-Zoom Video Exporter — Turn high-res stills into smooth animated MP4/WebM pans via MediaRecorder.
+Live Chroma-Key (Green/Blue Screen) Previewer — Test backdrop spill suppression on images or webcam feeds in WebGL.
+Duotone & Split-Tone Photo Stylizer — Map shadows and highlights to two custom colors and export high-res PNGs.
+4. Electronics, IoT, Embedded & Robotics (21 Features)
+Web Serial Browser Terminal (navigator.serial) — Connect directly to Arduino, ESP32, or Raspberry Pi Pico over USB serial.
+Web Bluetooth (BLE) GATT Service Explorer — Scan nearby BLE devices and inspect services/characteristics in Chrome/Edge.
+555 Timer Astable & Monostable Calculator — Compute frequency, duty cycle, and pulse width with SVG schematic values.
+PCB Trace Width & Current Capacity (IPC-2221) Sizer — Calculate minimum copper trace width for target amps and temp rise.
+Voltage Divider & Zener Regulator Calculator — Find standard E24 resistor pairs for target output voltages.
+RC / RL / LC Filter Cutoff Frequency Calculator — Compute -3 dB corner frequencies and phase shift curves.
+Capacitor Code (104) & SMD Resistor (472/01C) Decoder — Instant decoding of ceramic cap markings and EIA-96 SMD codes.
+Li-Ion Battery Pack (3S2P) Voltage & Wh Builder — Calculate nominal/max voltage, amp-hours, and watt-hours for custom packs.
+Off-Grid Solar Panel & Battery Sizing Calculator — Size panels, MPPT controllers, and battery banks from daily Wh load.
+Stepper Motor Steps-Per-MM & Microstepping Tool — Compute firmware steps/mm for 3D printers and CNC leadscrews/belts.
+Interactive Microcontroller Pinout Explorer — Offline searchable pinouts for ESP32, Arduino Uno/Nano, and RP2040.
+I2C Address & Bitmask Register Visualizer — Toggle 8/16/32-bit hardware register flags to get exact hex/binary masks.
+Modbus CRC-16 & NMEA-0183 Checksum Calculator — Verify serial telemetry packets and generate valid checksums.
+CAN Bus Frame ID & Payload Byte Decoder — Unpack big/little-endian bitfields from raw 8-byte CAN frames.
+UART / SPI / I2C Timing Diagram SVG Builder — Generate clean protocol timing waveforms for hardware docs.
+Karnaugh Map (2–4 Variable K-Map) Minimizer — Click truth-table cells to simplify logic gates into minimal SOP expressions.
+AWG Wire Gauge Ampacity & Voltage-Drop Calculator — Check DC voltage drop over cable length for 12V/24V/48V runs.
+Heatsink Thermal Resistance (°C/W) Estimator — Calculate junction temperature from power dissipation and ambient temp.
+Servo PWM Pulse-Width (500–2500 µs) Angle Mapper — Convert duty cycles and timer ticks to exact servo angles.
+Antenna Quarter/Half-Wave Dipole Length Calculator — Compute element lengths in cm/inches for 433 MHz, 915 MHz, 2.4 GHz, and ham bands.
+LiDAR / Ultrasonic Polar-to-Cartesian Plotter — Paste angle/distance CSV scans to visualize 2D obstacle maps on Canvas.
+5. Legal, Compliance, Privacy & Open-Source Governance (21 Features)
+Open-Source License Picker & LICENSE Generator — Compare MIT, Apache-2.0, GPL-3.0, BSD, and MPL-2.0 and export ready files.
+CONTRIBUTING.md & CODE_OF_CONDUCT.md Builder — Generate Contributor Covenant and PR-guideline markdown files.
+Static Privacy Policy & Cookie Notice Generator — Tailor GDPR/CCPA disclosures for static, zero-tracking, or analytics sites.
+Terms of Service & EULA Template Builder — Generate customizable SaaS/open-source terms locally.
+Mutual & One-Way NDA PDF Generator — Fill party names, term, and jurisdiction to export a clean printable NDA.
+Freelance IP Assignment & Copyright Release Builder — Generate work-for-hire and IP transfer agreements.
+DMCA Takedown & Counter-Notice Formatter — Structured legal notice generator ready to copy or save as PDF.
+Web Accessibility Statement (WCAG 2.1/2.2) Generator — Create conformance statements for company or public websites.
+SECURITY.md Vulnerability Disclosure Builder — Generate PGP contact, supported versions, and SLA disclosure policies.
+package.json / package-lock.json License Auditor — Drop a lockfile to flag GPL/AGPL vs. MIT/Apache dependencies locally.
+THIRD_PARTY_LICENSES.txt Attribution Compiler — Auto-bundle open-source dependency notices from uploaded lockfiles.
+Local PII & Secret Regex Scanner — Scan pasted docs or CSVs for leaked emails, phone numbers, API keys, and card numbers.
+Bulk File Metadata & EXIF Privacy Risk Auditor — Drop 50 files to see which ones leak GPS coordinates, author names, or software versions.
+Zero-Server Document Timestamp Receipt (SHA-256) — Hash any file locally and export a verifiable cryptographic proof certificate.
+AI Model Card & Dataset Transparency README Builder — Structured template for documenting open-source ML models.
+Static Zero-JS Cookie Banner HTML/CSS Snippet Builder — Generate accessible consent markup without third-party scripts.
+Disclaimer & Age-Gate Static Modal Generator — Export lightweight HTML/CSS modal snippets.
+Vendor Security Questionnaire Tracker (Local) — Manage SIG/CAIQ answers in IndexedDB with CSV/JSON export.
+Data Retention & Purge Schedule Calculator — Map record categories to expiry dates and generate a compliance matrix.
+Incident Post-Mortem (RCA) Markdown Builder — Timeline, root-cause, and 5-Whys structured report generator.
+CHANGELOG.md (Keep a Changelog) Formatter — Organize Added/Changed/Fixed bullets into release-ready Markdown.
+6. Social Media, Podcasting, Streaming & Creator Ops (21 Features)
+YouTube Chapter Timestamp Validator & Formatter — Check 00:00 start, ascending order, and minimum 10-second gaps.
+Podcast RSS Feed XML Validator & Tag Builder — Validate Apple/Spotify <itunes:...> tags locally.
+Audio-to-Audiogram Waveform Video Exporter — Turn a 60-second podcast clip + cover image into an animated MP4/WebM via Canvas.
+OBS Browser-Source Overlay & Chat CSS Customizer — Design transparent stream overlays and copy custom OBS CSS.
+YouTube Thumbnail & Title Safe-Zone Previewer — Preview how timestamps and badges overlap the bottom-right corner at mobile sizes.
+Instagram / LinkedIn Seamless Carousel Image Slicer — Slice a wide panoramic canvas into exact 1080×1350 swipeable slides.
+Long-Form Essay-to-Thread Splitter — Auto-split articles into numbered 280-char / 300-char posts at clean sentence boundaries.
+Alt-Text Quality Checker & Character Counter — Audit image descriptions for length and unhelpful prefixes ("image of...").
+Hashtag Deduplicator & Category Vault — Store and mix niche hashtag sets in localStorage without duplicates.
+9:16 Reels / TikTok / Shorts UI Safe-Zone Overlay — Check that captions and faces aren't hidden behind app buttons.
+Podcast Show-Notes Markdown-to-HTML Cleaner — Strip unsupported tags and format clean links for Spotify/Apple descriptions.
+Sponsor-Read Word-Count & Ad-Spot Duration Estimator — Convert script word counts into 15s, 30s, or 60s read times.
+Streamer "Starting Soon" / "BRB" Loop Exporter — Customize countdown text and gradient animations and record a seamless WebM loop.
+Single-File Static Link-in-Bio HTML Generator — Design a mobile bio page and download one self-contained index.html.
+Newsletter Plain-Text Fallback & Preheader Previewer — Preview Gmail/Apple Mail inbox subject + preheader truncation.
+Email HTML Inline-CSS Converter — Inline <style> rules onto HTML tags so marketing emails render in Outlook/Gmail.
+Social Bio Line-Break & Unicode Bold/Italic Formatter — Format clean multi-line bios for Instagram/X with character counts.
+Video Script Hook & Pacing Word-Timer — Highlight pacing beats and target timestamps inside a video script.
+Digital Product License-Key Batch Generator — Generate formatted XXXX-XXXX-XXXX-XXXX keys with checksums as CSV.
+Creator Media-Kit One-Page PDF Builder — Fill audience stats, demographics, and sponsor rates to export a branded PDF.
+Giveaway Comment/CSV Winner Picker — Drop a CSV of entrants, deduplicate handles, and spin a screen-recordable wheel.
+7. Gaming, Tabletop RPGs & Interactive Sandboxes (21 Features)
+2D Dungeon & Hex-Grid Map Painter — Paint tabletop battlemaps with walls, doors, and fog grids; export PNG for VTTs.
+Tabletop RPG Character Sheet Vault (IndexedDB) — Customizable stat, spell, and inventory tracker that works offline.
+Procedural Fantasy Name, Tavern & Loot Generator — Seeded Markov/table generators for instant GM prep.
+Combat Initiative & Status-Effect Tracker — Track turn order, HP, and condition durations locally.
+Pixel-Art Tileset & 4-Bit Autotile Previewer — Test seamless RPG tile connections in real time.
+Sprite-Animation Hitbox & Hurtbox JSON Editor — Draw frame-by-frame collision boxes and export game-engine JSON.
+8-Bit Chiptune SFX Synthesizer (WAV Export) — Generate retro jump, laser, coin, and explosion sounds via Web Audio.
+Procedural Perlin / Simplex Noise Terrain Generator — Tweak octaves, lacunarity, and color ramps to export heightmaps.
+Custom TCG / Board-Game Card Designer — Bind a CSV of card stats to a template and export print-ready sheets.
+Print-and-Play (PnP) A4/Letter Card-Sheet Tiler — Arrange 9-up poker or mini cards with cut lines into a duplex PDF.
+Speedrun Split Timer & PB/Gold-Split Comparator — Keyboard-hotkey split timer with local split history.
+Aim-Trainer & Mouse-Flick Precision Drill — Measure target acquisition speed and accuracy on Canvas.
+Typing-Defense Arcade Mini-Game — Offline word-typing game with WPM scaling.
+Conway's Game of Life & Cellular Automata Lab — Draw patterns or load gliders/spaceships with custom birth/survival rules.
+2D Gravity & N-Body Orbit Simulator — Spawn stars and planets on Canvas to watch Keplerian orbits.
+Maze Generator & Pathfinding Visualizer — Watch A*, Dijkstra, BFS, and DFS solve generated mazes step-by-step.
+Crossword & Word-Search Printable PDF Maker — Enter a custom word list to auto-pack a grid and export a printable puzzle + key.
+Unique Bingo Card Batch PDF Generator — Generate 30–100 randomized 5×5 Bingo cards from custom prompts into one PDF.
+Local Trivia Buzzer & Multi-Team Scoreboard — Hotkey/touch buzzer board for classrooms and game nights.
+Chess PGN Replay Viewer & FEN Position Editor — Step through .pgn games or set up board positions to copy FEN strings.
+Offline Classic Puzzle Pack (Minesweeper, Nonogram, Solitaire) — Zero-ad, Airplane-Mode-ready brain breaks.
+8. Home, DIY, Woodwork, Sewing & Everyday Life (21 Features)
+Woodworking Board-Foot & 4×8 Plywood Cut-List Optimizer — Pack rectangular cuts onto standard plywood sheets to minimize waste.
+Wall Paint Gallon/Liter & Coat Calculator — Subtract doors/windows and compute exact paint needed for 1–3 coats.
+Flooring, Tile & Grout Area + 10% Waste Calculator — Calculate box counts for straight or diagonal tile layouts.
+Concrete Bag & Gravel Cubic-Yard Estimator — Convert slab/post-hole dimensions into 60 lb / 80 lb bag counts.
+Staircase Riser, Tread & Stringer Geometry Calculator — Check building-code comfort ratios and stringer cut dimensions.
+Roof Pitch, Rafter Length & Shingle-Bundle Calculator — Convert rise/run to degrees and estimate roofing materials.
+Raised Garden Bed Soil-Volume & Plant-Spacing Planner — Calculate cubic feet/liters of soil and square-foot-gardening counts.
+Sewing Fabric Yardage & Quilt-Block Calculator — Compute binding strips, backing yardage, and half-square triangles.
+Knitting & Crochet Gauge-Swatch Resizer — Recalculate pattern stitch/row counts when your yarn gauge differs.
+Recipe Scaler & Baker's Percentage Calculator — Scale recipes from 0.25× to 10× or compute hydration/salt/yeast %.
+Sourdough Hydration & Starter-Feeding Ratio Planner — Calculate total dough hydration including levain water/flour.
+Coffee Brew-Ratio & Pour-Over Extraction Timer — Step-by-step bloom and pour timer for V60, AeroPress, and French Press.
+Aquarium Water Volume, Heater Wattage & Stocking Estimator — Compute net gallons/liters and filtration turnover.
+Moving-Box Inventory & Printable QR-Label Maker — Log box contents locally and print QR stickers that show what's inside.
+Fuel Economy (MPG ↔ L/100km) & Road-Trip Cost Splitter — Calculate fuel cost per passenger from distance and mileage.
+Tire Size & Speedometer-Error Comparator — Compare OEM vs. aftermarket tire diameters, sidewall height, and rev/mile.
+International Shoe, Ring & Clothing Size Converter — Offline US/UK/EU/JP/India sizing lookup tables.
+Laundry Care Symbol Visual Decoder — Interactive grid of wash, bleach, dry, iron, and dry-clean icons.
+Home Appliance Warranty & Serial-Number Vault — Store receipt photos, model numbers, and warranty dates in IndexedDB.
+Emergency Go-Bag & Pantry Expiry Tracker — Local checklist with expiration-date alerts.
+Pet Age, Daily Calorie (RER/MER) & Med-Dose Tracker — Offline care calculator and logbook for dogs and cats.
+9. DevOps, Cloud Architecture, Kubernetes & Git Workflows (21 Features)
+Kubernetes YAML Validator & Deployment/Service Builder — Generate clean Deployment, Service, and Ingress manifests visually.
+Dockerfile Linter & Multi-Stage Size Advisor — Flag root-user runs, missing .dockerignore, and unpinned tags locally.
+Multi-Stack .gitignore Generator — Combine Node, Python, Rust, Go, Docker, and macOS/Windows templates in one click.
+Conventional Commits Message Builder — Guided feat(scope): / BREAKING CHANGE: builder with character-limit checks.
+Git Branch-Name & PR-Description Template Builder — Standardize team branch slugs and pull-request checklists.
+GitHub Actions Workflow YAML Builder — Assemble CI test, lint, and static-deploy steps visually.
+Terraform HCL Formatter & Variable-Table Generator — Format .tf snippets and auto-generate Markdown input/output tables.
+Nginx, Caddy & Apache Reverse-Proxy Config Builder — Generate HTTPS, gzip, CORS, and PWA COOP/COEP header configs.
+systemd Service Unit-File Generator — Build .service files with restart policies, env files, and user isolation.
+SemVer (^ / ~) Range & Precedence Tester — Test which package versions match complex npm/Cargo SemVer ranges.
+GraphQL Schema-to-TypeScript Type Generator — Paste SDL types to generate clean TS interfaces locally.
+OpenAPI / Swagger YAML Viewer & cURL Generator — Drop an openapi.yaml spec to browse endpoints and copy cURL commands.
+Protobuf (.proto) Formatter & Sample JSON Mapper — Validate proto3 syntax and generate matching JSON payloads.
+IAM Policy JSON Minimizer & Action Explainer — Paste AWS/GCP IAM JSON to summarize permissions in plain English.
+Load-Testing RPS, Concurrency & Bandwidth Calculator — Estimate requests/sec and egress GB from concurrent users and response time.
+SLA / Uptime ("Four Nines") Downtime Calculator — Convert 99.9%–99.999% SLAs into allowed monthly/annual downtime minutes.
+GFS (Grandfather-Father-Son) Backup Retention Planner — Calculate snapshot storage counts across daily, weekly, and monthly tiers.
+Terminal PS1 Prompt & ANSI Color Escape Builder — Visually design bash/zsh prompts and copy escaped strings.
+Regex-to-Railroad-Diagram SVG Visualizer — Turn cryptic regex patterns into readable railroad flowcharts.
+robots.txt URL-Match Simulator — Test whether specific URL paths are blocked or allowed by a pasted robots.txt.
+JSON-Patch (RFC 6902) Diff & Apply Tool — Compute minimal JSON Patch operations between two objects and test applying them.
+10. Language, Linguistics, Travel & Cultural Utilities (21 Features)
+Script Transliterator (Latin ↔ Devanagari / Cyrillic / Hiragana) — Deterministic phonetic transliteration tables offline.
+Pinyin Tone-Number (ni3 hao3) to Tone-Mark (nǐ hǎo) Converter — Format Mandarin study notes cleanly.
+Bilingual Text-to-Flashcard Extractor — Paste parallel sentences to generate downloadable Anki CSV decks.
+Interactive IPA Vowel & Consonant Chart — Click phonetic symbols to hear pronunciation via Web Audio/TTS.
+Syllable Counter, Haiku & Sonnet Meter Checker — Count syllables per line for poetry and songwriting drafts.
+Anagram & Crossword Pattern Solver (?A?E) — Match wildcards against a bundled offline dictionary.
+Cash-Drawer & Currency Denomination Counter — Tally bills and coins quickly for retail or events.
+Smart Trip Packing-List Builder — Generate customizable checklists by trip length, weather, and carry-on limits.
+Jet-Lag & Circadian Light-Shift Planner — Calculate optimal sleep and sunlight windows before crossing time zones.
+Flight Connection & Boarding-Time Countdown Planner — Track layover buffers and gate-close times locally.
+Offline World Plug-Type, Voltage & Emergency-Number Guide — Searchable country reference for travelers.
+Country Tipping Etiquette & Sales-Tax Reference — Offline quick-reference for dining, taxis, and hotels worldwide.
+Oven Temperature & Gas-Mark Converter (°C ↔ °F ↔ Gas Mark) — Essential international baking conversion table.
+Business-Days, Age & Fiscal-Quarter Date Calculator — Count working days excluding custom holidays.
+Batch Unix Epoch ↔ ISO-8601 ↔ RFC-2822 Converter — Convert columns of timestamps in seconds, ms, or nanoseconds at once.
+Age-in-Days, Hours & Planetary-Years Calculator — Fun milestone calculator (see your 10,000-day birthday).
+Multi-Calendar Date Converter (Gregorian / Hijri / Hebrew / Hindu) — Powered by the browser's built-in Intl.DateTimeFormat API.
+Daylight Duration & Solar-Noon Annual Table — Generate a full-year CSV of sunrise/sunset times for any city.
+Acrostic Poem & Name-Meaning Template Maker — Generate structured acrostic drafts from any name or word.
+Palindrome, Pangram & Lipogram Checker — Test sentences for missing letters or symmetry.
+Offline ISO-3166 Country, Currency & Dialing-Code Lookup — Instant search across country codes (IN, US, DE), TLDs, and phone prefixes.
