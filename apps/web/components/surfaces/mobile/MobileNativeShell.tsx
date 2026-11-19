@@ -26,7 +26,8 @@ import {
   JWTViewer,
   ContrastViewer,
   AspectRatioViewer,
-  EmailSignatureViewer
+  EmailSignatureViewer,
+  PDFMergerViewer
 } from '../InteractiveToolViewers';
 
 interface MobileNativeShellProps {
@@ -338,6 +339,8 @@ export function MobileNativeShell({ initialTool }: MobileNativeShellProps) {
                       <AspectRatioViewer data={output} />
                     ) : (selectedTool.slug.includes('email-signature')) && output?.htmlSignature ? (
                       <EmailSignatureViewer data={output} />
+                    ) : (selectedTool.slug.includes('pdf-merger')) && output?.dataUrl ? (
+                      <PDFMergerViewer data={output} />
                     ) : (
                       <pre className="max-h-60 p-3 rounded-lg border border-[#E2E5EB] bg-[#F8F9FA] text-xs font-mono text-[#111827] overflow-auto select-text leading-relaxed">
                         {typeof output === 'object' ? JSON.stringify(output, null, 2) : String(output)}

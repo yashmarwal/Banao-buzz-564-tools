@@ -10,6 +10,7 @@ import * as mediaEngine from './media';
 import * as generatorsEngine from './generators';
 import * as devtoolsEngine from './devtools';
 import * as businessEngine from './business';
+import * as pdfEngine from './pdf';
 import { parseToolError } from './error-parser';
 
 export async function executeTool(tool: ToolItem, inputs: Record<string, any>): Promise<ToolExecutionResult> {
@@ -283,6 +284,21 @@ export async function executeTool(tool: ToolItem, inputs: Record<string, any>): 
       const resume = String(inputVal || inputs.resumeText || '');
       const jobDesc = String(inputs.jobDescription || inputs.jobText || '');
       data = businessEngine.analyzeResumeATS(resume, jobDesc);
+    }
+
+    // PDF Documents & Merging
+    else if (slug.includes('pdf-merger')) {
+      let filesToMerge = inputs.files;
+      if (!filesToMerge || filesToMerge.length === 0 || filesToMerge.some((f: any) => f.isSample || !f.data)) {
+        // Generate authentic in-memory PDFs for demonstration
+        const sample1 = await pdfEngine.createSamplePDF('Quarterly Architecture Review', 'This document is Part 1 of the client-side merged document.\nProcessed 100% in client-side WebAssembly RAM.\nZero cloud storage.');
+        const sample2 = await pdfEngine.createSamplePDF('Security Audit & Compliance Findings', 'This document is Part 2 of the client-side merged document.\nAll pages combined without server transmission.');
+        filesToMerge = [
+          { name: '1_Architecture_Overview.pdf', size: sample1.length, data: sample1 },
+          { name: '2_Security_Audit_2026.pdf', size: sample2.length, data: sample2 }
+        ];
+      }
+      data = await pdfEngine.mergePDFs(filesToMerge, inputs.outputName || 'merged-document.pdf');
     }
 
     // Generic Fallback Engine

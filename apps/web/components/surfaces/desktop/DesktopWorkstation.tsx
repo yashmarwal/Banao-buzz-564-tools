@@ -27,7 +27,8 @@ import {
   JWTViewer,
   ContrastViewer,
   AspectRatioViewer,
-  EmailSignatureViewer
+  EmailSignatureViewer,
+  PDFMergerViewer
 } from '../InteractiveToolViewers';
 
 interface DesktopWorkstationProps {
@@ -797,6 +798,8 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
                         <AspectRatioViewer data={output} />
                       ) : (selectedTool.slug.includes('email-signature')) && output?.htmlSignature ? (
                         <EmailSignatureViewer data={output} />
+                      ) : (selectedTool.slug.includes('pdf-merger')) && output?.dataUrl ? (
+                        <PDFMergerViewer data={output} />
                       ) : (
                         <>
                           {/* Metric Stat Cards if Output is an Object */}

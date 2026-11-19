@@ -20,7 +20,8 @@ import {
   JWTViewer,
   ContrastViewer,
   AspectRatioViewer,
-  EmailSignatureViewer
+  EmailSignatureViewer,
+  PDFMergerViewer
 } from './surfaces/InteractiveToolViewers';
 
 interface ToolRunnerProps {
@@ -272,6 +273,8 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
               <AspectRatioViewer data={output} />
             ) : (tool.slug.includes('email-signature')) && output?.htmlSignature ? (
               <EmailSignatureViewer data={output} />
+            ) : (tool.slug.includes('pdf-merger')) && output?.dataUrl ? (
+              <PDFMergerViewer data={output} />
             ) : (
               <pre className="p-4 rounded-lg bg-[#F8F9FA] border border-[#E2E5EB] text-xs font-mono text-[#111827] overflow-x-auto leading-relaxed select-text shadow-inner">
                 {typeof output === 'object' ? JSON.stringify(output, null, 2) : String(output)}

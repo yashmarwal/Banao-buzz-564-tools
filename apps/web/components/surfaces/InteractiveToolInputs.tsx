@@ -3,7 +3,8 @@
 import React from 'react';
 import { 
   Sliders, Link2, Sparkles, Upload, Palette, QrCode, 
-  FileText, Clock, Key, Calculator, Plus, Trash2 
+  FileText, Clock, Key, Calculator, Plus, Trash2,
+  ArrowUp, ArrowDown
 } from 'lucide-react';
 import { ToolItem } from '@banao/shared-types';
 
@@ -65,8 +66,9 @@ export function InteractiveToolInputs({
   const isTax = slug.includes('tax') || slug.includes('margin') || slug.includes('profit');
   const isBase64 = slug.includes('base64');
   const isTextCase = slug.includes('case') || slug.includes('slug-generator');
+  const isPDFMerger = slug.includes('pdf-merger') || slug === 'pdf-merger';
 
-  const isFileTool = !isYouTube && !isQRCode && !isColor && !isContrast && !isAspectRatio && !isJWT && !isEmailSignature && !isInvoice && !isPomodoro && !isPassword && !isUUID && !isMortgage && !isTax &&
+  const isFileTool = !isYouTube && !isQRCode && !isColor && !isContrast && !isAspectRatio && !isJWT && !isEmailSignature && !isInvoice && !isPomodoro && !isPassword && !isUUID && !isMortgage && !isTax && !isPDFMerger &&
     (tool.categoryId === 'pdf-documents' || tool.categoryId === 'image-design' || tool.categoryId === 'audio-video' || slug.includes('file') || slug.includes('extractor') || slug.includes('convert'));
 
   // 1. YouTube Thumbnail Downloader Input Panel
@@ -778,6 +780,214 @@ export function InteractiveToolInputs({
             />
           </div>
         </div>
+      </div>
+    );
+  }
+
+  // 15. PDF Merger Staging Surface
+  if (isPDFMerger) {
+    const stagedFiles: any[] = inputs.files || [];
+
+    const handleAddPDFs = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const selected = Array.from(e.target.files || []);
+      if (selected.length === 0) return;
+
+      const newFiles: any[] = [];
+      let loaded = 0;
+
+      selected.forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          newFiles.push({
+            name: file.name,
+            size: file.size,
+            data: event.target?.result as string,
+          });
+          loaded += 1;
+          if (loaded === selected.length) {
+            setInputs({
+              ...inputs,
+              files: [...stagedFiles, ...newFiles],
+              outputName: inputs.outputName || 'merged-document.pdf'
+            });
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    };
+
+    const handleMove = (index: number, direction: 'up' | 'down') => {
+      const newIndex = direction === 'up' ? index - 1 : index + 1;
+      if (newIndex < 0 || newIndex >= stagedFiles.length) return;
+      const updated = [...stagedFiles];
+      const [moved] = updated.splice(index, 1);
+      updated.splice(newIndex, 0, moved);
+      setInputs({ ...inputs, files: updated });
+    };
+
+    const handleRemove = (index: number) => {
+      const updated = stagedFiles.filter((_, i) => i !== index);
+      setInputs({ ...inputs, files: updated });
+    };
+
+    const handleLoadSample = () => {
+      setInputs({
+        ...inputs,
+        outputName: 'merged-enterprise-report.pdf',
+        files: [
+          { name: '1_Architecture_Overview.pdf', size: 142300, isSample: true },
+          { name: '2_Security_Audit_2026.pdf', size: 218500, isSample: true }
+        ]
+      });
+    };
+
+    return (
+      <div className="space-y-4">
+        {/* Output File Name */}
+        <div>
+          <label className="block text-xs font-bold text-[#111827] dark:text-white uppercase tracking-wider font-mono mb-1.5">
+            Merged PDF Output File Name
+          </label>
+          <input
+            type="text"
+            value={inputs.outputName || 'merged-document.pdf'}
+            onChange={(e) => setInputs({ ...inputs, outputName: e.target.value })}
+            className="w-full p-2.5 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] font-mono text-xs text-[#111827] dark:text-white"
+            placeholder="merged-document.pdf"
+          />
+        </div>
+
+        {/* Dropzone for Multi-PDF files */}
+        <div
+          onClick={() => fileInputRef.current?.click()}
+          onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); setIsDragOver?.(true); }}
+          onDragLeave={(e) => { e.preventDefault(); e.stopPropagation(); setIsDragOver?.(false); }}
+          onDrop={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setIsDragOver?.(false);
+            const droppedFiles = Array.from(e.dataTransfer.files || []).filter(f => f.name.toLowerCase().endsWith('.pdf') || f.type === 'application/pdf');
+            if (droppedFiles.length === 0) return;
+            const newFiles: any[] = [];
+            let loaded = 0;
+            droppedFiles.forEach((file) => {
+              const reader = new FileReader();
+              reader.onload = (event) => {
+                newFiles.push({
+                  name: file.name,
+                  size: file.size,
+                  data: event.target?.result as string,
+                });
+                loaded += 1;
+                if (loaded === droppedFiles.length) {
+                  setInputs({ ...inputs, files: [...stagedFiles, ...newFiles] });
+                }
+              };
+              reader.readAsDataURL(file);
+            });
+          }}
+          className={`p-6 rounded-xl border-2 border-dashed text-center transition-all cursor-pointer ${
+            isDragOver 
+              ? 'border-[#0F62FE] bg-[#EDF5FF] dark:bg-[#182238] scale-[1.01]' 
+              : 'border-[#CBD5E1] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] hover:border-[#0F62FE]'
+          }`}
+        >
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleAddPDFs}
+            multiple
+            accept="application/pdf,.pdf"
+            className="hidden"
+          />
+          <FileText className="w-8 h-8 text-[#0F62FE] mx-auto mb-2" />
+          <p className="text-xs font-semibold text-[#111827] dark:text-white">
+            Drop PDF files here, or click to browse
+          </p>
+          <p className="text-[11px] text-[#6B7280] mt-1">
+            Combine 2 or more PDF documents into a single file in memory
+          </p>
+        </div>
+
+        {/* Staged PDFs List & Ordering */}
+        {stagedFiles.length > 0 ? (
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-xs font-semibold text-[#111827] dark:text-white">
+              <span>Staged Documents ({stagedFiles.length})</span>
+              <button
+                type="button"
+                onClick={() => setInputs({ ...inputs, files: [] })}
+                className="text-[11px] font-mono text-rose-600 hover:underline cursor-pointer"
+              >
+                Clear all
+              </button>
+            </div>
+
+            <div className="space-y-2 max-h-56 overflow-y-auto">
+              {stagedFiles.map((file, idx) => (
+                <div
+                  key={`${file.name}-${idx}`}
+                  className="p-2.5 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#13161C] flex items-center justify-between shadow-xs"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1 pr-2">
+                    <span className="w-5 h-5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-[#0F62FE] text-[10px] font-mono font-bold flex items-center justify-center shrink-0">
+                      {idx + 1}
+                    </span>
+                    <FileText className="w-4 h-4 text-[#6B7280] shrink-0" />
+                    <div className="truncate">
+                      <p className="text-xs font-semibold text-[#111827] dark:text-white truncate">
+                        {file.name}
+                      </p>
+                      <p className="text-[10px] font-mono text-[#6B7280]">
+                        {file.size ? `${(file.size / 1024).toFixed(1)} KB` : 'Ready'} {file.isSample ? '(Demo Sample)' : ''}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      disabled={idx === 0}
+                      onClick={() => handleMove(idx, 'up')}
+                      className="p-1 rounded hover:bg-gray-100 dark:hover:bg-[#1F242F] disabled:opacity-30 cursor-pointer"
+                      title="Move Up"
+                    >
+                      <ArrowUp className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={idx === stagedFiles.length - 1}
+                      onClick={() => handleMove(idx, 'down')}
+                      className="p-1 rounded hover:bg-gray-100 dark:hover:bg-[#1F242F] disabled:opacity-30 cursor-pointer"
+                      title="Move Down"
+                    >
+                      <ArrowDown className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRemove(idx)}
+                      className="p-1 rounded hover:bg-rose-50 text-rose-600 cursor-pointer ml-1"
+                      title="Remove"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="p-3.5 rounded-lg bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242] flex items-center justify-between">
+            <span className="text-xs text-[#6B7280]">Want to test PDF merging right now?</span>
+            <button
+              type="button"
+              onClick={handleLoadSample}
+              className="py-1 px-2.5 rounded bg-white dark:bg-[#13161C] border border-[#CBD5E1] dark:border-[#2B3242] hover:border-[#0F62FE] text-xs font-semibold text-[#0F62FE] cursor-pointer"
+            >
+              Load Demo PDFs
+            </button>
+          </div>
+        )}
       </div>
     );
   }

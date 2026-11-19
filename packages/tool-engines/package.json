@@ -5,6 +5,7 @@
   "types": "src/index.ts",
   "private": true,
   "dependencies": {
-    "@banao/shared-types": "workspace:*"
+    "@banao/shared-types": "workspace:*",
+    "pdf-lib": "^1.17.1"
   }
 }

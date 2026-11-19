@@ -9,5 +9,6 @@ export * from './media';
 export * from './generators';
 export * from './devtools';
 export * from './business';
+export * from './pdf';
 export * from './error-parser';
 export * from './runner';

@@ -78,8 +78,17 @@ async function testEngines() {
   if (!sigRes.htmlSignature || !sigRes.name) throw new Error('Email signature engine failed: ' + JSON.stringify(sigRes));
   console.log('✓ Email Signature Engine PASS: length =', sigRes.htmlSignature.length);
 
+  // 10. PDF Merger
+  const pdfTool = getToolBySlug('pdf-merger') || ALL_TOOLS.find(t => t.id.includes('pdf-merger'));
+  console.log('Testing PDF Merger Tool:', pdfTool?.title);
+  const pdfRes = (await executeTool(pdfTool, {})).data;
+  if (!pdfRes.dataUrl || pdfRes.totalDocuments !== 2 || pdfRes.totalPageCount !== 2) {
+    throw new Error('PDF Merger engine failed: ' + JSON.stringify(pdfRes));
+  }
+  console.log('✓ PDF Merger Engine PASS: merged docs =', pdfRes.totalDocuments, 'pages =', pdfRes.totalPageCount, 'bytes =', pdfRes.totalSizeBytes);
+
   console.log('\n=========================================');
-  console.log('ALL 9 SPECIALIZED ENGINES PASSED 100%!');
+  console.log('ALL 10 SPECIALIZED ENGINES PASSED 100%!');
   console.log('=========================================');
 }
 
