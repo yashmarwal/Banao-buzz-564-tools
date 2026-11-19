@@ -2,15 +2,29 @@
 
 import React, { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
+import { ClientErrorBoundary } from '@/components/ClientErrorBoundary';
+
+const WorkstationLoadingFallback = () => (
+  <div className="flex flex-col items-center justify-center h-screen w-screen bg-[#F6F7F9] text-[#6B7280]">
+    <div className="w-8 h-8 border-3 border-[#0F62FE] border-t-transparent rounded-full animate-spin mb-3" />
+    <span className="font-mono text-xs uppercase tracking-wider text-[#4B5563]">Loading Enterprise Workstation...</span>
+  </div>
+);
 
 const DesktopWorkstation = dynamic(
-  () => import('@/components/surfaces/desktop/DesktopWorkstation').then((mod) => mod.DesktopWorkstation),
-  { ssr: false }
+  () => import('@/components/surfaces/desktop/DesktopWorkstation'),
+  {
+    ssr: false,
+    loading: WorkstationLoadingFallback
+  }
 );
 
 const MobileNativeShell = dynamic(
-  () => import('@/components/surfaces/mobile/MobileNativeShell').then((mod) => mod.MobileNativeShell),
-  { ssr: false }
+  () => import('@/components/surfaces/mobile/MobileNativeShell'),
+  {
+    ssr: false,
+    loading: WorkstationLoadingFallback
+  }
 );
 
 export default function DashboardRoute() {
@@ -28,13 +42,15 @@ export default function DashboardRoute() {
   }, []);
 
   if (!mounted) {
-    return (
-      <div className="flex flex-col items-center justify-center h-screen w-screen bg-[#F6F7F9] text-[#6B7280]">
-        <div className="w-7 h-7 border-2 border-[#0F62FE] border-t-transparent rounded-full animate-spin mb-3" />
-        <span className="font-mono text-xs uppercase tracking-wider">Loading Workstation Environment...</span>
-      </div>
-    );
+    return <WorkstationLoadingFallback />;
   }
 
-  return isMobile ? <MobileNativeShell /> : <DesktopWorkstation />;
+  return (
+    <ClientErrorBoundary
+      fallbackTitle="Workstation State Recovery"
+      fallbackMessage="The interactive workstation encountered a client render anomaly. No user inputs were transferred outside local RAM."
+    >
+      {isMobile ? <MobileNativeShell /> : <DesktopWorkstation />}
+    </ClientErrorBoundary>
+  );
 }

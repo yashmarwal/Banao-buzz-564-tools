@@ -1,9 +1,11 @@
-const CACHE_NAME = 'banao-buzz-enterprise-v2';
+const CACHE_NAME = 'banao-buzz-enterprise-v3';
 
+// Install event - activate immediately
 self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
+// Activate event - purge all outdated caches
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => {
@@ -19,7 +21,7 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Robust Network-First strategy with strict protocol, origin, and error boundaries
+// Fetch event
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
@@ -30,30 +32,44 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Strictly ignore unsupported schemes (chrome-extension:, moz-extension:, blob:, data:)
-  // This prevents TypeError: Failed to execute 'put' on 'Cache': Request scheme 'chrome-extension' is unsupported
+  // 1. Strictly ignore non-http schemes (chrome-extension:, moz-extension:, blob:, data:)
   if (!url.protocol.startsWith('http')) {
     return;
   }
 
-  // Only intercept same-origin requests for the PWA app shell and static assets
+  // 2. Never intercept in local development (prevents stale chunk mismatch on localhost / 127.0.0.1)
+  if (self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1') {
+    return;
+  }
+
+  // 3. Only intercept same-origin requests for the production app shell
   if (url.origin !== self.location.origin) {
     return;
   }
 
-  // Skip dynamic API and telemetry endpoints
-  if (url.pathname.startsWith('/api/')) {
+  // 4. Never cache Next.js HMR or dynamic build chunks
+  if (
+    url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/_next/webpack-hmr') ||
+    url.pathname.includes('hot-update')
+  ) {
     return;
   }
 
+  // Network-First with safe fallback for offline support in production
   event.respondWith(
     fetch(event.request)
       .then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+        if (
+          networkResponse &&
+          networkResponse.status === 200 &&
+          networkResponse.type === 'basic' &&
+          !url.pathname.includes('/_next/static/webpack/')
+        ) {
           const responseToCache = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => {
             cache.put(event.request, responseToCache).catch(() => {
-              // Silently ignore cache storage errors (e.g. storage quota, private window)
+              // Silently ignore storage quota or private window errors
             });
           }).catch(() => {});
         }

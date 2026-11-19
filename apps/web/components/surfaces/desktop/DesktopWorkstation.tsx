@@ -948,3 +948,5 @@ export function DesktopWorkstation({ initialTool }: DesktopWorkstationProps) {
     </div>
   );
 }
+
+export default DesktopWorkstation;

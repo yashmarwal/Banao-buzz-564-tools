@@ -655,3 +655,5 @@ export function MobileNativeShell({ initialTool }: MobileNativeShellProps) {
     </div>
   );
 }
+
+export default MobileNativeShell;

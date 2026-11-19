@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
+import { ClientErrorBoundary } from '@/components/ClientErrorBoundary';
 
 export const metadata: Metadata = {
   title: 'Banao Buzz — 584 Free Enterprise Browser Tools & Utilities',
@@ -49,18 +50,36 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen bg-[#F6F7F9] text-[#111827] flex flex-col antialiased selection:bg-[#0F62FE] selection:text-white">
-        <AuthProvider>
-          {children}
-        </AuthProvider>
+        <ClientErrorBoundary>
+          <AuthProvider>
+            {children}
+          </AuthProvider>
+        </ClientErrorBoundary>
         <script
           dangerouslySetInnerHTML={{
             __html: `
-              if ('serviceWorker' in navigator) {
-                window.addEventListener('load', () => {
-                  navigator.serviceWorker.register('/sw.js').catch(() => {
-                    // Fail silently in development/restricted environments
-                  });
-                });
+              if (typeof window !== 'undefined') {
+                var isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+                if (isLocal) {
+                  // In local development, purge stale service worker registrations and caches to prevent hydration mismatches
+                  if ('serviceWorker' in navigator) {
+                    navigator.serviceWorker.getRegistrations().then(function(regs) {
+                      regs.forEach(function(r) { r.unregister(); });
+                    }).catch(function() {});
+                  }
+                  if ('caches' in window) {
+                    caches.keys().then(function(keys) {
+                      keys.forEach(function(k) { caches.delete(k); });
+                    }).catch(function() {});
+                  }
+                } else {
+                  // In production, register PWA service worker
+                  if ('serviceWorker' in navigator) {
+                    window.addEventListener('load', function() {
+                      navigator.serviceWorker.register('/sw.js').catch(function() {});
+                    });
+                  }
+                }
               }
             `
           }}
