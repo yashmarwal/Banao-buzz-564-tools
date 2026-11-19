@@ -34,6 +34,19 @@ export default function RootLayout({
     <html lang="en">
       <head>
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+        {/* Anti-stale theme & cache reset script */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              try {
+                document.documentElement.classList.remove('dark');
+                if ('caches' in window) {
+                  caches.delete('banao-buzz-564-v1');
+                }
+              } catch(e) {}
+            `
+          }}
+        />
       </head>
       <body className="min-h-screen bg-[#F6F7F9] text-[#111827] flex flex-col antialiased selection:bg-[#0F62FE] selection:text-white">
         <AuthProvider>

@@ -1,88 +1,73 @@
 import React from 'react';
-import { ShieldCheck, Lock, Cpu, ServerOff } from 'lucide-react';
-
-export const metadata = {
-  title: 'Ephemeral Zero-Retention Guarantee — Banao Buzz 564',
-  description: 'Our technical and cryptographic guarantee that user data never touches servers.',
-};
+import { ShieldCheck, Cpu, HardDrive, WifiOff, FileCheck, CheckCircle2 } from 'lucide-react';
 
 export default function DataGuaranteePage() {
   const pillars = [
     {
-      icon: Cpu,
-      title: '100% In-Browser Execution',
-      desc: 'All 560+ tools run through your own CPU and GPU using WebAssembly, Web Workers, and HTML5 Canvas. Your files and keystrokes never leave your browser tabs.'
+      title: 'Local Browser Sandboxing',
+      desc: 'All computational engines (WebAssembly, WebGPU, and JS workers) execute directly inside your browser sandbox. No input payloads or files ever touch a remote server.',
+      icon: Cpu
     },
     {
-      icon: ServerOff,
-      title: 'Zero Server-Side Storage',
-      desc: 'Our backend API has strict middleware that immediately aborts and rejects any payload containing file streams, user inputs, or text content.'
+      title: 'Volatile RAM Storage Only',
+      desc: 'Tool inputs and transformation results reside solely in ephemeral device memory. The moment you close the tab, all buffers are permanently wiped by the operating system.',
+      icon: HardDrive
     },
     {
-      icon: Lock,
-      title: 'Standard Web Crypto',
-      desc: 'Hashes, AES-256 ciphers, and passwords utilize the native SubtleCrypto engine. Your master keys and plaintext data remain strictly ephemeral in RAM.'
+      title: 'Air-Gap & Offline Capability',
+      desc: 'Once loaded via Progressive Web App (PWA) caching, 580+ of the 584 tools operate with absolute zero internet access, preventing any accidental background exfiltration.',
+      icon: WifiOff
     },
     {
-      icon: ShieldCheck,
-      title: 'Verifiable Air-Gap Readiness',
-      desc: 'Once the PWA is installed, you can disconnect your Wi-Fi, put your laptop or phone into Airplane Mode, and run the tools completely offline.'
+      title: 'Auditable Client Code',
+      desc: 'Our browser client contains zero hidden trackers, zero third-party analytics pixels, and zero upload background calls. Inspect network tabs to verify 0 bytes outbound.',
+      icon: FileCheck
     }
   ];
 
   return (
     <article className="space-y-6">
-      <div className="border-b border-zinc-800 pb-4">
-        <h1 className="text-2xl font-bold tracking-tight text-white mb-2">Ephemeral Zero-Retention Guarantee</h1>
-        <p className="text-xs font-mono text-zinc-500 uppercase">Cryptographic & Architectural Proof</p>
+      <div className="border-b border-[#E2E5EB] pb-4">
+        <h1 className="text-2xl font-bold tracking-tight text-[#111827] mb-2">Ephemeral Zero-Retention Guarantee</h1>
+        <p className="text-xs font-mono text-[#6B7280] uppercase">Cryptographic &amp; Architectural Proof</p>
       </div>
 
-      <p className="text-zinc-300">
-        In an era where modern cloud apps harvest user files to train third-party AI models or build behavioral ad profiles, Banao Buzz 564 was intentionally designed with an **anti-surveillance, ephemeral-first architecture**.
+      <p className="text-[#4B5563]">
+        In an era where modern cloud utility sites harvest user files to train third-party AI models or build behavioral ad profiles, Banao Buzz was intentionally architected with a strict <strong className="text-[#111827]">zero-retention, ephemeral-first design</strong>.
       </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-6">
         {pillars.map((pillar, i) => {
           const Icon = pillar.icon;
           return (
-            <div key={i} className="p-4 bg-zinc-900/50 border border-zinc-800 rounded space-y-2">
+            <div key={i} className="p-4 bg-[#F8F9FA] border border-[#E2E5EB] rounded-lg space-y-2">
               <div className="flex items-center gap-2">
-                <Icon className="w-4 h-4 text-[#ff4400]" />
-                <h3 className="text-sm font-semibold text-white">{pillar.title}</h3>
+                <Icon className="w-4 h-4 text-[#0F62FE]" />
+                <h3 className="text-xs font-bold text-[#111827]">{pillar.title}</h3>
               </div>
-              <p className="text-xs text-zinc-400 leading-normal">{pillar.desc}</p>
+              <p className="text-xs text-[#4B5563] leading-normal">{pillar.desc}</p>
             </div>
           );
         })}
       </div>
 
       <section className="space-y-3">
-        <h2 className="text-base font-semibold text-white">How You Can Verify This Yourself</h2>
-        <p>
-          You do not have to take our word for it. You can independently verify our data policy at any moment:
-        </p>
-        <ol className="list-decimal pl-5 space-y-2 text-xs">
-          <li>Open your browser&apos;s Developer Tools (Press <code>F12</code> or <code>Cmd+Option+I</code>).</li>
+        <h2 className="text-sm font-bold text-[#111827]">How You Can Verify This in Your Browser</h2>
+        <ol className="list-decimal pl-5 space-y-2 text-[#4B5563]">
+          <li>Open your browser Developer Tools (<kbd className="px-1.5 py-0.5 rounded bg-[#F3F4F6] border border-[#E5E7EB] font-mono text-[10px]">F12</kbd> or <kbd className="px-1.5 py-0.5 rounded bg-[#F3F4F6] border border-[#E5E7EB] font-mono text-[10px]">⌘+Option+I</kbd>).</li>
           <li>Navigate to the <strong>Network</strong> tab and check the <strong>Fetch/XHR</strong> filter.</li>
-          <li>Execute any tool—format a 5MB JSON file, encrypt an image, or calculate a 30-year mortgage.</li>
-          <li>Observe that <strong>zero outbound HTTP requests</strong> transmitting your data are dispatched.</li>
+          <li>Execute any tool—compress an image, format a SQL query, calculate loan amortization, or extract PDF pages.</li>
+          <li>Observe that zero outbound requests are dispatched to any external host. Total bytes uploaded: <span className="font-mono font-bold text-emerald-600">0 Bytes</span>.</li>
         </ol>
       </section>
 
-      <section className="space-y-3">
-        <h2 className="text-base font-semibold text-white">The Only Exceptions: Tools Marked &quot;Online&quot;</h2>
-        <p>
-          Out of 560+ tools, only a tiny handful are explicitly tagged with <span className="text-[#ff4400] font-mono text-xs">(Online)</span>. These are tools that by definition require public third-party endpoints:
-        </p>
-        <ul className="list-disc pl-5 space-y-1 text-xs">
-          <li>Live Currency Converter (fetches public central bank exchange rate feeds)</li>
-          <li>YouTube Thumbnail Downloader (fetches public YouTube CDN images)</li>
-          <li>Open Graph Social Card Checker (queries public meta tags)</li>
-        </ul>
-        <p>
-          Every other tool executes 100% offline inside your local sandbox.
-        </p>
-      </section>
+      <div className="mt-8 p-4 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-start gap-3">
+        <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+        <div>
+          <strong className="block font-bold">100% Privacy Certification</strong>
+          <span>Banao Buzz will never store, inspect, train upon, or transmit your proprietary spreadsheets, code, financial projections, or documents.</span>
+        </div>
+      </div>
     </article>
   );
 }

@@ -7,21 +7,21 @@ export const metadata = {
 
 export default function TermsPage() {
   return (
-    <article className="space-y-6">
-      <div className="border-b border-zinc-800 pb-4">
-        <h1 className="text-2xl font-bold tracking-tight text-white mb-2">Terms of Service</h1>
-        <p className="text-xs font-mono text-zinc-500 uppercase">Effective Date: November 19, 2026</p>
+    <article className="space-y-6 text-[#4B5563]">
+      <div className="border-b border-[#E2E5EB] pb-4">
+        <h1 className="text-2xl font-bold tracking-tight text-[#111827] mb-2">Terms of Service</h1>
+        <p className="text-xs font-mono text-[#6B7280] uppercase">Effective Date: November 19, 2026</p>
       </div>
 
       <section className="space-y-3">
-        <h2 className="text-base font-semibold text-white">1. Agreement to Terms</h2>
+        <h2 className="text-base font-bold text-[#111827]">1. Agreement to Terms</h2>
         <p>
           By accessing or using Banao Buzz 564 (the &quot;Platform&quot; or &quot;Service&quot;), including any associated progressive web application (PWA) software, you agree to be bound by these Terms of Service. If you do not agree to all provisions herein, you must refrain from accessing or utilizing the platform.
         </p>
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-base font-semibold text-white">2. Scope of Services & Ephemeral Processing</h2>
+        <h2 className="text-base font-bold text-[#111827]">2. Scope of Services & Ephemeral Processing</h2>
         <p>
           Banao Buzz 564 provides a suite of 560+ client-side web utilities, calculators, converters, diagnostics, and generators. Unless explicitly designated as &quot;Online&quot; (which query designated public endpoints), all computations, code executions, text manipulations, and file conversions occur strictly inside your local browser runtime.
         </p>

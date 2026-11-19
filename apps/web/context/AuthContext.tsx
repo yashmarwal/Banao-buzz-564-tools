@@ -61,7 +61,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             id: session.user.id,
             email: session.user.email || '',
             displayName: session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'User',
-            themePreference: 'dark',
+            themePreference: 'light',
             createdAt: session.user.created_at
           });
         }
@@ -74,7 +74,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             id: session.user.id,
             email: session.user.email || '',
             displayName: session.user.user_metadata?.full_name || session.user.email?.split('@')[0] || 'User',
-            themePreference: 'dark',
+            themePreference: 'light',
             createdAt: session.user.created_at
           });
         } else if (!localStorage.getItem('banao_user_session')) {
@@ -97,7 +97,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         id: 'user_' + Math.random().toString(36).substring(2, 9),
         email,
         displayName: email.split('@')[0],
-        themePreference: 'dark',
+        themePreference: 'light',
         createdAt: new Date().toISOString()
       };
       setUser(mockUser);
@@ -118,7 +118,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       id: 'demo-user-564',
       email: 'builder@banaobuzz.dev',
       displayName: 'Verified Architect',
-      themePreference: 'dark',
+      themePreference: 'light',
       createdAt: new Date().toISOString()
     };
     setUser(demoUser);

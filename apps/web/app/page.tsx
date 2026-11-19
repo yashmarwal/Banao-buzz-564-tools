@@ -174,12 +174,13 @@ export default function PublicEnterpriseHomePage() {
         {/* 6. ENTERPRISE CTA BANNER (Launch Suite) */}
         {/* ============================================================ */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="p-8 sm:p-12 rounded-xl bg-[#111827] text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-enterprise-lg">
+          <div className="p-8 sm:p-12 rounded-xl bg-white border border-[#E2E5EB] text-[#111827] flex flex-col md:flex-row items-center justify-between gap-6 shadow-enterprise-lg">
             <div className="space-y-2 text-center md:text-left">
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              <span className="text-xs font-mono uppercase tracking-wider text-[#0F62FE]">Enterprise Deployment</span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111827]">
                 Launch the Authenticated Desktop Workstation
               </h2>
-              <p className="text-xs sm:text-sm text-zinc-400 max-w-xl">
+              <p className="text-xs sm:text-sm text-[#4B5563] max-w-xl">
                 Persistent left app rail, Odoo-style 9-dot app switcher, smart file dropzone, and side-by-side split execution canvas.
               </p>
             </div>
@@ -187,13 +188,13 @@ export default function PublicEnterpriseHomePage() {
             <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0">
               <Link
                 href="/dashboard"
-                className="px-6 py-3 rounded-md bg-[#0F62FE] hover:bg-[#0353E9] text-white font-bold text-xs transition-colors shadow-sm"
+                className="px-6 py-3 rounded-md bg-[#0F62FE] hover:bg-[#0043CE] text-white font-bold text-xs transition-colors shadow-sm"
               >
                 Launch Workstation
               </Link>
               <Link
                 href="/legal/data-guarantee"
-                className="px-5 py-3 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-medium text-xs transition-colors"
+                className="px-5 py-3 rounded-md bg-white border border-[#E2E5EB] hover:bg-[#F8F9FA] text-[#4B5563] font-semibold text-xs transition-colors shadow-enterprise"
               >
                 Privacy Guarantee
               </Link>
