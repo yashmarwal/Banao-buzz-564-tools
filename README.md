@@ -1,81 +1,68 @@
-# BANAO BUZZ 564 — EPHEMERAL CLIENT-SIDE PWA TOOL SUITE
+# Banao Buzz — 100% Free & Private In-Browser Tools
 
-An elite, installable Progressive Web App (PWA) hosting **584 free browser tools** running 100% client-side with **zero server-side data retention**.
-
----
-
-## 1. Key Architectural Directives
-
-1. **Separated Monorepo Architecture**:
-   - `apps/web`: Next.js 15 App Router frontend PWA (Tailwind CSS, Lucide icons, responsive workbench).
-   - `apps/api`: Decoupled backend service for user authentication hooks and rate-limited telemetry.
-   - `packages/shared-types`: Common TypeScript definitions for tools, profiles, and results.
-   - `packages/tool-registry`: Categorized catalog and search index for all 584 tools.
-   - `packages/tool-engines`: Client-side computational algorithms (crypto, calculators, formatters, converters).
-   - `supabase/migrations`: Automated SQL migrations with Row Level Security (RLS) and atomic RPC functions.
-
-2. **Anti-AI-Slop Design Language**:
-   - **Swiss Industrial Utility**: Clean, monochromatic zinc palette with sharp 1px hairline borders (`border-zinc-800`).
-   - High information density, tabular typography (`font-mono tabular-nums`).
-   - Zero neon gradients, zero generic purple glow blobs, zero cartoonish cards.
-
-3. **Divergent Dual-Platform Ergonomics**:
-   - **Desktop (≥ 768px)**: Multi-pane workbench with searchable tool directory, split parameter/output view, keyboard shortcuts (`Cmd+K`, `Ctrl+Enter` to run).
-   - **Mobile (< 768px)**: Native-feeling thumb-friendly navigation bar, segmented touch tabs (`[Input]` vs `[Output]`), sticky bottom execution buttons, and catalog drawers.
-
-4. **Zero-Retention Ephemeral Privacy**:
-   - User inputs, uploaded files, and computed outputs exist strictly in local device RAM.
-   - Database (Supabase) stores strictly: user authentication credentials and anonymous feature usage counters ("Most Used Features").
-
-5. **Full Legal Suite**:
-   - `/legal/terms`: Terms of Service.
-   - `/legal/privacy`: Zero-Retention Privacy Policy.
-   - `/legal/data-guarantee`: Plain-Language Ephemeral Processing Guarantee.
-   - `/legal/cookies`: Cookie & Local Storage Disclosure.
-   - `/legal/acceptable-use`: Acceptable Use Policy.
+An open-source, installable Progressive Web App (PWA) hosting **free in-browser utilities** that run directly on your device with **zero server uploads of your private files or inputs**.
 
 ---
 
-## 2. All 584 Tools Across 28 Domains
+## 1. Core Philosophy & Transparency
 
-### Part 1: Core 164 Tools
-- **Calculators & Units (38 Tools)**: Mortgage & Amortization, Loan Payment, Investment & Compound Growth, Retirement 4% Rule, Salary Converter, Sales Tax, BMI, Calorie/BMR, Currency Converter, etc.
-- **PDF & Documents (30 Tools)**: PDF Merger, Splitter, Compressor, Text Redactor, E-Signature Pad, Text/Image Watermark, PDF to Word/Excel/Markdown, etc.
-- **Image & Design (26 Tools)**: Image Compressor, Resizer, Flipper/Rotator, Color Picker, EXIF Remover, GIF Maker, HEIC/AVIF/WebP Converter, CSS Gradient/Mesh/Glassmorphism generators, etc.
-- **Developer & Security (24 Tools)**: JSON Formatter/Tree Viewer, CSV to JSON, SQL Query Formatter, Minifier/Beautifier, Regex Tester, JWT Decoder, Base64, UUID, Strong Password Generator, SHA-256 Hashes, etc.
-- **Audio & Video (14 Tools)**: In-Browser Video Compressor, Trimmer, GIF Converter, Tab Audio Recorder, Mic Voice Recorder, Audio Trimmer, Frame to PNG, etc.
-- **Business & Creators (12 Tools)**: GST/VAT Invoice, Pay Stub Generator, Payment Receipt with PAID stamp, ATS-Friendly Resume, HTML Email Signature, QR Code & Barcode generators, etc.
-- **Local AI & OCR (10 Tools)**: AI Background Remover, Tesseract OCR, Whisper Speech-to-Text, WebLLM PDF Chat, Face Blur, Depth Map, etc.
-- **P2P & Interactive (10 Tools)**: WebRTC P2P File Drop, Ephemeral Scrum Poker, 2048 Offline Game, Vintage Typewriter Simulator, Hacker Typer, etc.
-
-### Part 2: 210 Expansion Features
-- **Data Analytics, SQL & Spreadsheets (21 Features)**: In-Browser DuckDB-Wasm SQL, Parquet Viewer, Pivot Table, CSV Deduplicator, SQLite Browser, Mock Dataset Generator, etc.
-- **3D, CAD & Spatial Tools (21 Features)**: STL 3D Print Viewer, GLTF PBR Inspector, STEP CAD Viewer, SVG-to-3D Extruder, Normal Map Generator, 360° Panorama Viewer, etc.
-- **Hardware & Device Diagnostics (21 Features)**: Gamepad Stick-Drift, Keyboard Ghosting, Mouse Polling Rate, Monitor Refresh Rate, Dead Pixel Checker, Web MIDI, Web Audio FFT Spectrogram, etc.
-- **Security & Cryptography (21 Features)**: AES-256-GCM Encryptor, Image Steganography, IPv4/IPv6 CIDR, chmod Calculator, Cron Builder, TOTP 2FA, SSH Keypair, etc.
-- **Web Design, CSS, SVG & Accessibility (21 Features)**: WCAG Contrast Checker, Color-Blindness Simulator, PWA Icon Pack Generator, SVG Optimizer, CSS Grid/Flexbox playgrounds, etc.
-- **Music & Audio Production (21 Features)**: Chromatic Tuner, Metronome, Ambient Noise Generator, 8-Track Drum Machine, Polyphonic Synth, Circle of Fifths, etc.
-- **Math, Science & Education (21 Features)**: LaTeX Equation Editor, 2D Graphing, Matrix Operations, Truth Table, Base-N Programmer Calc, Periodic Table, Typing Trainer, etc.
-- **Reading, Writing & Fonts (21 Features)**: Offline EPUB Reader, CBZ Comic Reader, Speed-Reader, Teleprompter, Readability Grader, Font Glyph Map, Text Diff, etc.
-- **Business, Finance & Productivity (21 Features)**: Freelance Quote PDF, Purchase Order, Billable Time Tracker, Local Kanban, Splitwise Expense Splitter, Unit Economics, etc.
-- **Camera, QR & Micro-Apps (21 Features)**: Camera QR Scanner, Batch QR Maker, Document Deskew Scanner, Offline Whiteboard, Mermaid Flowchart Studio, Mind Map, etc.
-
-### Part 3: 210 Deep-Niche Features
-- **GIS, Maps & Geospatial (21 Features)**: Shapefile to GeoJSON, Vector Map Exporter, Haversine Distance, Elevation Profile, Sun/Moon Ephemeris, GPX Simplifier, etc.
-- **Genetics, Health & Fitness Lab (21 Features)**: DNA Reverse-Complement, Codon Translator, FASTA GC% Analyzer, Punnett Square, 1RM Calculator, Running Pace & Splits, etc.
-- **Photography, Cinema & Print (21 Features)**: 3D LUT Grader, Crop-Factor & FoV, Depth of Field, False-Color IRE Exposure, RGB Scopes, Print Bleed & Margin checker, etc.
-- **Electronics & IoT (21 Features)**: Web Serial Terminal, Web Bluetooth GATT, 555 Timer, PCB Trace Sizer, Resistor Color Code, Li-Ion Pack Builder, etc.
-- **Legal, Compliance & Open Source (21 Features)**: Open Source License Generator, NDA PDF Builder, Terms/Privacy Builder, DMCA Notice, PII Regex Scanner, etc.
-- **Social Media & Creators (21 Features)**: YouTube Chapter Validator, Audiogram Waveform Video, Carousel Image Slicer, 9:16 Safe-Zone Overlay, etc.
-- **Gaming & Tabletop RPGs (21 Features)**: 2D Dungeon Map Painter, RPG Character Sheet Vault, 8-Bit Chiptune SFX Synth, Conway's Game of Life, Dice Roller, etc.
-- **Home, DIY & Everyday Life (21 Features)**: Plywood Cut-List Optimizer, Paint Gallon Estimator, Tile & Grout Sizer, Staircase Stringer Geometry, Sourdough Hydration, etc.
-- **DevOps, Kubernetes & Git (21 Features)**: Kubernetes YAML Builder, Dockerfile Linter, Multi-Stack .gitignore, Conventional Commits, Nginx Config, SemVer Range Tester, etc.
-- **Language, Linguistics & Travel (21 Features)**: Script Transliterator, Anagram Solver, Cash Drawer Tally, Multi-Calendar Date Converter, World Plug & Voltage guide, etc.
+- **Runs on your device:** Calculations, text conversions, PDF manipulations, and image processing happen client-side in your browser's local memory. Your files and calculation inputs are never transmitted to external cloud servers.
+- **Honest metrics:** No exaggerated tool counts or phantom frameworks. The launch set features **51 ready tools** (51 fully implemented, thoroughly tested, and ready tools with zero fake stubs) across 6 intuitive categories. Catalog entries that are not yet built are hidden until ready.
+- **Guest-first privacy:** You do not need an account. Guest users store favourites, recent tools, theme preferences, and local usage counters strictly on their own device in `localStorage`.
+- **Transparent authentication:** Signing in via Supabase (email magic link or Google OAuth) is completely optional. For signed-in users, Supabase stores strictly: email address, user ID, and an atomic usage counter (`tool_id`, `category_id`, `usage_count`, `last_used_at`). Users can permanently delete their profile and usage data at any time.
 
 ---
 
-## 3. Getting Started
+## 2. Monorepo Architecture
 
+```text
+banao-buzz-564/
+├── apps/
+│   └── web/                   # Next.js 15 App Router frontend PWA (React 19, Tailwind CSS)
+├── packages/
+│   ├── shared-types/          # Canonical TypeScript interfaces (ToolItem, FieldSpec, ResultView)
+│   ├── tool-registry/         # 6 user-facing categories & smart typo-tolerant search
+│   └── tool-engines/          # Client-side engines (calculators, converters, PDF, crypto, QR)
+├── supabase/
+│   └── migrations/            # Unified SQL migrations, RLS policies, and atomic RPC functions
+├── tests/                     # Playwright offline verification tests
+└── scripts/                   # Automated 100-customer stress audit and verification suites
+```
+
+---
+
+## 3. The 6 User-Facing Categories
+
+1. **PDF & Documents**: Merge PDFs, compress documents, stamp watermarks, and generate digital signatures locally using `pdf-lib`.
+2. **Image & Design**: In-browser image compression, canvas color palettes, contrast ratio verification, and photo tools.
+3. **Converters**: Multi-unit converter (length, mass, volume, temperature, data, speed, time, energy), case converter, UTF-8 Base64, and CSV to JSON.
+4. **Calculators**: Mortgage and loan payment calculators with full amortization schedules, percentage calculators, compound growth, and clinical BMI.
+5. **Professional & Code**: GST/VAT invoice and receipt generators (PDF), JSON formatter, SQL query formatter, regex tester, and strong password generator.
+6. **Fun & Lifestyle**: Countdown timers, pomodoro cycles, vintage typewriter sound simulator, and 2048 offline puzzle game.
+
+*Legal Notice: Document templates (such as Non-Disclosure Agreements, Privacy Policy templates, and Invoices) are provided for self-help and drafting convenience only and do not constitute formal legal advice.*
+
+---
+
+## 4. Local Storage & Privacy Disclosure
+
+| Storage Key | Location | Purpose |
+| :--- | :--- | :--- |
+| `banao_usage_v1` | `localStorage` | Personal execution counts for guest users (device only). |
+| `banao_favourites_v1` | `localStorage` | Tool slugs pinned as favourites. |
+| `banao_recents_v1` | `localStorage` | Recently accessed tools for quick navigation. |
+| `banao_theme_v1` | `localStorage` | Color theme preference (`light`, `dark`, `system`). |
+| `banao_supabase_auth_token`| `localStorage` | Supabase session JWT (only when logged in). |
+
+---
+
+## 5. Development & Verification
+
+### Prerequisites
+- Node.js `>= 22.0.0`
+- pnpm `>= 9.0.0`
+
+### Setup & Run
 ```bash
 # 1. Install dependencies
 pnpm install
@@ -83,6 +70,24 @@ pnpm install
 # 2. Start local development server
 pnpm dev
 
-# 3. Open in browser
+# 3. Open in your browser
 http://localhost:3000
 ```
+
+### Verification Pipeline
+```bash
+# Run all verification suites (Phase 1–6, link integrity, and 100-customer stress audit)
+pnpm test
+
+# Run strict TypeScript typechecking
+pnpm typecheck
+
+# Run production Next.js build
+pnpm build
+```
+
+---
+
+## 6. License
+
+This repository is licensed under the [MIT License](file:///c:/Users/yash/Desktop/banao buzz 564/apps/web/app/legal/open-source/page.tsx).

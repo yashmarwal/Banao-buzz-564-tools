@@ -31,10 +31,10 @@ function DashboardRedirect() {
   }, [searchParams, router]);
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-[#F6F7F9] text-[#4B5563]">
-      <div className="w-8 h-8 border-3 border-[#0F62FE] border-t-transparent rounded-full animate-spin mb-3" />
-      <span className="font-mono text-xs uppercase tracking-wider text-[#6B7280]">
-        Opening tool...
+    <div className="flex flex-col items-center justify-center min-h-screen bg-canvas text-text-secondary">
+      <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin mb-3" />
+      <span className="text-xs uppercase font-semibold text-text-muted">
+        Opening utility...
       </span>
     </div>
   );
@@ -44,9 +44,9 @@ export default function DashboardPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex flex-col items-center justify-center min-h-screen bg-[#F6F7F9] text-[#4B5563]">
-          <div className="w-8 h-8 border-3 border-[#0F62FE] border-t-transparent rounded-full animate-spin mb-3" />
-          <span className="font-mono text-xs uppercase tracking-wider text-[#6B7280]">
+        <div className="flex flex-col items-center justify-center min-h-screen bg-canvas text-text-secondary">
+          <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin mb-3" />
+          <span className="text-xs uppercase font-semibold text-text-muted">
             Loading...
           </span>
         </div>

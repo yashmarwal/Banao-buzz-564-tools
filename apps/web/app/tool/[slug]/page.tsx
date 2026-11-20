@@ -26,14 +26,37 @@ export async function generateMetadata({ params }: ToolPageProps): Promise<Metad
   const tool = getToolBySlug(slug);
   if (!tool || tool.status === 'hidden') return { title: 'Tool Not Found — Banao Buzz' };
 
+  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://banaobuzz.com').replace(/\/$/, '');
+  const canonicalUrl = `${baseUrl}/tool/${slug}`;
+  const fullDescription = `${tool.description} Free, instant, and runs 100% in your browser with zero data uploads.`;
+
   return {
-    title: `${tool.title} — Free Online Tool | Banao Buzz`,
-    description: `${tool.description} Free, instant, and runs 100% in your browser with zero data uploads.`,
+    title: `${tool.title} — 100% Free & Private Online Tool | Banao Buzz`,
+    description: fullDescription,
     keywords: [tool.title, tool.category, ...tool.tags, 'free online tools', 'PWA utility', 'private client tool'],
+    alternates: {
+      canonical: canonicalUrl
+    },
     openGraph: {
+      title: `${tool.title} — Free Online Tool | Banao Buzz`,
+      description: fullDescription,
+      url: canonicalUrl,
+      siteName: 'Banao Buzz',
+      type: 'website',
+      images: [
+        {
+          url: `${baseUrl}/og-image.png`,
+          width: 1200,
+          height: 630,
+          alt: `${tool.title} — Banao Buzz`
+        }
+      ]
+    },
+    twitter: {
+      card: 'summary_large_image',
       title: `${tool.title} — Banao Buzz`,
       description: tool.description,
-      type: 'website'
+      images: [`${baseUrl}/og-image.png`]
     }
   };
 }
@@ -47,11 +70,11 @@ function getToolFaqs(tool: ToolItem) {
     {
       q: `How does the ${tool.title} calculate results?`,
       a: isCalc 
-        ? `The calculator computes results instantly in your browser using verified standard mathematical and financial formulas. Computations occur entirely in local device memory.`
+        ? `The calculator computes results instantly in your browser using verified standard mathematical and financial formulas. Computations occur entirely on your local device.`
         : isPdf 
-        ? `All PDF processing is executed locally in your browser RAM using modern WebAssembly and PDF standards. Your documents are never uploaded to an external server.`
+        ? `All PDF processing is executed locally directly on your device. Your documents are never uploaded to any server.`
         : isImg
-        ? `Image compression, transformation, and analysis run directly on your device via HTML5 Canvas and browser Web APIs without remote processing.`
+        ? `Image compression, transformation, and analysis run directly on your device without remote processing.`
         : `All processing executes client-side using standard web APIs, ensuring instant results without server latency or data collection.`
     },
     {
@@ -103,23 +126,32 @@ export default async function ToolDetailPage({ params }: ToolPageProps) {
   const faqs = getToolFaqs(tool);
   const howItWorks = getHowItWorks(tool);
 
+  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://banaobuzz.com').replace(/\/$/, '');
+  const canonicalUrl = `${baseUrl}/tool/${tool.slug}`;
+
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'WebApplication',
+    '@type': ['SoftwareApplication', 'WebApplication'],
     name: tool.title,
     description: tool.description,
     applicationCategory: tool.category,
-    operatingSystem: 'All',
+    operatingSystem: 'Any',
     browserRequirements: 'Requires JavaScript and HTML5 Web Standards',
+    url: canonicalUrl,
     offers: {
       '@type': 'Offer',
       price: '0',
       priceCurrency: 'USD'
-    }
+    },
+    featureList: [
+      '100% Client-Side In-Browser Execution',
+      'Zero Server Uploads & Complete Privacy',
+      'Offline Capable Progressive Web App'
+    ]
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F7F9] text-[#111827] flex flex-col font-sans selection:bg-[#0F62FE] selection:text-white">
+    <div className="min-h-screen bg-canvas text-text-primary flex flex-col font-sans selection:bg-accent selection:text-white transition-colors duration-150">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -130,14 +162,14 @@ export default async function ToolDetailPage({ params }: ToolPageProps) {
       <main className="flex-1 max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-10">
         {/* Navigation Breadcrumb + Favourite Action */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <nav className="flex items-center gap-2 text-xs text-[#6B7280]">
-            <Link href="/" className="hover:text-[#111827] transition-colors font-medium">Home</Link>
+          <nav className="flex items-center gap-2 text-xs text-text-muted" aria-label="Breadcrumb">
+            <Link href="/" className="hover:text-text-primary transition-colors font-medium">Home</Link>
             <span>/</span>
-            <Link href={`/?category=${tool.categoryId}`} className="hover:text-[#111827] transition-colors text-[#4B5563]">
+            <Link href={`/?category=${tool.categoryId}`} className="hover:text-text-primary transition-colors text-text-secondary font-medium">
               {tool.category}
             </Link>
             <span>/</span>
-            <span className="text-[#111827] font-semibold truncate max-w-[200px] sm:max-w-xs">{tool.title}</span>
+            <span className="text-text-primary font-bold truncate max-w-[200px] sm:max-w-xs">{tool.title}</span>
           </nav>
 
           <FavouriteButton toolId={tool.id} toolTitle={tool.title} />
@@ -147,36 +179,36 @@ export default async function ToolDetailPage({ params }: ToolPageProps) {
         <ToolRunner tool={tool} />
 
         {/* How It Works Section */}
-        <section className="p-6 rounded-xl bg-white border border-[#E2E5EB] shadow-enterprise space-y-3">
-          <h2 className="text-base font-bold text-[#111827] flex items-center gap-2">
-            <HelpCircle className="w-4 h-4 text-[#0F62FE]" />
+        <section className="p-6 sm:p-8 rounded-2xl bg-surface border border-border-subtle shadow-sm space-y-3">
+          <h2 className="text-base sm:text-lg font-bold text-text-primary flex items-center gap-2">
+            <HelpCircle className="w-5 h-5 text-accent" />
             <span>How It Works</span>
           </h2>
-          <p className="text-xs sm:text-sm text-[#4B5563] leading-relaxed">
+          <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
             {howItWorks}
           </p>
-          <div className="pt-2 text-xs text-[#6B7280] flex items-center gap-2">
-            <span className="font-semibold text-[#111827]">Privacy Guarantee:</span>
+          <div className="pt-2 text-xs text-text-muted flex items-center gap-2">
+            <span className="font-bold text-text-primary">Privacy Guarantee:</span>
             <span>
               {tool.isOnline 
-                ? 'Online tool: Requests are securely encrypted in-transit and not retained.'
-                : 'Runs in your browser. Your files and data are not uploaded.'}
+                ? 'Online utility: Encrypted in-transit & zero inputs retained.'
+                : 'Runs on your device. Your files and data are not uploaded.'}
             </span>
           </div>
         </section>
 
         {/* Frequently Asked Questions */}
-        <section className="p-6 rounded-xl bg-white border border-[#E2E5EB] shadow-enterprise space-y-4">
-          <h2 className="text-base font-bold text-[#111827]">
+        <section className="p-6 sm:p-8 rounded-2xl bg-surface border border-border-subtle shadow-sm space-y-4">
+          <h2 className="text-base sm:text-lg font-bold text-text-primary">
             Frequently Asked Questions
           </h2>
-          <div className="space-y-4 divide-y divide-[#F1F3F7]">
+          <div className="space-y-4 divide-y divide-border-subtle">
             {faqs.map((faq, i) => (
               <div key={i} className={i === 0 ? '' : 'pt-4'}>
-                <h3 className="text-xs sm:text-sm font-semibold text-[#111827] mb-1">
+                <h3 className="text-xs sm:text-sm font-bold text-text-primary mb-1">
                   {faq.q}
                 </h3>
-                <p className="text-xs text-[#4B5563] leading-relaxed">
+                <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
                   {faq.a}
                 </p>
               </div>
@@ -188,12 +220,12 @@ export default async function ToolDetailPage({ params }: ToolPageProps) {
         {relatedTools.length > 0 && (
           <section className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold text-[#111827]">
+              <h2 className="text-base sm:text-lg font-bold text-text-primary">
                 Related {tool.category} Tools
               </h2>
               <Link 
                 href={`/?category=${tool.categoryId}`} 
-                className="text-xs text-[#0F62FE] hover:underline font-semibold flex items-center gap-1"
+                className="text-xs text-accent hover:underline font-bold flex items-center gap-1"
               >
                 <span>View all</span>
                 <ArrowRight className="w-3 h-3" />
@@ -209,7 +241,7 @@ export default async function ToolDetailPage({ params }: ToolPageProps) {
         )}
 
         {/* Report an Issue & Support Bar */}
-        <div className="pt-4 border-t border-[#E2E5EB] flex flex-wrap items-center justify-between gap-4 text-xs text-[#6B7280]">
+        <div className="pt-4 border-t border-border-subtle flex flex-wrap items-center justify-between gap-4 text-xs text-text-muted">
           <div className="flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
             <span>100% Free &bull; No Sign-Up &bull; No Watermark</span>
@@ -217,7 +249,7 @@ export default async function ToolDetailPage({ params }: ToolPageProps) {
 
           <a
             href={`mailto:support@banaobuzz.com?subject=Issue%20Report%3A%20${encodeURIComponent(tool.title)}&body=Tool%20Slug%3A%20${tool.slug}%0A%0ADescription%20of%20issue%3A%0A`}
-            className="text-[#0F62FE] hover:underline font-medium inline-flex items-center gap-1"
+            className="text-accent hover:underline font-semibold inline-flex items-center gap-1"
           >
             <AlertCircle className="w-3.5 h-3.5" />
             <span>Report an issue with this tool</span>

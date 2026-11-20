@@ -1,4 +1,4 @@
-import type { ToolCategory } from '@banao/shared-types';
+import type { ToolCategory, ToolItem } from '@banao/shared-types';
 
 export const TOOL_CATEGORIES: ToolCategory[] = [
   {
@@ -226,3 +226,124 @@ export const TOOL_CATEGORIES: ToolCategory[] = [
     "toolCount": 21
   }
 ];
+
+export type UserCategoryId = 'pdf' | 'image' | 'converter' | 'calculator' | 'professional' | 'fun';
+
+export interface UserCategory {
+  id: UserCategoryId;
+  title: string;
+  name: string;
+  description: string;
+  iconName: string;
+  badgeColor: string;
+}
+
+export const USER_CATEGORIES: UserCategory[] = [
+  {
+    id: 'pdf',
+    title: 'PDF',
+    name: 'PDF Tools',
+    description: 'Merge, compress, sign, annotate, watermark, and organize PDF documents with zero uploads.',
+    iconName: 'FileText',
+    badgeColor: 'red'
+  },
+  {
+    id: 'image',
+    title: 'Image',
+    name: 'Image & Photos',
+    description: 'Compress, crop, resize, convert (JPG, PNG, WebP, SVG), pick colors, and edit photos directly in your browser.',
+    iconName: 'Image',
+    badgeColor: 'blue'
+  },
+  {
+    id: 'converter',
+    title: 'Converter',
+    name: 'Unit & Data Converters',
+    description: 'Convert physical units (length, weight, temperature), data formats (JSON, CSV, YAML), and text encodings.',
+    iconName: 'ArrowLeftRight',
+    badgeColor: 'emerald'
+  },
+  {
+    id: 'calculator',
+    title: 'Calculator',
+    name: 'Calculators',
+    description: 'Everyday math, home loans, EMI, compound interest, salary, sales tax, and fitness calculators.',
+    iconName: 'Calculator',
+    badgeColor: 'amber'
+  },
+  {
+    id: 'professional',
+    title: 'Professional',
+    name: 'Professional & Business',
+    description: 'Generate invoices, receipts, pay stubs, email signatures, timers, QR codes, and resumes.',
+    iconName: 'Briefcase',
+    badgeColor: 'purple'
+  },
+  {
+    id: 'fun',
+    title: 'Fun',
+    name: 'Fun & Utilities',
+    description: '2048 offline game, aesthetic text generators, typewriter simulator, and creative utilities.',
+    iconName: 'Smile',
+    badgeColor: 'pink'
+  }
+];
+
+export function getUserCategoryForTool(tool: ToolItem): UserCategoryId {
+  const s = (tool.slug || '').toLowerCase();
+  const c = (tool.categoryId || tool.category || '').toLowerCase();
+
+  // 1. PDF
+  if (s.includes('pdf') || c.includes('pdf')) {
+    return 'pdf';
+  }
+
+  // 2. Image
+  if (
+    s.includes('image') || s.includes('jpg') || s.includes('png') || s.includes('webp') ||
+    s.includes('svg') || s.includes('gif') || s.includes('crop') || s.includes('flipper') ||
+    s.includes('palette') || s.includes('gradient') || s.includes('color-picker') ||
+    s.includes('ocr') || s.includes('frame') || s.includes('photo') || c.includes('image')
+  ) {
+    return 'image';
+  }
+
+  // 3. Calculator
+  if (
+    s.includes('calc') || s.includes('mortgage') || s.includes('loan') || s.includes('growth') ||
+    s.includes('compound') || s.includes('retirement') || s.includes('salary') || s.includes('tax') ||
+    s.includes('margin') || s.includes('markup') || s.includes('bmi') || s.includes('bmr') ||
+    s.includes('tdee') || s.includes('ratio') || s.includes('percentage') || s.includes('distance') ||
+    s.includes('bearing') || s.includes('fraction') || s.includes('discount') || s.includes('tip') ||
+    s.includes('bill-split') || s.includes('age-calculator')
+  ) {
+    return 'calculator';
+  }
+
+  // 4. Converter
+  if (
+    s.includes('convert') || s.includes('to-') || s.includes('-to-') || s.includes('base64') ||
+    s.includes('hash') || s.includes('timestamp') || s.includes('epoch') || s.includes('morse') ||
+    s.includes('braille') || s.includes('binary') || s.includes('roman') || s.includes('storage') ||
+    s.includes('bandwidth') || s.includes('yaml') || s.includes('json') || s.includes('csv') ||
+    s.includes('xml') || s.includes('sql') || s.includes('url-percent') || s.includes('jwt') ||
+    s.includes('uuid') || s.includes('unit-converter') || s.includes('miles') || s.includes('meters') ||
+    s.includes('liters') || s.includes('gallons') || s.includes('lbs') || s.includes('kg') ||
+    s.includes('inches') || s.includes('feet') || s.includes('ounces') || s.includes('grams') ||
+    s.includes('hours') || s.includes('seconds')
+  ) {
+    return 'converter';
+  }
+
+  // 5. Fun
+  if (
+    s.includes('2048') || s.includes('game') || s.includes('vaporwave') || s.includes('glitch') ||
+    s.includes('lorem') || s.includes('unscrambler') || s.includes('typewriter') ||
+    s.includes('metronome') || c.includes('game')
+  ) {
+    return 'fun';
+  }
+
+  // 6. Professional (default for business documents, legal, resume, signature, timer, qr, etc.)
+  return 'professional';
+}

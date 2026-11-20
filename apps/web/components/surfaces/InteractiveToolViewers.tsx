@@ -1606,53 +1606,54 @@ export function UniversalHumanResultViewer({
     URL.revokeObjectURL(url);
   };
 
-  // 1. Specialized Viewers First
-  if ((slug.includes('countdown-timer') || slug === 'countdown-timer-with-alarm-presets')) {
+  // 1. Specialized Viewers First (Exact Slug or Data Contract Match - Zero Substring Routing)
+  const s = slug;
+  if (s === 'countdown-timer-with-alarm-presets' || s === 'countdown-timer') {
     return <CountdownTimerViewer data={data} />;
   }
-  if ((slug.includes('pomodoro') || slug.includes('focus-timer')) && data?.workDurationSeconds) {
+  if ((s === 'pomodoro-focus-timer' || s === 'pomodoro-timer') && data?.workDurationSeconds) {
     return <PomodoroTimerViewer data={data} />;
   }
-  if ((slug.includes('youtube') || slug.includes('thumbnail')) && data?.thumbnails) {
+  if ((s === 'youtube-thumbnail-downloader' || s === 'youtube-thumbnail') && data?.thumbnails) {
     return <YouTubeThumbnailViewer data={data} />;
   }
-  if ((slug.includes('color') || slug.includes('palette') || slug.includes('hex')) && data?.hex && data?.analogous) {
+  if ((s === 'color-palette-generator' || s === 'color-palette') && data?.hex && data?.analogous) {
     return <ColorPaletteViewer data={data} />;
   }
-  if ((slug.includes('invoice') || slug.includes('receipt') || slug.includes('pay-stub') || slug.includes('gst')) && data?.items && data?.seller) {
+  if ((s === 'gst-vat-invoice-generator' || s === 'payment-receipt-generator-with-paid-stamp' || s === 'pay-stub-generator') && data?.items && data?.seller) {
     return <InvoiceViewer data={data} />;
   }
-  if ((slug.includes('qr-code') || slug.includes('qr-generator')) && data?.dataUrl) {
+  if ((s === 'qr-code-generator' || s === 'qr-code-barcode-studio') && data?.dataUrl) {
     return <QRCodeViewer data={data} />;
   }
-  if (slug.includes('jwt') && (data?.header || data?.payload)) {
+  if (s === 'jwt-decoder' && (data?.header || data?.payload)) {
     return <JWTViewer data={data} />;
   }
-  if (slug.includes('contrast') && data?.ratioString) {
+  if ((s === 'wcag-aa-aaa-color-contrast-checker' || s === 'contrast-ratio-wcag-accessibility-checker') && data?.ratioString) {
     return <ContrastViewer data={data} />;
   }
-  if (slug.includes('aspect-ratio') && data?.ratioString && data?.gcd) {
+  if ((s === 'aspect-ratio-letterbox-pillarbox-calculator' || s === 'aspect-ratio-calculator-social-video-presets') && data?.ratioString && data?.gcd) {
     return <AspectRatioViewer data={data} />;
   }
-  if (slug.includes('email-signature') && data?.htmlSignature) {
+  if (s === 'html-email-signature-generator' && data?.htmlSignature) {
     return <EmailSignatureViewer data={data} />;
   }
-  if (slug.includes('pdf-merger') && data?.dataUrl) {
+  if (s === 'pdf-merger' && data?.dataUrl) {
     return <PDFMergerViewer data={data} />;
   }
-  if ((slug.includes('markdown') || slug.includes('md-to-html')) && data?.html) {
+  if (s === 'markdown-to-html-previewer' && data?.html) {
     return <MarkdownViewer data={data} />;
   }
-  if (slug.includes('regex') && data?.matches) {
+  if (s === 'javascript-regex-tester-match-highlighter' && data?.matches) {
     return <RegexViewer data={data} />;
   }
-  if ((slug.includes('timestamp') || slug.includes('epoch')) && data?.iso8601) {
+  if (s === 'unix-timestamp-converter' && data?.iso8601) {
     return <TimestampViewer data={data} />;
   }
-  if ((slug.includes('discount') || slug.includes('tip') || slug.includes('bill-split')) && data?.totalBillFormatted) {
+  if ((s === 'discount-sale-price-calculator' || s === 'tip-bill-splitter-calculator') && data?.totalBillFormatted) {
     return <DiscountTipViewer data={data} />;
   }
-  if ((slug.includes('storage') || slug.includes('byte') || slug.includes('yaml') || data?.yaml || data?.binaryUnits)) {
+  if (data?.yaml || data?.binaryUnits) {
     return <DataConverterViewer data={data} />;
   }
 

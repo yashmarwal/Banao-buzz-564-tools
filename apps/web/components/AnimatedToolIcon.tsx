@@ -30,7 +30,7 @@ export function AnimatedToolIcon({
 }: AnimatedToolIconProps) {
   const cat = (categoryId + ' ' + category).toLowerCase();
 
-  // Color-coded enterprise badges (Odoo/Zoho style)
+  // Color-coded category badges
   let badgeStyle = {
     bg: 'bg-[#F3F4F6]',
     text: 'text-[#4B5563]',

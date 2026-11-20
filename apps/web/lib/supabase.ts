@@ -1,70 +1,54 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { env, isSupabaseConfigured } from './env';
 
-const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const rawKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+export { isSupabaseConfigured };
 
-export const isSupabaseConfigured = Boolean(
-  rawUrl &&
-  rawKey &&
-  !rawUrl.includes('your-project') &&
-  !rawUrl.includes('demo-project') &&
-  rawUrl.startsWith('https://')
-);
+/**
+ * Canonical Supabase Client
+ * Initialized ONLY when valid HTTPS URL and Anon Key are present.
+ * Zero mock credentials, zero fallback fake JWTs.
+ */
+function initializeSupabaseClient(): SupabaseClient | null {
+  if (!isSupabaseConfigured || !env.supabaseUrl || !env.supabaseAnonKey) {
+    return null;
+  }
 
-// Fallback dummy credentials to prevent @supabase/supabase-js constructor crashes
-const safeUrl = isSupabaseConfigured ? rawUrl : 'https://ephemeral-local-sandbox.supabase.co';
-const safeKey = isSupabaseConfigured ? rawKey : 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.e30.ephemeral_local_key';
+  return createClient(env.supabaseUrl, env.supabaseAnonKey, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+      storageKey: 'banao_supabase_auth_token'
+    }
+  });
+}
 
-export const supabase = createClient(safeUrl, safeKey, {
+const clientInstance = initializeSupabaseClient();
+
+/**
+ * Safe client export:
+ * If Supabase is configured, returns real SupabaseClient.
+ * If unconfigured, provides a safe non-crashing facade for guest usage.
+ */
+export const supabase = (clientInstance || {
   auth: {
-    persistSession: true,
-    autoRefreshToken: true,
+    getSession: async () => ({ data: { session: null }, error: null }),
+    onAuthStateChange: () => ({
+      data: { subscription: { unsubscribe: () => {} } }
+    }),
+    signInWithOtp: async () => ({
+      data: { user: null, session: null },
+      error: { message: 'Authentication is not configured on this installation.' }
+    }),
+    signInWithOAuth: async () => ({
+      data: { provider: 'google', url: null },
+      error: { message: 'Authentication is not configured on this installation.' }
+    }),
+    signOut: async () => ({ error: null }),
+    refreshSession: async () => ({ data: { session: null, user: null }, error: null })
   },
-});
-
-// Local Ephemeral Auth & Telemetry Sandbox
-export const localAuth = {
-  getUser: () => {
-    if (typeof window === 'undefined') return null;
-    try {
-      const stored = localStorage.getItem('banao_local_user');
-      return stored ? JSON.parse(stored) : null;
-    } catch {
-      return null;
-    }
-  },
-
-  signIn: (email: string, displayName?: string) => {
-    if (typeof window === 'undefined') return null;
-    const user = {
-      id: 'local-ephemeral-user-001',
-      email: email || 'developer@banaobuzz.local',
-      displayName: displayName || email?.split('@')[0] || 'Local Artisan',
-      mode: 'Local Ephemeral Sandbox (Zero Server Upload)',
-      created_at: new Date().toISOString(),
-    };
-    try {
-      localStorage.setItem('banao_local_user', JSON.stringify(user));
-    } catch {}
-    return user;
-  },
-
-  signOut: () => {
-    if (typeof window === 'undefined') return;
-    try {
-      localStorage.removeItem('banao_local_user');
-    } catch {}
-  },
-
-  getMostUsedTools: (): { toolSlug: string; usageCount: number }[] => {
-    if (typeof window === 'undefined') return [];
-    try {
-      const store = JSON.parse(localStorage.getItem('banao_local_tool_usage') || '{}');
-      return Object.entries(store)
-        .map(([toolSlug, count]) => ({ toolSlug, usageCount: Number(count) }))
-        .sort((a, b) => b.usageCount - a.usageCount);
-    } catch {
-      return [];
-    }
-  },
-};
+  rpc: async () => ({
+    data: null,
+    error: { message: 'Supabase is not configured' }
+  })
+}) as unknown as SupabaseClient;

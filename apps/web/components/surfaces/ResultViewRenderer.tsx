@@ -1,0 +1,320 @@
+'use client';
+
+import React, { useState } from 'react';
+import { ResultView, ResultTable, ResultPreview, ResultDownload } from '@banao/tool-engines';
+import {
+  Check, Copy, Download, ChevronDown, ChevronUp, FileText,
+  ExternalLink, Sparkles, Volume2, Image as ImageIcon, Eye
+} from 'lucide-react';
+import {
+  CountdownTimerViewer,
+  PomodoroTimerViewer,
+  QRCodeViewer,
+  ContrastViewer,
+  AspectRatioViewer
+} from './InteractiveToolViewers';
+
+interface ResultViewRendererProps {
+  view: ResultView;
+  toolTitle?: string;
+}
+
+export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps) {
+  const [copied, setCopied] = useState(false);
+  const [tableExpanded, setTableExpanded] = useState(view.table?.defaultExpanded ?? false);
+  const [downloadSuccess, setDownloadSuccess] = useState(false);
+
+  const handleCopyText = (text: string) => {
+    navigator.clipboard.writeText(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleDownload = (download: ResultDownload) => {
+    let url = '';
+    if (typeof download.content === 'string') {
+      if (download.content.startsWith('data:')) {
+        url = download.content;
+      } else {
+        const blob = new Blob([download.content], { type: download.mimeType || 'text/plain' });
+        url = URL.createObjectURL(blob);
+      }
+    } else if (download.content instanceof Uint8Array) {
+      const blob = new Blob([download.content as any], { type: download.mimeType || 'application/octet-stream' });
+      url = URL.createObjectURL(blob);
+    } else if (download.content instanceof Blob) {
+      url = URL.createObjectURL(download.content);
+    }
+
+    if (!url) return;
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = download.filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    if (!download.content.toString().startsWith('data:')) {
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }
+
+    setDownloadSuccess(true);
+    setTimeout(() => setDownloadSuccess(false), 2500);
+  };
+
+  // If a specialized interactive widget is requested (countdown, pomodoro, etc.)
+  if (view.customViewer === 'countdown' && view.customData) {
+    return <CountdownTimerViewer data={view.customData} />;
+  }
+  if (view.customViewer === 'pomodoro' && view.customData) {
+    return <PomodoroTimerViewer data={view.customData} />;
+  }
+  if (view.customViewer === 'contrast' && view.customData) {
+    return <ContrastViewer data={view.customData} />;
+  }
+  if (view.customViewer === 'aspectRatio' && view.customData) {
+    return <AspectRatioViewer data={view.customData} />;
+  }
+  if (view.customViewer === 'qr' && view.customData) {
+    return <QRCodeViewer data={view.customData} />;
+  }
+
+  const copyPayload = view.copyText || view.textResult || view.headline;
+
+  return (
+    <div className="space-y-6">
+      {/* 1. Main Headline Card */}
+      <div className="p-6 sm:p-8 rounded-2xl bg-gradient-to-br from-surface to-canvas border border-border-subtle shadow-sm space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="space-y-1.5 max-w-xl">
+            {view.badge && (
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wide uppercase bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                {typeof view.badge === 'string' ? view.badge : view.badge.label}
+              </span>
+            )}
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight">
+              {view.headline}
+            </h2>
+            {view.subheadline && (
+              <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
+                {view.subheadline}
+              </p>
+            )}
+          </div>
+
+          {/* Quick Copy / Download Action Buttons */}
+          <div className="flex items-center gap-2">
+            {copyPayload && (
+              <button
+                type="button"
+                onClick={() => handleCopyText(copyPayload)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface border border-border-subtle hover:border-border-strong text-xs font-semibold text-text-primary shadow-sm transition-all cursor-pointer"
+                title="Copy primary result to clipboard"
+              >
+                {copied ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    <span className="text-emerald-700 dark:text-emerald-400 font-bold">Copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5 text-text-muted" />
+                    <span>Copy</span>
+                  </>
+                )}
+              </button>
+            )}
+
+            {view.download && (
+              <button
+                type="button"
+                onClick={() => handleDownload(view.download!)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold shadow-sm transition-all cursor-pointer"
+                title={`Download ${view.download.filename}`}
+              >
+                {downloadSuccess ? (
+                  <>
+                    <Check className="w-3.5 h-3.5" />
+                    <span>Saved!</span>
+                  </>
+                ) : (
+                  <>
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Download File</span>
+                  </>
+                )}
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* 2. Key Details Grid */}
+        {view.details && view.details.length > 0 && (
+          <div className="pt-4 border-t border-border-subtle">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+              {view.details.map((detail, idx) => (
+                <div
+                  key={idx}
+                  className="p-3.5 rounded-xl bg-surface border border-border-subtle space-y-1 shadow-2xs"
+                >
+                  <span className="text-[11px] font-semibold tracking-wider text-text-muted uppercase block">
+                    {detail.label}
+                  </span>
+                  <div className="text-sm sm:text-base font-bold text-text-primary truncate">
+                    {detail.value}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* 3. Text Result Box with One-Click Copy */}
+      {view.textResult && (
+        <div className="p-6 rounded-2xl bg-surface border border-border-subtle shadow-sm space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-text-primary flex items-center gap-1.5">
+              <FileText className="w-4 h-4 text-accent" />
+              <span>Result Output</span>
+            </span>
+
+            <button
+              type="button"
+              onClick={() => handleCopyText(view.textResult!)}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline cursor-pointer"
+            >
+              {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copied ? 'Copied!' : 'Copy to Clipboard'}</span>
+            </button>
+          </div>
+
+          <div className="relative">
+            <pre className="p-4 rounded-xl bg-canvas border border-border-subtle text-xs sm:text-sm font-mono text-text-primary overflow-x-auto whitespace-pre-wrap break-all leading-relaxed max-h-96">
+              {view.textResult}
+            </pre>
+          </div>
+        </div>
+      )}
+
+      {/* 4. Visual Previews (SVG, Image, PDF, Audio) */}
+      {view.preview && (
+        <div className="p-6 rounded-2xl bg-surface border border-border-subtle shadow-sm space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-text-primary flex items-center gap-1.5">
+              <Eye className="w-4 h-4 text-accent" />
+              <span>Visual Preview</span>
+            </span>
+            {view.download && (
+              <button
+                type="button"
+                onClick={() => handleDownload(view.download!)}
+                className="text-xs font-semibold text-accent hover:underline inline-flex items-center gap-1 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Save Asset</span>
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center justify-center p-4 rounded-xl bg-canvas border border-border-subtle min-h-[160px]">
+            {view.preview.type === 'svg' && view.preview.svgContent && (
+              <div
+                className="max-w-full overflow-hidden flex items-center justify-center"
+                dangerouslySetInnerHTML={{ __html: view.preview.svgContent }}
+              />
+            )}
+
+            {view.preview.type === 'image' && view.preview.dataUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={view.preview.dataUrl}
+                alt="Generated Visual Preview"
+                className="max-w-full max-h-80 rounded-xl shadow-sm object-contain"
+              />
+            )}
+
+            {view.preview.type === 'pdf' && (
+              <div className="text-center space-y-2 p-6">
+                <FileText className="w-12 h-12 text-accent mx-auto" />
+                <p className="text-xs font-medium text-text-secondary">
+                  PDF generated and ready on your device.
+                </p>
+                {view.download && (
+                  <button
+                    type="button"
+                    onClick={() => handleDownload(view.download!)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold shadow-sm cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Download {view.download.filename}</span>
+                  </button>
+                )}
+              </div>
+            )}
+
+            {view.preview.type === 'audio' && view.preview.dataUrl && (
+              <audio controls className="w-full max-w-md">
+                <source src={view.preview.dataUrl} />
+                Your browser does not support audio playback.
+              </audio>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* 5. Collapsible Data Table (Amortization, breakdown, etc.) */}
+      {view.table && view.table.rows.length > 0 && (
+        <div className="rounded-2xl bg-surface border border-border-subtle shadow-sm overflow-hidden">
+          <div
+            onClick={() => setTableExpanded(!tableExpanded)}
+            className="p-4 bg-canvas/60 border-b border-border-subtle flex items-center justify-between cursor-pointer select-none hover:bg-canvas transition-colors"
+          >
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold text-text-primary">
+                Detailed Schedule & Breakdown
+              </span>
+              <span className="text-[11px] font-mono text-text-muted bg-surface px-2 py-0.5 rounded-md border border-border-subtle">
+                {view.table.rows.length} entries
+              </span>
+            </div>
+
+            <button
+              type="button"
+              className="text-xs font-semibold text-accent flex items-center gap-1 cursor-pointer"
+            >
+              <span>{tableExpanded ? 'Hide Table' : 'Show Full Table'}</span>
+              {tableExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            </button>
+          </div>
+
+          {tableExpanded && (
+            <div className="overflow-x-auto max-h-96">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-canvas text-text-secondary border-b border-border-subtle sticky top-0 shadow-sm">
+                  <tr>
+                    {view.table.headers.map((h, i) => (
+                      <th key={i} className="px-4 py-2.5 font-semibold uppercase tracking-wider text-[11px]">
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border-subtle text-text-primary">
+                  {view.table.rows.map((row, rIdx) => (
+                    <tr key={rIdx} className="hover:bg-canvas/50 transition-colors font-mono">
+                      {row.map((cell, cIdx) => (
+                        <td key={cIdx} className="px-4 py-2">
+                          {cell}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

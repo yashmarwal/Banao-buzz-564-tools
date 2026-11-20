@@ -1,42 +1,87 @@
 {
-  "name": "Banao Buzz — 584 Free Client-Side Tools",
+  "name": "Banao Buzz — 100% Free & Private In-Browser Tools",
   "short_name": "Banao Buzz",
-  "description": "584 Free PWA Tools Suite running 100% client-side with zero data retention.",
+  "description": "Fast, private in-browser utilities running 100% client-side with zero data uploads.",
   "start_url": "/",
+  "id": "/",
+  "scope": "/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#F8FAFC",
   "theme_color": "#0F62FE",
-  "categories": ["utilities", "productivity", "developer tools", "business"],
+  "categories": ["utilities", "productivity", "developer tools", "finance"],
   "icons": [
     {
       "src": "/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-monochrome.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "monochrome"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshot-desktop.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Banao Buzz Desktop Utility Suite"
+    },
+    {
+      "src": "/screenshot-mobile.png",
+      "sizes": "750x1334",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Banao Buzz Mobile PWA Experience"
     }
   ],
   "shortcuts": [
     {
-      "name": "JSON Formatter",
-      "url": "/tool/json-formatter-validator-tree-viewer",
-      "description": "Format and validate JSON offline"
-    },
-    {
       "name": "Mortgage Calculator",
+      "short_name": "Mortgage",
       "url": "/tool/mortgage-amortization-calculator",
-      "description": "Compute amortization schedules"
+      "description": "Calculate monthly loan payments and amortization schedules offline"
     },
     {
-      "name": "Password Generator",
-      "url": "/tool/strong-password-generator",
-      "description": "Generate high-entropy keys offline"
+      "name": "PDF Merger",
+      "short_name": "Merge PDF",
+      "url": "/tool/pdf-merger",
+      "description": "Combine multiple PDF documents in browser memory"
+    },
+    {
+      "name": "Image Compressor",
+      "short_name": "Compress",
+      "url": "/tool/image-compressor",
+      "description": "Compress images without uploading to remote servers"
+    },
+    {
+      "name": "QR Code Generator",
+      "short_name": "QR Code",
+      "url": "/tool/qr-code-generator",
+      "description": "Generate custom QR codes instantly offline"
     }
   ]
 }

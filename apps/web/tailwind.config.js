@@ -9,28 +9,18 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        canvas: {
-          light: '#F6F7F9',
-          dark: '#0C0D0E'
-        },
-        panel: {
-          light: '#FFFFFF',
-          dark: '#141517'
-        },
-        border: {
-          subtle: '#E2E5EB',
-          dark: '#272A30'
-        },
-        ink: {
-          primary: '#111827',
-          secondary: '#4B5563',
-          muted: '#6B7280',
-          dark: '#F3F4F6'
-        },
-        cobalt: {
-          DEFAULT: '#0F62FE',
-          hover: '#0353E9',
-          light: '#EDF5FF'
+        canvas: 'var(--canvas-bg)',
+        surface: 'var(--panel-bg)',
+        'surface-elevated': 'var(--panel-elevated)',
+        'border-subtle': 'var(--border-subtle)',
+        'border-strong': 'var(--border-strong)',
+        'text-primary': 'var(--ink-primary)',
+        'text-secondary': 'var(--ink-secondary)',
+        'text-muted': 'var(--ink-muted)',
+        accent: {
+          DEFAULT: 'var(--brand-cobalt)',
+          hover: 'var(--brand-cobalt-hover)',
+          light: 'var(--brand-cobalt-light)'
         },
         semantic: {
           pdf: { bg: '#FEF2F2', border: '#FEE2E2', icon: '#DC2626' },

@@ -123,7 +123,7 @@ export function DesktopWorkstation({ initialTool, initialCategory }: DesktopWork
       input: defaultSample.input !== undefined ? defaultSample.input : (selectedTool.inputs[0]?.defaultValue || '')
     });
 
-    if (selectedTool.slug.includes('countdown-timer')) {
+    if (selectedTool.slug === 'countdown-timer-with-alarm-presets' || selectedTool.slug === 'countdown-timer') {
       setOutput({
         durationMinutes: 5,
         durationSeconds: 300,
@@ -143,7 +143,7 @@ export function DesktopWorkstation({ initialTool, initialCategory }: DesktopWork
           { label: '60m', minutes: 60, desc: '1 Hour' }
         ]
       });
-    } else if (selectedTool.slug.includes('pomodoro') || selectedTool.slug.includes('focus-timer')) {
+    } else if (selectedTool.slug === 'pomodoro-focus-timer' || selectedTool.slug === 'pomodoro-timer') {
       setOutput({
         workDurationSeconds: 1500,
         breakDurationSeconds: 300,
@@ -156,17 +156,16 @@ export function DesktopWorkstation({ initialTool, initialCategory }: DesktopWork
     setErrorDetails(null);
     setExecutionTime(null);
     setFileSuggestion(null);
-  }, [selectedTool.id]);
+  }, [selectedTool]);
 
-  // Global Keyboard Shortcuts (Cmd+Enter = Run, Cmd+S = Copy/Save, Cmd+K = Focus Search)
+  const handleExecuteRef = useRef<() => void>(() => {});
+
+  // Global Keyboard Shortcuts (Cmd/Ctrl+Enter = Run, Cmd/Ctrl+K = Focus Search)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
         e.preventDefault();
-        handleExecute();
-      } else if ((e.metaKey || e.ctrlKey) && e.key?.toLowerCase() === 's') {
-        e.preventDefault();
-        handleCopy();
+        handleExecuteRef.current();
       } else if ((e.metaKey || e.ctrlKey) && e.key?.toLowerCase() === 'k') {
         e.preventDefault();
         searchInputRef.current?.focus();
@@ -174,7 +173,7 @@ export function DesktopWorkstation({ initialTool, initialCategory }: DesktopWork
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [inputs, selectedTool, output]);
+  }, []);
 
   const toggleTheme = () => {
     if (isDarkMode) {
@@ -224,6 +223,7 @@ export function DesktopWorkstation({ initialTool, initialCategory }: DesktopWork
       setExecuting(false);
     }
   };
+  handleExecuteRef.current = handleExecute;
 
   const handleCopy = () => {
     if (!output) return;
@@ -301,15 +301,6 @@ export function DesktopWorkstation({ initialTool, initialCategory }: DesktopWork
   // Inspector telemetry calculations (safe UTF-8 byte count)
   const inputBytes = typeof inputs?.input === 'string' ? new TextEncoder().encode(inputs.input).length : 0;
   const outputBytes = output ? (typeof output === 'object' ? new TextEncoder().encode(JSON.stringify(output)).length : new TextEncoder().encode(String(output)).length) : 0;
-
-  // Tool categorization flags
-  const isMortgage = selectedTool.slug.includes('mortgage') || selectedTool.slug.includes('amortization');
-  const isTax = selectedTool.slug.includes('sales-tax');
-  const isProfit = selectedTool.slug.includes('profit-margin');
-  const isBMI = selectedTool.slug.includes('bmi-calculator');
-  const isPercentage = selectedTool.slug.includes('percentage-calculator');
-  const isTextCase = selectedTool.slug.includes('quick-text-formatter') || selectedTool.slug.includes('case-batch');
-  const isBase64 = selectedTool.slug.includes('base64');
 
   return (
     <div className={`flex flex-col h-screen w-screen overflow-hidden select-none font-sans ${isDarkMode ? 'dark bg-[#0B0D11] text-[#F8FAFC]' : 'bg-[#F6F7F9] text-[#111827]'}`}>

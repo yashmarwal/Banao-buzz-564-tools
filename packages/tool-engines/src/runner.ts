@@ -149,8 +149,8 @@ export async function executeTool(tool: ToolItem, inputs: Record<string, any> = 
 
     // 7. Aspect Ratio Viewer Contract: { width, height, gcd, ratioString, decimal, commonName }
     else if (slug.includes('aspect-ratio') || slug.includes('aspect ratio')) {
-      const w = parseFloat(inputs.width || inputs.w) || 1920;
-      const h = parseFloat(inputs.height || inputs.h) || 1080;
+      const w = parseNumeric(inputs.width || inputs.w, 1920);
+      const h = parseNumeric(inputs.height || inputs.h, 1080);
       data = rootDevtools.calculateAspectRatio(w, h);
     }
 
@@ -204,7 +204,7 @@ export async function executeTool(tool: ToolItem, inputs: Record<string, any> = 
 
     // 14. Storage Units & YAML Data Viewer Contract: { binaryUnits, decimalUnits, inputBytes, inputFormatted, bits } | { yaml, lineCount, valid }
     else if (slug.includes('storage') || slug.includes('byte') || slug.includes('file-size')) {
-      const val = parseFloat(inputStr || inputs.value) || 2048;
+      const val = parseNumeric(inputStr || inputs.value, 2048);
       const unit = inputs.fromUnit || 'MB';
       data = rootConvertersExt.convertStorageUnits(val, unit);
     } else if (slug.includes('yaml') && (slug.includes('to-json') || slug.includes('yaml-to-json') || slug.includes('validator') || slug.includes('viewer') || slug.includes('builder') || slug.includes('workflow'))) {
@@ -225,7 +225,7 @@ export async function executeTool(tool: ToolItem, inputs: Record<string, any> = 
 
     // 15. Countdown Timer Viewer Contract: { durationMinutes, durationSeconds, formattedTarget, alarmSound, autoLoop, status, presets }
     else if (slug.includes('countdown-timer') || slug === 'countdown-timer-with-alarm-presets') {
-      const mins = parseFloat(inputs.durationMinutes || inputStr) || 5;
+      const mins = parseNumeric(inputs.durationMinutes || inputStr, 5);
       const sound = inputs.alarmSound || 'chime';
       const loop = Boolean(inputs.autoLoop);
       data = rootGenerators.generateCountdownTimer(mins, sound, loop);
@@ -243,28 +243,28 @@ export async function executeTool(tool: ToolItem, inputs: Record<string, any> = 
     // PART B: CALCULATORS & FINANCIAL DOMAIN
     // ============================================================
     else if (slug.includes('mortgage') || slug.includes('amortization')) {
-      const p = parseFloat(inputs.principal || inputs.amount) || 300000;
-      const r = parseFloat(inputs.rate || inputs.interestRate) || 6.5;
+      const p = parseNumeric(inputs.principal || inputs.amount, 300000);
+      const r = parseNumeric(inputs.rate || inputs.interestRate, 6.5);
       const y = parseInt(inputs.years || inputs.term, 10) || 30;
       data = rootCalc.calculateMortgage(p, r, y);
     } else if (slug.includes('loan') || slug.includes('emi') || slug.includes('borrow')) {
-      const p = parseFloat(inputs.principal || inputs.amount) || 25000;
-      const r = parseFloat(inputs.rate) || 7.5;
+      const p = parseNumeric(inputs.principal || inputs.amount, 25000);
+      const r = parseNumeric(inputs.rate, 7.5);
       const m = parseInt(inputs.months, 10) || (parseInt(inputs.years, 10) ? parseInt(inputs.years, 10) * 12 : 48);
       data = calcEngine.calculateLoan(p, r, m);
     } else if (slug.includes('compound') || slug.includes('interest-calc') || slug.includes('investment')) {
-      const p = parseFloat(inputs.principal) || 10000;
-      const mc = parseFloat(inputs.monthlyContribution) || 500;
-      const r = parseFloat(inputs.rate) || 8;
+      const p = parseNumeric(inputs.principal, 10000);
+      const mc = parseNumeric(inputs.monthlyContribution, 500);
+      const r = parseNumeric(inputs.rate, 8);
       const y = parseInt(inputs.years, 10) || 10;
       data = rootCalc.calculateInvestmentGrowth(p, mc, r, y);
     } else if (slug.includes('retirement') || slug.includes('4-percent') || slug.includes('nest-egg')) {
-      const exp = parseFloat(inputs.expenses || inputs.annualExpenses) || 40000;
-      const sav = parseFloat(inputs.savings || inputs.currentSavings) || 150000;
+      const exp = parseNumeric(inputs.expenses || inputs.annualExpenses, 40000);
+      const sav = parseNumeric(inputs.savings || inputs.currentSavings, 150000);
       data = calcEngine.calculateRetirement4Percent(exp, sav);
     } else if (slug.includes('profit') || slug.includes('margin') || slug.includes('markup')) {
-      const cost = parseFloat(inputs.cost) || 60;
-      const rev = parseFloat(inputs.revenue) || 100;
+      const cost = parseNumeric(inputs.cost, 60);
+      const rev = parseNumeric(inputs.revenue, 100);
       data = rootCalc.calculateProfitMargin(cost, rev);
     } else if (slug.includes('roi') || slug.includes('return-on-investment')) {
       const gain = parseNumeric(inputs.gain ?? inputs.finalValue, 15000);
@@ -278,8 +278,8 @@ export async function executeTool(tool: ToolItem, inputs: Record<string, any> = 
       data = archetypes.calculateCommission(sales, rate, base);
     } else if (slug.includes('percentage')) {
       const type = (inputs.calcType || 'of') as any;
-      const val1 = parseFloat(inputs.val1) || 20;
-      const val2 = parseFloat(inputs.val2) || 150;
+      const val1 = parseNumeric(inputs.val1, 20);
+      const val2 = parseNumeric(inputs.val2, 150);
       const result = rootCalc.calculatePercentage(type, val1, val2);
       data = {
         calcType: type,
@@ -289,13 +289,13 @@ export async function executeTool(tool: ToolItem, inputs: Record<string, any> = 
         formatted: `${val1}% of ${val2} = ${Math.round(result * 100) / 100}`
       };
     } else if (slug.includes('gst') || slug.includes('vat') || slug.includes('sales-tax') || slug.includes('tax-deduction')) {
-      const amt = parseFloat(inputs.amount || inputs.price) || 1000;
-      const rate = parseFloat(inputs.rate || inputs.taxRate) || 18;
+      const amt = parseNumeric(inputs.amount || inputs.price, 1000);
+      const rate = parseNumeric(inputs.rate || inputs.taxRate, 18);
       const rev = Boolean(slug.includes('reverse') || inputs.isReverse);
       data = rootCalc.calculateSalesTax(amt, rate, rev);
     } else if (slug.includes('salary') || slug.includes('hourly') || slug.includes('paycheck') || slug.includes('wage')) {
-      const wage = parseFloat(inputs.hourly || inputs.hourlyRate || inputs.wage || inputs.amount) || 45;
-      const hrs = parseFloat(inputs.hoursPerWeek) || 40;
+      const wage = parseNumeric(inputs.hourly || inputs.hourlyRate || inputs.wage || inputs.amount, 45);
+      const hrs = parseNumeric(inputs.hoursPerWeek, 40);
       data = rootCalc.calculateSalary(wage, hrs);
     } else if (slug.includes('bmr') || slug.includes('tdee') || slug.includes('calorie') || slug.includes('macro')) {
       const w = parseNumeric(inputs.weight ?? inputs.weightKg, 70);
@@ -309,16 +309,16 @@ export async function executeTool(tool: ToolItem, inputs: Record<string, any> = 
       const h = parseNumeric(inputs.height ?? inputs.heightCm, 175);
       data = rootCalc.calculateBMI(w, h);
     } else if (slug.includes('1rm') || slug.includes('one-rep') || slug.includes('strength')) {
-      const w = parseFloat(inputs.weight) || 100;
+      const w = parseNumeric(inputs.weight, 100);
       const r = parseInt(inputs.reps, 10) || 5;
       data = calcEngine.calculateOneRepMax(w, r);
     } else if (slug.includes('unit-economics') || slug.includes('cac') || slug.includes('ltv') || slug.includes('runway')) {
-      const c = parseFloat(inputs.cac) || 150;
-      const l = parseFloat(inputs.ltv) || 600;
+      const c = parseNumeric(inputs.cac, 150);
+      const l = parseNumeric(inputs.ltv, 600);
       data = calcEngine.calculateUnitEconomics(c, l, 20000, 350000);
     } else if (slug.includes('sourdough') || slug.includes('hydration') || slug.includes('baking')) {
-      const f = parseFloat(inputs.flour || inputs.flourGrams) || 500;
-      const hyd = parseFloat(inputs.hydration || inputs.hydrationPercent) || 70;
+      const f = parseNumeric(inputs.flour || inputs.flourGrams, 500);
+      const hyd = parseNumeric(inputs.hydration || inputs.hydrationPercent, 70);
       data = calcEngine.calculateSourdoughHydration(f, hyd);
     } else if (slug.includes('555-timer') || slug.includes('timer-555')) {
       data = calcEngine.calculate555Timer(10000, 47000, 0.00001);
@@ -372,25 +372,25 @@ export async function executeTool(tool: ToolItem, inputs: Record<string, any> = 
     // PART C: UNIT CONVERTERS
     // ============================================================
     else if (slug.includes('temperature') || slug.includes('celsius') || slug.includes('fahrenheit')) {
-      const val = parseFloat(inputs.value || inputStr) || 25;
+      const val = parseNumeric(inputs.value || inputStr, 25);
       const from = (inputs.from || 'C') as any;
       const to = (inputs.to || 'F') as any;
       const res = rootConverters.convertTemperature(val, from, to);
       data = { inputValue: val, fromUnit: from, toUnit: to, convertedValue: res, formatted: `${val}°${from} = ${res}°${to}` };
     } else if (slug.includes('length') || slug.includes('distance-conv')) {
-      const val = parseFloat(inputs.value || inputStr) || 100;
+      const val = parseNumeric(inputs.value || inputStr, 100);
       const from = (inputs.from || 'm') as any;
       const to = (inputs.to || 'ft') as any;
       const res = rootConverters.convertLength(val, from, to);
       data = { inputValue: val, fromUnit: from, toUnit: to, convertedValue: res, formatted: `${val} ${from} = ${res} ${to}` };
     } else if (slug.includes('weight') || slug.includes('mass-conv')) {
-      const val = parseFloat(inputs.value || inputStr) || 75;
+      const val = parseNumeric(inputs.value || inputStr, 75);
       const from = (inputs.from || 'kg') as any;
       const to = (inputs.to || 'lb') as any;
       const res = rootConverters.convertWeight(val, from, to);
       data = { inputValue: val, fromUnit: from, toUnit: to, convertedValue: res, formatted: `${val} ${from} = ${res} ${to}` };
     } else if (slug.includes('volume') && !slug.includes('sound')) {
-      const val = parseFloat(inputs.value || inputStr) || 5;
+      const val = parseNumeric(inputs.value || inputStr, 5);
       const from = (inputs.from || 'l') as any;
       const to = (inputs.to || 'gal_us') as any;
       const res = rootConverters.convertVolume(val, from, to);

@@ -1,0 +1,188 @@
+/**
+ * Unified Tool Runner Framework (Section 3.1 & 3.5)
+ * Dispatches strictly via explicit ToolDefinition registry map (No substring guessing).
+ * Unregistered IDs fail loudly.
+ * Produces structured ResultView for human display.
+ */
+
+import {
+  type ToolDefinition,
+  type ResultView,
+  ToolUserError,
+  type RunContext,
+  type FieldSpec
+} from './define-tool';
+
+export type {
+  ToolDefinition,
+  ResultView,
+  RunContext,
+  FieldSpec
+};
+export { ToolUserError };
+
+export const ENGINES: Record<string, ToolDefinition> = {};
+
+export function registerTool(tool: ToolDefinition, aliases: string[] = []): void {
+  ENGINES[tool.id] = tool;
+  if (tool.slug && tool.slug !== tool.id) {
+    ENGINES[tool.slug] = tool;
+  }
+  for (const alias of aliases) {
+    ENGINES[alias] = tool;
+  }
+}
+
+export function registerTools(tools: ToolDefinition[]): void {
+  for (const t of tools) {
+    registerTool(t);
+  }
+}
+
+export function getToolDefinition(idOrSlug: string): ToolDefinition | undefined {
+  return ENGINES[idOrSlug];
+}
+
+export function validateToolInputs(
+  tool: ToolDefinition,
+  rawInputs: Record<string, unknown>
+): { ok: true; values: Record<string, any> } | { ok: false; errors: Record<string, string>; message: string } {
+  const values: Record<string, any> = {};
+  const errors: Record<string, string> = {};
+  const fields = Array.isArray(tool.inputs) ? tool.inputs : Array.isArray((tool as any).fields) ? (tool as any).fields : [];
+
+  for (const field of fields) {
+    let val = rawInputs[field.id];
+    if (val === undefined && field.defaultValue !== undefined) {
+      val = field.defaultValue;
+    }
+
+    if (field.required && (val === undefined || val === null || val === '')) {
+      errors[field.id] = `${field.label} is required.`;
+      continue;
+    }
+
+    if (field.type === 'number') {
+      if (val === '' || val === null || val === undefined) {
+        if (field.required) {
+          errors[field.id] = `Please enter a valid number for ${field.label}.`;
+        } else {
+          values[field.id] = field.defaultValue ?? 0;
+        }
+      } else {
+        const num = Number(val);
+        if (Number.isNaN(num)) {
+          errors[field.id] = `${field.label} must be a valid number.`;
+        } else if (field.min !== undefined && num < field.min) {
+          errors[field.id] = `${field.label} cannot be less than ${field.min}.`;
+        } else if (field.max !== undefined && num > field.max) {
+          errors[field.id] = `${field.label} cannot exceed ${field.max}.`;
+        } else {
+          values[field.id] = num;
+        }
+      }
+    } else if (field.type === 'checkbox' || field.type === 'toggle') {
+      values[field.id] = Boolean(val);
+    } else {
+      values[field.id] = val;
+    }
+
+    if (field.validate && values[field.id] !== undefined) {
+      const customErr = field.validate(values[field.id]);
+      if (customErr) {
+        errors[field.id] = customErr;
+      }
+    }
+  }
+
+  // Custom tool-level validation if defined
+  if (tool.validate) {
+    const res = tool.validate(values);
+    if (!res.ok) {
+      return { ok: false, errors: res.errors, message: Object.values(res.errors)[0] || 'Validation error' };
+    }
+    return { ok: true, values: res.value };
+  }
+
+  if (Object.keys(errors).length > 0) {
+    const firstMsg = Object.values(errors)[0];
+    return { ok: false, errors, message: firstMsg };
+  }
+
+  return { ok: true, values };
+}
+
+export async function runToolEngine(
+  idOrSlug: string,
+  rawInputs: Record<string, unknown>,
+  ctx: RunContext = {}
+): Promise<{
+  success: true;
+  resultView: ResultView;
+  output?: any;
+  rawOutput: any;
+  durationMs: number;
+} | {
+  success: false;
+  error: ToolUserError;
+  durationMs: number;
+}> {
+  const startTime = performance.now();
+  const tool = getToolDefinition(idOrSlug);
+
+  if (!tool) {
+    const durationMs = Math.round(performance.now() - startTime);
+    return {
+      success: false,
+      error: new ToolUserError(
+        'Unknown Tool Engine',
+        `No certified engine registered for tool identifier "${idOrSlug}".`,
+        'Verify the tool slug in the active launch catalog.'
+      ),
+      durationMs
+    };
+  }
+
+  // Validate inputs
+  const validation = validateToolInputs(tool, rawInputs);
+  if (!validation.ok) {
+    const durationMs = Math.round(performance.now() - startTime);
+    return {
+      success: false,
+      error: new ToolUserError(
+        'Check Your Input',
+        validation.message,
+        'Please review the highlighted fields above and try again.',
+        Object.keys(validation.errors)[0]
+      ),
+      durationMs
+    };
+  }
+
+  try {
+    const output = await tool.run(validation.values, ctx);
+    const resultView = typeof tool.present === 'function' ? tool.present(output) : output;
+    const durationMs = Math.round(performance.now() - startTime);
+    return {
+      success: true,
+      resultView,
+      output,
+      rawOutput: output,
+      durationMs
+    };
+  } catch (err: any) {
+    const durationMs = Math.round(performance.now() - startTime);
+    if (err instanceof ToolUserError) {
+      return { success: false, error: err, durationMs };
+    }
+    return {
+      success: false,
+      error: new ToolUserError(
+        'Calculation Error',
+        err.message || 'An unexpected error occurred during processing.',
+        'Please verify your input values and try again.'
+      ),
+      durationMs
+    };
+  }
+}

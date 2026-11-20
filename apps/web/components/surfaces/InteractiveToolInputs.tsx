@@ -52,38 +52,39 @@ export function InteractiveToolInputs({
     }
   };
 
-  const isYouTube = slug.includes('youtube') || slug.includes('thumbnail');
-  const isQRCode = slug.includes('qr-code') || slug.includes('qr-generator');
-  const isColor = slug.includes('color') || slug.includes('palette') || slug.includes('hex');
-  const isContrast = slug.includes('contrast');
-  const isAspectRatio = slug.includes('aspect-ratio');
-  const isJWT = slug.includes('jwt');
-  const isEmailSignature = slug.includes('email-signature');
-  const isInvoice = slug.includes('invoice') || slug.includes('pay-stub') || slug.includes('receipt') || slug.includes('gst');
-  const isCountdownTimer = slug.includes('countdown-timer') || slug === 'countdown-timer-with-alarm-presets';
-  const isPomodoro = !isCountdownTimer && (slug.includes('pomodoro') || slug.includes('focus-timer') || slug.includes('stopwatch'));
-  const isPassword = slug.includes('password');
-  const isUUID = slug.includes('uuid') || slug.includes('guid');
-  const isMortgage = (slug.includes('mortgage') || slug.includes('amortization')) && !slug.includes('loan');
-  const isLoan = (slug.includes('loan-payment') || slug.includes('loan')) && !slug.includes('mortgage');
-  const isInvestment = slug.includes('investment') || slug.includes('compound-growth') || slug.includes('retirement');
-  const isSalary = slug.includes('salary') || slug.includes('hourly-to-annual') || slug.includes('paycheck');
-  const isProfit = slug.includes('profit-margin') || slug.includes('margin') || slug.includes('markup');
-  const isTax = slug.includes('sales-tax') || (slug.includes('tax') && !slug.includes('paycheck') && !isProfit);
-  const isPercentage = slug.includes('percentage');
-  const isBMI = slug.includes('bmi');
-  const isBase64 = slug.includes('base64');
-  const isTextCase = slug.includes('case') || slug.includes('slug-generator');
-  const isPDFMerger = slug.includes('pdf-merger') || slug === 'pdf-merger';
-  const isMarkdown = slug.includes('markdown') || slug.includes('md-to-html');
-  const isRegex = slug.includes('regex');
-  const isTimestamp = slug.includes('timestamp') || slug.includes('epoch');
-  const isYaml = slug.includes('yaml');
-  const isDiscountTip = slug.includes('discount') || slug.includes('tip') || slug.includes('bill-split');
-  const isStorageUnits = slug.includes('storage') || slug.includes('byte') || slug.includes('file-size');
+  const s = slug;
+  const isYouTube = s === 'youtube-thumbnail-downloader' || s === 'youtube-thumbnail';
+  const isQRCode = s === 'qr-code-generator' || s === 'qr-code-barcode-studio';
+  const isColor = s === 'color-palette-generator' || s === 'color-palette';
+  const isContrast = s === 'wcag-aa-aaa-color-contrast-checker' || s === 'contrast-ratio-wcag-accessibility-checker';
+  const isAspectRatio = s === 'aspect-ratio-letterbox-pillarbox-calculator' || s === 'aspect-ratio-calculator-social-video-presets';
+  const isJWT = s === 'jwt-decoder';
+  const isEmailSignature = s === 'html-email-signature-generator' || s === 'email-signature';
+  const isInvoice = s === 'gst-vat-invoice-generator' || s === 'payment-receipt-generator-with-paid-stamp' || s === 'pay-stub-generator';
+  const isCountdownTimer = s === 'countdown-timer-with-alarm-presets' || s === 'countdown-timer';
+  const isPomodoro = s === 'pomodoro-focus-timer' || s === 'pomodoro-timer';
+  const isPassword = s === 'strong-password-generator';
+  const isUUID = s === 'uuid-generator';
+  const isMortgage = s === 'mortgage-amortization-calculator';
+  const isLoan = s === 'loan-payment-calculator';
+  const isInvestment = s === 'investment-compound-growth-calculator' || s === 'retirement-savings-projector';
+  const isSalary = s === 'salary-converter' || s === 'paycheck-tax-deduction-estimator';
+  const isProfit = s === 'profit-margin-markup-calculator';
+  const isTax = s === 'sales-tax-reverse-tax-calculator';
+  const isPercentage = s === 'percentage-calculator';
+  const isBMI = s === 'bmi-calculator' || s === 'daily-calorie-bmr-tdee-calculator';
+  const isBase64 = s === 'base64-text-file-encoder-decoder';
+  const isTextCase = s === 'slug-camelcase-snakecase-pascalcase-batch-converter' || s === 'case-converter-camel-snake-kebab';
+  const isPDFMerger = s === 'pdf-merger';
+  const isMarkdown = s === 'markdown-to-html-previewer';
+  const isRegex = s === 'javascript-regex-tester-match-highlighter';
+  const isTimestamp = s === 'unix-timestamp-converter';
+  const isYaml = s === 'yaml-json-converter';
+  const isDiscountTip = s === 'discount-sale-price-calculator' || s === 'tip-bill-splitter-calculator';
+  const isStorageUnits = s === 'storage-bandwidth-converter';
 
   const isFileTool = !isYouTube && !isQRCode && !isColor && !isContrast && !isAspectRatio && !isJWT && !isEmailSignature && !isInvoice && !isPomodoro && !isCountdownTimer && !isPassword && !isUUID && !isMortgage && !isLoan && !isInvestment && !isSalary && !isProfit && !isTax && !isPercentage && !isBMI && !isPDFMerger && !isMarkdown && !isRegex && !isTimestamp && !isYaml && !isDiscountTip && !isStorageUnits &&
-    (tool.categoryId === 'pdf-documents' || tool.categoryId === 'image-design' || tool.categoryId === 'audio-video' || slug.includes('file') || slug.includes('extractor') || slug.includes('convert'));
+    (tool.categoryId === 'pdf-documents' || tool.categoryId === 'image-design' || tool.categoryId === 'audio-video' || tool.inputType === 'file');
 
   // 1. YouTube Thumbnail Downloader Input Panel
   if (isYouTube) {

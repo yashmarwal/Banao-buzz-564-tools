@@ -2,10 +2,9 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { Search, X, ArrowRight, CornerDownLeft, Sparkles, Command } from 'lucide-react';
-import { ALL_TOOLS, searchTools } from '@banao/tool-registry';
+import { Search, X, CornerDownLeft, Sparkles, FileText, Image as ImageIcon, Calculator, ArrowLeftRight, Briefcase, Smile, Zap } from 'lucide-react';
+import { READY_TOOLS, searchToolsSmart, getUserCategoryForTool, UserCategoryId, SearchMatchResult } from '@banao/tool-registry';
 import { ToolItem } from '@banao/shared-types';
-import { AnimatedToolIcon } from './AnimatedToolIcon';
 
 interface CommandPaletteProps {
   isOpen: boolean;
@@ -13,17 +12,32 @@ interface CommandPaletteProps {
   onSelectTool?: (tool: ToolItem) => void;
 }
 
+const CATEGORY_ICONS: Record<UserCategoryId, React.ComponentType<{ className?: string }>> = {
+  pdf: FileText,
+  image: ImageIcon,
+  converter: ArrowLeftRight,
+  calculator: Calculator,
+  professional: Briefcase,
+  fun: Smile
+};
+
+const CATEGORY_COLORS: Record<UserCategoryId, { bg: string; text: string; border: string }> = {
+  pdf: { bg: 'bg-red-50 dark:bg-red-950/40', text: 'text-red-700 dark:text-red-300', border: 'border-red-200 dark:border-red-800/50' },
+  image: { bg: 'bg-blue-50 dark:bg-blue-950/40', text: 'text-blue-700 dark:text-blue-300', border: 'border-blue-200 dark:border-blue-800/50' },
+  converter: { bg: 'bg-emerald-50 dark:bg-emerald-950/40', text: 'text-emerald-700 dark:text-emerald-300', border: 'border-emerald-200 dark:border-emerald-800/50' },
+  calculator: { bg: 'bg-amber-50 dark:bg-amber-950/40', text: 'text-amber-700 dark:text-amber-300', border: 'border-amber-200 dark:border-amber-800/50' },
+  professional: { bg: 'bg-purple-50 dark:bg-purple-950/40', text: 'text-purple-700 dark:text-purple-300', border: 'border-purple-200 dark:border-purple-800/50' },
+  fun: { bg: 'bg-pink-50 dark:bg-pink-950/40', text: 'text-pink-700 dark:text-pink-300', border: 'border-pink-200 dark:border-pink-800/50' }
+};
+
 export function CommandPalette({ isOpen, onClose, onSelectTool }: CommandPaletteProps) {
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const results = React.useMemo(() => {
-    if (!query.trim()) {
-      return ALL_TOOLS.slice(0, 10);
-    }
-    return searchTools(query).slice(0, 15);
+  const searchResults: SearchMatchResult[] = React.useMemo(() => {
+    return searchToolsSmart(query, 'all', 20);
   }, [query]);
 
   useEffect(() => {
@@ -52,14 +66,14 @@ export function CommandPalette({ isOpen, onClose, onSelectTool }: CommandPalette
 
       if (e.key === 'ArrowDown') {
         e.preventDefault();
-        setSelectedIndex((prev) => (prev + 1) % results.length);
+        setSelectedIndex((prev) => (searchResults.length ? (prev + 1) % searchResults.length : 0));
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
-        setSelectedIndex((prev) => (prev - 1 + results.length) % results.length);
+        setSelectedIndex((prev) => (searchResults.length ? (prev - 1 + searchResults.length) % searchResults.length : 0));
       } else if (e.key === 'Enter') {
         e.preventDefault();
-        if (results[selectedIndex]) {
-          handleSelect(results[selectedIndex]);
+        if (searchResults[selectedIndex]) {
+          handleSelect(searchResults[selectedIndex].tool);
         }
       } else if (e.key === 'Escape') {
         onClose();
@@ -68,80 +82,101 @@ export function CommandPalette({ isOpen, onClose, onSelectTool }: CommandPalette
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, results, selectedIndex, handleSelect, onClose]);
+  }, [isOpen, searchResults, selectedIndex, handleSelect, onClose]);
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-100">
-      <div className="w-full max-w-2xl bg-white border border-[#E2E5EB] rounded-xl shadow-enterprise-lg overflow-hidden flex flex-col max-h-[75vh] text-[#111827]">
+    <div 
+      className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150"
+      onClick={onClose}
+    >
+      <div 
+        className="w-full max-w-2xl bg-surface border border-border-subtle rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh] text-text-primary"
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Search tools"
+      >
         {/* Search Input Bar */}
-        <div className="p-3.5 border-b border-[#E2E5EB] flex items-center gap-3 bg-[#F8F9FA]">
-          <Search className="w-4 h-4 text-[#9CA3AF] shrink-0" />
+        <div className="p-4 border-b border-border-subtle flex items-center gap-3 bg-canvas/60">
+          <Search className="w-5 h-5 text-text-muted shrink-0" />
           <input
             ref={inputRef}
             type="text"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search verified tools by name, category, or keyword..."
-            className="w-full bg-transparent border-none text-xs text-[#111827] placeholder-[#9CA3AF] focus:outline-none"
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setSelectedIndex(0);
+            }}
+            placeholder="Type any tool, task, or keyword (e.g. 'emi', 'compress photo', 'pdf join')..."
+            className="w-full bg-transparent border-none text-sm text-text-primary placeholder:text-text-muted focus:outline-none"
+            aria-label="Search all ready tools"
           />
           {query && (
-            <button onClick={() => setQuery('')} className="p-1 text-[#9CA3AF] hover:text-[#111827]">
-              <X className="w-3.5 h-3.5" />
+            <button 
+              onClick={() => setQuery('')} 
+              className="p-1 text-text-muted hover:text-text-primary rounded-md"
+              aria-label="Clear query"
+            >
+              <X className="w-4 h-4" />
             </button>
           )}
-          <kbd className="px-1.5 py-0.5 text-[10px] font-mono rounded bg-white border border-[#E2E5EB] text-[#6B7280] shrink-0">
+          <kbd className="px-2 py-0.5 text-[11px] font-mono rounded-md bg-surface border border-border-subtle text-text-muted shrink-0 shadow-sm">
             ESC
           </kbd>
         </div>
 
         {/* Results List */}
         <div className="flex-1 overflow-y-auto p-2 space-y-1">
-          {results.length === 0 ? (
-            <div className="p-8 text-center text-xs text-[#6B7280]">
-              No matching tools found for &quot;{query}&quot;. Try searching &quot;json&quot;, &quot;pdf&quot;, &quot;mortgage&quot;, or &quot;converter&quot;.
+          {searchResults.length === 0 ? (
+            <div className="p-12 text-center text-sm text-text-muted space-y-2">
+              <p>No tools matched &quot;{query}&quot;.</p>
+              <p className="text-xs">Try everyday terms like <span className="font-semibold text-text-primary">emi</span>, <span className="font-semibold text-text-primary">compress photo</span>, <span className="font-semibold text-text-primary">pdf join</span>, or <span className="font-semibold text-text-primary">qr</span>.</p>
             </div>
           ) : (
-            results.map((tool, idx) => {
+            searchResults.map((item, idx) => {
+              const { tool, userCategory } = item;
               const isSelected = idx === selectedIndex;
+              const Icon = CATEGORY_ICONS[userCategory] || Zap;
+              const badgeTheme = CATEGORY_COLORS[userCategory] || { bg: 'bg-gray-100', text: 'text-gray-800', border: 'border-gray-300' };
+
               return (
                 <div
                   key={tool.id}
                   onClick={() => handleSelect(tool)}
                   onMouseEnter={() => setSelectedIndex(idx)}
-                  className={`p-2.5 rounded-lg flex items-center justify-between cursor-pointer transition-colors ${
+                  className={`p-3 rounded-xl flex items-center justify-between cursor-pointer transition-all duration-100 ${
                     isSelected
-                      ? 'bg-[#EDF5FF] text-[#0F62FE]'
-                      : 'hover:bg-[#F8F9FA] text-[#111827]'
+                      ? 'bg-accent/10 border-accent/30 text-accent dark:bg-accent/20'
+                      : 'hover:bg-canvas text-text-primary'
                   }`}
+                  role="option"
+                  aria-selected={isSelected}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <AnimatedToolIcon
-                      categoryId={tool.categoryId}
-                      category={tool.category}
-                      size="sm"
-                      isHovered={isSelected}
-                    />
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border ${badgeTheme.bg} ${badgeTheme.border}`}>
+                      <Icon className={`w-4 h-4 ${badgeTheme.text}`} />
+                    </div>
                     <div className="truncate">
-                      <div className="text-xs font-semibold truncate flex items-center gap-2">
-                        <span>{tool.title}</span>
-                        {tool.isOnline && (
-                          <span className="text-[9px] font-mono px-1 py-0.2 rounded bg-amber-50 text-amber-700 border border-amber-200">
-                            ONLINE
-                          </span>
-                        )}
+                      <div className="text-xs sm:text-sm font-semibold truncate flex items-center gap-2">
+                        <span className={isSelected ? 'text-accent font-bold' : 'text-text-primary'}>
+                          {tool.title}
+                        </span>
+                        <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${badgeTheme.bg} ${badgeTheme.text} ${badgeTheme.border}`}>
+                          {userCategory}
+                        </span>
                       </div>
-                      <div className="text-[10px] font-mono text-[#6B7280] truncate">
-                        {tool.category} &bull; {tool.description}
+                      <div className="text-xs text-text-muted truncate mt-0.5">
+                        {tool.description}
                       </div>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0 ml-3">
                     {isSelected && (
-                      <span className="text-[10px] font-mono text-[#0F62FE] flex items-center gap-1">
-                        Select <CornerDownLeft className="w-3 h-3" />
+                      <span className="text-xs font-semibold text-accent flex items-center gap-1">
+                        Open <CornerDownLeft className="w-3.5 h-3.5" />
                       </span>
                     )}
                   </div>
@@ -152,15 +187,17 @@ export function CommandPalette({ isOpen, onClose, onSelectTool }: CommandPalette
         </div>
 
         {/* Footer Navigation Hints */}
-        <div className="p-2.5 border-t border-[#E2E5EB] bg-[#F8F9FA] flex items-center justify-between text-[10px] font-mono text-[#6B7280]">
+        <div className="p-3 border-t border-border-subtle bg-canvas/40 flex items-center justify-between text-xs text-text-muted">
           <div className="flex items-center gap-3">
-            <span>&uarr;&darr; Navigate</span>
+            <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded bg-surface border border-border-subtle text-[10px]">&uarr;&darr;</kbd> Navigate</span>
             <span>&bull;</span>
-            <span>&crarr; Run Tool</span>
+            <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded bg-surface border border-border-subtle text-[10px]">&crarr;</kbd> Open</span>
             <span>&bull;</span>
-            <span>ESC Close</span>
+            <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded bg-surface border border-border-subtle text-[10px]">ESC</kbd> Close</span>
           </div>
-          <div>584 Client-Side Utilities</div>
+          <div className="font-medium text-text-primary">
+            {READY_TOOLS.length} Ready Tools
+          </div>
         </div>
       </div>
     </div>

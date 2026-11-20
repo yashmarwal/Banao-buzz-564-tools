@@ -2,13 +2,13 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Search, Download, User, LogOut, LayoutDashboard, Shield, Grid, Menu, X, Sun, Moon, RotateCcw } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { Search, Download, User, LogOut, LayoutDashboard, Menu, X, Sun, Moon, Laptop, Heart } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { AuthModal } from '@/components/AuthModal';
 import { BanaoBuzzLogo } from '@/components/BanaoBuzzLogo';
 import { CommandPalette } from '@/components/CommandPalette';
-import { useRouter } from 'next/navigation';
+import { ToolItem } from '@banao/shared-types';
 
 export function Navbar() {
   const pathname = usePathname();
@@ -18,32 +18,70 @@ export function Navbar() {
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [theme, setTheme] = useState<'light' | 'dark' | 'system'>('system');
+  const [favoritesCount, setFavoritesCount] = useState(0);
 
-  const toggleTheme = () => {
-    if (isDarkMode) {
-      document.documentElement.classList.remove('dark');
-      setIsDarkMode(false);
-    } else {
-      document.documentElement.classList.add('dark');
-      setIsDarkMode(true);
-    }
-  };
-
-  const handleHardPurge = () => {
+  // Sync theme with localStorage and system preference
+  useEffect(() => {
     try {
-      if ('caches' in window) {
-        caches.keys().then(keys => {
-          keys.forEach(k => caches.delete(k));
-        });
+      const stored = localStorage.getItem('banao_theme_v1') as 'light' | 'dark' | 'system' | null;
+      if (stored) {
+        setTheme(stored);
+        applyTheme(stored);
+      } else {
+        setTheme('system');
+        applyTheme('system');
       }
-      localStorage.clear();
-      window.location.reload();
-    } catch (e) {
-      window.location.reload();
+
+      // Read favourites count
+      const favsRaw = localStorage.getItem('banao_favourites_v1');
+      if (favsRaw) {
+        const favs = JSON.parse(favsRaw);
+        if (Array.isArray(favs)) {
+          setFavoritesCount(favs.length);
+        }
+      }
+    } catch { }
+  }, []);
+
+  const applyTheme = (nextTheme: 'light' | 'dark' | 'system') => {
+    const isDark =
+      nextTheme === 'dark' ||
+      (nextTheme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+    if (isDark) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
     }
   };
 
+  const cycleTheme = () => {
+    let next: 'light' | 'dark' | 'system' = 'light';
+    if (theme === 'system') next = 'light';
+    else if (theme === 'light') next = 'dark';
+    else next = 'system';
+
+    setTheme(next);
+    try {
+      localStorage.setItem('banao_theme_v1', next);
+    } catch { }
+    applyTheme(next);
+  };
+
+  // Global Cmd/Ctrl+K keyboard shortcut listener
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsCommandPaletteOpen(true);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  // PWA install prompt handler
   useEffect(() => {
     const handleBeforeInstall = (e: any) => {
       e.preventDefault();
@@ -55,7 +93,7 @@ export function Navbar() {
 
   const handleInstallClick = async () => {
     if (!deferredPrompt) {
-      alert('To install Banao Buzz as a PWA, tap the Share or Install icon in your browser menu and choose "Add to Home Screen".');
+      alert('To install Banao Buzz as an offline app, tap the Share or Install icon in your browser menu and select "Add to Home Screen".');
       return;
     }
     deferredPrompt.prompt();
@@ -65,155 +103,148 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full border-b border-[#E2E5EB] bg-white/95 backdrop-blur-md shadow-enterprise">
+      <header className="sticky top-0 z-40 w-full border-b border-border-subtle bg-surface/90 backdrop-blur-md transition-colors duration-150">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          {/* Odoo / Zoho Style Brand Mark (#banao-buzz-mark) */}
-          <Link href="/" className="flex items-center group">
-            <BanaoBuzzLogo size="md" showText={true} isDark={isDarkMode} />
+          {/* Brand Logo */}
+          <Link href="/" className="flex items-center group gap-2" aria-label="Banao Buzz Home">
+            <BanaoBuzzLogo size="md" showText={true} />
           </Link>
 
-          {/* Nav Links (Desktop) */}
-          <nav className="hidden md:flex items-center gap-6 text-xs font-semibold uppercase tracking-wider text-[#4B5563]">
+          {/* Clean User Navigation */}
+          <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-text-secondary">
             <Link
               href="/"
-              className={`transition-colors ${pathname === '/' ? 'text-[#0F62FE]' : 'hover:text-[#111827]'}`}
+              className={`transition-colors ${pathname === '/' ? 'text-accent font-bold' : 'hover:text-text-primary'}`}
             >
-              Tools Directory
+              All Tools
             </Link>
             <Link
-              href="/dashboard"
-              className={`transition-colors ${pathname === '/dashboard' ? 'text-[#0F62FE]' : 'hover:text-[#111827]'}`}
+              href="/#categories"
+              className="hover:text-text-primary transition-colors"
             >
-              Desktop Workstation
+              Categories
             </Link>
             <Link
               href="/legal/data-guarantee"
-              className={`transition-colors ${pathname.startsWith('/legal') ? 'text-[#0F62FE]' : 'hover:text-[#111827]'}`}
+              className={`transition-colors ${pathname.startsWith('/legal') ? 'text-accent font-bold' : 'hover:text-text-primary'}`}
             >
-              Zero-Server Pipeline
+              Privacy & Offline Guarantee
             </Link>
           </nav>
 
-          {/* Quick Search & User CTAs */}
-          <div className="flex items-center gap-3">
+          {/* Search Bar & Actions */}
+          <div className="flex items-center gap-2.5">
             {/* Quick Search Button */}
             <button
               onClick={() => setIsCommandPaletteOpen(true)}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-md border border-[#E2E5EB] bg-[#F8F9FA] hover:bg-white hover:border-[#CBD5E1] text-xs text-[#4B5563] transition-all cursor-pointer shadow-enterprise"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border-subtle bg-canvas hover:bg-surface hover:border-border-strong text-xs text-text-secondary transition-all cursor-pointer shadow-sm"
+              aria-label="Search tools"
             >
-              <Search className="w-3.5 h-3.5 text-[#9CA3AF]" />
-              <span className="hidden sm:inline">Search verified tools...</span>
-              <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[9px] font-mono rounded bg-white border border-[#E2E5EB] text-[#6B7280]">
+              <Search className="w-3.5 h-3.5 text-text-muted" />
+              <span className="hidden sm:inline">Search tools...</span>
+              <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono rounded bg-surface border border-border-subtle text-text-muted">
                 ⌘K
               </kbd>
             </button>
 
-            {/* Daylight / Carbon Dark Toggle */}
+            {/* Light / Dark / System Theme Switcher */}
             <button
-              onClick={toggleTheme}
-              className="p-1.5 rounded-md border border-[#E2E5EB] bg-white hover:bg-[#F8F9FA] text-[#4B5563] hover:text-[#111827] transition-colors shadow-enterprise"
-              title={isDarkMode ? 'Switch to Daylight Light Mode' : 'Switch to Carbon Dark Mode'}
+              onClick={cycleTheme}
+              className="p-2 rounded-lg border border-border-subtle bg-surface hover:bg-canvas text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
+              title={`Current theme: ${theme}. Click to change.`}
+              aria-label="Toggle color theme"
             >
-              {isDarkMode ? <Sun className="w-3.5 h-3.5 text-amber-500" /> : <Moon className="w-3.5 h-3.5" />}
-            </button>
-
-            {/* Cache Reset Button */}
-            <button
-              onClick={handleHardPurge}
-              className="hidden sm:inline-flex p-1.5 rounded-md border border-[#E2E5EB] bg-white hover:bg-[#F8F9FA] text-[#6B7280] hover:text-[#111827] transition-colors shadow-enterprise"
-              title="Purge Local Cache & Refresh"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
+              {theme === 'light' ? (
+                <Sun className="w-4 h-4 text-amber-500" />
+              ) : theme === 'dark' ? (
+                <Moon className="w-4 h-4 text-blue-400" />
+              ) : (
+                <Laptop className="w-4 h-4 text-text-muted" />
+              )}
             </button>
 
             {/* Install PWA Button */}
             <button
               onClick={handleInstallClick}
-              className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#E2E5EB] hover:border-[#CBD5E1] bg-white text-xs font-semibold text-[#111827] transition-colors shadow-enterprise"
-              title="Download installable PWA"
+              className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border-subtle hover:border-border-strong bg-surface text-xs font-semibold text-text-primary transition-colors shadow-sm"
+              title="Install offline web app"
             >
-              <Download className="w-3.5 h-3.5 text-[#6B7280]" />
-              <span>Install PWA</span>
+              <Download className="w-3.5 h-3.5 text-text-muted" />
+              <span>Install App</span>
             </button>
 
-            {/* Auth / Account State */}
+            {/* Optional Account / Sync (Non-blocking) */}
             {user ? (
               <div className="flex items-center gap-2">
                 <Link
                   href="/dashboard"
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-[#EDF5FF] border border-[#D0E2FF] text-xs font-semibold text-[#0F62FE] transition-colors"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent/10 border border-accent/20 text-xs font-semibold text-accent transition-colors"
                 >
                   <LayoutDashboard className="w-3.5 h-3.5" />
-                  <span className="max-w-[120px] truncate">{user.displayName}</span>
+                  <span className="max-w-[100px] truncate">{user.displayName || 'Account'}</span>
                 </Link>
                 <button
                   onClick={() => signOut()}
-                  className="p-1.5 rounded-md text-[#6B7280] hover:text-red-600 hover:bg-[#F3F4F6] transition-colors"
+                  className="p-1.5 rounded-lg text-text-muted hover:text-red-500 hover:bg-canvas transition-colors"
                   title="Sign Out"
+                  aria-label="Sign out"
                 >
                   <LogOut className="w-4 h-4" />
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={signInWithDemo}
-                  className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-white border border-[#E2E5EB] hover:border-[#CBD5E1] text-xs font-semibold text-[#4B5563] hover:text-[#111827] transition-colors shadow-enterprise"
-                >
-                  Demo Mode
-                </button>
-                <button
-                  onClick={() => setIsAuthModalOpen(true)}
-                  className="px-4 py-1.5 rounded-md bg-[#0F62FE] hover:bg-[#0353E9] text-xs font-bold text-white transition-colors shadow-sm"
-                >
-                  Sign In
-                </button>
-              </div>
+              <button
+                onClick={() => setIsAuthModalOpen(true)}
+                className="px-3.5 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-xs font-semibold text-white transition-colors shadow-sm"
+              >
+                Sign In
+              </button>
             )}
 
-            {/* Mobile Hamburger */}
+            {/* Mobile Hamburger Menu Button */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 text-[#4B5563] hover:text-[#111827]"
-              aria-label="Toggle menu"
+              className="md:hidden p-2 text-text-secondary hover:text-text-primary rounded-lg"
+              aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Dropdown */}
+        {/* Mobile Navigation Dropdown */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-b border-[#E2E5EB] bg-white px-4 py-4 space-y-3">
+          <div className="md:hidden border-b border-border-subtle bg-surface px-4 py-4 space-y-3 animate-in slide-in-from-top-2 duration-150">
             <Link
               href="/"
               onClick={() => setMobileMenuOpen(false)}
-              className="block text-sm font-semibold text-[#111827] py-1"
+              className="block text-sm font-semibold text-text-primary py-1"
             >
-              Tools Directory
+              All Tools
             </Link>
             <Link
-              href="/dashboard"
+              href="/#categories"
               onClick={() => setMobileMenuOpen(false)}
-              className="block text-sm font-semibold text-[#111827] py-1"
+              className="block text-sm font-semibold text-text-primary py-1"
             >
-              Dashboard Workstation
+              Categories
             </Link>
             <Link
               href="/legal/data-guarantee"
               onClick={() => setMobileMenuOpen(false)}
-              className="block text-sm font-semibold text-[#111827] py-1"
+              className="block text-sm font-semibold text-text-primary py-1"
             >
-              Zero-Server Pipeline
+              Privacy & Offline Guarantee
             </Link>
             <button
               onClick={() => {
                 setMobileMenuOpen(false);
                 handleInstallClick();
               }}
-              className="w-full text-left text-sm text-[#0F62FE] font-bold py-1"
+              className="w-full text-left text-sm text-accent font-semibold py-1 flex items-center gap-2"
             >
-              Install as PWA App
+              <Download className="w-4 h-4" />
+              <span>Install as Offline App</span>
             </button>
           </div>
         )}
@@ -223,7 +254,7 @@ export function Navbar() {
       <CommandPalette
         isOpen={isCommandPaletteOpen}
         onClose={() => setIsCommandPaletteOpen(false)}
-        onSelectTool={(tool) => router.push(`/tool/${tool.slug}`)}
+        onSelectTool={(tool: ToolItem) => router.push(`/tool/${tool.slug}`)}
       />
     </>
   );

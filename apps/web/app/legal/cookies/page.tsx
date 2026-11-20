@@ -1,33 +1,83 @@
 import React from 'react';
 
 export const metadata = {
-  title: 'Cookie Policy — Banao Buzz Suite',
-  description: 'Zero Tracking Cookie Policy for Banao Buzz Suite.',
+  title: 'Cookie & Storage Disclosure — Banao Buzz',
+  description: 'Complete disclosure of local storage keys and third-party endpoints utilized by Banao Buzz.',
 };
 
 export default function CookiePolicyPage() {
   return (
-    <article className="space-y-6 text-[#4B5563]">
-      <div className="border-b border-[#E2E5EB] pb-4">
-        <h1 className="text-2xl font-bold tracking-tight text-[#111827] mb-2">Cookie &amp; Local Storage Policy</h1>
-        <p className="text-xs font-mono text-[#6B7280] uppercase">Effective Date: November 19, 2026</p>
+    <article className="space-y-6 text-text-secondary leading-relaxed">
+      <div className="border-b border-border-subtle pb-4">
+        <h1 className="text-2xl font-bold tracking-tight text-text-primary mb-2">Cookie &amp; Local Storage Disclosure</h1>
+        <p className="text-xs font-semibold text-text-muted uppercase">Last Updated: November 20, 2026</p>
       </div>
 
       <section className="space-y-3">
-        <h2 className="text-base font-bold text-[#111827]">1. Zero Third-Party Advertising Cookies</h2>
+        <h2 className="text-base font-bold text-text-primary">1. Zero Advertising or Tracking Cookies</h2>
         <p>
-          Banao Buzz does not employ third-party advertising cookies, retargeting trackers, Google Analytics pixels, or surveillance scripts.
+          Banao Buzz does not set any advertising cookies, behavioral tracking tags, retargeting pixels, or surveillance scripts. We do not integrate Google Analytics, Meta Pixel, or commercial ad networks.
         </p>
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-base font-bold text-[#111827]">2. Functional Local Storage Only</h2>
-        <p>
-          We utilize browser local storage strictly for essential user preferences:
+        <h2 className="text-base font-bold text-text-primary">2. Local Storage Keys Used</h2>
+        <p className="text-xs">
+          The table below lists every key stored in your browser&apos;s local storage by Banao Buzz, along with its specific purpose and lifetime:
         </p>
-        <ul className="list-disc pl-5 space-y-1">
-          <li><strong>banao_user_session:</strong> Caches your active user authentication token so you remain logged in across browser sessions.</li>
-          <li><strong>banao_usage_metrics:</strong> Stores your local execution counts to render your personal &quot;Most Used Tools&quot; workstation rail.</li>
+
+        <div className="overflow-x-auto border border-border-subtle rounded-xl">
+          <table className="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr className="bg-canvas border-b border-border-subtle text-text-primary font-bold">
+                <th className="py-2.5 px-3 font-mono">Storage Key</th>
+                <th className="py-2.5 px-3">Type</th>
+                <th className="py-2.5 px-3">Purpose</th>
+                <th className="py-2.5 px-3">Stored On Server?</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border-subtle">
+              <tr>
+                <td className="py-2.5 px-3 font-mono text-[11px] text-accent">banao_usage_v1</td>
+                <td className="py-2.5 px-3">Local Storage</td>
+                <td className="py-2.5 px-3">Maintains personal execution counts for guest users.</td>
+                <td className="py-2.5 px-3 font-semibold text-emerald-600">No (Device Only)</td>
+              </tr>
+              <tr>
+                <td className="py-2.5 px-3 font-mono text-[11px] text-accent">banao_favourites_v1</td>
+                <td className="py-2.5 px-3">Local Storage</td>
+                <td className="py-2.5 px-3">Stores the list of tools you pinned as favourites.</td>
+                <td className="py-2.5 px-3 font-semibold text-emerald-600">No (Device Only)</td>
+              </tr>
+              <tr>
+                <td className="py-2.5 px-3 font-mono text-[11px] text-accent">banao_recents_v1</td>
+                <td className="py-2.5 px-3">Local Storage</td>
+                <td className="py-2.5 px-3">Stores your recently used tool slugs for quick navigation.</td>
+                <td className="py-2.5 px-3 font-semibold text-emerald-600">No (Device Only)</td>
+              </tr>
+              <tr>
+                <td className="py-2.5 px-3 font-mono text-[11px] text-accent">banao_theme_v1</td>
+                <td className="py-2.5 px-3">Local Storage</td>
+                <td className="py-2.5 px-3">Remembers your interface appearance (light, dark, or system).</td>
+                <td className="py-2.5 px-3 font-semibold text-emerald-600">No (Device Only)</td>
+              </tr>
+              <tr>
+                <td className="py-2.5 px-3 font-mono text-[11px] text-accent">banao_supabase_auth_token</td>
+                <td className="py-2.5 px-3">Local Storage</td>
+                <td className="py-2.5 px-3">Stores your active authentication JWT (signed-in users only).</td>
+                <td className="py-2.5 px-3 text-text-muted">Managed by Supabase</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-base font-bold text-text-primary">3. Third-Party Requests</h2>
+        <ul className="list-disc pl-5 space-y-1 text-xs">
+          <li><strong>Supabase:</strong> Authenticated sessions and tool counter sync.</li>
+          <li><strong>Google OAuth:</strong> Optional user sign-in authentication.</li>
+          <li><strong>Exchange Rate API:</strong> Public market rates used solely by the Currency Converter.</li>
         </ul>
       </section>
     </article>

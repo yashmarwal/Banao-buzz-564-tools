@@ -1,0 +1,56 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { Heart } from 'lucide-react';
+
+interface FavouriteButtonProps {
+  toolId: string;
+  toolTitle: string;
+}
+
+export function FavouriteButton({ toolId, toolTitle }: FavouriteButtonProps) {
+  const [isFav, setIsFav] = useState(false);
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem('banao_favourites_v1') || localStorage.getItem('banao_favourites');
+      if (stored) {
+        const favs = JSON.parse(stored);
+        setIsFav(Array.isArray(favs) && favs.includes(toolId));
+      }
+    } catch (e) {}
+  }, [toolId]);
+
+  const toggleFavourite = () => {
+    try {
+      const stored = localStorage.getItem('banao_favourites_v1') || localStorage.getItem('banao_favourites');
+      let favs: string[] = stored ? JSON.parse(stored) : [];
+      if (!Array.isArray(favs)) favs = [];
+
+      if (favs.includes(toolId)) {
+        favs = favs.filter(id => id !== toolId);
+        setIsFav(false);
+      } else {
+        favs.push(toolId);
+        setIsFav(true);
+      }
+      localStorage.setItem('banao_favourites_v1', JSON.stringify(favs));
+    } catch (e) {}
+  };
+
+  return (
+    <button
+      onClick={toggleFavourite}
+      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer shadow-sm ${
+        isFav
+          ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400'
+          : 'bg-surface border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-strong'
+      }`}
+      title={isFav ? `Remove ${toolTitle} from favourites` : `Save ${toolTitle} to favourites`}
+      aria-label={isFav ? `Remove ${toolTitle} from favourites` : `Save ${toolTitle} to favourites`}
+    >
+      <Heart className={`w-3.5 h-3.5 ${isFav ? 'fill-rose-500 text-rose-500' : 'text-[#6B7280]'}`} />
+      <span>{isFav ? 'Saved' : 'Save'}</span>
+    </button>
+  );
+}

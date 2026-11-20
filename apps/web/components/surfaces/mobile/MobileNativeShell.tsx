@@ -81,7 +81,7 @@ export function MobileNativeShell({ initialTool, initialCategory }: MobileNative
       ...defaultSample,
       input: defaultSample.input !== undefined ? defaultSample.input : (selectedTool.inputs[0]?.defaultValue || '')
     });
-    if (selectedTool.slug.includes('countdown-timer')) {
+    if (selectedTool.slug === 'countdown-timer-with-alarm-presets' || selectedTool.slug === 'countdown-timer') {
       setOutput({
         durationMinutes: 5,
         durationSeconds: 300,
@@ -102,7 +102,7 @@ export function MobileNativeShell({ initialTool, initialCategory }: MobileNative
         ]
       });
       setViewMode('output');
-    } else if (selectedTool.slug.includes('pomodoro') || selectedTool.slug.includes('focus-timer')) {
+    } else if (selectedTool.slug === 'pomodoro-focus-timer' || selectedTool.slug === 'pomodoro-timer') {
       setOutput({
         workDurationSeconds: 1500,
         breakDurationSeconds: 300,

@@ -28,7 +28,19 @@ export * from './business';
 export * from './converters';
 export * from './converters-extended';
 export * from './text-extended';
-export { calculateBMRAndTDEE } from './calculators';
+export { calculateLoan } from './engines/calculators';
+export { haversineDistance } from './engines/definitions/geo-science';
+export { 
+  calculateMortgage,
+  calculatePercentage,
+  calculateProfitMargin,
+  calculateBMI,
+  calculateSalesTax,
+  calculateInvestmentGrowth,
+  calculateInvestmentGrowth as calculateCompoundGrowth,
+  calculateSalary,
+  calculateBMRAndTDEE 
+} from './calculators';
 export { 
   getYouTubeThumbnails, 
   generateColorPalette,

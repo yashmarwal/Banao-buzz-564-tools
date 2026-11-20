@@ -1,0 +1,45 @@
+/**
+ * Environment Variables & Startup Configuration Validator
+ * Enforces real credentials, zero mock tokens, and graceful guest-mode degradation.
+ */
+
+export interface AppEnvConfig {
+  supabaseUrl: string | null;
+  supabaseAnonKey: string | null;
+  isSupabaseConfigured: boolean;
+  appUrl: string;
+}
+
+function parseEnv(): AppEnvConfig {
+  const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || '';
+  const rawKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() || '';
+  const appUrl = (
+    process.env.NEXT_PUBLIC_APP_URL ||
+    (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000')
+  ).trim();
+
+  // Validate placeholder tokens
+  const isPlaceholderUrl = !rawUrl || rawUrl.includes('your-project') || rawUrl.includes('demo-project');
+  const isPlaceholderKey = !rawKey || rawKey.includes('your-anon-key') || rawKey === 'dummy_key';
+
+  if (!isPlaceholderUrl && isPlaceholderKey) {
+    console.warn('[Env] NEXT_PUBLIC_SUPABASE_URL provided without a valid NEXT_PUBLIC_SUPABASE_ANON_KEY. Falling back to guest mode.');
+  }
+
+  const isConfigured = Boolean(
+    !isPlaceholderUrl &&
+    !isPlaceholderKey &&
+    rawUrl.startsWith('https://') &&
+    rawKey.length > 20
+  );
+
+  return {
+    supabaseUrl: isConfigured ? rawUrl : null,
+    supabaseAnonKey: isConfigured ? rawKey : null,
+    isSupabaseConfigured: isConfigured,
+    appUrl
+  };
+}
+
+export const env: AppEnvConfig = parseEnv();
+export const isSupabaseConfigured = env.isSupabaseConfigured;

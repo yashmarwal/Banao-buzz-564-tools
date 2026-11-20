@@ -1777,7 +1777,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "pdf-e-signature-pad",
     "slug": "pdf-e-signature-pad",
-    "status": "hidden",
+    "status": "ready",
     "title": "PDF E-Signature Pad (Draw / Type / Upload)",
     "name": "PDF E-Signature Pad (Draw / Type / Upload)",
     "description": "Draw, type, or upload a signature and place it onto any PDF page.",

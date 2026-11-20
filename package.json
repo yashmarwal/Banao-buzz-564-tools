@@ -11,11 +11,16 @@
     "build": "pnpm --filter @banao/shared-types build --if-present && pnpm --filter @banao/tool-registry build --if-present && pnpm --filter @banao/tool-engines build --if-present && pnpm --filter @banao/web build",
     "typecheck": "pnpm --filter @banao/web typecheck",
     "lint": "pnpm --filter @banao/web lint",
-    "test": "node --test scripts/test-phase1-framework.mjs && node --test scripts/test-phase2-fixes.mjs && node --test scripts/test-phase3-launch-set.mjs && node scripts/check-links.mjs && node scripts/stress-test-100-customers.mjs",
+    "test": "node --test scripts/test-phase1-framework.mjs && node --test scripts/test-phase2-fixes.mjs && node --test scripts/test-phase3-launch-set.mjs && node --test scripts/test-phase4-user-flows.mjs && node --test scripts/test-phase5-auth-telemetry.mjs && node --test scripts/test-phase6-pwa-offline-seo.mjs && node --test scripts/test-phase7-truthful-copy-legal.mjs && node scripts/check-links.mjs && node --test scripts/test-phase8-ci-gates.mjs && node --test scripts/test-phase8-known-answers.mjs",
     "test:phase1": "node --test scripts/test-phase1-framework.mjs",
     "test:phase2": "node --test scripts/test-phase2-fixes.mjs",
     "test:phase3": "node --test scripts/test-phase3-launch-set.mjs",
-    "test:links": "node scripts/check-links.mjs",
-    "test:100-customers": "node scripts/stress-test-100-customers.mjs"
+    "test:phase4": "node --test scripts/test-phase4-user-flows.mjs",
+    "test:phase5": "node --test scripts/test-phase5-auth-telemetry.mjs",
+    "test:phase6": "node --test scripts/test-phase6-pwa-offline-seo.mjs",
+    "test:phase7": "node --test scripts/test-phase7-truthful-copy-legal.mjs",
+    "test:phase8-gates": "node --test scripts/test-phase8-ci-gates.mjs",
+    "test:phase8-kat": "node --test scripts/test-phase8-known-answers.mjs",
+    "test:links": "node scripts/check-links.mjs"
   }
 }

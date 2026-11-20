@@ -34,19 +34,19 @@ export function ZeroServerPipeline() {
           <div className="text-xs font-mono text-[#6B7280]">STEP 01</div>
           <h3 className="font-bold text-sm text-[#111827] mt-0.5 mb-1">Your File / Data</h3>
           <p className="text-xs text-[#4B5563] leading-relaxed">
-            Loaded strictly into local browser RAM. Never transmitted over public networks.
+            Loaded strictly into local browser memory. Never transmitted over networks.
           </p>
         </div>
 
-        {/* Node 2: In-Browser WASM / WebGPU Engine */}
+        {/* Node 2: In-Browser Processing */}
         <div className="p-5 rounded-lg border border-[#D0E2FF] bg-[#F0F7FF] relative group">
           <div className="w-10 h-10 rounded-md bg-[#0F62FE] text-white flex items-center justify-center mb-3 shadow-sm">
             <Cpu className="w-5 h-5 animate-pulse" />
           </div>
           <div className="text-xs font-mono text-[#0F62FE] font-semibold">STEP 02</div>
-          <h3 className="font-bold text-sm text-[#111827] mt-0.5 mb-1">WASM / WebGPU Engine</h3>
+          <h3 className="font-bold text-sm text-[#111827] mt-0.5 mb-1">On-Device Engine</h3>
           <p className="text-xs text-[#4B5563] leading-relaxed">
-            Processed locally via compiled C++/Rust/Go WebAssembly workers on your CPU.
+            Processed locally via standard web standards directly on your device.
           </p>
         </div>
 

@@ -1,9 +1,10 @@
 import type { ToolItem, ToolCategory } from '@banao/shared-types';
 import { ALL_TOOLS } from './tools-data';
-import { TOOL_CATEGORIES } from './categories';
+import { TOOL_CATEGORIES, USER_CATEGORIES, getUserCategoryForTool, UserCategoryId, UserCategory } from './categories';
 
 export * from './categories';
 export * from './tools-data';
+export * from './search';
 
 export const TOOL_REGISTRY: ToolItem[] = ALL_TOOLS;
 export { ALL_TOOLS, TOOL_CATEGORIES };
@@ -20,9 +21,15 @@ export const ACTIVE_CATEGORIES: ToolCategory[] = TOOL_CATEGORIES.map(cat => ({
   toolCount: READY_TOOLS.filter(t => t.categoryId === cat.id).length
 }));
 
+export const ACTIVE_USER_CATEGORIES = USER_CATEGORIES.map(cat => ({
+  ...cat,
+  toolCount: READY_TOOLS.filter(t => getUserCategoryForTool(t) === cat.id).length
+}));
+
 const toolsBySlugMap = new Map<string, ToolItem>();
 const toolsByCategoryMap = new Map<string, ToolItem[]>();
 const readyToolsByCategoryMap = new Map<string, ToolItem[]>();
+const readyToolsByUserCategoryMap = new Map<string, ToolItem[]>();
 
 for (const tool of ALL_TOOLS) {
   toolsBySlugMap.set(tool.slug, tool);
@@ -34,7 +41,17 @@ for (const tool of ALL_TOOLS) {
     const readyList = readyToolsByCategoryMap.get(tool.categoryId) || [];
     readyList.push(tool);
     readyToolsByCategoryMap.set(tool.categoryId, readyList);
+
+    const uCat = getUserCategoryForTool(tool);
+    const uList = readyToolsByUserCategoryMap.get(uCat) || [];
+    uList.push(tool);
+    readyToolsByUserCategoryMap.set(uCat, uList);
   }
+}
+
+export function getToolsByUserCategory(categoryId: string): ToolItem[] {
+  if (!categoryId || categoryId === 'all') return READY_TOOLS;
+  return readyToolsByUserCategoryMap.get(categoryId) || [];
 }
 
 export function getToolBySlug(slug: string): ToolItem | undefined {

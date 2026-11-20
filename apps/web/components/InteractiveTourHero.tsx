@@ -3,8 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Calculator, Lock, ArrowRight, Check, Hash, Type, 
+import {
+  Calculator, Lock, ArrowRight, Check, Hash, Type,
   Sparkles, ShieldCheck, Zap
 } from 'lucide-react';
 import { convertUnits } from '@banao/tool-engines/src/core/unit-converter';
@@ -137,9 +137,8 @@ export function InteractiveTourHero() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id as any)}
-                  className={`relative flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
-                    isActive ? 'text-[#0F62FE]' : 'text-[#6B7280] hover:text-[#111827]'
-                  }`}
+                  className={`relative flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${isActive ? 'text-[#0F62FE]' : 'text-[#6B7280] hover:text-[#111827]'
+                    }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
                   <span>{tab.label}</span>
@@ -313,7 +312,7 @@ export function InteractiveTourHero() {
                 href="/dashboard"
                 className="text-xs font-semibold text-[#0F62FE] hover:underline flex items-center gap-1"
               >
-                <span>Open full workstation</span>
+                <span>Open utility</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
 

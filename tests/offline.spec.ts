@@ -1,0 +1,64 @@
+import { test, expect } from '@playwright/test';
+
+test.describe('PWA Offline Functionality & Tool Execution', () => {
+  test('Service worker registers, caches assets, and executes calculations with network offline', async ({ page, context }) => {
+    // 1. Visit Mortgage Calculator online to prime cache and register Service Worker
+    await page.goto('/tool/mortgage-amortization-calculator');
+    await expect(page).toHaveTitle(/Mortgage.*Banao Buzz/i);
+
+    // Wait for Service Worker registration
+    await page.waitForFunction(async () => {
+      if (!('serviceWorker' in navigator)) return false;
+      const reg = await navigator.serviceWorker.ready;
+      return !!reg;
+    }, { timeout: 10000 });
+
+    // 2. Cut network off entirely
+    await context.setOffline(true);
+
+    // 3. Perform interactive calculation while completely offline
+    const loanAmountInput = page.locator('input[id="loanAmount"], input[name="loanAmount"], input[placeholder*="300000"], input[type="number"]').first();
+    await loanAmountInput.fill('300000');
+
+    const interestRateInput = page.locator('input[id="interestRate"], input[name="interestRate"], input[placeholder*="6.5"]').first();
+    await interestRateInput.fill('6.5');
+
+    const termInput = page.locator('input[id="loanTermYears"], input[name="loanTermYears"], input[placeholder*="30"]').first();
+    await termInput.fill('30');
+
+    // Click calculate
+    const calculateBtn = page.getByRole('button', { name: /Calculate|Run/i }).first();
+    await calculateBtn.click();
+
+    // Verify calculation succeeds offline ($1,896.20 monthly payment)
+    await expect(page.locator('body')).toContainText(/1,896\.20/);
+
+    // 4. Navigate to precached offline fallback page while still offline
+    const response = await page.goto('/offline');
+    expect(response?.status()).toBe(200);
+    await expect(page.locator('h1')).toContainText(/You are currently offline/i);
+    await expect(page.locator('body')).toContainText(/Precached Offline Utilities/i);
+
+    // 5. Restore network
+    await context.setOffline(false);
+  });
+
+  test('Manifest and PWA Icons are reachable and valid', async ({ request }) => {
+    // Check manifest
+    const manifestRes = await request.get('/manifest.json');
+    expect(manifestRes.status()).toBe(200);
+    const manifest = await manifestRes.json();
+    expect(manifest.icons.length).toBeGreaterThanOrEqual(4);
+    expect(manifest.shortcuts.length).toBeGreaterThanOrEqual(3);
+
+    // Check 192 icon
+    const icon192Res = await request.get('/icon-192.png');
+    expect(icon192Res.status()).toBe(200);
+    expect((await icon192Res.body()).length).toBeGreaterThan(100);
+
+    // Check 512 icon
+    const icon512Res = await request.get('/icon-512.png');
+    expect(icon512Res.status()).toBe(200);
+    expect((await icon512Res.body()).length).toBeGreaterThan(500);
+  });
+});
