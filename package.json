@@ -2,18 +2,20 @@
   "name": "banao-buzz-564",
   "version": "1.0.0",
   "private": true,
-  "description": "560+ Free PWA Tools Suite with Supabase Auth, Ephemeral Client-Side Execution & Anti-AI-Slop Swiss Utility Design",
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
-  "scripts": {
-    "dev": "npm --workspace=apps/web run dev",
-    "build": "npm --workspace=apps/web run build",
-    "lint": "npm --workspace=apps/web run lint",
-    "companion": "node scripts/companion-health-server.mjs"
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=22.0.0"
   },
-  "devDependencies": {
-    "typescript": "^5.7.3"
+  "scripts": {
+    "dev": "pnpm --filter @banao/web dev",
+    "build": "pnpm --filter @banao/shared-types build --if-present && pnpm --filter @banao/tool-registry build --if-present && pnpm --filter @banao/tool-engines build --if-present && pnpm --filter @banao/web build",
+    "typecheck": "pnpm --filter @banao/web typecheck",
+    "lint": "pnpm --filter @banao/web lint",
+    "test": "node --test scripts/test-phase1-framework.mjs && node --test scripts/test-phase2-fixes.mjs && node --test scripts/test-phase3-launch-set.mjs && node scripts/check-links.mjs && node scripts/stress-test-100-customers.mjs",
+    "test:phase1": "node --test scripts/test-phase1-framework.mjs",
+    "test:phase2": "node --test scripts/test-phase2-fixes.mjs",
+    "test:phase3": "node --test scripts/test-phase3-launch-set.mjs",
+    "test:links": "node scripts/check-links.mjs",
+    "test:100-customers": "node scripts/stress-test-100-customers.mjs"
   }
 }

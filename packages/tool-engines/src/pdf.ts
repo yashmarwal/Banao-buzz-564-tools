@@ -16,10 +16,17 @@ export interface PDFMergeResult {
   pdfBytes: Uint8Array;
 }
 
+const samplePdfCache = new Map<string, Uint8Array>();
+
 /**
  * Creates an in-memory test PDF with custom title and styling
  */
 export async function createSamplePDF(title: string, bodyText: string, accentColor = rgb(0.06, 0.38, 0.99)): Promise<Uint8Array> {
+  const cacheKey = `${title}__${bodyText}`;
+  const hit = samplePdfCache.get(cacheKey);
+  if (hit) {
+    return hit.slice();
+  }
   const doc = await PDFDocument.create();
   const page = doc.addPage([595.28, 841.89]); // A4 in points
   const font = await doc.embedFont(StandardFonts.Helvetica);
@@ -74,7 +81,9 @@ export async function createSamplePDF(title: string, bodyText: string, accentCol
     color: rgb(0.6, 0.63, 0.68),
   });
 
-  return await doc.save();
+  const saved = await doc.save();
+  samplePdfCache.set(cacheKey, saved);
+  return saved.slice();
 }
 
 /**

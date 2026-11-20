@@ -1,13 +1,13 @@
 {
-  "name": "Banao Buzz 564 — Ephemeral Client-Side PWA Tools",
-  "short_name": "Banao 564",
-  "description": "560+ Free PWA Tools Suite running 100% client-side with zero data retention.",
+  "name": "Banao Buzz — 584 Free Client-Side Tools",
+  "short_name": "Banao Buzz",
+  "description": "584 Free PWA Tools Suite running 100% client-side with zero data retention.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#09090b",
-  "theme_color": "#09090b",
-  "categories": ["utilities", "productivity", "developer tools"],
+  "background_color": "#F8FAFC",
+  "theme_color": "#0F62FE",
+  "categories": ["utilities", "productivity", "developer tools", "business"],
   "icons": [
     {
       "src": "/icon-192.png",

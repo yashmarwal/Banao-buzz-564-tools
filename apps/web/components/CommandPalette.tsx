@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, X, ArrowRight, CornerDownLeft, Sparkles, Command } from 'lucide-react';
 import { ALL_TOOLS, searchTools } from '@banao/tool-registry';
@@ -37,6 +37,15 @@ export function CommandPalette({ isOpen, onClose, onSelectTool }: CommandPalette
     }
   }, [isOpen]);
 
+  const handleSelect = useCallback((tool: ToolItem) => {
+    onClose();
+    if (onSelectTool) {
+      onSelectTool(tool);
+    } else {
+      router.push(`/tool/${tool.slug}`);
+    }
+  }, [onClose, onSelectTool, router]);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!isOpen) return;
@@ -59,16 +68,7 @@ export function CommandPalette({ isOpen, onClose, onSelectTool }: CommandPalette
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, results, selectedIndex]);
-
-  const handleSelect = (tool: ToolItem) => {
-    onClose();
-    if (onSelectTool) {
-      onSelectTool(tool);
-    } else {
-      router.push(`/tool/${tool.slug}`);
-    }
-  };
+  }, [isOpen, results, selectedIndex, handleSelect, onClose]);
 
   if (!isOpen) return null;
 
@@ -83,7 +83,7 @@ export function CommandPalette({ isOpen, onClose, onSelectTool }: CommandPalette
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search 584 tools by name, category, or keyword..."
+            placeholder="Search verified tools by name, category, or keyword..."
             className="w-full bg-transparent border-none text-xs text-[#111827] placeholder-[#9CA3AF] focus:outline-none"
           />
           {query && (

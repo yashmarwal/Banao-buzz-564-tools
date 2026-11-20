@@ -1,12 +1,14 @@
 'use client';
 
 import React, { Component, ErrorInfo, ReactNode } from 'react';
+import Link from 'next/link';
 import { AlertCircle, RotateCcw, RefreshCw, Home, ChevronDown, ChevronRight, Copy, Check } from 'lucide-react';
 
 interface Props {
   children: ReactNode;
   fallbackTitle?: string;
   fallbackMessage?: string;
+  fallbackSubtitle?: string;
 }
 
 interface State {
@@ -146,13 +148,13 @@ export class ClientErrorBoundary extends Component<Props, State> {
             </div>
 
             <div className="pt-1 flex items-center justify-between text-[11px] text-[#6B7280]">
-              <a
+              <Link
                 href="/"
                 className="text-[#0F62FE] hover:underline flex items-center gap-1 font-medium"
               >
                 <Home className="w-3 h-3" />
                 <span>Return to Suite Home</span>
-              </a>
+              </Link>
 
               <button
                 type="button"

@@ -74,20 +74,20 @@ export function Navbar() {
 
           {/* Nav Links (Desktop) */}
           <nav className="hidden md:flex items-center gap-6 text-xs font-semibold uppercase tracking-wider text-[#4B5563]">
-            <Link 
-              href="/" 
+            <Link
+              href="/"
               className={`transition-colors ${pathname === '/' ? 'text-[#0F62FE]' : 'hover:text-[#111827]'}`}
             >
               Tools Directory
             </Link>
-            <Link 
-              href="/dashboard" 
+            <Link
+              href="/dashboard"
               className={`transition-colors ${pathname === '/dashboard' ? 'text-[#0F62FE]' : 'hover:text-[#111827]'}`}
             >
               Desktop Workstation
             </Link>
-            <Link 
-              href="/legal/data-guarantee" 
+            <Link
+              href="/legal/data-guarantee"
               className={`transition-colors ${pathname.startsWith('/legal') ? 'text-[#0F62FE]' : 'hover:text-[#111827]'}`}
             >
               Zero-Server Pipeline
@@ -102,7 +102,7 @@ export function Navbar() {
               className="flex items-center gap-2 px-3 py-1.5 rounded-md border border-[#E2E5EB] bg-[#F8F9FA] hover:bg-white hover:border-[#CBD5E1] text-xs text-[#4B5563] transition-all cursor-pointer shadow-enterprise"
             >
               <Search className="w-3.5 h-3.5 text-[#9CA3AF]" />
-              <span className="hidden sm:inline">Search 584 tools...</span>
+              <span className="hidden sm:inline">Search verified tools...</span>
               <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[9px] font-mono rounded bg-white border border-[#E2E5EB] text-[#6B7280]">
                 ⌘K
               </kbd>
@@ -185,22 +185,22 @@ export function Navbar() {
         {/* Mobile Dropdown */}
         {mobileMenuOpen && (
           <div className="md:hidden border-b border-[#E2E5EB] bg-white px-4 py-4 space-y-3">
-            <Link 
-              href="/" 
+            <Link
+              href="/"
               onClick={() => setMobileMenuOpen(false)}
               className="block text-sm font-semibold text-[#111827] py-1"
             >
               Tools Directory
             </Link>
-            <Link 
-              href="/dashboard" 
+            <Link
+              href="/dashboard"
               onClick={() => setMobileMenuOpen(false)}
               className="block text-sm font-semibold text-[#111827] py-1"
             >
               Dashboard Workstation
             </Link>
-            <Link 
-              href="/legal/data-guarantee" 
+            <Link
+              href="/legal/data-guarantee"
               onClick={() => setMobileMenuOpen(false)}
               className="block text-sm font-semibold text-[#111827] py-1"
             >
@@ -220,10 +220,10 @@ export function Navbar() {
       </header>
 
       <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
-      <CommandPalette 
-        isOpen={isCommandPaletteOpen} 
-        onClose={() => setIsCommandPaletteOpen(false)} 
-        onSelectTool={(tool) => router.push(`/tool/${tool.slug}`)} 
+      <CommandPalette
+        isOpen={isCommandPaletteOpen}
+        onClose={() => setIsCommandPaletteOpen(false)}
+        onSelectTool={(tool) => router.push(`/tool/${tool.slug}`)}
       />
     </>
   );

@@ -63,6 +63,7 @@ export function Footer() {
               <Link href="/legal/data-guarantee" className="block hover:text-[#0F62FE] transition-colors">Data Retention Guarantee</Link>
               <Link href="/legal/cookies" className="block hover:text-[#0F62FE] transition-colors">Cookie Policy</Link>
               <Link href="/legal/acceptable-use" className="block hover:text-[#0F62FE] transition-colors">Acceptable Use Policy</Link>
+              <Link href="/legal/open-source" className="block hover:text-[#0F62FE] transition-colors">Open-Source &amp; Attribution</Link>
             </div>
           </div>
         </div>

@@ -1,16 +1,53 @@
-export * from './crypto';
-export * from './formatters';
-export * from './calculators';
-export * from './converters';
-export * from './text';
-export * from './devops';
-export * from './legal';
-export * from './media';
+export * from './engines/calculators';
+export * from './engines/pdf';
+export * from './engines/image-design';
+export * from './engines/developer';
+export * from './engines/security';
+export * from './engines/data-analytics';
+export * from './engines/science-gis-bio';
+export * from './engines/media-audio-video';
+export * from './engines/hardware';
+export * from './engines/writing-legal';
+export * from './engines/micro-apps';
+export * from './engines/interactive-games';
+export * from './sanitize';
+export * from './runner';
+export * from './error-parser';
+
+// Core Tool Framework & ISO QR Code
+export * from './core/define-tool';
+export * from './core/qr-code';
+export * from './core/file-layer';
+export * from './core/runner-framework';
+export * from './engines/definitions';
+
+// Specialized Root Engine Exports & Contracts
 export * from './generators';
 export * from './devtools';
 export * from './business';
-export * from './pdf';
+export * from './converters';
 export * from './converters-extended';
 export * from './text-extended';
-export * from './error-parser';
-export * from './runner';
+export { calculateBMRAndTDEE } from './calculators';
+export { 
+  getYouTubeThumbnails, 
+  generateColorPalette,
+  type YouTubeThumbnailResult,
+  type ColorPaletteResult 
+} from './media';
+export {
+  createSamplePDF,
+  mergePDFs,
+  type PDFFileInfo,
+  type PDFMergeResult
+} from './pdf';
+export {
+  generateLicense,
+  generateNDATemplate,
+  generateDMCANotice
+} from './legal';
+export {
+  generateGitignore,
+  dockerRunToCompose,
+  calculateChmod
+} from './devops';

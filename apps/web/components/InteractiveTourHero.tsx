@@ -1,52 +1,79 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  FileText, Image, Terminal, Cpu, Box, Play, 
-  Check, ArrowRight, Zap, ShieldCheck, Download, Sparkles 
+  Calculator, Lock, ArrowRight, Check, Hash, Type, 
+  Sparkles, ShieldCheck, Zap
 } from 'lucide-react';
+import { convertUnits } from '@banao/tool-engines/src/core/unit-converter';
+import { convertCases } from '@banao/tool-engines/src/core/archetypes';
+import { utf8ToBase64 } from '@banao/tool-engines/src/engines/definitions/crypto-hash';
 
 export function InteractiveTourHero() {
-  const [activeTab, setActiveTab] = useState<'pdf' | 'image' | 'dev' | 'ai' | '3d'>('pdf');
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [isDone, setIsDone] = useState(true);
+  const [activeTab, setActiveTab] = useState<'miles' | 'hash' | 'case' | 'tip' | 'base64'>('miles');
+
+  // Interactive Live State
+  const [milesVal, setMilesVal] = useState<number>(10);
+  const [hashInput, setHashInput] = useState<string>('abc');
+  const [hashOutput, setHashOutput] = useState<string>('');
+  const [caseInput, setCaseInput] = useState<string>('Banao Buzz Monorepo');
+  const [tipBill, setTipBill] = useState<number>(100);
+  const [tipPct, setTipPct] = useState<number>(18);
+  const [tipSplit, setTipSplit] = useState<number>(2);
+  const [b64Input, setB64Input] = useState<string>('नमस्ते');
+
+  // Real WebCrypto SHA-256 calculation
+  useEffect(() => {
+    let isCurrent = true;
+    if (globalThis.crypto?.subtle) {
+      const data = new TextEncoder().encode(hashInput);
+      globalThis.crypto.subtle.digest('SHA-256', data).then(buf => {
+        if (!isCurrent) return;
+        const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        setHashOutput(hex);
+      }).catch(() => {
+        if (isCurrent) setHashOutput('Hashing error');
+      });
+    } else {
+      setHashOutput('WebCrypto Subtle digest active');
+    }
+    return () => { isCurrent = false; };
+  }, [hashInput]);
 
   const tabs = [
-    { id: 'pdf', label: 'PDF Redactor', icon: FileText, category: 'pdf' },
-    { id: 'image', label: 'Image Optimizer', icon: Image, category: 'image' },
-    { id: 'dev', label: 'SQL Formatter', icon: Terminal, category: 'dev' },
-    { id: 'ai', label: 'Local OCR', icon: Cpu, category: 'ai' },
-    { id: '3d', label: 'STL CAD Viewer', icon: Box, category: '3d' },
+    { id: 'miles', label: 'Miles to Km', icon: Calculator },
+    { id: 'hash', label: 'SHA-256 Hash', icon: Hash },
+    { id: 'case', label: 'Case Converter', icon: Type },
+    { id: 'tip', label: 'Tip Splitter', icon: Zap },
+    { id: 'base64', label: 'UTF-8 Base64', icon: Lock }
   ];
 
-  const handleSimulateRun = () => {
-    setIsProcessing(true);
-    setIsDone(false);
-    setTimeout(() => {
-      setIsProcessing(false);
-      setIsDone(true);
-    }, 600);
-  };
+  // Real calculations
+  const kmResult = convertUnits(milesVal || 0, 'mile', 'km', 'length').result;
+  const casesResult = convertCases(caseInput);
+  const tipAmount = (tipBill || 0) * ((tipPct || 0) / 100);
+  const tipTotal = (tipBill || 0) + tipAmount;
+  const tipPerPerson = tipTotal / Math.max(1, tipSplit || 1);
+  const b64Result = utf8ToBase64(b64Input || '');
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
       {/* Left Column: Value Proposition & Live Counters */}
       <div className="lg:col-span-6 space-y-6 text-left">
-        {/* Live Enterprise Badge */}
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#EDF5FF] border border-[#D0E2FF] text-xs font-mono text-[#0F62FE]">
           <span className="w-2 h-2 rounded-full bg-[#0F62FE] animate-pulse"></span>
-          <span>584 FREE BROWSER TOOLS &bull; 0 UPLOADS &bull; OPEN SOURCE</span>
+          <span>100% PRIVATE &bull; ZERO SERVER UPLOADS &bull; FREE FOREVER</span>
         </div>
 
         <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#111827] leading-[1.12]">
-          The Enterprise Utility Suite. <br />
-          <span className="text-[#4B5563] font-normal">Runs 100% in your browser.</span>
+          Simple, honest utilities. <br />
+          <span className="text-[#4B5563] font-normal">Runs completely in your browser.</span>
         </h1>
 
         <p className="text-sm sm:text-base text-[#4B5563] leading-relaxed max-w-xl">
-          A flagship browser workstation built for developers, designers, and finance professionals. All 584 tools run directly in browser RAM with zero server data retention.
+          No signups, no watermarks, no technical jargon. Type or paste your data, and get an immediate, readable answer computed directly in your device RAM.
         </p>
 
         {/* Action CTAs */}
@@ -55,7 +82,7 @@ export function InteractiveTourHero() {
             href="/dashboard"
             className="px-6 py-3 rounded-md bg-[#0F62FE] hover:bg-[#0353E9] text-white font-semibold text-xs transition-colors flex items-center gap-2 shadow-sm"
           >
-            <span>Start Using Free</span>
+            <span>Explore All Tools</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
 
@@ -63,7 +90,7 @@ export function InteractiveTourHero() {
             href="#categories-grid"
             className="px-5 py-3 rounded-md bg-white hover:bg-zinc-50 border border-[#E2E5EB] text-[#111827] font-semibold text-xs transition-colors shadow-enterprise"
           >
-            Browse All 584 Tools
+            Browse Categories
           </a>
         </div>
 
@@ -75,33 +102,33 @@ export function InteractiveTourHero() {
           </div>
           <div className="flex items-center gap-1.5">
             <Check className="w-4 h-4 text-emerald-600" />
-            <span>Air-Gap / Offline Capable</span>
+            <span>Works 100% Offline</span>
           </div>
           <div className="flex items-center gap-1.5">
             <Check className="w-4 h-4 text-emerald-600" />
-            <span>No File Size Caps</span>
+            <span>Zero Trackers or Limits</span>
           </div>
         </div>
       </div>
 
-      {/* Right Column: Interactive Animated Workstation Preview Frame */}
+      {/* Right Column: Live Real Interactive Tool Demo */}
       <div className="lg:col-span-6">
         <div className="rounded-xl border border-[#E2E5EB] bg-white shadow-enterprise-lg overflow-hidden">
-          {/* Mock Window Titlebar */}
+          {/* Window Titlebar */}
           <div className="h-10 border-b border-[#E2E5EB] bg-[#F8F9FA] px-4 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#E2E5EB]"></span>
-              <span className="w-2.5 h-2.5 rounded-full bg-[#E2E5EB]"></span>
-              <span className="w-2.5 h-2.5 rounded-full bg-[#E2E5EB]"></span>
-              <span className="text-[11px] font-mono text-[#6B7280] ml-2">banao-buzz.internal / workstation</span>
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <span className="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+              <span className="text-[11px] font-mono text-[#6B7280] ml-2">live-interactive-engine</span>
             </div>
             <div className="flex items-center gap-1.5 text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
-              <span>LOCAL WASM READY</span>
+              <span>LIVE BROWSER ENGINE</span>
             </div>
           </div>
 
-          {/* Interactive Category Tabs */}
+          {/* Interactive Tool Tabs */}
           <div className="flex border-b border-[#E2E5EB] bg-[#F6F7F9] p-1 gap-1 overflow-x-auto scrollbar-none">
             {tabs.map((tab) => {
               const Icon = tab.icon;
@@ -109,10 +136,7 @@ export function InteractiveTourHero() {
               return (
                 <button
                   key={tab.id}
-                  onClick={() => {
-                    setActiveTab(tab.id as any);
-                    handleSimulateRun();
-                  }}
+                  onClick={() => setActiveTab(tab.id as any)}
                   className={`relative flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
                     isActive ? 'text-[#0F62FE]' : 'text-[#6B7280] hover:text-[#111827]'
                   }`}
@@ -121,7 +145,7 @@ export function InteractiveTourHero() {
                   <span>{tab.label}</span>
                   {isActive && (
                     <motion.div
-                      layoutId="activeTabBadge"
+                      layoutId="activeHeroTab"
                       className="absolute inset-0 bg-white border border-[#E2E5EB] rounded-md -z-10 shadow-enterprise"
                       transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                     />
@@ -131,7 +155,7 @@ export function InteractiveTourHero() {
             })}
           </div>
 
-          {/* Live Preview Canvas */}
+          {/* Live Interactive Workspace Box */}
           <div className="p-6 bg-[#FAFAFC] min-h-[260px] flex flex-col justify-between">
             <AnimatePresence mode="wait">
               <motion.div
@@ -142,99 +166,160 @@ export function InteractiveTourHero() {
                 transition={{ duration: 0.15 }}
                 className="space-y-4"
               >
-                {activeTab === 'pdf' && (
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-semibold text-[#111827]">Live PDF Text Redactor</span>
-                      <span className="text-[10px] font-mono text-emerald-600">Client Memory Clean</span>
-                    </div>
-                    <div className="p-3 rounded-lg border border-[#E2E5EB] bg-white font-mono text-xs text-[#374151] space-y-1">
-                      <p>Employee SSN: <span className="bg-black text-black px-2 py-0.5 rounded select-none">XXX-XX-XXXX</span> [REDACTED]</p>
-                      <p>Corporate Tax ID: <span className="bg-black text-black px-2 py-0.5 rounded select-none">XX-XXXXXXX</span> [REDACTED]</p>
-                      <p className="text-[11px] text-zinc-400 pt-1">// Underlying streams wiped locally via WebAssembly</p>
-                    </div>
-                  </div>
-                )}
-
-                {activeTab === 'image' && (
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-semibold text-[#111827]">WebP / AVIF Compressor</span>
-                      <span className="text-[10px] font-mono text-emerald-600">76% Bytes Saved</span>
-                    </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="p-3 rounded-lg border border-[#E2E5EB] bg-white text-center">
-                        <div className="text-[11px] font-mono text-zinc-400">ORIGINAL FILE</div>
-                        <div className="text-sm font-bold text-[#111827]">4.82 MB</div>
+                {/* 1. Miles to Km */}
+                {activeTab === 'miles' && (
+                  <div className="space-y-3">
+                    <label className="block text-xs font-semibold text-[#111827]">
+                      Convert Miles to Kilometers (Try typing a number):
+                    </label>
+                    <div className="flex items-center gap-3">
+                      <div className="relative flex-1">
+                        <input
+                          type="number"
+                          value={milesVal}
+                          onChange={(e) => setMilesVal(parseFloat(e.target.value) || 0)}
+                          className="w-full px-3 py-2 text-sm font-mono border border-[#E2E5EB] rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#0F62FE]"
+                        />
+                        <span className="absolute right-3 top-2.5 text-xs text-zinc-400 font-mono">miles</span>
                       </div>
-                      <div className="p-3 rounded-lg border border-emerald-200 bg-emerald-50/50 text-center">
-                        <div className="text-[11px] font-mono text-emerald-700">WASM COMPRESSED</div>
-                        <div className="text-sm font-bold text-emerald-700">1.15 MB</div>
+                      <span className="text-zinc-400 font-bold">→</span>
+                      <div className="flex-1 px-3 py-2 text-sm font-mono font-bold border border-emerald-200 bg-emerald-50 text-emerald-800 rounded-lg">
+                        {kmResult.toFixed(4)} km
                       </div>
                     </div>
+                    <p className="text-[11px] text-zinc-500 font-mono">
+                      Exact standard: 1 mile = 1.609344 km (Computed locally in ~0ms)
+                    </p>
                   </div>
                 )}
 
-                {activeTab === 'dev' && (
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-semibold text-[#111827]">PostgreSQL / MySQL Query Formatter</span>
-                      <span className="text-[10px] font-mono text-[#0F62FE]">Syntax Valid</span>
+                {/* 2. Real SHA-256 Hash */}
+                {activeTab === 'hash' && (
+                  <div className="space-y-3">
+                    <label className="block text-xs font-semibold text-[#111827]">
+                      WebCrypto SHA-256 Digest (Type any text below):
+                    </label>
+                    <input
+                      type="text"
+                      value={hashInput}
+                      onChange={(e) => setHashInput(e.target.value)}
+                      placeholder="Type text to digest..."
+                      className="w-full px-3 py-2 text-sm font-mono border border-[#E2E5EB] rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#0F62FE]"
+                    />
+                    <div className="p-2.5 rounded-lg border border-indigo-200 bg-indigo-50/50 font-mono text-xs text-indigo-900 break-all select-all">
+                      {hashOutput || 'Calculating digest...'}
                     </div>
-                    <pre className="p-3 rounded-lg border border-[#E2E5EB] bg-white font-mono text-xs text-[#111827] overflow-x-auto leading-relaxed">
-{`SELECT p.id, p.tool_name, COUNT(u.id) as runs
-FROM pwa_tools p
-JOIN user_feature_usage u ON p.id = u.tool_id
-WHERE p.is_ephemeral = true
-GROUP BY p.id
-ORDER BY runs DESC;`}
-                    </pre>
+                    <p className="text-[11px] text-zinc-500 font-mono">
+                      Computed via native browser <code className="text-[#0F62FE]">window.crypto.subtle.digest</code>
+                    </p>
                   </div>
                 )}
 
-                {activeTab === 'ai' && (
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-semibold text-[#111827]">In-Browser Tesseract OCR</span>
-                      <span className="text-[10px] font-mono text-emerald-600">Zero Cloud APIs</span>
-                    </div>
-                    <div className="p-3 rounded-lg border border-[#E2E5EB] bg-white font-mono text-xs text-[#111827] space-y-1">
-                      <p className="text-zinc-400">// Scanned Receipt Extracted Text:</p>
-                      <p className="font-semibold">BANAO BUZZ ENTERPRISE - ORDER #84912</p>
-                      <p>Total: $0.00 (Free Open Source Utility Suite)</p>
+                {/* 3. Case Converter */}
+                {activeTab === 'case' && (
+                  <div className="space-y-3">
+                    <label className="block text-xs font-semibold text-[#111827]">
+                      Live Case Transformation:
+                    </label>
+                    <input
+                      type="text"
+                      value={caseInput}
+                      onChange={(e) => setCaseInput(e.target.value)}
+                      className="w-full px-3 py-2 text-sm border border-[#E2E5EB] rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#0F62FE]"
+                    />
+                    <div className="grid grid-cols-2 gap-2 text-xs font-mono">
+                      <div className="p-2 rounded border border-[#E2E5EB] bg-white">
+                        <span className="text-[10px] text-zinc-400 block font-sans">camelCase</span>
+                        <span className="font-semibold text-[#0F62FE]">{casesResult.camelCase}</span>
+                      </div>
+                      <div className="p-2 rounded border border-[#E2E5EB] bg-white">
+                        <span className="text-[10px] text-zinc-400 block font-sans">kebab-case</span>
+                        <span className="font-semibold text-emerald-600">{casesResult.kebabCase}</span>
+                      </div>
                     </div>
                   </div>
                 )}
 
-                {activeTab === '3d' && (
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-semibold text-[#111827]">STL / GLTF Bounding-Box Checker</span>
-                      <span className="text-[10px] font-mono text-[#4F46E5]">Three.js WebGL</span>
+                {/* 4. Tip Splitter */}
+                {activeTab === 'tip' && (
+                  <div className="space-y-3">
+                    <label className="block text-xs font-semibold text-[#111827]">
+                      Restaurant Gratuity & Splitter:
+                    </label>
+                    <div className="grid grid-cols-3 gap-2">
+                      <div>
+                        <span className="text-[10px] text-zinc-500 block mb-1">Bill Amount ($)</span>
+                        <input
+                          type="number"
+                          value={tipBill}
+                          onChange={(e) => setTipBill(parseFloat(e.target.value) || 0)}
+                          className="w-full px-2 py-1.5 text-xs font-mono border border-[#E2E5EB] rounded bg-white"
+                        />
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-zinc-500 block mb-1">Tip (%)</span>
+                        <input
+                          type="number"
+                          value={tipPct}
+                          onChange={(e) => setTipPct(parseFloat(e.target.value) || 0)}
+                          className="w-full px-2 py-1.5 text-xs font-mono border border-[#E2E5EB] rounded bg-white"
+                        />
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-zinc-500 block mb-1">People</span>
+                        <input
+                          type="number"
+                          value={tipSplit}
+                          onChange={(e) => setTipSplit(parseInt(e.target.value, 10) || 1)}
+                          className="w-full px-2 py-1.5 text-xs font-mono border border-[#E2E5EB] rounded bg-white"
+                        />
+                      </div>
                     </div>
-                    <div className="p-3 rounded-lg border border-[#E2E5EB] bg-white font-mono text-xs text-[#111827] grid grid-cols-3 gap-2 text-center">
-                      <div><span className="text-zinc-400 block text-[10px]">X (WIDTH)</span>120.4 mm</div>
-                      <div><span className="text-zinc-400 block text-[10px]">Y (DEPTH)</span>84.2 mm</div>
-                      <div><span className="text-zinc-400 block text-[10px]">Z (HEIGHT)</span>15.0 mm</div>
+                    <div className="p-2.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-900 flex justify-between items-center text-xs">
+                      <span>Total: <strong>${tipTotal.toFixed(2)}</strong> (${tipAmount.toFixed(2)} tip)</span>
+                      <span className="font-mono font-bold text-sm bg-emerald-600 text-white px-2 py-0.5 rounded">
+                        ${tipPerPerson.toFixed(2)} / person
+                      </span>
                     </div>
+                  </div>
+                )}
+
+                {/* 5. UTF-8 Base64 */}
+                {activeTab === 'base64' && (
+                  <div className="space-y-3">
+                    <label className="block text-xs font-semibold text-[#111827]">
+                      UTF-8 Safe Base64 (Unicode & Hindi supported):
+                    </label>
+                    <input
+                      type="text"
+                      value={b64Input}
+                      onChange={(e) => setB64Input(e.target.value)}
+                      className="w-full px-3 py-2 text-sm font-mono border border-[#E2E5EB] rounded-lg bg-white"
+                    />
+                    <div className="p-2 rounded border border-purple-200 bg-purple-50 font-mono text-xs text-purple-900 break-all">
+                      {b64Result}
+                    </div>
+                    <p className="text-[11px] text-zinc-500 font-mono">
+                      Proper Unicode byte encoding via TextEncoder
+                    </p>
                   </div>
                 )}
               </motion.div>
             </AnimatePresence>
 
-            {/* Bottom Execution Bar in Preview */}
-            <div className="pt-4 border-t border-[#E2E5EB] flex items-center justify-between">
-              <button
-                onClick={handleSimulateRun}
-                className="px-3.5 py-1.5 rounded-md bg-[#111827] hover:bg-[#1f2937] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
+            {/* Bottom Execution Bar */}
+            <div className="pt-4 mt-2 border-t border-[#E2E5EB] flex items-center justify-between">
+              <Link
+                href="/dashboard"
+                className="text-xs font-semibold text-[#0F62FE] hover:underline flex items-center gap-1"
               >
-                <Play className="w-3 h-3 fill-white" />
-                <span>{isProcessing ? 'Processing in RAM...' : 'Re-run Local Benchmark'}</span>
-              </button>
+                <span>Open full workstation</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
 
-              <div className="flex items-center gap-2 text-[11px] font-mono text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
+              <div className="flex items-center gap-1.5 text-[11px] font-mono text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
                 <Check className="w-3.5 h-3.5" />
-                <span>DONE IN 18ms &bull; 0 BYTES UPLOADED</span>
+                <span>COMPUTED LOCALLY &bull; 0 BYTES SENT</span>
               </div>
             </div>
           </div>

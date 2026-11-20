@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { ShieldCheck, ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { BanaoBuzzLogo } from '@/components/BanaoBuzzLogo';
 
 export default function LegalLayout({ children }: { children: React.ReactNode }) {
@@ -8,14 +8,15 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
     { href: '/legal/terms', label: 'Terms of Service' },
     { href: '/legal/privacy', label: 'Privacy Policy' },
     { href: '/legal/data-guarantee', label: 'Zero-Retention Guarantee' },
-    { href: '/legal/cookies', label: 'Cookie Policy' },
-    { href: '/legal/acceptable-use', label: 'Acceptable Use' },
+    { href: '/legal/cookies', label: 'Cookie & Storage Disclosure' },
+    { href: '/legal/acceptable-use', label: 'Acceptable Use Policy' },
+    { href: '/legal/open-source', label: 'Open-Source & Attribution' },
   ];
 
   return (
-    <div className="min-h-screen bg-[#F6F7F9] text-[#111827] flex flex-col font-sans">
-      <header className="border-b border-[#E2E5EB] bg-white px-6 py-3.5 flex items-center justify-between shadow-enterprise">
-        <Link href="/" className="inline-flex items-center gap-2 text-xs font-semibold text-[#4B5563] hover:text-[#111827] transition-colors">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans">
+      <header className="border-b border-slate-200 bg-white px-6 py-3.5 flex items-center justify-between shadow-sm">
+        <Link href="/" className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors">
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Workstation</span>
         </Link>
@@ -24,17 +25,17 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
         </div>
       </header>
 
-      <div className="max-w-6xl mx-auto w-full px-6 py-10 flex-1 flex flex-col md:flex-row gap-10">
+      <div className="max-w-6xl mx-auto w-full px-6 py-10 flex-1 flex flex-col md:flex-row gap-8">
         <aside className="w-full md:w-64 shrink-0">
-          <div className="sticky top-6 p-4 rounded-xl border border-[#E2E5EB] bg-white shadow-enterprise space-y-1">
-            <div className="text-xs font-mono uppercase tracking-wider text-[#6B7280] mb-3 px-2">
+          <div className="sticky top-6 p-4 rounded-xl border border-slate-200 bg-white shadow-sm space-y-1">
+            <div className="text-xs font-mono uppercase tracking-wider text-slate-500 mb-3 px-2">
               Legal Documents
             </div>
             {legalLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="block px-3 py-2 text-xs font-semibold rounded-md hover:bg-[#F8F9FA] text-[#4B5563] hover:text-[#0F62FE] transition-colors"
+                className="block px-3 py-2 text-xs font-semibold rounded-lg hover:bg-slate-50 text-slate-600 hover:text-[#0F62FE] transition-colors"
               >
                 {link.label}
               </Link>
@@ -42,12 +43,12 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
           </div>
         </aside>
 
-        <main className="flex-1 max-w-3xl p-8 rounded-xl border border-[#E2E5EB] bg-white shadow-enterprise prose text-[#4B5563] text-xs leading-relaxed">
+        <main className="flex-1 max-w-3xl p-8 rounded-xl border border-slate-200 bg-white shadow-sm prose text-slate-600 text-xs leading-relaxed">
           {children}
         </main>
       </div>
 
-      <footer className="border-t border-[#E2E5EB] bg-white px-6 py-6 text-center text-xs text-[#6B7280] font-mono shadow-enterprise">
+      <footer className="border-t border-slate-200 bg-white px-6 py-6 text-center text-xs text-slate-500 font-mono">
         Banao Buzz Suite &bull; Ephemeral Client-Side Utilities &bull; Zero Server Retention &bull; {new Date().getFullYear()}
       </footer>
     </div>

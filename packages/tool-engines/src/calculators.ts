@@ -188,3 +188,48 @@ export function calculateSalary(
     formattedWeekly: `$${Math.round(weeklyPay).toLocaleString('en-US')}`
   };
 }
+
+
+export function calculateBMRAndTDEE(
+  weightKg: number,
+  heightCm: number,
+  age = 30,
+  sex: 'male' | 'female' = 'male',
+  activityLevel: 'sedentary' | 'light' | 'moderate' | 'active' | 'athlete' = 'moderate'
+) {
+  const w = Math.max(10, weightKg || 70);
+  const h = Math.max(50, heightCm || 175);
+  const a = Math.max(10, Math.min(120, age || 30));
+  const isMale = sex !== 'female';
+
+  // Mifflin-St Jeor formula
+  const bmr = isMale
+    ? 10 * w + 6.25 * h - 5 * a + 5
+    : 10 * w + 6.25 * h - 5 * a - 161;
+
+  const multipliers: Record<string, number> = {
+    sedentary: 1.2,
+    light: 1.375,
+    moderate: 1.55,
+    active: 1.725,
+    athlete: 1.9,
+  };
+
+  const mult = multipliers[activityLevel] || 1.55;
+  const tdee = bmr * mult;
+
+  return {
+    bmr: Math.round(bmr),
+    tdee: Math.round(tdee),
+    weightKg: w,
+    heightCm: h,
+    age: a,
+    sex: isMale ? 'Male' : 'Female',
+    activityLevel,
+    weightLossDeficit250: Math.round(tdee - 250),
+    weightLossDeficit500: Math.round(tdee - 500),
+    weightGainSurplus300: Math.round(tdee + 300),
+    formattedBMR: `${Math.round(bmr)} kcal/day`,
+    formattedTDEE: `${Math.round(tdee)} kcal/day`,
+  };
+}

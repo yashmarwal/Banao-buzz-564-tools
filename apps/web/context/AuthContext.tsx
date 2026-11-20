@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
+import { telemetryQueue } from '@/lib/telemetry-queue';
 import { UserProfile, FeatureUsageMetric } from '@banao/shared-types';
 
 interface AuthContextType {
@@ -153,6 +154,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       localStorage.setItem('banao_usage_metrics', JSON.stringify(updated));
       return updated;
     });
+
+    telemetryQueue.recordUsage(toolId, 1);
 
     // If user logged in and Supabase configured, sync usage counter to backend
     if (user && isSupabaseConfigured) {

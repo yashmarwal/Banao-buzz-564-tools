@@ -11,7 +11,15 @@ import {
   Sun, Moon, RotateCcw, Table
 } from 'lucide-react';
 import { ToolItem, ToolCategory, ToolErrorDetails } from '@banao/shared-types';
-import { ALL_TOOLS, TOOL_CATEGORIES, searchTools, getToolBySlug } from '@banao/tool-registry';
+import { 
+  ALL_TOOLS, 
+  READY_TOOLS, 
+  TOTAL_READY_TOOLS_COUNT, 
+  TOOL_CATEGORIES,
+  ACTIVE_CATEGORIES, 
+  searchTools, 
+  getToolBySlug 
+} from '@banao/tool-registry';
 import { executeTool, parseToolError, getSampleInputsForTool } from '@banao/tool-engines';
 import { useAuth } from '@/context/AuthContext';
 import { AnimatedToolIcon } from '@/components/AnimatedToolIcon';
@@ -53,7 +61,7 @@ export function DesktopWorkstation({ initialTool, initialCategory }: DesktopWork
   const [railCollapsed, setRailCollapsed] = useState(false);
   
   // Category & Tool selection
-  const [selectedTool, setSelectedTool] = useState<ToolItem>(initialTool || ALL_TOOLS[0]);
+  const [selectedTool, setSelectedTool] = useState<ToolItem>(initialTool || READY_TOOLS[0]);
   const [selectedCatId, setSelectedCatId] = useState<string>(initialCategory || 'all');
   const [searchQuery, setSearchQuery] = useState('');
   
@@ -62,7 +70,7 @@ export function DesktopWorkstation({ initialTool, initialCategory }: DesktopWork
 
   // Active Workbench States & Dynamic Parameters
   const [inputs, setInputs] = useState<Record<string, any>>(() => {
-    const activeTool = initialTool || ALL_TOOLS[0];
+    const activeTool = initialTool || READY_TOOLS[0];
     const sample = getSampleInputsForTool(activeTool);
     return {
       ...sample,
@@ -86,6 +94,16 @@ export function DesktopWorkstation({ initialTool, initialCategory }: DesktopWork
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const dragCounter = useRef(0);
+
+  // Sync selectedTool and selectedCatId when initial props from URL change
+  useEffect(() => {
+    if (initialCategory) {
+      setSelectedCatId(initialCategory);
+    }
+    if (initialTool && initialTool.id !== selectedTool.id) {
+      setSelectedTool(initialTool);
+    }
+  }, [initialTool, initialCategory, selectedTool.id]);
 
   // Unified Tool Selection with URL synchronization & Clean Input Resets
   const handleSelectTool = (tool: ToolItem) => {
@@ -328,7 +346,7 @@ export function DesktopWorkstation({ initialTool, initialCategory }: DesktopWork
                   <div className="col-span-3 text-xs font-mono uppercase tracking-wider text-[#6B7280] pb-2 border-b border-[#F1F3F7] dark:border-[#232834]">
                     28 Enterprise Applications
                   </div>
-                  {TOOL_CATEGORIES.map((cat, idx) => (
+                  {TOOL_CATEGORIES.map((cat: ToolCategory, idx: number) => (
                     <motion.button
                       key={cat.id}
                       initial={{ opacity: 0, y: 4 }}
@@ -606,23 +624,13 @@ export function DesktopWorkstation({ initialTool, initialCategory }: DesktopWork
             <div className="flex items-center gap-2">
               <button
                 onClick={() => {
+                  const cleanSample = getSampleInputsForTool(selectedTool);
                   setInputs({
-                    input: '',
-                    principal: 300000,
-                    rate: 6.5,
-                    years: 30,
-                    amount: 100,
-                    cost: 60,
-                    revenue: 100,
-                    weight: 70,
-                    height: 175,
-                    val1: 20,
-                    val2: 150,
-                    calcType: 'of',
-                    caseType: 'title',
-                    mode: 'encode'
+                    ...cleanSample,
+                    input: cleanSample.input !== undefined ? cleanSample.input : (selectedTool.inputs[0]?.defaultValue || '')
                   });
                   setOutput(null);
+                  setErrorDetails(null);
                   setFileSuggestion(null);
                 }}
                 className="px-3 py-1.5 rounded-md border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#1C2029] hover:bg-[#F8F9FA] text-xs font-medium text-[#4B5563] dark:text-[#94A3B8] flex items-center gap-1.5 shadow-enterprise"
@@ -712,6 +720,7 @@ export function DesktopWorkstation({ initialTool, initialCategory }: DesktopWork
 
               <div className="flex-1 p-5 overflow-y-auto space-y-4">
                 <InteractiveToolInputs
+                  key={selectedTool.slug}
                   tool={selectedTool}
                   inputs={inputs}
                   setInputs={setInputs}
@@ -822,7 +831,7 @@ export function DesktopWorkstation({ initialTool, initialCategory }: DesktopWork
                       toolName={selectedTool.title}
                     />
                   ) : (
-                    <UniversalHumanResultViewer tool={selectedTool} output={output} />
+                    <UniversalHumanResultViewer key={selectedTool.slug} tool={selectedTool} output={output} />
                   )}
                 </div>
               )}
@@ -901,6 +910,10 @@ export function DesktopWorkstation({ initialTool, initialCategory }: DesktopWork
               <span>RAM: ~3.8MB</span>
               <span>&bull;</span>
               <span className="text-[#0F62FE] font-medium">SERVER UPLOAD: 0 BYTES</span>
+              <span>&bull;</span>
+              <Link href="/legal/data-guarantee" className="hover:text-[#0F62FE] transition-colors">Data Guarantee</Link>
+              <span>&bull;</span>
+              <Link href="/legal/open-source" className="hover:text-[#0F62FE] transition-colors">Open Source</Link>
             </div>
 
             <div className="flex items-center gap-3">
@@ -910,7 +923,7 @@ export function DesktopWorkstation({ initialTool, initialCategory }: DesktopWork
               <span>&bull;</span>
               <span>⌘K Search</span>
               <span>&bull;</span>
-              <span className="font-semibold text-[#111827] dark:text-white">584 TOOLS ACTIVE</span>
+              <span className="font-semibold text-[#111827] dark:text-white">{TOTAL_READY_TOOLS_COUNT} VERIFIED TOOLS ACTIVE</span>
             </div>
           </footer>
         </main>

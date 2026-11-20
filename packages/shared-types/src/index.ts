@@ -13,12 +13,13 @@ export type ToolEngineType =
   | '3d-spatial'
   | 'gis-geo'
   | 'interactive-sandbox'
-  | 'custom';
+  | 'custom'
+  | string;
 
 export interface ToolInputField {
   id: string;
   label: string;
-  type: 'text' | 'textarea' | 'number' | 'select' | 'checkbox' | 'file' | 'color' | 'slider';
+  type: 'text' | 'textarea' | 'number' | 'select' | 'checkbox' | 'file' | 'color' | 'slider' | string;
   defaultValue?: any;
   placeholder?: string;
   options?: { label: string; value: string | number }[];
@@ -32,6 +33,7 @@ export interface ToolItem {
   id: string;
   slug: string;
   title: string;
+  name?: string;
   description: string;
   part: 1 | 2 | 3;
   category: string;
@@ -39,10 +41,14 @@ export interface ToolItem {
   tags: string[];
   isOnline?: boolean;
   engineType: ToolEngineType;
+  inputType?: string;
+  defaultSampleInput?: any;
+  parameters?: ToolInputField[];
   inputs: ToolInputField[];
-  outputType: 'text' | 'code' | 'json' | 'table' | 'canvas' | 'audio' | 'download' | 'stats' | 'custom';
+  outputType: 'text' | 'code' | 'json' | 'table' | 'canvas' | 'audio' | 'download' | 'stats' | 'custom' | string;
   defaultInputs?: Record<string, any>;
   usageCount?: number;
+  status?: 'ready' | 'hidden' | 'beta';
 }
 
 export interface ToolCategory {
@@ -98,20 +104,22 @@ export interface ToolErrorDetails {
   sampleInputs?: Record<string, any>;
 }
 
-export type ToolLifecycleState =
-  | { status: 'idle' }
-  | { status: 'validating'; startedAt: number }
-  | { status: 'executing'; startedAt: number; progress?: number }
-  | { status: 'success'; data: any; executionTimeMs: number; completedAt: number }
-  | { status: 'error'; error: ToolErrorDetails; attemptedInputs?: Record<string, any>; failedAt: number };
-
-export type FileDropStatus = 'idle' | 'hovering' | 'inspecting' | 'ready' | 'rejected';
-
-export interface FileDropState {
-  status: FileDropStatus;
-  fileName?: string;
-  fileSize?: number;
-  detectedType?: string;
-  rejectionReason?: string;
-  preview?: string;
+export interface ToolLifecycleState {
+  status: ToolExecutionStatus;
+  data?: any;
+  error?: ToolErrorDetails;
+  attemptedInputs?: Record<string, any>;
+  executionTimeMs?: number;
+  startedAt?: number;
+  completedAt?: number;
+  failedAt?: number;
 }
+
+export const TOTAL_TOOLS_COUNT = 584;
+
+// Runtime stubs for Node module loading compatibility
+export const ToolItem = undefined;
+export const ToolCategory = undefined;
+export const UserProfile = undefined;
+export const FeatureUsageMetric = undefined;
+export const ToolExecutionResult = undefined;

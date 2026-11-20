@@ -3,7 +3,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { 
-  FileText, Image, Video, Terminal, Database, Calculator, 
+  FileText, Image as ImageIcon, Video, Terminal, Database, Calculator, 
   Cpu, Box, ShieldCheck, Wrench, Check, Music, Settings, 
   Code2, Scale, PenTool, Hash, RefreshCw, Layers, Lock,
   Globe, Share2, Sparkles, FolderArchive, Binary
@@ -152,7 +152,7 @@ export function AnimatedToolIcon({
           animate={isHovered ? { scale: 1.15 } : { scale: 1 }}
           transition={{ type: 'spring', stiffness: 400, damping: 20 }}
         >
-          <Image size={iconSizes} strokeWidth={1.75} />
+          <ImageIcon size={iconSizes} strokeWidth={1.75} />
         </motion.div>
       )}
 

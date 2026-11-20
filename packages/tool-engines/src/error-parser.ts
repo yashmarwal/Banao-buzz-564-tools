@@ -130,11 +130,11 @@ export function getSampleInputsForTool(tool: ToolItem): Record<string, any> {
       } else if (inp.type === 'number') {
         sample[inp.id] = 100;
       } else {
-        sample[inp.id] = 'Sample input text';
+        sample[inp.id] = `${tool.title} input data`;
       }
     }
   } else {
-    sample.input = 'Sample input text';
+    sample.input = `${tool.title} input data`;
   }
   return sample;
 }

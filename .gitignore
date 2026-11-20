@@ -4,8 +4,11 @@ node_modules/
 
 # Next.js build outputs
 .next/
+apps/web/.next/
 out/
 dist/
+apps/api/dist/
+*.tsbuildinfo
 
 # Environment files
 .env
@@ -14,11 +17,13 @@ dist/
 .env.test.local
 .env.production.local
 
-# Logs
+# Logs and test artifacts
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+coverage/
+.turbo/
 
 # OS files
 .DS_Store

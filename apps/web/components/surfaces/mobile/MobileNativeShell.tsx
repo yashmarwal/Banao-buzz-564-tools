@@ -9,8 +9,8 @@ import {
   ArrowLeft, Star, Clock, ShieldCheck, Download,
   Sliders, RefreshCw, Sparkles, Filter
 } from 'lucide-react';
-import { ToolItem, ToolErrorDetails } from '@banao/shared-types';
-import { ALL_TOOLS, TOOL_CATEGORIES, searchTools } from '@banao/tool-registry';
+import { ToolItem, ToolErrorDetails, ToolCategory } from '@banao/shared-types';
+import { ALL_TOOLS, READY_TOOLS, TOTAL_READY_TOOLS_COUNT, TOOL_CATEGORIES, ACTIVE_CATEGORIES, searchTools } from '@banao/tool-registry';
 import { executeTool, parseToolError, getSampleInputsForTool } from '@banao/tool-engines';
 import { useAuth } from '@/context/AuthContext';
 import { AnimatedToolIcon } from '@/components/AnimatedToolIcon';
@@ -39,9 +39,10 @@ import {
 
 interface MobileNativeShellProps {
   initialTool?: ToolItem;
+  initialCategory?: string;
 }
 
-export function MobileNativeShell({ initialTool }: MobileNativeShellProps) {
+export function MobileNativeShell({ initialTool, initialCategory }: MobileNativeShellProps) {
   const { usageMetrics = [], recordToolUsage } = useAuth();
   
   // 4 Primary Tabs: 'tools' | 'search' | 'recents' | 'starred'
@@ -49,10 +50,10 @@ export function MobileNativeShell({ initialTool }: MobileNativeShellProps) {
   const [quickDropOpen, setQuickDropOpen] = useState(false);
   
   // Active tool & execution state
-  const [selectedTool, setSelectedTool] = useState<ToolItem>(initialTool || ALL_TOOLS[0]);
+  const [selectedTool, setSelectedTool] = useState<ToolItem>(initialTool || READY_TOOLS[0]);
   const [viewMode, setViewMode] = useState<'input' | 'output'>('input');
   const [inputs, setInputs] = useState<Record<string, any>>({
-    input: (initialTool || ALL_TOOLS[0]).inputs[0]?.defaultValue || ''
+    input: (initialTool || READY_TOOLS[0]).inputs[0]?.defaultValue || ''
   });
   const [output, setOutput] = useState<any>(null);
   const [errorDetails, setErrorDetails] = useState<ToolErrorDetails | null>(null);
@@ -60,9 +61,19 @@ export function MobileNativeShell({ initialTool }: MobileNativeShellProps) {
   const [executionTime, setExecutionTime] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory || 'all');
   const [starredIds, setStarredIds] = useState<string[]>([]);
   const [categoryPickerOpen, setCategoryPickerOpen] = useState(false);
+
+  // Sync selectedTool and selectedCategory when URL props change
+  useEffect(() => {
+    if (initialCategory) {
+      setSelectedCategory(initialCategory);
+    }
+    if (initialTool && initialTool.id !== selectedTool.id) {
+      setSelectedTool(initialTool);
+    }
+  }, [initialTool, initialCategory, selectedTool.id]);
 
   useEffect(() => {
     const defaultSample = getSampleInputsForTool(selectedTool);
@@ -180,7 +191,7 @@ export function MobileNativeShell({ initialTool }: MobileNativeShellProps) {
           >
             <Filter className="w-3.5 h-3.5 text-[#0F62FE]" />
             <span className="text-[11px] truncate max-w-[80px]">
-              {selectedCategory === 'all' ? 'All' : selectedCategory}
+              {selectedCategory === 'all' ? 'All' : (TOOL_CATEGORIES.find((c: ToolCategory) => c.id === selectedCategory)?.title || selectedCategory)}
             </span>
           </button>
 
@@ -198,6 +209,29 @@ export function MobileNativeShell({ initialTool }: MobileNativeShellProps) {
         {/* ============================================================ */}
         {activeTab === 'tools' && (
           <div className="p-4 space-y-4">
+            {/* Category Filter Pills / Switcher Bar */}
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar -mx-4 px-4">
+              {ALL_TOOLS.filter(t => selectedTool.categoryId ? t.categoryId === selectedTool.categoryId : true).slice(0, 15).map(tool => (
+                <button
+                  key={tool.id}
+                  onClick={() => {
+                    setSelectedTool(tool);
+                    setInputs(getSampleInputsForTool(tool));
+                    setOutput(null);
+                    setErrorDetails(null);
+                    setViewMode('input');
+                  }}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap border shrink-0 transition-all ${
+                    tool.id === selectedTool.id
+                      ? 'bg-[#0F62FE] text-white border-[#0F62FE] shadow-xs'
+                      : 'bg-white text-[#4B5563] border-[#E2E5EB] hover:border-[#CBD5E1]'
+                  }`}
+                >
+                  {tool.title}
+                </button>
+              ))}
+            </div>
+
             {/* Active Tool Meta Header */}
             <div className="p-3.5 bg-white rounded-xl border border-[#E2E5EB] flex items-center justify-between shadow-enterprise">
               <div className="flex items-center gap-3 min-w-0">
@@ -260,6 +294,7 @@ export function MobileNativeShell({ initialTool }: MobileNativeShellProps) {
               >
                 <div className="p-4 bg-white rounded-xl border border-[#E2E5EB] shadow-enterprise space-y-3">
                   <InteractiveToolInputs
+                    key={selectedTool.slug}
                     tool={selectedTool}
                     inputs={inputs}
                     setInputs={setInputs}
@@ -325,7 +360,7 @@ export function MobileNativeShell({ initialTool }: MobileNativeShellProps) {
                       toolName={selectedTool.title}
                     />
                   ) : (
-                    <UniversalHumanResultViewer tool={selectedTool} output={output} />
+                    <UniversalHumanResultViewer key={selectedTool.slug} tool={selectedTool} output={output} />
                   )}
 
                   {/* Output Action Bar */}
@@ -587,19 +622,19 @@ export function MobileNativeShell({ initialTool }: MobileNativeShellProps) {
                   }`}
                 >
                   <span>All Categories</span>
-                  <span className="font-mono text-[10px] text-[#6B7280]">584 tools</span>
+                  <span className="font-mono text-[10px] text-[#6B7280]">{TOTAL_READY_TOOLS_COUNT} tools</span>
                 </button>
-                {TOOL_CATEGORIES.map((cat) => (
+                {TOOL_CATEGORIES.map((cat: ToolCategory) => (
                   <button
                     key={cat.id}
                     onClick={() => {
-                      setSelectedCategory(cat.title);
+                      setSelectedCategory(cat.id);
                       setCategoryPickerOpen(false);
                       const firstInCat = ALL_TOOLS.find(t => t.categoryId === cat.id);
                       if (firstInCat) setSelectedTool(firstInCat);
                     }}
                     className={`w-full p-3 rounded-xl border text-xs font-semibold flex items-center justify-between text-left ${
-                      selectedCategory === cat.title
+                      selectedCategory === cat.id
                         ? 'border-[#0F62FE] bg-[#EDF5FF] text-[#0F62FE]'
                         : 'border-[#E2E5EB] bg-white text-[#111827]'
                     }`}

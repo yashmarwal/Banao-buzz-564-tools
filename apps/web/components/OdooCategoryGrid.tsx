@@ -2,7 +2,8 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { TOOL_CATEGORIES } from '@banao/tool-registry';
+import { ACTIVE_CATEGORIES, TOTAL_READY_TOOLS_COUNT } from '@banao/tool-registry';
+import type { ToolCategory } from '@banao/shared-types';
 import { AnimatedToolIcon } from './AnimatedToolIcon';
 import { ArrowRight } from 'lucide-react';
 
@@ -25,12 +26,12 @@ export function OdooCategoryGrid({ onSelectCategory }: OdooCategoryGridProps) {
           </h2>
         </div>
         <div className="text-xs font-mono text-[#4B5563] bg-white px-3 py-1 rounded-md border border-[#E2E5EB] shadow-enterprise">
-          28 Specialised Domains &bull; 584 Tools
+          28 Specialised Domains &bull; {TOTAL_READY_TOOLS_COUNT} Verified In-Browser Tools
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-        {TOOL_CATEGORIES.map((cat) => {
+        {ACTIVE_CATEGORIES.map((cat: ToolCategory) => {
           const isHovered = hoveredId === cat.id;
           return (
             <Link

@@ -1,4 +1,4 @@
-import { ToolCategory } from '@banao/shared-types';
+import type { ToolCategory } from '@banao/shared-types';
 
 export const TOOL_CATEGORIES: ToolCategory[] = [
   {

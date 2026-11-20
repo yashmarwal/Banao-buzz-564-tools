@@ -76,13 +76,22 @@ export function ToolCard({ tool, isFavorite = false, onToggleFavorite }: ToolCar
         <span className="text-[11px] font-mono text-[#6B7280]">
           {tool.category}
         </span>
-        <Link
-          href={`/tool/${tool.slug}`}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F62FE] hover:text-[#0353E9] transition-colors"
-        >
-          <span>Open Tool</span>
-          <ArrowUpRight className="w-3.5 h-3.5 text-[#0F62FE] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-        </Link>
+        <div className="flex items-center gap-3">
+          <Link
+            href={`/dashboard?tool=${tool.slug}`}
+            className="text-[11px] font-medium text-[#6B7280] hover:text-[#0F62FE] transition-colors"
+            title="Open in Workstation"
+          >
+            Workstation
+          </Link>
+          <Link
+            href={`/tool/${tool.slug}`}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F62FE] hover:text-[#0353E9] transition-colors"
+          >
+            <span>Open Tool</span>
+            <ArrowUpRight className="w-3.5 h-3.5 text-[#0F62FE] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+          </Link>
+        </div>
       </div>
     </div>
   );

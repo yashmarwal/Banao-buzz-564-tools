@@ -9,7 +9,8 @@ import { ZeroServerPipeline } from '@/components/ZeroServerPipeline';
 import { OdooCategoryGrid } from '@/components/OdooCategoryGrid';
 import { EnterpriseComparisonMatrix } from '@/components/EnterpriseComparisonMatrix';
 import { ToolCard } from '@/components/ToolCard';
-import { TOOL_CATEGORIES, searchTools } from '@banao/tool-registry';
+import { TOOL_CATEGORIES, ACTIVE_CATEGORIES, TOTAL_READY_TOOLS_COUNT, searchTools } from '@banao/tool-registry';
+import type { ToolCategory } from '@banao/shared-types';
 import { Search, ShieldCheck, Zap, Download, ArrowRight, Star } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 
@@ -70,7 +71,7 @@ export default function PublicEnterpriseHomePage() {
                 Interactive Directory
               </span>
               <h2 className="text-xl sm:text-2xl font-bold text-[#111827] tracking-tight">
-                {selectedCategory === 'all' ? 'All 584 Tools' : TOOL_CATEGORIES.find(c => c.id === selectedCategory)?.title}
+                {selectedCategory === 'all' ? `All ${TOTAL_READY_TOOLS_COUNT} Verified In-Browser Tools` : ACTIVE_CATEGORIES.find((c: ToolCategory) => c.id === selectedCategory)?.title}
               </h2>
             </div>
 
@@ -103,9 +104,9 @@ export default function PublicEnterpriseHomePage() {
                   : 'bg-white text-[#4B5563] hover:text-[#111827] border border-[#E2E5EB] hover:border-[#CBD5E1]'
               }`}
             >
-              All Categories (584)
+              All Categories ({TOTAL_READY_TOOLS_COUNT})
             </button>
-            {TOOL_CATEGORIES.slice(0, 10).map((cat) => (
+            {ACTIVE_CATEGORIES.slice(0, 10).map((cat: ToolCategory) => (
               <button
                 key={cat.id}
                 onClick={() => {

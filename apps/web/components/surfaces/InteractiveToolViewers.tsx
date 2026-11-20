@@ -68,6 +68,7 @@ export function YouTubeThumbnailViewer({ data }: { data: YouTubeThumbnailResult 
 
         {/* Thumbnail Image Display */}
         <div className="relative aspect-video bg-black flex items-center justify-center overflow-hidden group">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={activeUrl}
             alt={`YouTube thumbnail for ${data.videoId}`}
@@ -402,6 +403,7 @@ export function QRCodeViewer({ data }: { data: any }) {
       <div className="p-6 rounded-xl border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#13161C] shadow-sm flex flex-col items-center justify-center text-center">
         {data.dataUrl ? (
           <div className="p-4 bg-white rounded-lg border border-[#E2E5EB] shadow-xs inline-block">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={data.dataUrl} alt="QR Code" className="w-56 h-56 mx-auto object-contain" />
           </div>
         ) : (
@@ -1819,21 +1821,6 @@ export function UniversalHumanResultViewer({
                 </table>
               </div>
             </div>
-          )}
-        </div>
-
-        {/* Developer Raw JSON (Collapsed by Default) */}
-        <div className="pt-2">
-          <button
-            onClick={() => setShowRawJson(!showRawJson)}
-            className="text-[11px] font-mono text-[#6B7280] hover:text-[#111827] dark:hover:text-white flex items-center gap-1"
-          >
-            <span>{showRawJson ? '▲ Hide Developer JSON' : '▼ Inspect Raw Developer JSON'}</span>
-          </button>
-          {showRawJson && (
-            <pre className="mt-2 p-3 bg-[#F8F9FA] dark:bg-[#1C2029] rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono text-[#4B5563] dark:text-[#9CA3AF] overflow-x-auto">
-              {JSON.stringify(output, null, 2)}
-            </pre>
           )}
         </div>
       </div>
