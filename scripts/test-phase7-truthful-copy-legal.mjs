@@ -60,7 +60,8 @@ describe('Phase 7 — Purge of Overblown & Fake Technical Claims', () => {
     const readmePath = path.resolve(rootDir, 'README.md');
     const readme = fs.readFileSync(readmePath, 'utf8');
 
-    assert.ok(readme.includes('51 fully implemented, thoroughly tested, and ready tools'), 'Must state actual 51 ready launch count');
+    const readyCount = READY_TOOLS.length;
+    assert.ok(readme.includes(`${readyCount} fully implemented, thoroughly tested, and ready tools`) || readme.includes(`${readyCount} ready tools`), `Must state actual ${readyCount} ready launch count`);
     assert.ok(!readme.includes('DuckDB-Wasm SQL'), 'Must not claim unbuilt DuckDB-Wasm');
     assert.ok(!readme.includes('Tesseract OCR'), 'Must not claim unbuilt Tesseract OCR');
     assert.ok(!readme.includes('WebLLM PDF Chat'), 'Must not claim unbuilt WebLLM PDF Chat');

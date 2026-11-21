@@ -383,81 +383,6 @@ export const ovenGasMarkConverterTool = defineTool({
   }
 });
 
-// 15. Storage & Bandwidth Converter
-export const storageBandwidthConverterTool = defineTool({
-  id: 'storage-bandwidth-converter',
-  slug: 'storage-bandwidth-converter',
-  title: 'Storage & Bandwidth Unit Converter',
-  summary: 'Convert file sizes and storage units across Bytes, KB, MB, GB, TB, and PB in both binary (1024) and decimal (1000) standards.',
-  category: 'Calculators & Units',
-  categoryId: 'calculators-units',
-  status: 'ready',
-  inputs: [
-    {
-      id: 'value',
-      label: 'Size / Storage Value',
-      type: 'number',
-      required: true,
-      defaultValue: 1024,
-      min: 0,
-      help: 'Numeric quantity to convert (e.g. 1024).'
-    },
-    {
-      id: 'fromUnit',
-      label: 'Source Unit',
-      type: 'select',
-      required: true,
-      defaultValue: 'MB',
-      options: [
-        { label: 'Bytes (B)', value: 'B' },
-        { label: 'Kilobytes (KB / KiB)', value: 'KB' },
-        { label: 'Megabytes (MB / MiB)', value: 'MB' },
-        { label: 'Gigabytes (GB / GiB)', value: 'GB' },
-        { label: 'Terabytes (TB / TiB)', value: 'TB' },
-        { label: 'Petabytes (PB / PiB)', value: 'PB' }
-      ]
-    }
-  ],
-  examples: [
-    {
-      label: '1024 Megabytes to Gigabytes',
-      values: { value: 1024, fromUnit: 'MB' }
-    }
-  ],
-  async run(inputs) {
-    const val = Number(inputs.value ?? (inputs as any).input ?? 1024);
-    if (isNaN(val) || val < 0) {
-      throw new ToolUserError('Please provide a valid non-negative number.', 'Invalid Storage Value', 'Enter a number >= 0.');
-    }
-    const unit = String(inputs.fromUnit || 'MB').trim().toUpperCase();
-    return convertStorageUnits(val, unit);
-  },
-  present(output) {
-    const mb = output.binaryUnits?.find((u: any) => u.unit === 'MiB')?.valueFormatted || `${output.inputFormatted}`;
-    const gb = output.binaryUnits?.find((u: any) => u.unit === 'GiB')?.valueFormatted || '';
-    return {
-      headline: `${output.inputFormatted} = ${gb || mb}`,
-      subheadline: `${output.inputBytes?.toLocaleString()} Bytes • ${(output.bits)?.toLocaleString()} bits`,
-      badge: 'Storage Units',
-      inputBytes: output.inputBytes,
-      bits: output.bits,
-      binaryUnits: output.binaryUnits,
-      decimalUnits: output.decimalUnits,
-      details: [
-        ...(output.binaryUnits || []).map((u: any) => ({
-          label: `${u.name} (Binary 1024)`,
-          value: u.valueFormatted
-        })),
-        ...(output.decimalUnits || []).map((u: any) => ({
-          label: `${u.name} (Decimal 1000)`,
-          value: u.valueFormatted
-        }))
-      ],
-      copyText: `${output.inputFormatted} = ${output.inputBytes?.toLocaleString()} Bytes (${(output.bits)?.toLocaleString()} bits)`
-    };
-  }
-});
-
 export const ALL_CONVERTER_TOOLS: ToolDefinition[] = [
   milesKmConverterTool,
   litersGallonsConverterTool,
@@ -472,6 +397,5 @@ export const ALL_CONVERTER_TOOLS: ToolDefinition[] = [
   metersInchesMilesConverterTool,
   hoursMinutesSecondsDaysConverterTool,
   celsiusFahrenheitConverterTool,
-  ovenGasMarkConverterTool,
-  storageBandwidthConverterTool
+  ovenGasMarkConverterTool
 ];

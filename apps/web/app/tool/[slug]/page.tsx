@@ -1,6 +1,6 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
-import { READY_TOOLS, getToolBySlug, getToolsByCategory } from '@banao/tool-registry';
+import { READY_TOOLS, getToolBySlug, getToolsByCategory, getUserCategoryForTool } from '@banao/tool-registry';
 import { ToolItem } from '@banao/shared-types';
 import { Metadata } from 'next';
 import Link from 'next/link';
@@ -165,7 +165,7 @@ export default async function ToolDetailPage({ params }: ToolPageProps) {
           <nav className="flex items-center gap-2 text-xs text-text-muted" aria-label="Breadcrumb">
             <Link href="/" className="hover:text-text-primary transition-colors font-medium">Home</Link>
             <span>/</span>
-            <Link href={`/?category=${tool.categoryId}`} className="hover:text-text-primary transition-colors text-text-secondary font-medium">
+            <Link href={`/?category=${getUserCategoryForTool(tool)}`} className="hover:text-text-primary transition-colors text-text-secondary font-medium">
               {tool.category}
             </Link>
             <span>/</span>
@@ -224,7 +224,7 @@ export default async function ToolDetailPage({ params }: ToolPageProps) {
                 Related {tool.category} Tools
               </h2>
               <Link 
-                href={`/?category=${tool.categoryId}`} 
+                href={`/?category=${getUserCategoryForTool(tool)}`} 
                 className="text-xs text-accent hover:underline font-bold flex items-center gap-1"
               >
                 <span>View all</span>

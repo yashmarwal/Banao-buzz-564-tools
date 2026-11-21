@@ -49,6 +49,8 @@ export interface ToolItem {
   defaultInputs?: Record<string, any>;
   usageCount?: number;
   status?: 'ready' | 'hidden' | 'beta';
+  statusReason?: string;
+  hideCode?: 'NEEDS_PAID_API' | 'NEEDS_SERVER_SOFTWARE' | 'LICENSE_BLOCKED' | 'NEEDS_HARDWARE_UNAVAILABLE' | 'QUALITY_BELOW_BAR' | 'OUT_OF_SCOPE_DOMAIN' | string;
 }
 
 export interface ToolCategory {

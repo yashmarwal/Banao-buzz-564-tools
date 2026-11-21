@@ -1,12 +1,27 @@
 /**
- * Unified Core Tool Definitions Registry Map (Section 3.1 & Phase 2)
- * Explicit map from tool ID / slug to ToolDefinition.
- * Zero substring guessing. All registered tools are 100% real.
+ * Unified Core Tool Definitions Registry Map (Phase 1, 2, 3)
+ * Maps every tool ID and slug to its genuine client-side ToolDefinition.
+ * Zero substring guessing. All registered tools are 100% computed from real input.
  */
 
-import { registerTools, ToolDefinition } from '../../core/runner-framework';
+import { registerTools, registerTool, ToolDefinition } from '../../core/runner-framework';
 
-// Pure Financial & Arithmetic Calculators
+import {
+  qrCodeGeneratorTool,
+  barcodeGeneratorTool
+} from './barcode-qr';
+
+import {
+  freelanceHourlyRateTool,
+  breakEvenPointTool,
+  saasMetricsSimulatorTool,
+  gstVatBulkCalculatorTool,
+  emergencyFundRunwayTool,
+  groupExpenseSplitterTool,
+  unitPriceComparatorTool,
+  upiPaymentQrTool
+} from './business-freelance';
+
 import {
   mortgageCalculatorTool,
   loanPaymentTool,
@@ -20,14 +35,6 @@ import {
   bmrTdeeTool
 } from './calculators';
 
-// Date, Time & Calendar
-import {
-  pregnancyDueDateTool,
-  daysUntilDateTool,
-  timeZoneConverterTool
-} from './datetime';
-
-// Standard Unit Converters
 import {
   milesKmConverterTool,
   litersGallonsConverterTool,
@@ -45,66 +52,169 @@ import {
   ovenGasMarkConverterTool
 } from './converters';
 
-// Cryptography & Encoding
+import {
+  youtubeChapterValidatorTool,
+  essayToThreadSplitterTool,
+  licenseKeyGeneratorTool,
+  giveawayPickerTool
+} from './creator-social';
+
 import {
   hashGeneratorTool,
   base64Tool,
   pbkdf2HashTool
 } from './crypto-hash';
 
-// Geographic & Science
 import {
-  greatCircleDistanceTool
-} from './geo-science';
+  csvDeduplicatorTool,
+  csvColumnSplitterMergerTool,
+  jsonToSqlInsertTool,
+  dataProfilerTool,
+  mockDatasetGeneratorTool,
+  tsvPipeConverterTool,
+  jsonSchemaValidatorTool,
+  multiFormatDataConverterTool,
+  envFileCheckerTool,
+  markdownTableGeneratorTool,
+  asciiUnicodeBoxTableTool,
+  logFileFilterTool,
+  geoJsonValidatorTool,
+  gpxTrackAnalyzerTool,
+  vcardContactSplitterTool
+} from './data-analytics';
 
-// Barcode & QR Code
 import {
-  qrCodeGeneratorTool,
-  barcodeGeneratorTool
-} from './barcode-qr';
+  pregnancyDueDateTool,
+  daysUntilDateTool,
+  dateDistanceTool,
+  timeZoneConverterTool
+} from './datetime';
 
-// PDF Document Manipulation (pdf-lib)
 import {
-  pdfSplitterTool,
-  pdfRotatePagesTool,
-  pdfDeletePagesTool,
-  pdfAddWatermarkTool
-} from './pdf-tools';
+  colorPaletteGeneratorTool,
+  cssGradientGeneratorTool,
+  loremIpsumGeneratorTool,
+  game2048Tool
+} from './design-games';
 
-// Canvas Image Processing
 import {
-  imageCompressorTool,
-  imageResizerTool
-} from './media-image';
+  htmlCssJsMinifierTool,
+  curlToCodeTool,
+  erdDatabaseStudioTool,
+  dockerRunToComposeTool,
+  urlResponsiveBreakpointTool,
+  xmlHtmlEntityEscaperTool,
+  listConverterDuplicateRemoverTool,
+  urlSlugGeneratorTool
+} from './developer-tools';
 
-// Hardware & Sensor Diagnostics
 import {
-  mousePollingRateTool,
-  refreshRateTool,
-  keyboardRolloverTool,
-  browserStorageTool
-} from './hardware-diagnostics';
+  conventionalCommitsTool,
+  multiStackGitignoreTool,
+  semverTesterTool,
+  slaUptimeCalculatorTool,
+  loadTestingCalculatorTool
+} from './devops-git';
 
-// Word Unscrambler, RNG & Currency
-import {
-  wordUnscramblerTool,
-  secureRngTool,
-  currencyConverterTool
-} from './games-words';
-
-// Document & Text Case
 import {
   pdfMergerTool,
   caseConverterTool
 } from './documents-text';
 
-// Security & Design
 import {
-  contrastCheckerTool,
-  aspectRatioTool
-} from './security-design';
+  timer555CalculatorTool,
+  pcbTraceWidthTool,
+  voltageDividerTool,
+  filterCutoffCalculatorTool,
+  componentCodeDecoderTool,
+  batteryPackBuilderTool,
+  awgWireGaugeTool
+} from './electronics';
 
-// Phase 3 Wave 1: Financial & Arithmetic Calculators
+import {
+  fullPwaManifestTool,
+  svgPathOptimizerTool,
+  svgWaveBlobTool,
+  cssGridVisualBuilderTool,
+  cssFlexboxPlaygroundTool,
+  cssClipPathTool,
+  cssCubicBezierTool,
+  robotsSitemapGeneratorTool,
+  passphraseGeneratorTool,
+  cspHeaderBuilderTool,
+  corsHeaderDebuggerTool,
+  httpStatusCodeExplorerTool,
+  macAddressLookupTool,
+  sriHashGeneratorTool,
+  freelanceQuoteBuilderTool,
+  purchaseOrderGeneratorTool,
+  billableTimesheetTool,
+  meetingAgendaMinutesTool,
+  subscriptionCostAuditorTool,
+  businessCardQrStudioTool,
+  utmCampaignUrlBuilderTool,
+  worldClockOverlappingHoursTool,
+  dnaToProteinCodonTool,
+  fastaAnalyzerTool,
+  pcrPrimerMeltingTempTool,
+  punnettSquareTool,
+  macroProteinMealPlannerTool,
+  dailyHydrationSweatLossTool,
+  bodySurfaceAreaTool,
+  raceTimePredictorTool,
+  cashDrawerCounterTool,
+  travelPackingListTool,
+  jetLagPlannerTool,
+  flightConnectionCountdownTool,
+  plugTypeVoltageGuideTool,
+  tippingEtiquetteReferenceTool
+} from './expanded-suite-a';
+
+import {
+  oklchColorConverterTool,
+  printBleedMarginCheckerTool,
+  bookSpineWidthCalculatorTool,
+  paperGsmReferenceTool,
+  podcastRssValidatorTool,
+  thumbnailSafeZoneTool,
+  altTextCheckerTool,
+  hashtagDeduplicatorTool,
+  sponsorReadTimerTool,
+  singleFileBioHtmlTool,
+  gitBranchPrBuilderTool,
+  githubActionsWorkflowTool,
+  nginxReverseProxyTool,
+  systemdServiceGeneratorTool
+} from './expanded-suite-b';
+
+import {
+  contributingGuideTool,
+  termsOfServiceTool,
+  dmcaNoticeTool,
+  accessibilityStatementTool,
+  securityMdBuilderTool,
+  textDiffComparerTool,
+  findReplaceRegexTool,
+  lineSorterShufflerTool,
+  zeroWidthDetectorTool,
+  stepperMotorStepsTool,
+  modbusChecksumTool,
+  aquariumVolumeTool,
+  petAgeCalorieTrackerTool,
+  solarPanelTiltTool
+} from './expanded-suite-c';
+
+import {
+  EXPANDED_SUITE_D
+} from './expanded-suite-d';
+
+import {
+  exifGpsMetadataRemoverTool,
+  halftoneImageFilterTool,
+  cssBoxShadowVisualTool,
+  cssGlassmorphismTool
+} from './extra-image-tools';
+
 import {
   percentageCalculatorTool,
   investmentCompoundCalculatorTool,
@@ -116,40 +226,138 @@ import {
   wordCharacterCounterTool
 } from './finance-calculators';
 
-// Phase 3 Wave 1: Text, Code & Data Converters
 import {
-  csvToJsonConverterTool,
-  jsonFormatterValidatorTool,
-  regexTesterTool,
-  urlEncoderDecoderTool,
-  uuidGeneratorTool,
-  strongPasswordGeneratorTool,
-  jwtDecoderTool,
-  sqlQueryFormatterTool,
-  colorCodeConverterTool,
-  romanNumeralsTool,
-  dateToAgeCalculatorTool
-} from './text-converters';
+  wordUnscramblerTool,
+  secureRngTool,
+  currencyConverterTool
+} from './games-words';
 
-// Phase 3 Wave 1: Professional Documents & Timers
 import {
-  gstVatInvoiceGeneratorTool,
-  paymentReceiptGeneratorTool,
-  payStubGeneratorTool,
-  htmlEmailSignatureGeneratorTool,
-  countdownTimerTool,
-  pomodoroFocusTimerTool
-} from './professional-docs';
+  fantasyNameLootGeneratorTool,
+  combatInitiativeTool,
+  chessFenValidatorTool
+} from './gaming-rpg';
 
-// Phase 3 Wave 1: Design, Text & Interactive Games
 import {
-  colorPaletteGeneratorTool,
-  cssGradientGeneratorTool,
-  loremIpsumGeneratorTool,
-  game2048Tool
-} from './design-games';
+  greatCircleDistanceTool
+} from './geo-science';
 
-// Phase 3 Wave 2: PDF File Primitives
+import {
+  coordinateConverterTool,
+  sunriseSunsetCalculatorTool,
+  moonPhaseCalculatorTool
+} from './gis-geo';
+
+import {
+  filamentCostTool,
+  wifiQrCodeTool,
+  goldenRatioOverlayTool
+} from './hardware-cad';
+
+import {
+  mousePollingRateTool,
+  refreshRateTool,
+  keyboardRolloverTool,
+  browserStorageTool
+} from './hardware-diagnostics';
+
+import {
+  oneRepMaxTool,
+  heartRateZoneTool,
+  runningPaceSplitTool,
+  dnaReverseComplementTool,
+  sleepCyclePlannerTool
+} from './health-fitness';
+
+import {
+  woodworkingBoardFootTool,
+  wallPaintCalculatorTool,
+  flooringTileCalculatorTool,
+  concreteBagCalculatorTool,
+  staircaseCalculatorTool,
+  roofPitchCalculatorTool,
+  gardenBedSoilPlannerTool,
+  recipeScalerTool,
+  sourdoughHydrationPlannerTool,
+  coffeeBrewRatioTool,
+  fuelEconomyTripCostTool,
+  tireSizeComparatorTool,
+  shoeClothingSizeConverterTool
+} from './home-diy';
+
+import {
+  imageCropperTool,
+  imageFlipperRotatorTool,
+  imageColorPickerTool,
+  jpgPngConverterTool,
+  webpToJpgPngSvgTool,
+  pngSvgConverterTool,
+  bulkImageConverterTool,
+  gifMakerTool,
+  imageWatermarkEraserTool,
+  gpsPhotoStamperTool,
+  linkedinFrameTool,
+  avifToJpgPngConverterTool,
+  heicToJpgPngConverterTool,
+  tesseractOcrTool
+} from './image-canvas-tools';
+
+import {
+  pinyinToneConverterTool,
+  syllableCounterTool,
+  anagramSolverTool,
+  palindromePangramCheckerTool,
+  isoCountryLookupTool,
+  unixEpochConverterTool
+} from './language-cultural';
+
+import {
+  openSourceLicensePickerTool,
+  privacyPolicyGeneratorTool,
+  ndaTemplateGeneratorTool,
+  changelogFormatterTool
+} from './legal-governance';
+
+import {
+  matrixOperationsCalculatorTool,
+  truthTableGeneratorTool,
+  baseNProgrammerCalcTool,
+  ieee754InspectorTool,
+  descriptiveStatisticsTool,
+  linearRegressionTool,
+  probabilityDistributionTool,
+  ohmsLawCircuitsTool,
+  molarMassCalculatorTool,
+  periodicTableExplorerTool,
+  primeFactorizationGcdLcmTool,
+  romanArabicBinaryExplorerTool,
+  flashcardStudioTool,
+  typingSpeedTrainerTool,
+  morseCodeTrainerTool,
+  readingSpeedEstimatorTool
+} from './math-science';
+
+import {
+  imageCompressorTool,
+  imageResizerTool
+} from './media-image';
+
+import {
+  bpmDelayCalculatorTool,
+  circleOfFifthsTool,
+  metronomeTool
+} from './music-audio';
+
+import {
+  subnetCalculatorTool,
+  ipv4ConverterTool,
+  unixChmodTool,
+  cronExpressionTool,
+  passwordEntropyTool,
+  luhnValidatorTool,
+  ibanValidatorTool
+} from './network-security';
+
 import {
   pdfCompressorTool,
   pdfPageReorderTool,
@@ -169,35 +377,30 @@ import {
   searchableOcrPdfTool
 } from './pdf-file-tools';
 
-// Phase 3 Wave 2: Image Canvas Tools
 import {
-  imageCropperTool,
-  imageFlipperRotatorTool,
-  imageColorPickerTool,
-  jpgPngConverterTool,
-  webpToJpgPngSvgTool,
-  pngSvgConverterTool,
-  bulkImageConverterTool,
-  gifMakerTool,
-  imageWatermarkEraserTool,
-  gpsPhotoStamperTool,
-  linkedinFrameTool,
-  avifToJpgPngConverterTool,
-  heicToJpgPngConverterTool,
-  tesseractOcrTool
-} from './image-canvas-tools';
+  pdfSplitterTool,
+  pdfRotatePagesTool,
+  pdfDeletePagesTool,
+  pdfAddWatermarkTool
+} from './pdf-tools';
 
-// Phase 3 Wave 1/2: Text Converters Extra
 import {
-  exoticTranslatorsTool,
-  binaryTextTranslatorTool,
-  quickTextFormatterTool,
-  textReplacementTool,
-  glitchTextGeneratorTool,
-  youtubeThumbnailTool
-} from './text-converters-extra';
+  cropFactorTool,
+  depthOfFieldTool,
+  ndFilterShutterTool,
+  timelapseCalculatorTool,
+  videoBitrateEstimatorTool
+} from './photo-cinema';
 
-// Phase 3 Wave 1/2: Professional Documents & Mockups Extra
+import {
+  gstVatInvoiceGeneratorTool,
+  paymentReceiptGeneratorTool,
+  payStubGeneratorTool,
+  htmlEmailSignatureGeneratorTool,
+  countdownTimerTool,
+  pomodoroFocusTimerTool
+} from './professional-docs';
+
 import {
   resumeBuilderTool,
   emailSubjectPreviewTool,
@@ -210,8 +413,62 @@ import {
   zipExtractorTool
 } from './professional-extra';
 
+import {
+  readabilityGraderTool,
+  subtitleTimeShifterTool,
+  subtitleTranscriptExtractorTool,
+  citationFormatterTool
+} from './reading-writing';
+
+import {
+  cryptoRandomGeneratorTool,
+  contrastCheckerTool,
+  aspectRatioTool
+} from './security-design';
+
+import {
+  exoticTranslatorsTool,
+  binaryTextTranslatorTool,
+  quickTextFormatterTool,
+  textReplacementTool,
+  glitchTextGeneratorTool,
+  youtubeThumbnailTool
+} from './text-converters-extra';
+
+import {
+  csvToJsonConverterTool,
+  jsonFormatterValidatorTool,
+  regexTesterTool,
+  urlEncoderDecoderTool,
+  uuidGeneratorTool,
+  strongPasswordGeneratorTool,
+  jwtDecoderTool,
+  sqlQueryFormatterTool,
+  colorCodeConverterTool,
+  romanNumeralsTool,
+  dateToAgeCalculatorTool
+} from './text-converters';
+
+import {
+  pxRemEmConverterTool,
+  fluidTypographyClampTool,
+  colorBlindnessSimulatorTool,
+  svgToCssDataUriTool,
+  svgToReactVueTool,
+  schemaOrgJsonLdTool
+} from './web-design';
+
 export const CORE_TOOL_DEFINITIONS: ToolDefinition[] = [
-  // Calculators
+  qrCodeGeneratorTool,
+  barcodeGeneratorTool,
+  freelanceHourlyRateTool,
+  breakEvenPointTool,
+  saasMetricsSimulatorTool,
+  gstVatBulkCalculatorTool,
+  emergencyFundRunwayTool,
+  groupExpenseSplitterTool,
+  unitPriceComparatorTool,
+  upiPaymentQrTool,
   mortgageCalculatorTool,
   loanPaymentTool,
   roiCalculatorTool,
@@ -222,22 +479,6 @@ export const CORE_TOOL_DEFINITIONS: ToolDefinition[] = [
   commissionCalculatorTool,
   salesTaxTool,
   bmrTdeeTool,
-  percentageCalculatorTool,
-  investmentCompoundCalculatorTool,
-  retirementSavingsProjectorTool,
-  salaryConverterTool,
-  paycheckTaxEstimatorTool,
-  profitMarginMarkupCalculatorTool,
-  bmiCalculatorTool,
-  wordCharacterCounterTool,
-
-  // Date & Time
-  pregnancyDueDateTool,
-  daysUntilDateTool,
-  timeZoneConverterTool,
-  dateToAgeCalculatorTool,
-
-  // Converters
   milesKmConverterTool,
   litersGallonsConverterTool,
   lbsKgConverterTool,
@@ -252,73 +493,222 @@ export const CORE_TOOL_DEFINITIONS: ToolDefinition[] = [
   hoursMinutesSecondsDaysConverterTool,
   celsiusFahrenheitConverterTool,
   ovenGasMarkConverterTool,
-  colorCodeConverterTool,
-  romanNumeralsTool,
-
-  // Text, Data & Dev
-  csvToJsonConverterTool,
-  jsonFormatterValidatorTool,
-  regexTesterTool,
-  urlEncoderDecoderTool,
-  uuidGeneratorTool,
-  strongPasswordGeneratorTool,
-  jwtDecoderTool,
-  sqlQueryFormatterTool,
-
-  // Professional Docs & Timers
-  gstVatInvoiceGeneratorTool,
-  paymentReceiptGeneratorTool,
-  payStubGeneratorTool,
-  htmlEmailSignatureGeneratorTool,
-  countdownTimerTool,
-  pomodoroFocusTimerTool,
-
-  // Design & Games
+  youtubeChapterValidatorTool,
+  essayToThreadSplitterTool,
+  licenseKeyGeneratorTool,
+  giveawayPickerTool,
+  hashGeneratorTool,
+  base64Tool,
+  pbkdf2HashTool,
+  csvDeduplicatorTool,
+  csvColumnSplitterMergerTool,
+  jsonToSqlInsertTool,
+  dataProfilerTool,
+  mockDatasetGeneratorTool,
+  tsvPipeConverterTool,
+  jsonSchemaValidatorTool,
+  multiFormatDataConverterTool,
+  envFileCheckerTool,
+  markdownTableGeneratorTool,
+  asciiUnicodeBoxTableTool,
+  logFileFilterTool,
+  geoJsonValidatorTool,
+  gpxTrackAnalyzerTool,
+  vcardContactSplitterTool,
+  pregnancyDueDateTool,
+  daysUntilDateTool,
+  dateDistanceTool,
+  timeZoneConverterTool,
   colorPaletteGeneratorTool,
   cssGradientGeneratorTool,
   loremIpsumGeneratorTool,
   game2048Tool,
-
-  // Crypto & Encoding
-  hashGeneratorTool,
-  base64Tool,
-  pbkdf2HashTool,
-
-  // Geographic
-  greatCircleDistanceTool,
-
-  // Barcode & QR
-  qrCodeGeneratorTool,
-  barcodeGeneratorTool,
-
-  // PDF
+  htmlCssJsMinifierTool,
+  curlToCodeTool,
+  erdDatabaseStudioTool,
+  dockerRunToComposeTool,
+  urlResponsiveBreakpointTool,
+  xmlHtmlEntityEscaperTool,
+  listConverterDuplicateRemoverTool,
+  urlSlugGeneratorTool,
+  conventionalCommitsTool,
+  multiStackGitignoreTool,
+  semverTesterTool,
+  slaUptimeCalculatorTool,
+  loadTestingCalculatorTool,
   pdfMergerTool,
-  pdfSplitterTool,
-  pdfRotatePagesTool,
-  pdfDeletePagesTool,
-  pdfAddWatermarkTool,
-
-  // Image
-  imageCompressorTool,
-  imageResizerTool,
-
-  // Hardware Diagnostics
+  caseConverterTool,
+  timer555CalculatorTool,
+  pcbTraceWidthTool,
+  voltageDividerTool,
+  filterCutoffCalculatorTool,
+  componentCodeDecoderTool,
+  batteryPackBuilderTool,
+  awgWireGaugeTool,
+  fullPwaManifestTool,
+  svgPathOptimizerTool,
+  svgWaveBlobTool,
+  cssGridVisualBuilderTool,
+  cssFlexboxPlaygroundTool,
+  cssClipPathTool,
+  cssCubicBezierTool,
+  robotsSitemapGeneratorTool,
+  passphraseGeneratorTool,
+  cspHeaderBuilderTool,
+  corsHeaderDebuggerTool,
+  httpStatusCodeExplorerTool,
+  macAddressLookupTool,
+  sriHashGeneratorTool,
+  freelanceQuoteBuilderTool,
+  purchaseOrderGeneratorTool,
+  billableTimesheetTool,
+  meetingAgendaMinutesTool,
+  subscriptionCostAuditorTool,
+  businessCardQrStudioTool,
+  utmCampaignUrlBuilderTool,
+  worldClockOverlappingHoursTool,
+  dnaToProteinCodonTool,
+  fastaAnalyzerTool,
+  pcrPrimerMeltingTempTool,
+  punnettSquareTool,
+  macroProteinMealPlannerTool,
+  dailyHydrationSweatLossTool,
+  bodySurfaceAreaTool,
+  raceTimePredictorTool,
+  cashDrawerCounterTool,
+  travelPackingListTool,
+  jetLagPlannerTool,
+  flightConnectionCountdownTool,
+  plugTypeVoltageGuideTool,
+  tippingEtiquetteReferenceTool,
+  oklchColorConverterTool,
+  printBleedMarginCheckerTool,
+  bookSpineWidthCalculatorTool,
+  paperGsmReferenceTool,
+  podcastRssValidatorTool,
+  thumbnailSafeZoneTool,
+  altTextCheckerTool,
+  hashtagDeduplicatorTool,
+  sponsorReadTimerTool,
+  singleFileBioHtmlTool,
+  gitBranchPrBuilderTool,
+  githubActionsWorkflowTool,
+  nginxReverseProxyTool,
+  systemdServiceGeneratorTool,
+  contributingGuideTool,
+  termsOfServiceTool,
+  dmcaNoticeTool,
+  accessibilityStatementTool,
+  securityMdBuilderTool,
+  textDiffComparerTool,
+  findReplaceRegexTool,
+  lineSorterShufflerTool,
+  zeroWidthDetectorTool,
+  stepperMotorStepsTool,
+  modbusChecksumTool,
+  aquariumVolumeTool,
+  petAgeCalorieTrackerTool,
+  solarPanelTiltTool,
+  ...EXPANDED_SUITE_D,
+  exifGpsMetadataRemoverTool,
+  halftoneImageFilterTool,
+  cssBoxShadowVisualTool,
+  cssGlassmorphismTool,
+  percentageCalculatorTool,
+  investmentCompoundCalculatorTool,
+  retirementSavingsProjectorTool,
+  salaryConverterTool,
+  paycheckTaxEstimatorTool,
+  profitMarginMarkupCalculatorTool,
+  bmiCalculatorTool,
+  wordCharacterCounterTool,
+  wordUnscramblerTool,
+  secureRngTool,
+  currencyConverterTool,
+  fantasyNameLootGeneratorTool,
+  combatInitiativeTool,
+  chessFenValidatorTool,
+  greatCircleDistanceTool,
+  coordinateConverterTool,
+  sunriseSunsetCalculatorTool,
+  moonPhaseCalculatorTool,
+  filamentCostTool,
+  wifiQrCodeTool,
+  goldenRatioOverlayTool,
   mousePollingRateTool,
   refreshRateTool,
   keyboardRolloverTool,
   browserStorageTool,
-
-  // Words, RNG & Currency
-  wordUnscramblerTool,
-  secureRngTool,
-  currencyConverterTool,
-
-  // Documents & Design
-  caseConverterTool,
-  contrastCheckerTool,
-  aspectRatioTool,
-
-  // Phase 3 Wave 2: PDF File Primitives
+  oneRepMaxTool,
+  heartRateZoneTool,
+  runningPaceSplitTool,
+  dnaReverseComplementTool,
+  sleepCyclePlannerTool,
+  woodworkingBoardFootTool,
+  wallPaintCalculatorTool,
+  flooringTileCalculatorTool,
+  concreteBagCalculatorTool,
+  staircaseCalculatorTool,
+  roofPitchCalculatorTool,
+  gardenBedSoilPlannerTool,
+  recipeScalerTool,
+  sourdoughHydrationPlannerTool,
+  coffeeBrewRatioTool,
+  fuelEconomyTripCostTool,
+  tireSizeComparatorTool,
+  shoeClothingSizeConverterTool,
+  imageCropperTool,
+  imageFlipperRotatorTool,
+  imageColorPickerTool,
+  jpgPngConverterTool,
+  webpToJpgPngSvgTool,
+  pngSvgConverterTool,
+  bulkImageConverterTool,
+  gifMakerTool,
+  imageWatermarkEraserTool,
+  gpsPhotoStamperTool,
+  linkedinFrameTool,
+  avifToJpgPngConverterTool,
+  heicToJpgPngConverterTool,
+  tesseractOcrTool,
+  pinyinToneConverterTool,
+  syllableCounterTool,
+  anagramSolverTool,
+  palindromePangramCheckerTool,
+  isoCountryLookupTool,
+  unixEpochConverterTool,
+  openSourceLicensePickerTool,
+  privacyPolicyGeneratorTool,
+  ndaTemplateGeneratorTool,
+  changelogFormatterTool,
+  matrixOperationsCalculatorTool,
+  truthTableGeneratorTool,
+  baseNProgrammerCalcTool,
+  ieee754InspectorTool,
+  descriptiveStatisticsTool,
+  linearRegressionTool,
+  probabilityDistributionTool,
+  ohmsLawCircuitsTool,
+  molarMassCalculatorTool,
+  periodicTableExplorerTool,
+  primeFactorizationGcdLcmTool,
+  romanArabicBinaryExplorerTool,
+  flashcardStudioTool,
+  typingSpeedTrainerTool,
+  morseCodeTrainerTool,
+  readingSpeedEstimatorTool,
+  imageCompressorTool,
+  imageResizerTool,
+  bpmDelayCalculatorTool,
+  circleOfFifthsTool,
+  metronomeTool,
+  subnetCalculatorTool,
+  ipv4ConverterTool,
+  unixChmodTool,
+  cronExpressionTool,
+  passwordEntropyTool,
+  luhnValidatorTool,
+  ibanValidatorTool,
   pdfCompressorTool,
   pdfPageReorderTool,
   pdfImageWatermarkTool,
@@ -335,32 +725,21 @@ export const CORE_TOOL_DEFINITIONS: ToolDefinition[] = [
   pdfToJpgConverterTool,
   pdfToPngConverterTool,
   searchableOcrPdfTool,
-
-  // Phase 3 Wave 2: Image Canvas Tools
-  imageCropperTool,
-  imageFlipperRotatorTool,
-  imageColorPickerTool,
-  jpgPngConverterTool,
-  webpToJpgPngSvgTool,
-  pngSvgConverterTool,
-  bulkImageConverterTool,
-  gifMakerTool,
-  imageWatermarkEraserTool,
-  gpsPhotoStamperTool,
-  linkedinFrameTool,
-  avifToJpgPngConverterTool,
-  heicToJpgPngConverterTool,
-  tesseractOcrTool,
-
-  // Phase 3 Wave 1/2: Text Converters Extra
-  exoticTranslatorsTool,
-  binaryTextTranslatorTool,
-  quickTextFormatterTool,
-  textReplacementTool,
-  glitchTextGeneratorTool,
-  youtubeThumbnailTool,
-
-  // Phase 3 Wave 1/2: Professional Documents & Mockups Extra
+  pdfSplitterTool,
+  pdfRotatePagesTool,
+  pdfDeletePagesTool,
+  pdfAddWatermarkTool,
+  cropFactorTool,
+  depthOfFieldTool,
+  ndFilterShutterTool,
+  timelapseCalculatorTool,
+  videoBitrateEstimatorTool,
+  gstVatInvoiceGeneratorTool,
+  paymentReceiptGeneratorTool,
+  payStubGeneratorTool,
+  htmlEmailSignatureGeneratorTool,
+  countdownTimerTool,
+  pomodoroFocusTimerTool,
   resumeBuilderTool,
   emailSubjectPreviewTool,
   tweetPreviewerTool,
@@ -369,14 +748,43 @@ export const CORE_TOOL_DEFINITIONS: ToolDefinition[] = [
   cssMeshGradientTool,
   vintageTypewriterTool,
   tabAudioRecorderTool,
-  zipExtractorTool
+  zipExtractorTool,
+  readabilityGraderTool,
+  subtitleTimeShifterTool,
+  subtitleTranscriptExtractorTool,
+  citationFormatterTool,
+  cryptoRandomGeneratorTool,
+  contrastCheckerTool,
+  aspectRatioTool,
+  exoticTranslatorsTool,
+  binaryTextTranslatorTool,
+  quickTextFormatterTool,
+  textReplacementTool,
+  glitchTextGeneratorTool,
+  youtubeThumbnailTool,
+  csvToJsonConverterTool,
+  jsonFormatterValidatorTool,
+  regexTesterTool,
+  urlEncoderDecoderTool,
+  uuidGeneratorTool,
+  strongPasswordGeneratorTool,
+  jwtDecoderTool,
+  sqlQueryFormatterTool,
+  colorCodeConverterTool,
+  romanNumeralsTool,
+  dateToAgeCalculatorTool,
+  pxRemEmConverterTool,
+  fluidTypographyClampTool,
+  colorBlindnessSimulatorTool,
+  svgToCssDataUriTool,
+  svgToReactVueTool,
+  schemaOrgJsonLdTool
 ];
 
 // Automatically register all core tools on import
 registerTools(CORE_TOOL_DEFINITIONS);
 
 // Register bidirectional aliases to ensure exact match regardless of historical slug
-import { registerTool } from '../../core/runner-framework';
 registerTool(contrastCheckerTool, ['wcag-aa-aaa-color-contrast-checker', 'contrast-ratio-wcag-accessibility-checker']);
 registerTool(aspectRatioTool, ['aspect-ratio-letterbox-pillarbox-calculator', 'aspect-ratio-calculator-social-video-presets']);
 registerTool(caseConverterTool, ['slug-camelcase-snakecase-pascalcase-batch-converter', 'case-converter-camel-snake-kebab']);
@@ -420,8 +828,6 @@ registerTool(colorPaletteGeneratorTool, ['color-palette-generator', 'palette-gen
 registerTool(cssGradientGeneratorTool, ['css-linear-radial-conic-gradient-generator', 'css-gradient-generator']);
 registerTool(loremIpsumGeneratorTool, ['lorem-ipsum-generator', 'lorem-ipsum']);
 registerTool(game2048Tool, ['2048-offline-puzzle-game', '2048-game']);
-
-// Phase 3 Wave 2 Aliases: PDF File Primitives
 registerTool(pdfCompressorTool, ['pdf-compressor', 'compress-pdf']);
 registerTool(pdfPageReorderTool, ['pdf-page-reorder-duplicate', 'reorder-pdf-pages']);
 registerTool(pdfImageWatermarkTool, ['pdf-add-image-logo-watermark', 'pdf-image-watermark']);
@@ -438,8 +844,6 @@ registerTool(pdfToPowerPointTool, ['pdf-to-powerpoint-converter', 'pdf-to-pptx']
 registerTool(pdfToJpgConverterTool, ['pdf-to-jpg-converter', 'pdf-to-jpeg']);
 registerTool(pdfToPngConverterTool, ['pdf-to-png-converter']);
 registerTool(searchableOcrPdfTool, ['searchable-ocr-pdf-generator', 'pdf-ocr']);
-
-// Phase 3 Wave 2 Aliases: Image Canvas Tools
 registerTool(imageCropperTool, ['image-cropper', 'crop-image']);
 registerTool(imageFlipperRotatorTool, ['image-flipper-rotator', 'rotate-image', 'flip-image']);
 registerTool(imageColorPickerTool, ['image-color-picker', 'eyedropper-color-picker']);
@@ -454,16 +858,12 @@ registerTool(linkedinFrameTool, ['linkedin-profile-frame-editor', 'linkedin-phot
 registerTool(avifToJpgPngConverterTool, ['avif-to-jpg-png-converter', 'avif-converter']);
 registerTool(heicToJpgPngConverterTool, ['heic-to-jpg-png-converter', 'heic-converter']);
 registerTool(tesseractOcrTool, ['tesseract-image-to-text-ocr', 'image-ocr', 'image-to-text']);
-
-// Phase 3 Wave 1/2 Aliases: Text Converters Extra
 registerTool(exoticTranslatorsTool, ['braille-morse-leetspeak-wingdings-translators', 'morse-code-translator']);
 registerTool(binaryTextTranslatorTool, ['binary-text-translator', 'binary-to-text']);
 registerTool(quickTextFormatterTool, ['quick-text-formatter', 'text-cleaner']);
 registerTool(textReplacementTool, ['text-replacement-tool', 'find-and-replace']);
 registerTool(glitchTextGeneratorTool, ['ascii-art-glitch-vaporwave-text-generator', 'vaporwave-text-generator']);
 registerTool(youtubeThumbnailTool, ['youtube-thumbnail-downloader', 'youtube-cover-extractor']);
-
-// Phase 3 Wave 1/2 Aliases: Professional & Mockups Extra
 registerTool(resumeBuilderTool, ['ats-friendly-resume-builder', 'resume-builder']);
 registerTool(emailSubjectPreviewTool, ['email-subject-line-inbox-previewer', 'email-subject-preview']);
 registerTool(tweetPreviewerTool, ['tweet-x-post-previewer', 'tweet-previewer']);
@@ -475,128 +875,323 @@ registerTool(tabAudioRecorderTool, ['browser-tab-audio-recorder', 'tab-audio-rec
 registerTool(zipExtractorTool, ['zip-archive-extractor', 'zip-extractor']);
 
 export {
-  mortgageCalculatorTool,
-  loanPaymentTool,
-  roiCalculatorTool,
-  discountCalculatorTool,
-  tipCalculatorTool,
-  fractionSimplifierTool,
-  collegeGpaTool,
-  commissionCalculatorTool,
-  salesTaxTool,
-  bmrTdeeTool,
-  pregnancyDueDateTool,
-  daysUntilDateTool,
-  timeZoneConverterTool,
-  milesKmConverterTool,
-  litersGallonsConverterTool,
-  lbsKgConverterTool,
-  inchCmMmConverterTool,
-  inchesFeetConverterTool,
-  feetCmMetersMilesConverterTool,
-  footInchConverterTool,
-  ouncesGramsKgLbsConverterTool,
-  millilitersOuncesConverterTool,
-  cmMetersConverterTool,
-  metersInchesMilesConverterTool,
-  hoursMinutesSecondsDaysConverterTool,
-  celsiusFahrenheitConverterTool,
-  ovenGasMarkConverterTool,
-  hashGeneratorTool,
-  base64Tool,
-  pbkdf2HashTool,
-  greatCircleDistanceTool,
-  qrCodeGeneratorTool,
-  barcodeGeneratorTool,
-  pdfMergerTool,
-  pdfSplitterTool,
-  pdfRotatePagesTool,
-  pdfDeletePagesTool,
-  pdfAddWatermarkTool,
-  imageCompressorTool,
-  imageResizerTool,
-  mousePollingRateTool,
-  refreshRateTool,
-  keyboardRolloverTool,
-  browserStorageTool,
-  wordUnscramblerTool,
-  secureRngTool,
-  currencyConverterTool,
-  caseConverterTool,
-  contrastCheckerTool,
-  aspectRatioTool,
-  percentageCalculatorTool,
-  investmentCompoundCalculatorTool,
-  retirementSavingsProjectorTool,
-  salaryConverterTool,
-  paycheckTaxEstimatorTool,
-  profitMarginMarkupCalculatorTool,
-  bmiCalculatorTool,
-  wordCharacterCounterTool,
-  csvToJsonConverterTool,
-  jsonFormatterValidatorTool,
-  regexTesterTool,
-  urlEncoderDecoderTool,
-  uuidGeneratorTool,
-  strongPasswordGeneratorTool,
-  jwtDecoderTool,
-  sqlQueryFormatterTool,
-  colorCodeConverterTool,
-  romanNumeralsTool,
-  dateToAgeCalculatorTool,
-  gstVatInvoiceGeneratorTool,
-  paymentReceiptGeneratorTool,
-  payStubGeneratorTool,
-  htmlEmailSignatureGeneratorTool,
-  countdownTimerTool,
-  pomodoroFocusTimerTool,
-  colorPaletteGeneratorTool,
-  cssGradientGeneratorTool,
-  loremIpsumGeneratorTool,
-  game2048Tool,
-  pdfCompressorTool,
-  pdfPageReorderTool,
-  pdfImageWatermarkTool,
-  pdfSignTool,
-  pdfHighlightTool,
-  pdfRedactorTool,
-  imagesToPdfConverterTool,
-  markdownToPdfConverterTool,
-  emailToPdfConverterTool,
-  pdfToPlainTextTool,
-  pdfToMarkdownTool,
-  pdfImageExtractorTool,
-  pdfToPowerPointTool,
-  pdfToJpgConverterTool,
-  pdfToPngConverterTool,
-  searchableOcrPdfTool,
-  imageCropperTool,
-  imageFlipperRotatorTool,
-  imageColorPickerTool,
-  jpgPngConverterTool,
-  webpToJpgPngSvgTool,
-  pngSvgConverterTool,
-  bulkImageConverterTool,
-  gifMakerTool,
-  imageWatermarkEraserTool,
-  gpsPhotoStamperTool,
-  linkedinFrameTool,
-  avifToJpgPngConverterTool,
-  heicToJpgPngConverterTool,
-  tesseractOcrTool,
-  exoticTranslatorsTool,
-  binaryTextTranslatorTool,
-  quickTextFormatterTool,
-  textReplacementTool,
-  glitchTextGeneratorTool,
-  youtubeThumbnailTool,
-  resumeBuilderTool,
-  emailSubjectPreviewTool,
-  tweetPreviewerTool,
-  tweetMockupGeneratorTool,
-  openGraphCheckerTool,
-  cssMeshGradientTool,
-  vintageTypewriterTool,
-  tabAudioRecorderTool,
-  zipExtractorTool
+qrCodeGeneratorTool,
+barcodeGeneratorTool,
+freelanceHourlyRateTool,
+breakEvenPointTool,
+saasMetricsSimulatorTool,
+gstVatBulkCalculatorTool,
+emergencyFundRunwayTool,
+groupExpenseSplitterTool,
+unitPriceComparatorTool,
+upiPaymentQrTool,
+mortgageCalculatorTool,
+loanPaymentTool,
+roiCalculatorTool,
+discountCalculatorTool,
+tipCalculatorTool,
+fractionSimplifierTool,
+collegeGpaTool,
+commissionCalculatorTool,
+salesTaxTool,
+bmrTdeeTool,
+milesKmConverterTool,
+litersGallonsConverterTool,
+lbsKgConverterTool,
+inchCmMmConverterTool,
+inchesFeetConverterTool,
+feetCmMetersMilesConverterTool,
+footInchConverterTool,
+ouncesGramsKgLbsConverterTool,
+millilitersOuncesConverterTool,
+cmMetersConverterTool,
+metersInchesMilesConverterTool,
+hoursMinutesSecondsDaysConverterTool,
+celsiusFahrenheitConverterTool,
+ovenGasMarkConverterTool,
+youtubeChapterValidatorTool,
+essayToThreadSplitterTool,
+licenseKeyGeneratorTool,
+giveawayPickerTool,
+hashGeneratorTool,
+base64Tool,
+pbkdf2HashTool,
+csvDeduplicatorTool,
+csvColumnSplitterMergerTool,
+jsonToSqlInsertTool,
+dataProfilerTool,
+mockDatasetGeneratorTool,
+tsvPipeConverterTool,
+jsonSchemaValidatorTool,
+multiFormatDataConverterTool,
+envFileCheckerTool,
+markdownTableGeneratorTool,
+asciiUnicodeBoxTableTool,
+logFileFilterTool,
+geoJsonValidatorTool,
+gpxTrackAnalyzerTool,
+vcardContactSplitterTool,
+pregnancyDueDateTool,
+daysUntilDateTool,
+dateDistanceTool,
+timeZoneConverterTool,
+colorPaletteGeneratorTool,
+cssGradientGeneratorTool,
+loremIpsumGeneratorTool,
+game2048Tool,
+htmlCssJsMinifierTool,
+curlToCodeTool,
+erdDatabaseStudioTool,
+dockerRunToComposeTool,
+urlResponsiveBreakpointTool,
+xmlHtmlEntityEscaperTool,
+listConverterDuplicateRemoverTool,
+urlSlugGeneratorTool,
+conventionalCommitsTool,
+multiStackGitignoreTool,
+semverTesterTool,
+slaUptimeCalculatorTool,
+loadTestingCalculatorTool,
+pdfMergerTool,
+caseConverterTool,
+timer555CalculatorTool,
+pcbTraceWidthTool,
+voltageDividerTool,
+filterCutoffCalculatorTool,
+componentCodeDecoderTool,
+batteryPackBuilderTool,
+awgWireGaugeTool,
+fullPwaManifestTool,
+svgPathOptimizerTool,
+svgWaveBlobTool,
+cssGridVisualBuilderTool,
+cssFlexboxPlaygroundTool,
+cssClipPathTool,
+cssCubicBezierTool,
+robotsSitemapGeneratorTool,
+passphraseGeneratorTool,
+cspHeaderBuilderTool,
+corsHeaderDebuggerTool,
+httpStatusCodeExplorerTool,
+macAddressLookupTool,
+sriHashGeneratorTool,
+freelanceQuoteBuilderTool,
+purchaseOrderGeneratorTool,
+billableTimesheetTool,
+meetingAgendaMinutesTool,
+subscriptionCostAuditorTool,
+businessCardQrStudioTool,
+utmCampaignUrlBuilderTool,
+worldClockOverlappingHoursTool,
+dnaToProteinCodonTool,
+fastaAnalyzerTool,
+pcrPrimerMeltingTempTool,
+punnettSquareTool,
+macroProteinMealPlannerTool,
+dailyHydrationSweatLossTool,
+bodySurfaceAreaTool,
+raceTimePredictorTool,
+cashDrawerCounterTool,
+travelPackingListTool,
+jetLagPlannerTool,
+flightConnectionCountdownTool,
+plugTypeVoltageGuideTool,
+tippingEtiquetteReferenceTool,
+oklchColorConverterTool,
+printBleedMarginCheckerTool,
+bookSpineWidthCalculatorTool,
+paperGsmReferenceTool,
+podcastRssValidatorTool,
+thumbnailSafeZoneTool,
+altTextCheckerTool,
+hashtagDeduplicatorTool,
+sponsorReadTimerTool,
+singleFileBioHtmlTool,
+gitBranchPrBuilderTool,
+githubActionsWorkflowTool,
+nginxReverseProxyTool,
+systemdServiceGeneratorTool,
+contributingGuideTool,
+termsOfServiceTool,
+dmcaNoticeTool,
+accessibilityStatementTool,
+securityMdBuilderTool,
+textDiffComparerTool,
+findReplaceRegexTool,
+lineSorterShufflerTool,
+zeroWidthDetectorTool,
+stepperMotorStepsTool,
+modbusChecksumTool,
+aquariumVolumeTool,
+petAgeCalorieTrackerTool,
+solarPanelTiltTool,
+exifGpsMetadataRemoverTool,
+halftoneImageFilterTool,
+cssBoxShadowVisualTool,
+cssGlassmorphismTool,
+percentageCalculatorTool,
+investmentCompoundCalculatorTool,
+retirementSavingsProjectorTool,
+salaryConverterTool,
+paycheckTaxEstimatorTool,
+profitMarginMarkupCalculatorTool,
+bmiCalculatorTool,
+wordCharacterCounterTool,
+wordUnscramblerTool,
+secureRngTool,
+currencyConverterTool,
+fantasyNameLootGeneratorTool,
+combatInitiativeTool,
+chessFenValidatorTool,
+greatCircleDistanceTool,
+coordinateConverterTool,
+sunriseSunsetCalculatorTool,
+moonPhaseCalculatorTool,
+filamentCostTool,
+wifiQrCodeTool,
+goldenRatioOverlayTool,
+mousePollingRateTool,
+refreshRateTool,
+keyboardRolloverTool,
+browserStorageTool,
+oneRepMaxTool,
+heartRateZoneTool,
+runningPaceSplitTool,
+dnaReverseComplementTool,
+sleepCyclePlannerTool,
+woodworkingBoardFootTool,
+wallPaintCalculatorTool,
+flooringTileCalculatorTool,
+concreteBagCalculatorTool,
+staircaseCalculatorTool,
+roofPitchCalculatorTool,
+gardenBedSoilPlannerTool,
+recipeScalerTool,
+sourdoughHydrationPlannerTool,
+coffeeBrewRatioTool,
+fuelEconomyTripCostTool,
+tireSizeComparatorTool,
+shoeClothingSizeConverterTool,
+imageCropperTool,
+imageFlipperRotatorTool,
+imageColorPickerTool,
+jpgPngConverterTool,
+webpToJpgPngSvgTool,
+pngSvgConverterTool,
+bulkImageConverterTool,
+gifMakerTool,
+imageWatermarkEraserTool,
+gpsPhotoStamperTool,
+linkedinFrameTool,
+avifToJpgPngConverterTool,
+heicToJpgPngConverterTool,
+tesseractOcrTool,
+pinyinToneConverterTool,
+syllableCounterTool,
+anagramSolverTool,
+palindromePangramCheckerTool,
+isoCountryLookupTool,
+unixEpochConverterTool,
+openSourceLicensePickerTool,
+privacyPolicyGeneratorTool,
+ndaTemplateGeneratorTool,
+changelogFormatterTool,
+matrixOperationsCalculatorTool,
+truthTableGeneratorTool,
+baseNProgrammerCalcTool,
+ieee754InspectorTool,
+descriptiveStatisticsTool,
+linearRegressionTool,
+probabilityDistributionTool,
+ohmsLawCircuitsTool,
+molarMassCalculatorTool,
+periodicTableExplorerTool,
+primeFactorizationGcdLcmTool,
+romanArabicBinaryExplorerTool,
+flashcardStudioTool,
+typingSpeedTrainerTool,
+morseCodeTrainerTool,
+readingSpeedEstimatorTool,
+imageCompressorTool,
+imageResizerTool,
+bpmDelayCalculatorTool,
+circleOfFifthsTool,
+metronomeTool,
+subnetCalculatorTool,
+ipv4ConverterTool,
+unixChmodTool,
+cronExpressionTool,
+passwordEntropyTool,
+luhnValidatorTool,
+ibanValidatorTool,
+pdfCompressorTool,
+pdfPageReorderTool,
+pdfImageWatermarkTool,
+pdfSignTool,
+pdfHighlightTool,
+pdfRedactorTool,
+imagesToPdfConverterTool,
+markdownToPdfConverterTool,
+emailToPdfConverterTool,
+pdfToPlainTextTool,
+pdfToMarkdownTool,
+pdfImageExtractorTool,
+pdfToPowerPointTool,
+pdfToJpgConverterTool,
+pdfToPngConverterTool,
+searchableOcrPdfTool,
+pdfSplitterTool,
+pdfRotatePagesTool,
+pdfDeletePagesTool,
+pdfAddWatermarkTool,
+cropFactorTool,
+depthOfFieldTool,
+ndFilterShutterTool,
+timelapseCalculatorTool,
+videoBitrateEstimatorTool,
+gstVatInvoiceGeneratorTool,
+paymentReceiptGeneratorTool,
+payStubGeneratorTool,
+htmlEmailSignatureGeneratorTool,
+countdownTimerTool,
+pomodoroFocusTimerTool,
+resumeBuilderTool,
+emailSubjectPreviewTool,
+tweetPreviewerTool,
+tweetMockupGeneratorTool,
+openGraphCheckerTool,
+cssMeshGradientTool,
+vintageTypewriterTool,
+tabAudioRecorderTool,
+zipExtractorTool,
+readabilityGraderTool,
+subtitleTimeShifterTool,
+subtitleTranscriptExtractorTool,
+citationFormatterTool,
+cryptoRandomGeneratorTool,
+contrastCheckerTool,
+aspectRatioTool,
+exoticTranslatorsTool,
+binaryTextTranslatorTool,
+quickTextFormatterTool,
+textReplacementTool,
+glitchTextGeneratorTool,
+youtubeThumbnailTool,
+csvToJsonConverterTool,
+jsonFormatterValidatorTool,
+regexTesterTool,
+urlEncoderDecoderTool,
+uuidGeneratorTool,
+strongPasswordGeneratorTool,
+jwtDecoderTool,
+sqlQueryFormatterTool,
+colorCodeConverterTool,
+romanNumeralsTool,
+dateToAgeCalculatorTool,
+pxRemEmConverterTool,
+fluidTypographyClampTool,
+colorBlindnessSimulatorTool,
+svgToCssDataUriTool,
+svgToReactVueTool,
+schemaOrgJsonLdTool
 };

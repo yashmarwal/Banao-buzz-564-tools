@@ -86,7 +86,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "investment-compound-growth-calculator",
     "slug": "investment-compound-growth-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Investment & Compound Growth Calculator",
     "name": "Investment & Compound Growth Calculator",
     "description": "Project portfolio value over time with recurring contributions and compounding frequency.",
@@ -128,7 +128,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "retirement-savings-projector",
     "slug": "retirement-savings-projector",
-    "status": "hidden",
+    "status": "ready",
     "title": "Retirement (4% Rule) Savings Projector",
     "name": "Retirement (4% Rule) Savings Projector",
     "description": "Estimate safe annual retirement withdrawals and savings runway by target age.",
@@ -170,7 +170,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "salary-converter",
     "slug": "salary-converter",
-    "status": "hidden",
+    "status": "ready",
     "title": "Salary Converter (Hourly / Weekly / Monthly / Annual)",
     "name": "Salary Converter (Hourly / Weekly / Monthly / Annual)",
     "description": "Convert pay rates across all pay periods based on weekly hours worked.",
@@ -214,7 +214,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "paycheck-tax-deduction-estimator",
     "slug": "paycheck-tax-deduction-estimator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Paycheck & Tax Deduction Estimator",
     "name": "Paycheck & Tax Deduction Estimator",
     "description": "Estimate net take-home pay after income tax and payroll deductions.",
@@ -298,7 +298,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "profit-margin-markup-calculator",
     "slug": "profit-margin-markup-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Profit Margin & Markup Calculator",
     "name": "Profit Margin & Markup Calculator",
     "description": "Compute gross profit, margin percentage, and markup percentage from cost and revenue.",
@@ -506,7 +506,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "percentage-calculator",
     "slug": "percentage-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Percentage Calculator",
     "name": "Percentage Calculator",
     "description": "Solve X% of Y, percentage increase/decrease, and part-to-whole ratios.",
@@ -588,7 +588,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "bmi-calculator",
     "slug": "bmi-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "BMI Calculator",
     "name": "BMI Calculator",
     "description": "Compute Body Mass Index and standard weight category in metric or imperial units.",
@@ -795,7 +795,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "countdown-timer-with-alarm-presets",
     "slug": "countdown-timer-with-alarm-presets",
-    "status": "hidden",
+    "status": "ready",
     "title": "Countdown Timer with Alarm Presets",
     "name": "Countdown Timer with Alarm Presets",
     "description": "Run browser countdown timers with preset durations and Web Audio alerts.",
@@ -879,7 +879,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "word-character-counter",
     "slug": "word-character-counter",
-    "status": "hidden",
+    "status": "ready",
     "title": "Word & Character Counter",
     "name": "Word & Character Counter",
     "description": "Count words, characters (with/without spaces), sentences, paragraphs, and reading time.",
@@ -1656,7 +1656,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "pdf-compressor",
     "slug": "pdf-compressor",
-    "status": "hidden",
+    "status": "ready",
     "title": "PDF Compressor",
     "name": "PDF Compressor",
     "description": "Shrink PDF file size locally by optimizing embedded images and streams.",
@@ -1731,12 +1731,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "High-performance browser tools for modern workflows with zero server retention.",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "pdf-true-text-redactor",
     "slug": "pdf-true-text-redactor",
-    "status": "hidden",
+    "status": "ready",
     "title": "PDF True Text Redactor",
     "name": "PDF True Text Redactor",
     "description": "Permanently black out and strip underlying sensitive text from PDF streams.",
@@ -1820,7 +1822,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "pdf-highlighter-underline-strikethrough",
     "slug": "pdf-highlighter-underline-strikethrough",
-    "status": "hidden",
+    "status": "ready",
     "title": "PDF Highlighter, Underline & Strikethrough",
     "name": "PDF Highlighter, Underline & Strikethrough",
     "description": "Annotate PDF text passages with color highlights, underlines, or strikethroughs.",
@@ -1902,7 +1904,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "pdf-add-image-logo-watermark",
     "slug": "pdf-add-image-logo-watermark",
-    "status": "hidden",
+    "status": "ready",
     "title": "PDF Add Image / Logo Watermark",
     "name": "PDF Add Image / Logo Watermark",
     "description": "Overlay transparent PNG logos onto PDF pages with adjustable opacity and scale.",
@@ -1980,7 +1982,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "16",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "pdf-unlock-remove-password",
@@ -2021,7 +2025,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "16",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "pdf-rotate-pages",
@@ -2106,7 +2112,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "pdf-page-reorder-duplicate",
     "slug": "pdf-page-reorder-duplicate",
-    "status": "hidden",
+    "status": "ready",
     "title": "PDF Page Reorder & Duplicate",
     "name": "PDF Page Reorder & Duplicate",
     "description": "Drag-and-drop page thumbnails to rearrange or duplicate PDF pages.",
@@ -2147,7 +2153,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "pdf-image-extractor",
     "slug": "pdf-image-extractor",
-    "status": "hidden",
+    "status": "ready",
     "title": "PDF Image Extractor",
     "name": "PDF Image Extractor",
     "description": "Extract all embedded raster images out of a PDF into downloadable PNG/JPG files.",
@@ -2223,7 +2229,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"PDF to Word (.docx) Converter\", \"active\": true, \"timestamp\": 1795150853478}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "pdf-to-excel-table-extractor",
@@ -2265,12 +2273,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "SELECT id, name, category, rating FROM dataset WHERE rating >= 4 ORDER BY rating DESC;",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "pdf-to-powerpoint-converter",
     "slug": "pdf-to-powerpoint-converter",
-    "status": "hidden",
+    "status": "ready",
     "title": "PDF to PowerPoint (.pptx) Converter",
     "name": "PDF to PowerPoint (.pptx) Converter",
     "description": "Convert PDF pages into editable PowerPoint presentation slides.",
@@ -2311,7 +2321,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "pdf-to-markdown-converter",
     "slug": "pdf-to-markdown-converter",
-    "status": "hidden",
+    "status": "ready",
     "title": "PDF to Markdown Converter",
     "name": "PDF to Markdown Converter",
     "description": "Extract structured headings, lists, and paragraphs from PDFs as clean Markdown.",
@@ -2351,7 +2361,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "pdf-to-plain-text-converter",
     "slug": "pdf-to-plain-text-converter",
-    "status": "hidden",
+    "status": "ready",
     "title": "PDF to Plain Text (.txt) Converter",
     "name": "PDF to Plain Text (.txt) Converter",
     "description": "Extract raw plain text from multi-page PDF documents locally.",
@@ -2393,7 +2403,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "pdf-to-jpg-converter",
     "slug": "pdf-to-jpg-converter",
-    "status": "hidden",
+    "status": "ready",
     "title": "PDF to JPG Converter",
     "name": "PDF to JPG Converter",
     "description": "Render PDF pages as high-resolution JPG images at selectable DPI.",
@@ -2433,7 +2443,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "pdf-to-png-converter",
     "slug": "pdf-to-png-converter",
-    "status": "hidden",
+    "status": "ready",
     "title": "PDF to PNG Converter",
     "name": "PDF to PNG Converter",
     "description": "Render PDF pages as lossless PNG images with crisp typography.",
@@ -2509,7 +2519,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\n  \"tool\": \"Word (.docx) to PDF Converter\",\n  \"status\": \"ready\"\n}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "powerpoint-to-pdf-converter",
@@ -2550,12 +2562,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"PowerPoint (.pptx) to PDF Converter\", \"active\": true, \"timestamp\": 1795150853478}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "markdown-to-pdf-converter",
     "slug": "markdown-to-pdf-converter",
-    "status": "hidden",
+    "status": "ready",
     "title": "Markdown to PDF Converter",
     "name": "Markdown to PDF Converter",
     "description": "Render .md files with clean typography and code blocks into downloadable PDFs.",
@@ -2595,7 +2609,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "images-png-heic-to-pdf-converter",
     "slug": "images-png-heic-to-pdf-converter",
-    "status": "hidden",
+    "status": "ready",
     "title": "Images / PNG / HEIC to PDF Converter",
     "name": "Images / PNG / HEIC to PDF Converter",
     "description": "Bundle one or many photos into a single multi-page PDF document.",
@@ -2673,7 +2687,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\n  \"tool\": \"EPUB / MOBI to PDF Converter\",\n  \"status\": \"ready\"\n}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "odf-to-pdf-converter",
@@ -2716,12 +2732,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"ODF (ODT / ODS / ODP) to PDF Converter\", \"active\": true, \"timestamp\": 1795150853478}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "email-to-pdf-converter",
     "slug": "email-to-pdf-converter",
-    "status": "hidden",
+    "status": "ready",
     "title": "Email (.eml) to PDF Converter",
     "name": "Email (.eml) to PDF Converter",
     "description": "Render saved .eml email files with headers and body into clean PDFs.",
@@ -2798,7 +2816,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\n  \"tool\": \"URL / Webpage to PDF Converter\",\n  \"status\": \"ready\"\n}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "image-compressor",
@@ -2881,7 +2901,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "image-flipper-rotator",
     "slug": "image-flipper-rotator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Image Flipper & Rotator",
     "name": "Image Flipper & Rotator",
     "description": "Flip images horizontally/vertically or rotate to any angle on Canvas.",
@@ -2921,7 +2941,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "image-color-picker",
     "slug": "image-color-picker",
-    "status": "hidden",
+    "status": "ready",
     "title": "Image Color Picker (HEX / RGB / HSL)",
     "name": "Image Color Picker (HEX / RGB / HSL)",
     "description": "Sample exact pixel colors from any uploaded image using an eyedropper loupe.",
@@ -2964,7 +2984,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "image-watermark-eraser",
     "slug": "image-watermark-eraser",
-    "status": "hidden",
+    "status": "ready",
     "title": "Image Watermark Eraser (Smart Fill / Blur)",
     "name": "Image Watermark Eraser (Smart Fill / Blur)",
     "description": "Paint over unwanted objects or watermarks using local inpainting, blur, or pixelation.",
@@ -3007,7 +3027,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "exif-gps-metadata-remover",
     "slug": "exif-gps-metadata-remover",
-    "status": "hidden",
+    "status": "ready",
     "title": "EXIF & GPS Metadata Remover",
     "name": "EXIF & GPS Metadata Remover",
     "description": "Strip camera model, timestamps, and GPS coordinates from photos before sharing.",
@@ -3049,7 +3069,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "gps-photo-stamper",
     "slug": "gps-photo-stamper",
-    "status": "hidden",
+    "status": "ready",
     "title": "GPS Photo Stamper",
     "name": "GPS Photo Stamper",
     "description": "Overlay location coordinates, address text, and capture timestamp onto photos.",
@@ -3090,7 +3110,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "gif-maker-from-images",
     "slug": "gif-maker-from-images",
-    "status": "hidden",
+    "status": "ready",
     "title": "GIF Maker from Images",
     "name": "GIF Maker from Images",
     "description": "Combine sequential photos or frames into an animated GIF with custom frame delay.",
@@ -3167,12 +3187,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "heic-to-jpg-png-converter",
     "slug": "heic-to-jpg-png-converter",
-    "status": "hidden",
+    "status": "ready",
     "title": "HEIC to JPG / PNG Converter",
     "name": "HEIC to JPG / PNG Converter",
     "description": "Convert Apple iPhone HEIC/HEIF photos into universal JPG or PNG files locally.",
@@ -3214,7 +3236,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "avif-to-jpg-png-converter",
     "slug": "avif-to-jpg-png-converter",
-    "status": "hidden",
+    "status": "ready",
     "title": "AVIF to JPG / PNG Converter",
     "name": "AVIF to JPG / PNG Converter",
     "description": "Decode next-gen AVIF images into JPG or transparent PNGs.",
@@ -3256,7 +3278,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "webp-to-jpg-png-svg-converter",
     "slug": "webp-to-jpg-png-svg-converter",
-    "status": "hidden",
+    "status": "ready",
     "title": "WebP to JPG / PNG / SVG Converter",
     "name": "WebP to JPG / PNG / SVG Converter",
     "description": "Convert WebP images into standard JPG, PNG, or traced SVG formats.",
@@ -3299,7 +3321,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "jpg-png-converter",
     "slug": "jpg-png-converter",
-    "status": "hidden",
+    "status": "ready",
     "title": "JPG ↔ PNG Converter",
     "name": "JPG ↔ PNG Converter",
     "description": "Convert between lossy JPG and lossless transparent PNG images.",
@@ -3340,7 +3362,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "png-svg-converter",
     "slug": "png-svg-converter",
-    "status": "hidden",
+    "status": "ready",
     "title": "PNG ↔ SVG Converter",
     "name": "PNG ↔ SVG Converter",
     "description": "Trace raster logos into vector SVG paths or rasterize SVGs to crisp PNGs.",
@@ -3418,7 +3440,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "odf-to-jpg-png-converter",
@@ -3460,12 +3484,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "linkedin-profile-frame-editor",
     "slug": "linkedin-profile-frame-editor",
-    "status": "hidden",
+    "status": "ready",
     "title": "LinkedIn Profile Frame Editor",
     "name": "LinkedIn Profile Frame Editor",
     "description": "Add custom circular status rings, borders, and badges to profile headshots.",
@@ -3507,7 +3533,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "color-palette-generator",
     "slug": "color-palette-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Color Palette Generator (Analogous / Complementary)",
     "name": "Color Palette Generator (Analogous / Complementary)",
     "description": "Generate harmonious 5-color palettes using color-theory rules.",
@@ -3550,7 +3576,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "css-linear-radial-conic-gradient-generator",
     "slug": "css-linear-radial-conic-gradient-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "CSS Linear / Radial / Conic Gradient Generator",
     "name": "CSS Linear / Radial / Conic Gradient Generator",
     "description": "Build multi-stop gradients visually and copy CSS or Tailwind classes.",
@@ -3594,7 +3620,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "css-mesh-gradient-generator-png-exporter",
     "slug": "css-mesh-gradient-generator-png-exporter",
-    "status": "hidden",
+    "status": "ready",
     "title": "CSS Mesh Gradient Generator & PNG Exporter",
     "name": "CSS Mesh Gradient Generator & PNG Exporter",
     "description": "Position color mesh points on Canvas and export as CSS or 4K PNG.",
@@ -3638,7 +3664,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "css-box-shadow-visual-generator",
     "slug": "css-box-shadow-visual-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "CSS Box-Shadow Visual Generator",
     "name": "CSS Box-Shadow Visual Generator",
     "description": "Stack multi-layer inset/outset shadows with live X, Y, blur, and spread controls.",
@@ -3681,7 +3707,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "css-glassmorphism-generator",
     "slug": "css-glassmorphism-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "CSS Glassmorphism Generator",
     "name": "CSS Glassmorphism Generator",
     "description": "Tune frosted-glass blur, transparency, and border rules with live preview.",
@@ -3722,7 +3748,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "halftone-image-filter-studio",
     "slug": "halftone-image-filter-studio",
-    "status": "hidden",
+    "status": "ready",
     "title": "Halftone & Image Filter Studio",
     "name": "Halftone & Image Filter Studio",
     "description": "Apply halftone dots, grayscale, sepia, sharpen, and vignette filters on Canvas.",
@@ -3763,7 +3789,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "image-cropper",
     "slug": "image-cropper",
-    "status": "hidden",
+    "status": "ready",
     "title": "Image Cropper",
     "name": "Image Cropper",
     "description": "Crop images freely or to preset 1:1, 16:9, 4:5, and 9:16 social ratios.",
@@ -3802,7 +3828,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "bulk-image-format-converter",
     "slug": "bulk-image-format-converter",
-    "status": "hidden",
+    "status": "ready",
     "title": "Bulk Image Format Converter",
     "name": "Bulk Image Format Converter",
     "description": "Convert and resize dozens of images at once and download as a ZIP.",
@@ -3881,12 +3907,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "json-formatter-validator-tree-viewer",
     "slug": "json-formatter-validator-tree-viewer",
-    "status": "hidden",
+    "status": "ready",
     "title": "JSON Formatter, Validator & Tree Viewer",
     "name": "JSON Formatter, Validator & Tree Viewer",
     "description": "Pretty-print, minify, repair, and inspect JSON with pinpoint syntax error lines.",
@@ -3929,7 +3957,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "csv-to-json-converter",
     "slug": "csv-to-json-converter",
-    "status": "hidden",
+    "status": "ready",
     "title": "CSV to JSON Converter",
     "name": "CSV to JSON Converter",
     "description": "Parse CSV files with custom delimiters into structured JSON arrays.",
@@ -3970,7 +3998,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "sql-query-formatter",
     "slug": "sql-query-formatter",
-    "status": "hidden",
+    "status": "ready",
     "title": "SQL Query Formatter (Multi-Dialect)",
     "name": "SQL Query Formatter (Multi-Dialect)",
     "description": "Format and indent SQL queries for PostgreSQL, MySQL, SQLite, and BigQuery.",
@@ -4013,7 +4041,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "html-css-js-minifier-beautifier",
     "slug": "html-css-js-minifier-beautifier",
-    "status": "hidden",
+    "status": "ready",
     "title": "HTML / CSS / JS Minifier & Beautifier",
     "name": "HTML / CSS / JS Minifier & Beautifier",
     "description": "Compress or format web source code and inspect exact bytes saved.",
@@ -4055,7 +4083,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "javascript-regex-tester-match-highlighter",
     "slug": "javascript-regex-tester-match-highlighter",
-    "status": "hidden",
+    "status": "ready",
     "title": "JavaScript Regex Tester & Match Highlighter",
     "name": "JavaScript Regex Tester & Match Highlighter",
     "description": "Test regex patterns live with capture-group highlights and replace previews.",
@@ -4098,7 +4126,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "jwt-decoder",
     "slug": "jwt-decoder",
-    "status": "hidden",
+    "status": "ready",
     "title": "JWT (JSON Web Token) Decoder",
     "name": "JWT (JSON Web Token) Decoder",
     "description": "Decode JWT headers, payloads, and expiration timestamps locally without sending tokens.",
@@ -4184,7 +4212,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "url-percent-encoder-decoder",
     "slug": "url-percent-encoder-decoder",
-    "status": "hidden",
+    "status": "ready",
     "title": "URL Percent Encoder / Decoder",
     "name": "URL Percent Encoder / Decoder",
     "description": "Encode and decode query parameters and full URLs safely.",
@@ -4226,7 +4254,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "uuid-generator",
     "slug": "uuid-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "UUID Generator (v1 / v4 / v7 / nil)",
     "name": "UUID Generator (v1 / v4 / v7 / nil)",
     "description": "Generate single or bulk UUIDs across versions v1, v4, and time-ordered v7.",
@@ -4267,7 +4295,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "strong-password-generator",
     "slug": "strong-password-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Strong Password Generator",
     "name": "Strong Password Generator",
     "description": "Generate high-entropy random passwords with custom character sets via crypto.getRandomValues.",
@@ -4352,7 +4380,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "zip-archive-extractor",
     "slug": "zip-archive-extractor",
-    "status": "hidden",
+    "status": "ready",
     "title": "ZIP Archive Extractor",
     "name": "ZIP Archive Extractor",
     "description": "Inspect and extract files from .zip archives directly in browser memory.",
@@ -4393,7 +4421,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "curl-to-code-converter",
     "slug": "curl-to-code-converter",
-    "status": "hidden",
+    "status": "ready",
     "title": "cURL-to-Code (Fetch / Python / Go) Converter",
     "name": "cURL-to-Code (Fetch / Python / Go) Converter",
     "description": "Translate pasted cURL commands into ready-to-run client code snippets.",
@@ -4436,7 +4464,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "erd-database-studio",
     "slug": "erd-database-studio",
-    "status": "hidden",
+    "status": "ready",
     "title": "ERD Database Studio (Export SQL / Prisma / Drizzle)",
     "name": "ERD Database Studio (Export SQL / Prisma / Drizzle)",
     "description": "Design database tables and foreign keys visually and export schema code.",
@@ -4481,7 +4509,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "docker-run-to-docker-composeyml-converter",
     "slug": "docker-run-to-docker-composeyml-converter",
-    "status": "hidden",
+    "status": "ready",
     "title": "Docker run to docker-compose.yml Converter",
     "name": "Docker run to docker-compose.yml Converter",
     "description": "Convert long docker run CLI commands into clean Compose YAML files.",
@@ -4524,7 +4552,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "url-to-responsive-breakpoint-previewer",
     "slug": "url-to-responsive-breakpoint-previewer",
-    "status": "hidden",
+    "status": "ready",
     "title": "URL-to-Responsive Breakpoint Previewer",
     "name": "URL-to-Responsive Breakpoint Previewer",
     "description": "Preview any URL across mobile, tablet, and desktop viewport widths side-by-side.",
@@ -4566,7 +4594,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "binary-text-translator",
     "slug": "binary-text-translator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Binary ↔ Text Translator",
     "name": "Binary ↔ Text Translator",
     "description": "Convert ASCII/UTF-8 text into 8-bit binary strings and back.",
@@ -4607,7 +4635,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "date-to-age-calculator",
     "slug": "date-to-age-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Date to Age Calculator",
     "name": "Date to Age Calculator",
     "description": "Calculate exact age in years, months, and days from any birth date.",
@@ -4648,7 +4676,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "xml-html-entity-escaper",
     "slug": "xml-html-entity-escaper",
-    "status": "hidden",
+    "status": "ready",
     "title": "XML / HTML Entity Escaper",
     "name": "XML / HTML Entity Escaper",
     "description": "Escape or unescape special HTML/XML characters (<, &, etc.).",
@@ -4690,7 +4718,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "list-converter-duplicate-line-remover",
     "slug": "list-converter-duplicate-line-remover",
-    "status": "hidden",
+    "status": "ready",
     "title": "List Converter & Duplicate Line Remover",
     "name": "List Converter & Duplicate Line Remover",
     "description": "Deduplicate, trim, sort, and transform newline-separated lists.",
@@ -4733,7 +4761,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "url-slug-generator",
     "slug": "url-slug-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "URL Slug Generator",
     "name": "URL Slug Generator",
     "description": "Convert article titles into clean, lowercase, hyphenated SEO URL slugs.",
@@ -4774,7 +4802,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "color-code-converter",
     "slug": "color-code-converter",
-    "status": "hidden",
+    "status": "ready",
     "title": "Color Code Converter (HEX / RGB / HSL / CMYK)",
     "name": "Color Code Converter (HEX / RGB / HSL / CMYK)",
     "description": "Convert color values across HEX, RGB, RGBA, HSL, and CMYK formats.",
@@ -4819,7 +4847,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "quick-text-formatter",
     "slug": "quick-text-formatter",
-    "status": "hidden",
+    "status": "ready",
     "title": "Quick Text Formatter",
     "name": "Quick Text Formatter",
     "description": "Batch-change text to Title Case, UPPERCASE, lowercase, or Sentence case.",
@@ -4860,7 +4888,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "text-replacement-tool",
     "slug": "text-replacement-tool",
-    "status": "hidden",
+    "status": "ready",
     "title": "Text Replacement Tool",
     "name": "Text Replacement Tool",
     "description": "Perform fast bulk find-and-replace across large pasted text blocks.",
@@ -4938,7 +4966,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"bpm\": 120, \"key\": \"C\"}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "video-trimmer-cutter",
@@ -4978,7 +5008,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"bpm\": 120, \"key\": \"C\"}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires multi-gigabyte native FFmpeg binary and server-side hardware acceleration."
   },
   {
     "id": "video-to-gif-converter",
@@ -5018,7 +5050,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"bpm\": 120, \"key\": \"C\"}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires multi-gigabyte native FFmpeg binary and server-side hardware acceleration."
   },
   {
     "id": "video-format-converter",
@@ -5058,7 +5092,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"bpm\": 120, \"key\": \"C\"}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires multi-gigabyte native FFmpeg binary and server-side hardware acceleration."
   },
   {
     "id": "screen-webcam-bubble-recorder",
@@ -5100,12 +5136,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Screen + Webcam Bubble Recorder\", \"active\": true, \"timestamp\": 1795150853480}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "browser-tab-audio-recorder",
     "slug": "browser-tab-audio-recorder",
-    "status": "hidden",
+    "status": "ready",
     "title": "Browser Tab Audio Recorder",
     "name": "Browser Tab Audio Recorder",
     "description": "Capture audio playing inside a browser tab and download it as WAV/WebM.",
@@ -5185,7 +5223,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"frequency\": 440, \"type\": \"sine\", \"durationSeconds\": 2}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires multi-gigabyte native FFmpeg binary and server-side hardware acceleration."
   },
   {
     "id": "audio-volume-decibel-booster",
@@ -5226,7 +5266,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"frequency\": 440, \"type\": \"sine\", \"durationSeconds\": 2}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "audio-trimmer-clipper",
@@ -5266,7 +5308,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"frequency\": 440, \"type\": \"sine\", \"durationSeconds\": 2}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires multi-gigabyte native FFmpeg binary and server-side hardware acceleration."
   },
   {
     "id": "microphone-voice-recorder",
@@ -5307,7 +5351,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"bpm\": 120, \"key\": \"C\"}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "video-audio-extractor",
@@ -5349,7 +5395,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"frequency\": 440, \"type\": \"sine\", \"durationSeconds\": 2}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "video-mute-strip-audio-track",
@@ -5390,7 +5438,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"frequency\": 440, \"type\": \"sine\", \"durationSeconds\": 2}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "video-frame-to-png-extractor",
@@ -5431,12 +5481,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"bpm\": 120, \"key\": \"C\"}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "youtube-thumbnail-downloader",
     "slug": "youtube-thumbnail-downloader",
-    "status": "hidden",
+    "status": "ready",
     "title": "YouTube Thumbnail Downloader",
     "name": "YouTube Thumbnail Downloader",
     "description": "Fetch and download max-resolution (maxresdefault) thumbnails from any YouTube URL.",
@@ -5477,7 +5529,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "gst-vat-invoice-generator",
     "slug": "gst-vat-invoice-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "GST / VAT Invoice Generator (PDF)",
     "name": "GST / VAT Invoice Generator (PDF)",
     "description": "Build itemized invoices with tax rates, logos, and instant A4 PDF export.",
@@ -5520,7 +5572,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "pay-stub-generator",
     "slug": "pay-stub-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Pay Stub Generator",
     "name": "Pay Stub Generator",
     "description": "Create formatted employee pay stubs with earnings and deduction breakdowns.",
@@ -5561,7 +5613,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "payment-receipt-generator-with-paid-stamp",
     "slug": "payment-receipt-generator-with-paid-stamp",
-    "status": "hidden",
+    "status": "ready",
     "title": "Payment Receipt Generator with PAID Stamp",
     "name": "Payment Receipt Generator with PAID Stamp",
     "description": "Generate clean customer payment receipts with customizable PAID stamps.",
@@ -5604,7 +5656,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "ats-friendly-resume-builder",
     "slug": "ats-friendly-resume-builder",
-    "status": "hidden",
+    "status": "ready",
     "title": "ATS-Friendly Resume Builder (A4 PDF)",
     "name": "ATS-Friendly Resume Builder (A4 PDF)",
     "description": "Build clean, single-column ATS-compliant resumes with live A4 PDF export.",
@@ -5647,7 +5699,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "html-email-signature-generator",
     "slug": "html-email-signature-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "HTML Email Signature Generator",
     "name": "HTML Email Signature Generator",
     "description": "Design responsive Gmail/Outlook email signatures and copy clean HTML.",
@@ -5689,7 +5741,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "email-subject-line-inbox-previewer",
     "slug": "email-subject-line-inbox-previewer",
-    "status": "hidden",
+    "status": "ready",
     "title": "Email Subject Line Inbox Previewer",
     "name": "Email Subject Line Inbox Previewer",
     "description": "Preview how email subject lines and sender names truncate on mobile and desktop.",
@@ -5816,7 +5868,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "pomodoro-focus-timer",
     "slug": "pomodoro-focus-timer",
-    "status": "hidden",
+    "status": "ready",
     "title": "Pomodoro Focus Timer",
     "name": "Pomodoro Focus Timer",
     "description": "Classic 25/5 minute work-and-break interval timer with audio notifications.",
@@ -5857,7 +5909,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "tweet-x-post-previewer",
     "slug": "tweet-x-post-previewer",
-    "status": "hidden",
+    "status": "ready",
     "title": "Tweet / X Post Previewer",
     "name": "Tweet / X Post Previewer",
     "description": "Preview post formatting, line breaks, and character limits before publishing.",
@@ -5898,7 +5950,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "open-graph-meta-tag-checker",
     "slug": "open-graph-meta-tag-checker",
-    "status": "hidden",
+    "status": "ready",
     "title": "Open Graph Meta Tag Checker",
     "name": "Open Graph Meta Tag Checker",
     "description": "Inspect how any public URL renders in social share cards.",
@@ -5977,7 +6029,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "100",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "ai-image-background-remover",
@@ -6019,12 +6073,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"value\": 75, \"from\": \"kg\", \"to\": \"lb\"}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires multi-gigabyte neural network weights, Python runtime, or dedicated GPU inference server."
   },
   {
     "id": "tesseract-image-to-text-ocr",
     "slug": "tesseract-image-to-text-ocr",
-    "status": "hidden",
+    "status": "ready",
     "title": "Tesseract Image-to-Text OCR",
     "name": "Tesseract Image-to-Text OCR",
     "description": "Extract editable text from screenshots, scans, and photos in 100+ languages offline.",
@@ -6065,7 +6121,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "searchable-ocr-pdf-generator",
     "slug": "searchable-ocr-pdf-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Searchable OCR PDF Generator",
     "name": "Searchable OCR PDF Generator",
     "description": "Embed an invisible OCR text layer into scanned PDFs so they become searchable.",
@@ -6146,7 +6202,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"frequency\": 440, \"type\": \"sine\", \"durationSeconds\": 2}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires multi-gigabyte neural network weights, Python runtime, or dedicated GPU inference server."
   },
   {
     "id": "local-webllm-private-pdf-chat-summarizer",
@@ -6189,7 +6247,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"amount\": 1000, \"rate\": 18}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires multi-gigabyte neural network weights, Python runtime, or dedicated GPU inference server."
   },
   {
     "id": "ai-face-detection-privacy-blur",
@@ -6232,7 +6292,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires multi-gigabyte neural network weights, Python runtime, or dedicated GPU inference server."
   },
   {
     "id": "ai-depth-map-generator",
@@ -6274,7 +6336,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"AI Depth Map Generator (Depth Anything)\", \"active\": true, \"timestamp\": 1795150853481}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires multi-gigabyte neural network weights, Python runtime, or dedicated GPU inference server."
   },
   {
     "id": "ai-object-detection-bounding-box-viewer",
@@ -6317,7 +6381,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"AI Object Detection & Bounding Box Viewer\", \"active\": true, \"timestamp\": 1795150853481}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires multi-gigabyte neural network weights, Python runtime, or dedicated GPU inference server."
   },
   {
     "id": "offline-text-to-speech-voice-generator",
@@ -6360,7 +6426,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"bpm\": 120, \"key\": \"C\"}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires multi-gigabyte neural network weights, Python runtime, or dedicated GPU inference server."
   },
   {
     "id": "image-to-handwriting-sketch-stylizer",
@@ -6402,7 +6470,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires multi-gigabyte neural network weights, Python runtime, or dedicated GPU inference server."
   },
   {
     "id": "serverless-webrtc-opfs-p2p-file-drop",
@@ -6445,7 +6515,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Serverless WebRTC + OPFS P2P File Drop\", \"active\": true, \"timestamp\": 1795150853481}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires persistent STUN/TURN traversal server and WebSocket signalling backend."
   },
   {
     "id": "p2p-ephemeral-scrum-poker",
@@ -6486,12 +6558,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "100",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires persistent STUN/TURN traversal server and WebSocket signalling backend."
   },
   {
     "id": "2048-offline-puzzle-game",
     "slug": "2048-offline-puzzle-game",
-    "status": "hidden",
+    "status": "ready",
     "title": "2048 Offline Puzzle Game",
     "name": "2048 Offline Puzzle Game",
     "description": "Play the classic sliding-tile number puzzle offline with saved high scores.",
@@ -6533,7 +6607,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "vintage-typewriter-simulator-with-sound",
     "slug": "vintage-typewriter-simulator-with-sound",
-    "status": "hidden",
+    "status": "ready",
     "title": "Vintage Typewriter Simulator with Sound",
     "name": "Vintage Typewriter Simulator with Sound",
     "description": "Type with mechanical keystroke audio, carriage returns, and margin bells.",
@@ -6611,12 +6685,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Hacker Typer Simulator\", \"active\": true, \"timestamp\": 1795150853481}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "tweet-x-post-mockup-png-generator",
     "slug": "tweet-x-post-mockup-png-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Tweet / X Post Mockup PNG Generator",
     "name": "Tweet / X Post Mockup PNG Generator",
     "description": "Create retina PNG mockups of social posts with light/dark themes.",
@@ -6659,7 +6735,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "lorem-ipsum-generator",
     "slug": "lorem-ipsum-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Lorem Ipsum Generator",
     "name": "Lorem Ipsum Generator",
     "description": "Generate custom counts of placeholder paragraphs, sentences, words, or list items.",
@@ -6700,7 +6776,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "ascii-art-glitch-vaporwave-text-generator",
     "slug": "ascii-art-glitch-vaporwave-text-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "ASCII Art & Glitch / Vaporwave Text Generator",
     "name": "ASCII Art & Glitch / Vaporwave Text Generator",
     "description": "Style text into banner ASCII art, Zalgo glitch text, or full-width vaporwave.",
@@ -6744,7 +6820,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "braille-morse-leetspeak-wingdings-translators",
     "slug": "braille-morse-leetspeak-wingdings-translators",
-    "status": "hidden",
+    "status": "ready",
     "title": "Braille, Morse, Leetspeak & Wingdings Translators",
     "name": "Braille, Morse, Leetspeak & Wingdings Translators",
     "description": "Convert plain text into Unicode Braille, Morse dots/dashes, 1337, or symbols.",
@@ -6787,7 +6863,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "roman-numerals-numbers-to-words-converters",
     "slug": "roman-numerals-numbers-to-words-converters",
-    "status": "hidden",
+    "status": "ready",
     "title": "Roman Numerals & Numbers-to-Words Converters",
     "name": "Roman Numerals & Numbers-to-Words Converters",
     "description": "Convert integers to Roman numerals or spelled-out English words.",
@@ -6870,7 +6946,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "SELECT id, tool_name, category FROM pwa_tools WHERE is_ephemeral = true ORDER BY usage_count DESC;",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "parquet-file-viewer-schema-inspector",
@@ -6915,7 +6993,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "SELECT id, name, category, rating FROM dataset WHERE rating >= 4 ORDER BY rating DESC;",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "interactive-pivot-table-builder",
@@ -6959,12 +7039,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "SELECT id, name, category, rating FROM dataset WHERE rating >= 4 ORDER BY rating DESC;",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "csv-deduplicator-dirty-row-cleaner",
     "slug": "csv-deduplicator-dirty-row-cleaner",
-    "status": "hidden",
+    "status": "ready",
     "title": "CSV Deduplicator & Dirty-Row Cleaner",
     "name": "CSV Deduplicator & Dirty-Row Cleaner",
     "description": "Strip duplicate rows, trim whitespace, and fix broken quotes locally.",
@@ -7009,7 +7091,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "csv-column-splitter-merger",
     "slug": "csv-column-splitter-merger",
-    "status": "hidden",
+    "status": "ready",
     "title": "CSV Column Splitter & Merger",
     "name": "CSV Column Splitter & Merger",
     "description": "Split full names or addresses into columns, or merge multiple columns with custom delimiters.",
@@ -7053,7 +7135,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "json-to-sql-insert-statement-generator",
     "slug": "json-to-sql-insert-statement-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "JSON-to-SQL INSERT Statement Generator",
     "name": "JSON-to-SQL INSERT Statement Generator",
     "description": "Convert JSON arrays into ready-to-run PostgreSQL, MySQL, or SQLite seed scripts.",
@@ -7137,12 +7219,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "SELECT id, name, category, rating FROM dataset WHERE rating >= 4 ORDER BY rating DESC;",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "data-profiler-summary-stats-generator",
     "slug": "data-profiler-summary-stats-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Data Profiler & Summary Stats Generator",
     "name": "Data Profiler & Summary Stats Generator",
     "description": "Auto-compute min, max, median, null %, and distinct counts per column.",
@@ -7224,7 +7308,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "SELECT id, tool_name, category FROM pwa_tools WHERE is_ephemeral = true ORDER BY usage_count DESC;",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "python-in-browser-data-notebook",
@@ -7268,12 +7354,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "SELECT id, name, category, rating FROM dataset WHERE rating >= 4 ORDER BY rating DESC;",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "mock-dataset-generator",
     "slug": "mock-dataset-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Mock Dataset Generator (CSV / JSON / SQL)",
     "name": "Mock Dataset Generator (CSV / JSON / SQL)",
     "description": "Generate thousands of realistic fake rows (names, dates, transactions) locally.",
@@ -7318,7 +7406,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "tsv-pipe-delimited-fixed-width-converter",
     "slug": "tsv-pipe-delimited-fixed-width-converter",
-    "status": "hidden",
+    "status": "ready",
     "title": "TSV / Pipe-Delimited / Fixed-Width Converter",
     "name": "TSV / Pipe-Delimited / Fixed-Width Converter",
     "description": "Convert legacy fixed-width text files into clean CSV or JSON.",
@@ -7364,7 +7452,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "json-schema-validator-generator",
     "slug": "json-schema-validator-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "JSON Schema Validator & Generator",
     "name": "JSON Schema Validator & Generator",
     "description": "Infer a JSON Schema from sample payloads and validate incoming JSON against it.",
@@ -7408,7 +7496,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "yaml-json-toml-xml-four-way-converter",
     "slug": "yaml-json-toml-xml-four-way-converter",
-    "status": "hidden",
+    "status": "ready",
     "title": "YAML ↔ JSON ↔ TOML ↔ XML Four-Way Converter",
     "name": "YAML ↔ JSON ↔ TOML ↔ XML Four-Way Converter",
     "description": "Convert config files cleanly between all four formats.",
@@ -7455,7 +7543,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "env-file-diff-duplicate-key-checker",
     "slug": "env-file-diff-duplicate-key-checker",
-    "status": "hidden",
+    "status": "ready",
     "title": ".env File Diff & Duplicate Key Checker",
     "name": ".env File Diff & Duplicate Key Checker",
     "description": "Compare staging vs. production .env files locally without exposing secrets.",
@@ -7501,7 +7589,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "markdown-table-generator-formatter",
     "slug": "markdown-table-generator-formatter",
-    "status": "hidden",
+    "status": "ready",
     "title": "Markdown Table Generator & Formatter",
     "name": "Markdown Table Generator & Formatter",
     "description": "Paste Excel/CSV cells and auto-align them into clean GitHub-flavored Markdown tables.",
@@ -7545,7 +7633,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "ascii-unicode-box-table-generator",
     "slug": "ascii-unicode-box-table-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "ASCII / Unicode Box Table Generator",
     "name": "ASCII / Unicode Box Table Generator",
     "description": "Turn CSV data into monospace terminal-friendly ASCII tables.",
@@ -7590,7 +7678,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "log-file-filter-timestamp-highlighter",
     "slug": "log-file-filter-timestamp-highlighter",
-    "status": "hidden",
+    "status": "ready",
     "title": "Log File Filter & Timestamp Highlighter",
     "name": "Log File Filter & Timestamp Highlighter",
     "description": "Drop large .log files, filter by severity (ERROR, WARN), and highlight timestamps.",
@@ -7635,7 +7723,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "geojson-viewer-coordinate-validator",
     "slug": "geojson-viewer-coordinate-validator",
-    "status": "hidden",
+    "status": "ready",
     "title": "GeoJSON Viewer & Coordinate Validator",
     "name": "GeoJSON Viewer & Coordinate Validator",
     "description": "Drop a .geojson file to preview polygons/points on a canvas and validate winding order.",
@@ -7679,7 +7767,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "gpx-kml-track-analyzer",
     "slug": "gpx-kml-track-analyzer",
-    "status": "hidden",
+    "status": "ready",
     "title": "GPX / KML Track Analyzer",
     "name": "GPX / KML Track Analyzer",
     "description": "Calculate distance, elevation gain, and pace splits from GPS workout exports locally.",
@@ -7723,7 +7811,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "vcard-contact-splitter-csv-exporter",
     "slug": "vcard-contact-splitter-csv-exporter",
-    "status": "hidden",
+    "status": "ready",
     "title": "vCard (.vcf) Contact Splitter & CSV Exporter",
     "name": "vCard (.vcf) Contact Splitter & CSV Exporter",
     "description": "Convert bulk phone contact backups into clean, editable CSV sheets.",
@@ -7809,7 +7897,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "solid model\nfacet normal 0 0 0\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 1 1 0\nendloop\nendfacet\nendsolid",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "gltf-glb-pbr-model-inspector",
@@ -7853,7 +7943,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"GLTF / GLB PBR Model Inspector\", \"active\": true, \"timestamp\": 1795150853482}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "obj-mtl-mesh-viewer",
@@ -7896,7 +7988,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "solid model\nfacet normal 0 0 0\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 1 1 0\nendloop\nendfacet\nendsolid",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "step-stp-cad-file-viewer",
@@ -7939,7 +8033,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "solid model\nfacet normal 0 0 0\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 1 1 0\nendloop\nendfacet\nendsolid",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires native OpenCASCADE CAD kernel and headless geometry rendering daemon."
   },
   {
     "id": "fbx-rigged-animation-player",
@@ -7982,7 +8078,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"FBX Rigged Animation Player\", \"active\": true, \"timestamp\": 1795150853482}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "ply-3d-gaussian-splat-viewer",
@@ -8025,7 +8123,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "solid model\nfacet normal 0 0 0\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 1 1 0\nendloop\nendfacet\nendsolid",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "3mf-usdz-quick-previewer",
@@ -8068,7 +8168,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"3MF & USDZ Quick Previewer\", \"active\": true, \"timestamp\": 1795150853482}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "svg-to-3d-extruder",
@@ -8111,7 +8213,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "<svg viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"40\" fill=\"#0F62FE\"/></svg>",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "photo-to-lithophane-3d-generator",
@@ -8153,7 +8257,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "solid model\nfacet normal 0 0 0\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 1 1 0\nendloop\nendfacet\nendsolid",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires native OpenCASCADE CAD kernel and headless geometry rendering daemon."
   },
   {
     "id": "3d-text-to-stl-generator",
@@ -8195,7 +8301,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "solid model\nfacet normal 0 0 0\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 1 1 0\nendloop\nendfacet\nendsolid",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "mesh-simplifier-polygon-reducer",
@@ -8238,12 +8346,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "solid model\nfacet normal 0 0 0\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 1 1 0\nendloop\nendfacet\nendsolid",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires native OpenCASCADE CAD kernel and headless geometry rendering daemon."
   },
   {
     "id": "normal-map-generator-from-2d-textures",
     "slug": "normal-map-generator-from-2d-textures",
-    "status": "hidden",
+    "status": "ready",
     "title": "Normal Map Generator from 2D Textures",
     "name": "Normal Map Generator from 2D Textures",
     "description": "Turn diffuse PNG textures into tangent-space normal, bump, and roughness maps.",
@@ -8324,7 +8434,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Seamless Tileable Texture Maker\", \"active\": true, \"timestamp\": 1795150853482}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "3d-model-screenshot-turntable-gif-maker",
@@ -8368,12 +8480,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "solid model\nfacet normal 0 0 0\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 1 1 0\nendloop\nendfacet\nendsolid",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "3d-print-filament-cost-weight-estimator",
     "slug": "3d-print-filament-cost-weight-estimator",
-    "status": "hidden",
+    "status": "ready",
     "title": "3D Print Filament Cost & Weight Estimator",
     "name": "3D Print Filament Cost & Weight Estimator",
     "description": "Calculate print cost from filament spool price, density, and slicer grams.",
@@ -8417,7 +8531,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "fov-aspect-ratio-visualizer",
     "slug": "fov-aspect-ratio-visualizer",
-    "status": "hidden",
+    "status": "ready",
     "title": "FOV (Field of View) & Aspect Ratio Visualizer",
     "name": "FOV (Field of View) & Aspect Ratio Visualizer",
     "description": "Compare camera sensor/lens focal lengths and 3D viewport angles.",
@@ -8500,7 +8614,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Equirectangular 360° Panorama Viewer\", \"active\": true, \"timestamp\": 1795150853482}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "cubemap-equirectangular-skybox-splitter",
@@ -8543,12 +8659,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Cubemap ↔ Equirectangular Skybox Splitter\", \"active\": true, \"timestamp\": 1795150853482}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "floor-plan-grid-room-area-sketcher",
     "slug": "floor-plan-grid-room-area-sketcher",
-    "status": "hidden",
+    "status": "ready",
     "title": "Floor Plan Grid & Room Area Sketcher",
     "name": "Floor Plan Grid & Room Area Sketcher",
     "description": "Draw scaled 2D room layouts on canvas with automatic square-footage math.",
@@ -8593,7 +8711,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "sun-path-shadow-angle-estimator",
     "slug": "sun-path-shadow-angle-estimator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Sun Path & Shadow Angle Estimator",
     "name": "Sun Path & Shadow Angle Estimator",
     "description": "Calculate solar azimuth and elevation for any latitude, date, and hour locally.",
@@ -8637,7 +8755,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "golden-ratio-rule-of-thirds-overlay-tool",
     "slug": "golden-ratio-rule-of-thirds-overlay-tool",
-    "status": "hidden",
+    "status": "ready",
     "title": "Golden Ratio & Rule-of-Thirds Overlay Tool",
     "name": "Golden Ratio & Rule-of-Thirds Overlay Tool",
     "description": "Test compositions by overlaying Fibonacci spirals or grids onto uploaded images.",
@@ -8720,7 +8838,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Gamepad & Stick-Drift Tester\", \"active\": true, \"timestamp\": 1795150853482}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "controller-vibration-haptic-motor-tester",
@@ -8765,7 +8885,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Controller Vibration / Haptic Motor Tester\", \"active\": true, \"timestamp\": 1795150853482}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "keyboard-key-rollover-ghosting-tester",
@@ -8856,7 +8978,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Mechanical Switch / Double-Click Mouse Tester\", \"active\": true, \"timestamp\": 1795150853482}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "mouse-polling-rate-dpi-analyzer",
@@ -8946,7 +9070,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Scroll Wheel & Touchpad Gesture Inspector\", \"active\": true, \"timestamp\": 1795150853482}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "monitor-refresh-rate-frame-skip-tester",
@@ -8997,7 +9123,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "dead-pixel-uniformity-screen-checker",
     "slug": "dead-pixel-uniformity-screen-checker",
-    "status": "hidden",
+    "status": "ready",
     "title": "Dead Pixel & Uniformity Screen Checker",
     "name": "Dead Pixel & Uniformity Screen Checker",
     "description": "Fullscreen solid RGB, black, white, and gradient sweeps to spot stuck pixels.",
@@ -9082,7 +9208,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Webcam Resolution, FPS & Mirror Tester\", \"active\": true, \"timestamp\": 1795150853483}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "microphone-live-frequency-spectrum-spectrogram",
@@ -9127,12 +9255,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Microphone Live Frequency Spectrum & Spectrogram\", \"active\": true, \"timestamp\": 1795150853483}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "headphone-stereo-left-right-phase-checker",
     "slug": "headphone-stereo-left-right-phase-checker",
-    "status": "hidden",
+    "status": "ready",
     "title": "Headphone Stereo Left/Right & Phase Checker",
     "name": "Headphone Stereo Left/Right & Phase Checker",
     "description": "Play isolated L/R channel sweeps and polarity checks for speakers/IEMs.",
@@ -9178,7 +9308,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "audio-tone-frequency-sweep-generator",
     "slug": "audio-tone-frequency-sweep-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Audio Tone & Frequency Sweep Generator (20 Hz–20 kHz)",
     "name": "Audio Tone & Frequency Sweep Generator (20 Hz–20 kHz)",
     "description": "Generate sine, square, triangle, and sawtooth test tones.",
@@ -9224,7 +9354,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "speaker-water-eject-low-frequency-pulse-tool",
     "slug": "speaker-water-eject-low-frequency-pulse-tool",
-    "status": "hidden",
+    "status": "ready",
     "title": "Speaker Water-Eject Low-Frequency Pulse Tool",
     "name": "Speaker Water-Eject Low-Frequency Pulse Tool",
     "description": "Play calibrated low-frequency pulses to clear phone speaker grilles.",
@@ -9310,12 +9440,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Web MIDI Keyboard & Controller Monitor\", \"active\": true, \"timestamp\": 1795150853483}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "gpu-renderer-webgl-webgpu-capability-inspector",
     "slug": "gpu-renderer-webgl-webgpu-capability-inspector",
-    "status": "hidden",
+    "status": "ready",
     "title": "GPU Renderer & WebGL/WebGPU Capability Inspector",
     "name": "GPU Renderer & WebGL/WebGPU Capability Inspector",
     "description": "Display detected GPU string, max texture size, and WebGPU adapter limits.",
@@ -9361,7 +9493,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "battery-status-charging-rate-monitor",
     "slug": "battery-status-charging-rate-monitor",
-    "status": "hidden",
+    "status": "ready",
     "title": "Battery Status & Charging Rate Monitor",
     "name": "Battery Status & Charging Rate Monitor",
     "description": "Read Browser Battery API level and estimated charge/discharge time (where supported).",
@@ -9445,7 +9577,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"value\": 100, \"from\": \"m\", \"to\": \"ft\"}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "touchscreen-multi-touch-stylus-pressure-tester",
@@ -9491,7 +9625,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Touchscreen Multi-Touch & Stylus Pressure Tester\", \"active\": true, \"timestamp\": 1795150853483}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "browser-fingerprint-privacy-exposure-checker",
@@ -9535,7 +9671,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Browser Fingerprint & Privacy Exposure Checker\", \"active\": true, \"timestamp\": 1795150853483}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "clipboard-inspector",
@@ -9582,12 +9720,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "<div class=\"container\"><h1>Banao Buzz</h1><p>Zero retention client utility</p></div>",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "local-network-download-speed-estimator",
     "slug": "local-network-download-speed-estimator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Local Network & Download Speed Estimator",
     "name": "Local Network & Download Speed Estimator",
     "description": "Measure browser throughput and latency using Network Information API + timed fetches.",
@@ -9674,7 +9814,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"AES-256-GCM Client-Side File Encryptor & Decryptor\", \"active\": true, \"timestamp\": 1795150853483}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "image-steganography",
@@ -9720,12 +9862,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "ipv4-ipv6-cidr-subnet-calculator",
     "slug": "ipv4-ipv6-cidr-subnet-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "IPv4 & IPv6 CIDR Subnet Calculator",
     "name": "IPv4 & IPv6 CIDR Subnet Calculator",
     "description": "Compute network address, broadcast, usable host range, and wildcard masks.",
@@ -9769,7 +9913,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "ipv4-to-binary-hex-integer-converter",
     "slug": "ipv4-to-binary-hex-integer-converter",
-    "status": "hidden",
+    "status": "ready",
     "title": "IPv4-to-Binary, Hex & Integer Converter",
     "name": "IPv4-to-Binary, Hex & Integer Converter",
     "description": "Convert IP addresses across dotted-decimal, binary, and 32-bit integer formats.",
@@ -9813,7 +9957,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "unix-chmod-permission-calculator",
     "slug": "unix-chmod-permission-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "UNIX chmod Permission Calculator",
     "name": "UNIX chmod Permission Calculator",
     "description": "Toggle Read/Write/Execute checkboxes to get octal (755) and symbolic (rwxr-xr-x) flags.",
@@ -9856,7 +10000,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "cron-expression-builder-next-run-simulator",
     "slug": "cron-expression-builder-next-run-simulator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Cron Expression Builder & Next-Run Simulator",
     "name": "Cron Expression Builder & Next-Run Simulator",
     "description": "Translate cron strings (0 */6 * * 1-5) into plain English and next 10 run times.",
@@ -9940,7 +10084,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "JBSWY3DPEHPK3PXP",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "ssh-ed25519-rsa-keypair-generator",
@@ -9984,7 +10130,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"SSH / Ed25519 / RSA Keypair Generator\", \"active\": true, \"timestamp\": 1795150853483}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "x509-ssl-tls-certificate-decoder",
@@ -10028,7 +10176,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"X.509 SSL/TLS Certificate Decoder\", \"active\": true, \"timestamp\": 1795150853483}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "csr-parser",
@@ -10072,7 +10222,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"CSR (Certificate Signing Request) Parser\", \"active\": true, \"timestamp\": 1795150853483}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "hmac-signature-generator-verifier",
@@ -10115,7 +10267,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"fullName\": \"Alex Morgan\", \"jobTitle\": \"Principal Systems Architect\", \"companyName\": \"Enterprise Cloud Solutions\", \"email\": \"alex.morgan@enterprise.io\"}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "bcrypt-argon2-pbkdf2-hash-tester",
@@ -10164,7 +10318,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "password-entropy-crack-time-estimator",
     "slug": "password-entropy-crack-time-estimator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Password Entropy & Crack-Time Estimator",
     "name": "Password Entropy & Crack-Time Estimator",
     "description": "Offline zxcvbn-style strength analysis showing pattern weaknesses.",
@@ -10208,7 +10362,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "passphrase-generator",
     "slug": "passphrase-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Passphrase (Diceware) Generator",
     "name": "Passphrase (Diceware) Generator",
     "description": "Generate memorable 4–8 word EFF-wordlist passphrases locally.",
@@ -10250,7 +10404,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "content-security-policy-header-builder",
     "slug": "content-security-policy-header-builder",
-    "status": "hidden",
+    "status": "ready",
     "title": "Content Security Policy (CSP) Header Builder",
     "name": "Content Security Policy (CSP) Header Builder",
     "description": "Visually construct strict default-src / script-src headers and spot unsafe directives.",
@@ -10294,7 +10448,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "cors-header-preflight-debugger",
     "slug": "cors-header-preflight-debugger",
-    "status": "hidden",
+    "status": "ready",
     "title": "CORS Header & Preflight Debugger",
     "name": "CORS Header & Preflight Debugger",
     "description": "Interactive checklist to diagnose Access-Control-Allow-Origin mismatches.",
@@ -10337,7 +10491,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "http-status-code-header-reference-explorer",
     "slug": "http-status-code-header-reference-explorer",
-    "status": "hidden",
+    "status": "ready",
     "title": "HTTP Status Code & Header Reference Explorer",
     "name": "HTTP Status Code & Header Reference Explorer",
     "description": "Instant searchable guide to 1xx–5xx codes and cache-control directives.",
@@ -10382,7 +10536,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "mac-address-oui-vendor-lookup-formatter",
     "slug": "mac-address-oui-vendor-lookup-formatter",
-    "status": "hidden",
+    "status": "ready",
     "title": "MAC Address OUI Vendor Lookup & Formatter",
     "name": "MAC Address OUI Vendor Lookup & Formatter",
     "description": "Format MACs (AA:BB:CC vs AABB.CCDD) and identify local/multicast bits.",
@@ -10427,7 +10581,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "sri-hash-generator",
     "slug": "sri-hash-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "SRI (Subresource Integrity) Hash Generator",
     "name": "SRI (Subresource Integrity) Hash Generator",
     "description": "Paste a CDN script or local file to generate sha384-... integrity attributes.",
@@ -10471,7 +10625,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "credit-card-luhn-checksum-validator-test-generator",
     "slug": "credit-card-luhn-checksum-validator-test-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Credit Card Luhn Checksum Validator & Test Generator",
     "name": "Credit Card Luhn Checksum Validator & Test Generator",
     "description": "Validate card number check digits and generate sandbox test numbers.",
@@ -10517,7 +10671,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "iban-bic-format-checksum-validator",
     "slug": "iban-bic-format-checksum-validator",
-    "status": "hidden",
+    "status": "ready",
     "title": "IBAN / BIC Format & Checksum Validator",
     "name": "IBAN / BIC Format & Checksum Validator",
     "description": "Verify international bank account number structure and mod-97 checksums offline.",
@@ -10607,7 +10761,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "color-blindness-simulator",
     "slug": "color-blindness-simulator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Color-Blindness Simulator (Protanopia, Deuteranopia, Tritanopia)",
     "name": "Color-Blindness Simulator (Protanopia, Deuteranopia, Tritanopia)",
     "description": "Preview any uploaded UI screenshot or palette through 8 vision filters.",
@@ -10654,7 +10808,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "full-pwa-icon-pack-manifestjson-generator",
     "slug": "full-pwa-icon-pack-manifestjson-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Full PWA Icon Pack & manifest.json Generator",
     "name": "Full PWA Icon Pack & manifest.json Generator",
     "description": "Upload one 1024×1024 logo and export all 192px, 512px, maskable, and favicon.ico sizes in a ZIP.",
@@ -10702,7 +10856,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "svg-path-optimizer-minifier",
     "slug": "svg-path-optimizer-minifier",
-    "status": "hidden",
+    "status": "ready",
     "title": "SVG Path Optimizer & Minifier",
     "name": "SVG Path Optimizer & Minifier",
     "description": "Strip Figma/Illustrator metadata, round decimals, and shrink SVG file sizes by 40–70%.",
@@ -10746,7 +10900,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "svg-to-react-vue-component-converter",
     "slug": "svg-to-react-vue-component-converter",
-    "status": "hidden",
+    "status": "ready",
     "title": "SVG-to-React (JSX) / Vue Component Converter",
     "name": "SVG-to-React (JSX) / Vue Component Converter",
     "description": "Convert raw <svg> markup into clean, typed camelCase components.",
@@ -10792,7 +10946,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "svg-to-css-data-uri-encoder",
     "slug": "svg-to-css-data-uri-encoder",
-    "status": "hidden",
+    "status": "ready",
     "title": "SVG-to-CSS Data URI Encoder",
     "name": "SVG-to-CSS Data URI Encoder",
     "description": "Convert small SVG icons into URL-encoded background-image: url(\"data:image/svg+xml,...\") CSS.",
@@ -10836,7 +10990,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "svg-wave-blob-divider-generator",
     "slug": "svg-wave-blob-divider-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "SVG Wave, Blob & Divider Generator",
     "name": "SVG Wave, Blob & Divider Generator",
     "description": "Customize organic section dividers and copy clean inline <svg> code.",
@@ -10881,7 +11035,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "css-grid-layout-visual-builder",
     "slug": "css-grid-layout-visual-builder",
-    "status": "hidden",
+    "status": "ready",
     "title": "CSS Grid Layout Visual Builder",
     "name": "CSS Grid Layout Visual Builder",
     "description": "Drag columns, rows, gaps, and named areas, then export responsive CSS.",
@@ -10926,7 +11080,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "css-flexbox-interactive-playground",
     "slug": "css-flexbox-interactive-playground",
-    "status": "hidden",
+    "status": "ready",
     "title": "CSS Flexbox Interactive Playground",
     "name": "CSS Flexbox Interactive Playground",
     "description": "Toggle justify-content, align-items, and flex-wrap with live copyable code.",
@@ -10970,7 +11124,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "css-clip-path-polygon-shape-editor",
     "slug": "css-clip-path-polygon-shape-editor",
-    "status": "hidden",
+    "status": "ready",
     "title": "CSS clip-path Polygon & Shape Editor",
     "name": "CSS clip-path Polygon & Shape Editor",
     "description": "Drag vertex handles over an image to generate custom clip-path CSS.",
@@ -11016,7 +11170,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "css-cubic-bezier-easing-curve-editor",
     "slug": "css-cubic-bezier-easing-curve-editor",
-    "status": "hidden",
+    "status": "ready",
     "title": "CSS cubic-bezier() Easing Curve Editor",
     "name": "CSS cubic-bezier() Easing Curve Editor",
     "description": "Drag animation handles and preview live motion timing side-by-side.",
@@ -11062,7 +11216,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "fluid-typography-clamp-calculator",
     "slug": "fluid-typography-clamp-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Fluid Typography clamp() Calculator",
     "name": "Fluid Typography clamp() Calculator",
     "description": "Compute responsive font-size: clamp(min, vw, max) rules between viewport breakpoints.",
@@ -11107,7 +11261,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "px-rem-em-pt-converter",
     "slug": "px-rem-em-pt-converter",
-    "status": "hidden",
+    "status": "ready",
     "title": "PX ↔ REM ↔ EM ↔ PT Converter",
     "name": "PX ↔ REM ↔ EM ↔ PT Converter",
     "description": "Convert typography units with customizable root html font size.",
@@ -11191,7 +11345,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "css-filter-backdrop-filter-studio",
@@ -11235,7 +11391,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": ".card { display: flex; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "neumorphism-claymorphism-ui-generator",
@@ -11279,7 +11437,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "responsive-device-viewport-frame-previewer",
@@ -11325,7 +11485,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "font-pairing-typographic-scale-calculator",
@@ -11371,7 +11533,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "variable-font-axis-inspector",
@@ -11418,12 +11582,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "robotstxt-xml-sitemapxml-generator",
     "slug": "robotstxt-xml-sitemapxml-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "robots.txt & XML sitemap.xml Generator",
     "name": "robots.txt & XML sitemap.xml Generator",
     "description": "Build crawler allow/disallow rules and formatted XML sitemaps locally.",
@@ -11469,7 +11635,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "schemaorg-json-ld-rich-snippet-builder",
     "slug": "schemaorg-json-ld-rich-snippet-builder",
-    "status": "hidden",
+    "status": "ready",
     "title": "Schema.org JSON-LD Rich Snippet Builder",
     "name": "Schema.org JSON-LD Rich Snippet Builder",
     "description": "Generate validated FAQ, Article, Product, and LocalBusiness structured data.",
@@ -11556,12 +11722,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"bpm\": 120, \"key\": \"C\"}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "interactive-metronome-with-tap-tempo",
     "slug": "interactive-metronome-with-tap-tempo",
-    "status": "hidden",
+    "status": "ready",
     "title": "Interactive Metronome with Tap Tempo",
     "name": "Interactive Metronome with Tap Tempo",
     "description": "Precision Web Audio scheduler supporting odd time signatures (5/4, 7/8) and accents.",
@@ -11651,7 +11819,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "white",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "8-track-browser-drum-machine-step-sequencer",
@@ -11698,7 +11868,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"8-Track Browser Drum Machine & Step Sequencer\", \"active\": true, \"timestamp\": 1795150853484}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "polyphonic-web-synth-chord-pad",
@@ -11744,12 +11916,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"frequency\": 440, \"type\": \"sine\", \"durationSeconds\": 2}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "circle-of-fifths-scale-chord-explorer",
     "slug": "circle-of-fifths-scale-chord-explorer",
-    "status": "hidden",
+    "status": "ready",
     "title": "Circle of Fifths & Scale/Chord Explorer",
     "name": "Circle of Fifths & Scale/Chord Explorer",
     "description": "Interactive theory wheel showing relative minors, modes, and guitar/piano fingerings.",
@@ -11795,7 +11969,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "bpm-tapper-delay-reverb-millisecond-calculator",
     "slug": "bpm-tapper-delay-reverb-millisecond-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "BPM Tapper & Delay/Reverb Millisecond Calculator",
     "name": "BPM Tapper & Delay/Reverb Millisecond Calculator",
     "description": "Tap a beat to get exact 1/4, 1/8, dotted, and triplet delay times in ms.",
@@ -11842,7 +12016,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "audio-waveform-poster-generator",
     "slug": "audio-waveform-poster-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Audio Waveform Poster Generator",
     "name": "Audio Waveform Poster Generator",
     "description": "Turn any MP3/WAV into a minimalist printable SVG/PNG soundwave artwork.",
@@ -11886,7 +12060,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "audio-speed-pitch-shifter",
     "slug": "audio-speed-pitch-shifter",
-    "status": "hidden",
+    "status": "ready",
     "title": "Audio Speed & Pitch Shifter",
     "name": "Audio Speed & Pitch Shifter",
     "description": "Slow down music or podcasts (0.5x–2x) or shift semitones locally for practice.",
@@ -11969,7 +12143,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"frequency\": 440, \"type\": \"sine\", \"durationSeconds\": 2}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "podcast-loudness-peak-meter",
@@ -12015,7 +12191,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"value\": 100, \"from\": \"m\", \"to\": \"ft\"}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "pixel-art-sprite-sheet-editor",
@@ -12061,7 +12239,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"bpm\": 120, \"key\": \"C\"}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "sprite-sheet-slicer-frame-extractor",
@@ -12107,7 +12287,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"bpm\": 120, \"key\": \"C\"}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "ascii-braille-art-camera-image-studio",
@@ -12154,7 +12336,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"ASCII & Braille Art Camera / Image Studio\", \"active\": true, \"timestamp\": 1795150853484}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "dithering-retro-gameboy-1-bit-photo-filter",
@@ -12201,7 +12385,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"bpm\": 120, \"key\": \"C\"}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "photo-collage-polaroid-grid-maker",
@@ -12247,7 +12433,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"bpm\": 120, \"key\": \"C\"}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "passport-id-photo-cropper-print-sheet-maker",
@@ -12294,12 +12482,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Passport / ID Photo Cropper & Print Sheet Maker\", \"active\": true, \"timestamp\": 1795150853485}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "meme-quote-card-studio",
     "slug": "meme-quote-card-studio",
-    "status": "hidden",
+    "status": "ready",
     "title": "Meme & Quote Card Studio",
     "name": "Meme & Quote Card Studio",
     "description": "Add top/bottom Impact or editorial typography onto images locally with zero watermarks.",
@@ -12344,7 +12534,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "mockup-frame-generator",
     "slug": "mockup-frame-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Mockup Frame Generator (Browser / Phone / Laptop)",
     "name": "Mockup Frame Generator (Browser / Phone / Laptop)",
     "description": "Drop a screenshot and wrap it in a clean device frame with shadow/gradient backdrop.",
@@ -12391,7 +12581,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "color-extraction-dominant-palette-poster",
     "slug": "color-extraction-dominant-palette-poster",
-    "status": "hidden",
+    "status": "ready",
     "title": "Color Extraction & Dominant Palette Poster",
     "name": "Color Extraction & Dominant Palette Poster",
     "description": "Extract the top 5–8 dominant colors from any photo and export a palette card.",
@@ -12437,7 +12627,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "generative-geometric-wallpaper-maker",
     "slug": "generative-geometric-wallpaper-maker",
-    "status": "hidden",
+    "status": "ready",
     "title": "Generative Geometric Wallpaper Maker",
     "name": "Generative Geometric Wallpaper Maker",
     "description": "Create 4K procedural Voronoi, wave, or dot-grid wallpapers and download as PNG.",
@@ -12525,7 +12715,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "<svg viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"40\" fill=\"#0F62FE\"/></svg>",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "2d-function-graphing-calculator",
@@ -12568,12 +12760,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "100",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "matrix-operations-calculator",
     "slug": "matrix-operations-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Matrix Operations Calculator",
     "name": "Matrix Operations Calculator",
     "description": "Compute determinants, inverses, transposes, eigenvalues, and RREF row reduction step-by-step.",
@@ -12616,7 +12810,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "boolean-algebra-truth-table-generator",
     "slug": "boolean-algebra-truth-table-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Boolean Algebra & Truth Table Generator",
     "name": "Boolean Algebra & Truth Table Generator",
     "description": "Enter logic expressions ((A AND B) OR NOT C) to generate full truth tables.",
@@ -12661,7 +12855,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "base-n-programmer-calculator",
     "slug": "base-n-programmer-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Base-N Programmer Calculator (BIN / OCT / DEC / HEX)",
     "name": "Base-N Programmer Calculator (BIN / OCT / DEC / HEX)",
     "description": "Instant 64-bit bitwise operations (AND, OR, XOR, <<, >>, two's complement).",
@@ -12708,7 +12902,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "ieee-754-floating-point-inspector",
     "slug": "ieee-754-floating-point-inspector",
-    "status": "hidden",
+    "status": "ready",
     "title": "IEEE-754 Floating-Point Inspector",
     "name": "IEEE-754 Floating-Point Inspector",
     "description": "Visualize sign, exponent, and mantissa bits for 32-bit floats and 64-bit doubles.",
@@ -12753,7 +12947,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "descriptive-statistics-standard-deviation-calculator",
     "slug": "descriptive-statistics-standard-deviation-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Descriptive Statistics & Standard Deviation Calculator",
     "name": "Descriptive Statistics & Standard Deviation Calculator",
     "description": "Paste a number list to get mean, median, mode, variance, IQR, and box plot.",
@@ -12798,7 +12992,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "linear-polynomial-regression-fitter",
     "slug": "linear-polynomial-regression-fitter",
-    "status": "hidden",
+    "status": "ready",
     "title": "Linear & Polynomial Regression Fitter",
     "name": "Linear & Polynomial Regression Fitter",
     "description": "Paste (x, y) pairs to compute trendlines, R^2, and scatter SVG plots.",
@@ -12842,7 +13036,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "probability-distribution-calculator",
     "slug": "probability-distribution-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Probability Distribution Calculator (Normal, Binomial, Poisson)",
     "name": "Probability Distribution Calculator (Normal, Binomial, Poisson)",
     "description": "Compute z-scores, p-values, and shaded bell-curve SVGs.",
@@ -12888,7 +13082,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "ohms-law-resistor-color-code-led-resistor-calculator",
     "slug": "ohms-law-resistor-color-code-led-resistor-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Ohm's Law, Resistor Color Code & LED Resistor Calculator",
     "name": "Ohm's Law, Resistor Color Code & LED Resistor Calculator",
     "description": "Decode 4/5/6-band resistors visually and size circuit components.",
@@ -12935,7 +13129,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "chemical-equation-balancer-molar-mass-calculator",
     "slug": "chemical-equation-balancer-molar-mass-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Chemical Equation Balancer & Molar Mass Calculator",
     "name": "Chemical Equation Balancer & Molar Mass Calculator",
     "description": "Enter formulas like H2SO4 or reactions to compute molar mass and balance coefficients.",
@@ -12981,7 +13175,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "interactive-periodic-table-explorer",
     "slug": "interactive-periodic-table-explorer",
-    "status": "hidden",
+    "status": "ready",
     "title": "Interactive Periodic Table Explorer",
     "name": "Interactive Periodic Table Explorer",
     "description": "Filter elements by state, electronegativity, electron shell, and atomic mass offline.",
@@ -13025,7 +13219,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "prime-factorization-gcd-lcm-modular-arithmetic-tool",
     "slug": "prime-factorization-gcd-lcm-modular-arithmetic-tool",
-    "status": "hidden",
+    "status": "ready",
     "title": "Prime Factorization, GCD/LCM & Modular Arithmetic Tool",
     "name": "Prime Factorization, GCD/LCM & Modular Arithmetic Tool",
     "description": "Instant big-integer factorization and Euclidean GCD steps.",
@@ -13071,7 +13265,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "roman-arabic-binary-clock-number-explorer",
     "slug": "roman-arabic-binary-clock-number-explorer",
-    "status": "hidden",
+    "status": "ready",
     "title": "Roman ↔ Arabic ↔ Binary Clock & Number Explorer",
     "name": "Roman ↔ Arabic ↔ Binary Clock & Number Explorer",
     "description": "Educational number-system visualizer.",
@@ -13117,7 +13311,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "spaced-repetition-flashcard-studio",
     "slug": "spaced-repetition-flashcard-studio",
-    "status": "hidden",
+    "status": "ready",
     "title": "Spaced-Repetition Flashcard Studio (Anki .apkg / CSV)",
     "name": "Spaced-Repetition Flashcard Studio (Anki .apkg / CSV)",
     "description": "Study flashcards offline with SM-2 scheduling stored in IndexedDB.",
@@ -13164,7 +13358,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "typing-speed-code-typing-trainer",
     "slug": "typing-speed-code-typing-trainer",
-    "status": "hidden",
+    "status": "ready",
     "title": "Typing Speed (WPM) & Code-Typing Trainer",
     "name": "Typing Speed (WPM) & Code-Typing Trainer",
     "description": "Practice prose or real JS/Python/Rust syntax with accuracy and WPM telemetry.",
@@ -13209,7 +13403,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "morse-code-audio-trainer-decoder",
     "slug": "morse-code-audio-trainer-decoder",
-    "status": "hidden",
+    "status": "ready",
     "title": "Morse Code Audio Trainer & Decoder",
     "name": "Morse Code Audio Trainer & Decoder",
     "description": "Practice listening to Morse beeps at adjustable WPM or decode tapped rhythms.",
@@ -13293,7 +13487,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "100",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "international-phonetic-alphabet-nato-phonetic-converter",
@@ -13339,7 +13535,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "SOS BANAO",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "pomodoro-eisenhower-matrix-study-planner",
@@ -13384,12 +13582,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "[[1, 2], [3, 4]]",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "reading-speed-audiobook-time-estimator",
     "slug": "reading-speed-audiobook-time-estimator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Reading Speed & Audiobook Time Estimator",
     "name": "Reading Speed & Audiobook Time Estimator",
     "description": "Paste text or page count to estimate reading and TTS listening duration.",
@@ -13474,7 +13674,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "100",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "cbz-cbr-comic-manga-reader",
@@ -13520,7 +13722,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "speed-reader",
@@ -13566,7 +13770,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Speed-Reader (RSVP / Bionic Highlighting)\", \"active\": true, \"timestamp\": 1795150853485}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "voice-teleprompter-with-auto-scroll-mirror-mode",
@@ -13613,7 +13819,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Voice Teleprompter with Auto-Scroll & Mirror Mode\", \"active\": true, \"timestamp\": 1795150853485}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "distraction-free-markdown-zen-writer",
@@ -13659,12 +13867,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "# Banao Buzz Suite\n\n- 584 Free Tools\n- Zero Server Retention\n- 100% Client RAM",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "readability-prose-grader",
     "slug": "readability-prose-grader",
-    "status": "hidden",
+    "status": "ready",
     "title": "Readability & Prose Grader (Flesch-Kincaid / Passive Voice)",
     "name": "Readability & Prose Grader (Flesch-Kincaid / Passive Voice)",
     "description": "Highlight overly long sentences, adverbs, and passive voice locally.",
@@ -13754,7 +13964,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "High-performance browser tools for modern workflows with zero server retention.",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "browser-speech-to-text-dictation-pad",
@@ -13800,12 +14012,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"bpm\": 120, \"key\": \"C\"}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "subtitle-time-shifter-converter",
     "slug": "subtitle-time-shifter-converter",
-    "status": "hidden",
+    "status": "ready",
     "title": "Subtitle (.srt / .vtt / .ass) Time-Shifter & Converter",
     "name": "Subtitle (.srt / .vtt / .ass) Time-Shifter & Converter",
     "description": "Shift subtitle timestamps forward/backward by milliseconds or convert SRT ↔ VTT.",
@@ -13853,7 +14067,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "subtitle-transcript-extractor",
     "slug": "subtitle-transcript-extractor",
-    "status": "hidden",
+    "status": "ready",
     "title": "Subtitle Transcript Extractor",
     "name": "Subtitle Transcript Extractor",
     "description": "Strip timestamps from .srt files to get clean, readable paragraph transcripts.",
@@ -13939,7 +14153,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Font Glyph & Unicode Character Map Inspector\", \"active\": true, \"timestamp\": 1795150853486}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "text-to-handwriting-svg-png-paper-generator",
@@ -13986,12 +14202,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "<svg viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"40\" fill=\"#0F62FE\"/></svg>",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "text-diff-side-by-side-redline-comparer",
     "slug": "text-diff-side-by-side-redline-comparer",
-    "status": "hidden",
+    "status": "ready",
     "title": "Text Diff & Side-by-Side Redline Comparer",
     "name": "Text Diff & Side-by-Side Redline Comparer",
     "description": "Compare two versions of a contract or essay with word-level green/red highlights.",
@@ -14037,7 +14255,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "find-replace-with-regex-batch-processor",
     "slug": "find-replace-with-regex-batch-processor",
-    "status": "hidden",
+    "status": "ready",
     "title": "Find & Replace with Regex Batch Processor",
     "name": "Find & Replace with Regex Batch Processor",
     "description": "Run multi-step find/replace pipelines on large text blocks locally.",
@@ -14083,7 +14301,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "line-sorter-shuffler-prefix-suffix-adder",
     "slug": "line-sorter-shuffler-prefix-suffix-adder",
-    "status": "hidden",
+    "status": "ready",
     "title": "Line Sorter, Shuffler, Prefix/Suffix Adder",
     "name": "Line Sorter, Shuffler, Prefix/Suffix Adder",
     "description": "Wrap every line in quotes, HTML <li> tags, or number them in one click.",
@@ -14130,7 +14348,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "zero-width-homoglyph-spoof-detector",
     "slug": "zero-width-homoglyph-spoof-detector",
-    "status": "hidden",
+    "status": "ready",
     "title": "Zero-Width & Homoglyph Spoof Detector",
     "name": "Zero-Width & Homoglyph Spoof Detector",
     "description": "Reveal invisible characters or lookalike Cyrillic characters hidden in pasted text.",
@@ -14217,7 +14435,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Smart Quote & Typographic Punctuation Fixer\", \"active\": true, \"timestamp\": 1795150853486}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "slug-camelcase-snakecase-pascalcase-batch-converter",
@@ -14270,7 +14490,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "citation-bibtex-formatter",
     "slug": "citation-bibtex-formatter",
-    "status": "hidden",
+    "status": "ready",
     "title": "Citation & BibTeX Formatter (APA / MLA / Chicago)",
     "name": "Citation & BibTeX Formatter (APA / MLA / Chicago)",
     "description": "Format structured book/article metadata into clean bibliography entries offline.",
@@ -14358,7 +14578,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "High-performance browser tools for modern workflows with zero server retention.",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "json-markdown-flashcard-to-quiz-converter",
@@ -14404,12 +14626,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\n  \"service\": \"banao-buzz\",\n  \"status\": \"active\",\n  \"tools\": 584\n}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "freelance-project-quote-proposal-pdf-builder",
     "slug": "freelance-project-quote-proposal-pdf-builder",
-    "status": "hidden",
+    "status": "ready",
     "title": "Freelance Project Quote & Proposal PDF Builder",
     "name": "Freelance Project Quote & Proposal PDF Builder",
     "description": "Build itemized scope-of-work estimates with tax/discount and export clean PDFs.",
@@ -14454,7 +14678,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "purchase-order-proforma-invoice-generator",
     "slug": "purchase-order-proforma-invoice-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Purchase Order (PO) & Proforma Invoice Generator",
     "name": "Purchase Order (PO) & Proforma Invoice Generator",
     "description": "Create formatted POs with supplier/buyer details and SKU tables.",
@@ -14499,7 +14723,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "billable-time-tracker-timesheet-csv-pdf-exporter",
     "slug": "billable-time-tracker-timesheet-csv-pdf-exporter",
-    "status": "hidden",
+    "status": "ready",
     "title": "Billable Time Tracker & Timesheet CSV/PDF Exporter",
     "name": "Billable Time Tracker & Timesheet CSV/PDF Exporter",
     "description": "Start/stop project timers stored in IndexedDB and export weekly timesheets.",
@@ -14587,12 +14811,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\n  \"tool\": \"Kanban Board & Sprint Backlog (100% Local)\",\n  \"status\": \"ready\"\n}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "meeting-agenda-action-item-minutes-builder",
     "slug": "meeting-agenda-action-item-minutes-builder",
-    "status": "hidden",
+    "status": "ready",
     "title": "Meeting Agenda & Action-Item Minutes Builder",
     "name": "Meeting Agenda & Action-Item Minutes Builder",
     "description": "Structured timer-backed meeting notes that export cleanly to Markdown or PDF.",
@@ -14638,7 +14864,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "splitwise-style-group-expense-splitter",
     "slug": "splitwise-style-group-expense-splitter",
-    "status": "hidden",
+    "status": "ready",
     "title": "Splitwise-Style Group Expense Splitter",
     "name": "Splitwise-Style Group Expense Splitter",
     "description": "Add shared trip/roommate expenses and compute minimum settlement transfers offline.",
@@ -14683,7 +14909,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "subscription-recurring-cost-auditor",
     "slug": "subscription-recurring-cost-auditor",
-    "status": "hidden",
+    "status": "ready",
     "title": "Subscription & Recurring Cost Auditor",
     "name": "Subscription & Recurring Cost Auditor",
     "description": "Log monthly/annual tools to visualize true annual burn rate locally.",
@@ -14727,7 +14953,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "break-even-point-unit-economics-calculator",
     "slug": "break-even-point-unit-economics-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Break-Even Point & Unit Economics Calculator",
     "name": "Break-Even Point & Unit Economics Calculator",
     "description": "Calculate fixed vs. variable costs, contribution margin, and break-even units.",
@@ -14773,7 +14999,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "saas-pricing-tier-churn-ltv-simulator",
     "slug": "saas-pricing-tier-churn-ltv-simulator",
-    "status": "hidden",
+    "status": "ready",
     "title": "SaaS Pricing Tier & Churn/LTV Simulator",
     "name": "SaaS Pricing Tier & Churn/LTV Simulator",
     "description": "Model MRR, churn impact, CAC payback, and LTV without spreadsheets.",
@@ -14819,7 +15045,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "freelance-hourly-rate-calculator",
     "slug": "freelance-hourly-rate-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Freelance Hourly Rate Calculator",
     "name": "Freelance Hourly Rate Calculator",
     "description": "Reverse-engineer target annual income, non-billable hours, taxes, and PTO into an hourly rate.",
@@ -14862,7 +15088,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "gst-vat-inclusive-exclusive-bulk-calculator",
     "slug": "gst-vat-inclusive-exclusive-bulk-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "GST / VAT Inclusive & Exclusive Bulk Calculator",
     "name": "GST / VAT Inclusive & Exclusive Bulk Calculator",
     "description": "Compute tax breakdowns across multiple line items and tax slabs.",
@@ -14949,12 +15175,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"value\": 75, \"from\": \"kg\", \"to\": \"lb\"}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "emergency-fund-runway-calculator",
     "slug": "emergency-fund-runway-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Emergency Fund & Runway Calculator",
     "name": "Emergency Fund & Runway Calculator",
     "description": "Calculate months of personal or startup runway from cash reserves and monthly burn.",
@@ -14998,7 +15226,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "unit-price-grocery-value-comparator",
     "slug": "unit-price-grocery-value-comparator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Unit Price / Grocery Value Comparator",
     "name": "Unit Price / Grocery Value Comparator",
     "description": "Compare price-per-gram or price-per-ml across different package sizes.",
@@ -15043,7 +15271,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "business-card-vcard-qr-studio",
     "slug": "business-card-vcard-qr-studio",
-    "status": "hidden",
+    "status": "ready",
     "title": "Business Card & vCard QR Studio",
     "name": "Business Card & vCard QR Studio",
     "description": "Design printable front/back business cards with scannable contact QR codes.",
@@ -15086,7 +15314,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "wi-fi-qr-code-poster-generator",
     "slug": "wi-fi-qr-code-poster-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Wi-Fi QR Code Poster Generator",
     "name": "Wi-Fi QR Code Poster Generator",
     "description": "Create printable guest Wi-Fi cards (WIFI:T:WPA;S:...) that phones scan to join instantly.",
@@ -15129,7 +15357,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "upi-payment-link-qr-generator",
     "slug": "upi-payment-link-qr-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "UPI / Payment Link QR Generator",
     "name": "UPI / Payment Link QR Generator",
     "description": "Build clean payment QR posters with custom merchant name and amount fields.",
@@ -15173,7 +15401,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "utm-campaign-url-builder-batch-tagger",
     "slug": "utm-campaign-url-builder-batch-tagger",
-    "status": "hidden",
+    "status": "ready",
     "title": "UTM Campaign URL Builder & Batch Tagger",
     "name": "UTM Campaign URL Builder & Batch Tagger",
     "description": "Generate clean utm_source / utm_medium / utm_campaign links with QR export.",
@@ -15260,7 +15488,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\n  \"tool\": \"Shipping Label & Packing Slip PDF Generator\",\n  \"status\": \"ready\"\n}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "habit-streak-daily-check-in-grid",
@@ -15305,12 +15535,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "100",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "world-clock-overlapping-working-hours-finder",
     "slug": "world-clock-overlapping-working-hours-finder",
-    "status": "hidden",
+    "status": "ready",
     "title": "World Clock & Overlapping Working-Hours Finder",
     "name": "World Clock & Overlapping Working-Hours Finder",
     "description": "Pick 3–6 cities to highlight shared 9-to-5 meeting windows visually.",
@@ -15395,7 +15627,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "https://banaobuzz.com",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "batch-qr-code-generator",
@@ -15442,7 +15676,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "name,category,rating\nJSON Formatter,Developer,5\nMortgage Calc,Finance,5\nImage Compressor,Design,5",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "qr-code-customizer",
@@ -15489,7 +15725,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "https://banaobuzz.com",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "document-scanner-with-perspective-deskew-b-w-filter",
@@ -15535,7 +15773,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "offline-whiteboard-sticky-note-canvas",
@@ -15581,12 +15821,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "flowchart-sequence-diagram-studio",
     "slug": "flowchart-sequence-diagram-studio",
-    "status": "hidden",
+    "status": "ready",
     "title": "Flowchart & Sequence Diagram Studio (Mermaid)",
     "name": "Flowchart & Sequence Diagram Studio (Mermaid)",
     "description": "Live text-to-diagram editor with instant SVG/PNG export.",
@@ -15672,7 +15914,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Mind Map & Tree Outliner\", \"active\": true, \"timestamp\": 1795150853487}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "ephemeral-p2p-encrypted-chat-room",
@@ -15718,7 +15962,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires persistent STUN/TURN traversal server and WebSocket signalling backend."
   },
   {
     "id": "p2p-screen-share-presentation-laser-pointer",
@@ -15764,12 +16010,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "Banao Buzz cryptographic integrity check",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires persistent STUN/TURN traversal server and WebSocket signalling backend."
   },
   {
     "id": "spin-the-wheel-raffle-picker",
     "slug": "spin-the-wheel-raffle-picker",
-    "status": "hidden",
+    "status": "ready",
     "title": "Spin-the-Wheel & Raffle Picker",
     "name": "Spin-the-Wheel & Raffle Picker",
     "description": "Weighted random wheel with sound effects for giveaways and team decisions.",
@@ -15814,7 +16062,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "tournament-bracket-generator",
     "slug": "tournament-bracket-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Tournament Bracket Generator (Single/Double Elimination)",
     "name": "Tournament Bracket Generator (Single/Double Elimination)",
     "description": "Manage 4-to-32 player brackets locally and export results.",
@@ -15861,7 +16109,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "dice-roller-tabletop-rpg-probability-visualizer",
     "slug": "dice-roller-tabletop-rpg-probability-visualizer",
-    "status": "hidden",
+    "status": "ready",
     "title": "Dice Roller & Tabletop RPG Probability Visualizer",
     "name": "Dice Roller & Tabletop RPG Probability Visualizer",
     "description": "Roll 3d6+2 or 1d20 with physics animation and outcome histograms.",
@@ -15908,7 +16156,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "chess-clock-multi-player-turn-timer",
     "slug": "chess-clock-multi-player-turn-timer",
-    "status": "hidden",
+    "status": "ready",
     "title": "Chess Clock & Multi-Player Turn Timer",
     "name": "Chess Clock & Multi-Player Turn Timer",
     "description": "Offline increment/delay timer for board games and debates.",
@@ -15955,7 +16203,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "color-memory-reaction-time-benchmark",
     "slug": "color-memory-reaction-time-benchmark",
-    "status": "hidden",
+    "status": "ready",
     "title": "Color Memory & Reaction-Time Benchmark",
     "name": "Color Memory & Reaction-Time Benchmark",
     "description": "Test millisecond visual/audio reaction speed and aim accuracy on canvas.",
@@ -16001,7 +16249,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "sudoku-nonogram-wordle-style-daily-puzzle-pack",
     "slug": "sudoku-nonogram-wordle-style-daily-puzzle-pack",
-    "status": "hidden",
+    "status": "ready",
     "title": "Sudoku, Nonogram & Wordle-Style Daily Puzzle Pack",
     "name": "Sudoku, Nonogram & Wordle-Style Daily Puzzle Pack",
     "description": "Procedural offline puzzles that work in Airplane Mode.",
@@ -16089,12 +16337,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "image-to-favicon-apple-touch-icon-tester",
     "slug": "image-to-favicon-apple-touch-icon-tester",
-    "status": "hidden",
+    "status": "ready",
     "title": "Image-to-Favicon & Apple-Touch-Icon Tester",
     "name": "Image-to-Favicon & Apple-Touch-Icon Tester",
     "description": "Preview how any icon looks in dark/light browser tabs and iOS home screens.",
@@ -16187,7 +16437,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "smart-file-type-identifier",
     "slug": "smart-file-type-identifier",
-    "status": "hidden",
+    "status": "ready",
     "title": "Smart File Type Identifier (Magic Bytes Inspector)",
     "name": "Smart File Type Identifier (Magic Bytes Inspector)",
     "description": "Drop any unknown file without an extension to read its true binary header signature.",
@@ -16235,7 +16485,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "hex-binary-file-viewer",
     "slug": "hex-binary-file-viewer",
-    "status": "hidden",
+    "status": "ready",
     "title": "Hex & Binary File Viewer",
     "name": "Hex & Binary File Viewer",
     "description": "Inspect raw bytes of small files in classic offset/hex/ASCII columns locally.",
@@ -16320,7 +16570,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "shapefile-to-geojson-converter",
@@ -16365,7 +16617,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\n  \"service\": \"banao-buzz\",\n  \"status\": \"active\",\n  \"tools\": 584\n}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "geojson-to-svg-vector-map-exporter",
@@ -16410,7 +16664,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\n  \"service\": \"banao-buzz\",\n  \"status\": \"active\",\n  \"tools\": 584\n}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "great-circle-distance-bearing-calculator",
@@ -16460,7 +16716,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "polygon-area-perimeter-calculator",
     "slug": "polygon-area-perimeter-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Polygon Area & Perimeter Calculator",
     "name": "Polygon Area & Perimeter Calculator",
     "description": "Measure acres, hectares, and km^2 for any pasted GeoJSON or coordinate ring.",
@@ -16504,7 +16760,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "point-in-polygon-batch-filter",
     "slug": "point-in-polygon-batch-filter",
-    "status": "hidden",
+    "status": "ready",
     "title": "Point-in-Polygon Batch Filter",
     "name": "Point-in-Polygon Batch Filter",
     "description": "Upload a CSV of lat/lon points and a GeoJSON boundary to tag which points fall inside.",
@@ -16548,7 +16804,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "coordinate-format-converter",
     "slug": "coordinate-format-converter",
-    "status": "hidden",
+    "status": "ready",
     "title": "Coordinate Format Converter (DD ↔ DMS ↔ UTM ↔ MGRS)",
     "name": "Coordinate Format Converter (DD ↔ DMS ↔ UTM ↔ MGRS)",
     "description": "Batch-convert GPS coordinates across decimal degrees, degrees-minutes-seconds, and military grids.",
@@ -16634,7 +16890,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"GPX Track Simplifier (Douglas-Peucker)\", \"active\": true, \"timestamp\": 1795150853488}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "gpx-route-merger-splitter",
@@ -16678,7 +16936,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"GPX Route Merger & Splitter\", \"active\": true, \"timestamp\": 1795150853488}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "elevation-profile-svg-chart-generator",
@@ -16723,12 +16983,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"amount\": 1000, \"rate\": 18}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "sunrise-sunset-golden-hour-blue-hour-calculator",
     "slug": "sunrise-sunset-golden-hour-blue-hour-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Sunrise, Sunset, Golden Hour & Blue Hour Calculator",
     "name": "Sunrise, Sunset, Golden Hour & Blue Hour Calculator",
     "description": "Offline solar ephemeris for any latitude, longitude, and date.",
@@ -16774,7 +17036,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "moon-phase-illumination-lunar-rise-set-calendar",
     "slug": "moon-phase-illumination-lunar-rise-set-calendar",
-    "status": "hidden",
+    "status": "ready",
     "title": "Moon Phase, Illumination & Lunar Rise/Set Calendar",
     "name": "Moon Phase, Illumination & Lunar Rise/Set Calendar",
     "description": "Monthly lunar cycle chart computed locally via astronomical formulas.",
@@ -16862,7 +17124,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Star, Planet & ISS Pass Geometry Estimator\", \"active\": true, \"timestamp\": 1795150853488}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "offline-lat-lon-to-iana-timezone-lookup",
@@ -16908,7 +17172,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Offline Lat/Lon to IANA Timezone Lookup\", \"active\": true, \"timestamp\": 1795150853488}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "radius-ring-buffer-zone-geojson-generator",
@@ -16954,7 +17220,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\n  \"service\": \"banao-buzz\",\n  \"status\": \"active\",\n  \"tools\": 584\n}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "wkt-geojson-converter",
@@ -17000,7 +17268,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\n  \"service\": \"banao-buzz\",\n  \"status\": \"active\",\n  \"tools\": 584\n}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "encoded-polyline-decoder-encoder",
@@ -17044,12 +17314,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Encoded Polyline Decoder & Encoder\", \"active\": true, \"timestamp\": 1795150853488}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "geohash-encoder-decoder-neighbor-grid",
     "slug": "geohash-encoder-decoder-neighbor-grid",
-    "status": "hidden",
+    "status": "ready",
     "title": "Geohash Encoder, Decoder & Neighbor Grid",
     "name": "Geohash Encoder, Decoder & Neighbor Grid",
     "description": "Convert coordinates to precision-1–12 geohashes and list adjacent cells.",
@@ -17134,12 +17406,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "name,category,rating\nJSON Formatter,Developer,5\nMortgage Calc,Finance,5\nImage Compressor,Design,5",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "solar-panel-optimal-tilt-azimuth-calculator",
     "slug": "solar-panel-optimal-tilt-azimuth-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Solar Panel Optimal Tilt & Azimuth Calculator",
     "name": "Solar Panel Optimal Tilt & Azimuth Calculator",
     "description": "Estimate seasonal and annual fixed-tilt angles from site latitude.",
@@ -17226,12 +17500,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Magnetic Declination & True-North Offset Estimator\", \"active\": true, \"timestamp\": 1795150853489}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "map-scale-ground-resolution-print-dpi-calculator",
     "slug": "map-scale-ground-resolution-print-dpi-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Map Scale, Ground Resolution & Print DPI Calculator",
     "name": "Map Scale, Ground Resolution & Print DPI Calculator",
     "description": "Convert map ratios (1:25,000) to meters-per-pixel for print layouts.",
@@ -17278,7 +17554,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "dna-rna-complement-reverse-complement-tool",
     "slug": "dna-rna-complement-reverse-complement-tool",
-    "status": "hidden",
+    "status": "ready",
     "title": "DNA / RNA Complement & Reverse-Complement Tool",
     "name": "DNA / RNA Complement & Reverse-Complement Tool",
     "description": "Instant 5' to 3' sequence transformation for lab prep.",
@@ -17323,7 +17599,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "dna-to-mrna-to-protein-codon-translator",
     "slug": "dna-to-mrna-to-protein-codon-translator",
-    "status": "hidden",
+    "status": "ready",
     "title": "DNA-to-mRNA-to-Protein Codon Translator",
     "name": "DNA-to-mRNA-to-Protein Codon Translator",
     "description": "Translate nucleotide sequences across all 6 reading frames with stop-codon highlights.",
@@ -17369,7 +17645,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "fasta-sequence-length-gc-n50-analyzer",
     "slug": "fasta-sequence-length-gc-n50-analyzer",
-    "status": "hidden",
+    "status": "ready",
     "title": "FASTA Sequence Length, GC% & N50 Analyzer",
     "name": "FASTA Sequence Length, GC% & N50 Analyzer",
     "description": "Drop .fasta files to compute GC content, base counts, and assembly N50.",
@@ -17456,7 +17732,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "restriction-enzyme-cut-site-finder",
@@ -17502,12 +17780,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\n  \"tool\": \"Restriction Enzyme Cut-Site Finder\",\n  \"status\": \"ready\"\n}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "pcr-primer-melting-temp-gc-calculator",
     "slug": "pcr-primer-melting-temp-gc-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "PCR Primer Melting Temp (Tm) & GC% Calculator",
     "name": "PCR Primer Melting Temp (Tm) & GC% Calculator",
     "description": "Estimate primer annealing temperatures and check for self-dimers.",
@@ -17553,7 +17833,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "punnett-square-genetic-cross-simulator",
     "slug": "punnett-square-genetic-cross-simulator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Punnett Square Genetic Cross Simulator",
     "name": "Punnett Square Genetic Cross Simulator",
     "description": "Generate monohybrid and dihybrid inheritance grids with phenotype ratios.",
@@ -17640,12 +17920,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "1-rep-max-training-percentage-table",
     "slug": "1-rep-max-training-percentage-table",
-    "status": "hidden",
+    "status": "ready",
     "title": "1-Rep Max (1RM) & Training Percentage Table",
     "name": "1-Rep Max (1RM) & Training Percentage Table",
     "description": "Compute Epley/Brzycki 1RM and 60%–95% working-set weights.",
@@ -17692,7 +17974,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "running-cycling-pace-split-vo2max-estimator",
     "slug": "running-cycling-pace-split-vo2max-estimator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Running/Cycling Pace, Split & VO2max Estimator",
     "name": "Running/Cycling Pace, Split & VO2max Estimator",
     "description": "Calculate negative splits, min/km ↔ min/mile, and Cooper/VDOT estimates.",
@@ -17739,7 +18021,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "heart-rate-zone-calculator",
     "slug": "heart-rate-zone-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Heart-Rate Zone (Karvonen) Calculator",
     "name": "Heart-Rate Zone (Karvonen) Calculator",
     "description": "Compute Zone 1–5 BPM ranges from resting and max heart rate.",
@@ -17785,7 +18067,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "macro-protein-per-kg-meal-target-planner",
     "slug": "macro-protein-per-kg-meal-target-planner",
-    "status": "hidden",
+    "status": "ready",
     "title": "Macro & Protein-Per-Kg Meal Target Planner",
     "name": "Macro & Protein-Per-Kg Meal Target Planner",
     "description": "Split daily calories into protein, carb, and fat gram targets.",
@@ -17832,7 +18114,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "daily-hydration-sweat-loss-estimator",
     "slug": "daily-hydration-sweat-loss-estimator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Daily Hydration & Sweat-Loss Estimator",
     "name": "Daily Hydration & Sweat-Loss Estimator",
     "description": "Estimate fluid and electrolyte targets by body weight and workout duration.",
@@ -17878,7 +18160,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "sleep-cycle-bedtime-wake-time-planner",
     "slug": "sleep-cycle-bedtime-wake-time-planner",
-    "status": "hidden",
+    "status": "ready",
     "title": "Sleep-Cycle Bedtime & Wake-Time Planner",
     "name": "Sleep-Cycle Bedtime & Wake-Time Planner",
     "description": "Calculate 90-minute REM/deep-sleep cycle windows with wind-down buffers.",
@@ -17925,7 +18207,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "body-surface-area-lean-body-mass-calculator",
     "slug": "body-surface-area-lean-body-mass-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Body Surface Area (BSA) & Lean Body Mass Calculator",
     "name": "Body Surface Area (BSA) & Lean Body Mass Calculator",
     "description": "Compute Mosteller/DuBois BSA and Boer/James lean mass locally.",
@@ -17973,7 +18255,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "race-time-predictor",
     "slug": "race-time-predictor",
-    "status": "hidden",
+    "status": "ready",
     "title": "Race-Time Predictor (Riegel Formula)",
     "name": "Race-Time Predictor (Riegel Formula)",
     "description": "Project 10K, half-marathon, and marathon times from a recent 5K benchmark.",
@@ -18019,7 +18301,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "hiit-tabata-emom-interval-audio-timer",
     "slug": "hiit-tabata-emom-interval-audio-timer",
-    "status": "hidden",
+    "status": "ready",
     "title": "HIIT / Tabata / EMOM Interval Audio Timer",
     "name": "HIIT / Tabata / EMOM Interval Audio Timer",
     "description": "Configurable work/rest rounds with Web Audio countdown beeps.",
@@ -18107,7 +18389,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"bpm\": 120, \"key\": \"C\"}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "20-20-20-eye-strain-posture-break-reminder",
@@ -18153,7 +18437,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\n  \"tool\": \"20-20-20 Eye-Strain & Posture Break Reminder\",\n  \"status\": \"ready\"\n}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "ergonomic-desk-chair-monitor-height-calculator",
@@ -18200,7 +18486,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\n  \"tool\": \"Ergonomic Desk, Chair & Monitor Height Calculator\",\n  \"status\": \"ready\"\n}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "local-health-log-csv-charting",
@@ -18247,7 +18535,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "name,category,rating\nJSON Formatter,Developer,5\nMortgage Calc,Finance,5\nImage Compressor,Design,5",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "3d-lut-photo-frame-grader",
@@ -18294,12 +18584,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "solid model\nfacet normal 0 0 0\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 1 1 0\nendloop\nendfacet\nendsolid",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "camera-crop-factor-equivalent-focal-length-tool",
     "slug": "camera-crop-factor-equivalent-focal-length-tool",
-    "status": "hidden",
+    "status": "ready",
     "title": "Camera Crop-Factor & Equivalent Focal Length Tool",
     "name": "Camera Crop-Factor & Equivalent Focal Length Tool",
     "description": "Compare Full Frame, APS-C, Micro Four Thirds, and 1-inch fields of view.",
@@ -18347,7 +18639,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "depth-of-field-hyperfocal-distance-calculator",
     "slug": "depth-of-field-hyperfocal-distance-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Depth of Field (DoF) & Hyperfocal Distance Calculator",
     "name": "Depth of Field (DoF) & Hyperfocal Distance Calculator",
     "description": "Calculate near/far sharp limits from focal length, aperture, and distance.",
@@ -18395,7 +18687,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "nd-filter-long-exposure-shutter-calculator",
     "slug": "nd-filter-long-exposure-shutter-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "ND Filter Long-Exposure Shutter Calculator",
     "name": "ND Filter Long-Exposure Shutter Calculator",
     "description": "Convert base shutter speeds across 3-stop to 16-stop ND filters.",
@@ -18442,7 +18734,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "timelapse-interval-clip-length-storage-calculator",
     "slug": "timelapse-interval-clip-length-storage-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Timelapse Interval, Clip-Length & Storage Calculator",
     "name": "Timelapse Interval, Clip-Length & Storage Calculator",
     "description": "Plan shot intervals, total frames, and GB card space needed.",
@@ -18490,7 +18782,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "video-bitrate-file-size-estimator",
     "slug": "video-bitrate-file-size-estimator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Video Bitrate & File-Size Estimator",
     "name": "Video Bitrate & File-Size Estimator",
     "description": "Estimate MP4/ProRes sizes from resolution, fps, bit depth, and duration.",
@@ -18577,7 +18869,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "focus-peaking-zebra-exposure-overlay-viewer",
@@ -18625,7 +18919,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "false-color-ire-exposure-map-viewer",
@@ -18672,7 +18968,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "rgb-parade-luma-waveform-vectorscope-analyzer",
@@ -18720,12 +19018,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"frequency\": 440, \"type\": \"sine\", \"durationSeconds\": 2}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "oklch-lab-cmyk-hex-color-space-converter",
     "slug": "oklch-lab-cmyk-hex-color-space-converter",
-    "status": "hidden",
+    "status": "ready",
     "title": "OKLCH ↔ Lab ↔ CMYK ↔ HEX Color-Space Converter",
     "name": "OKLCH ↔ Lab ↔ CMYK ↔ HEX Color-Space Converter",
     "description": "Convert across perceptual modern CSS color spaces accurately.",
@@ -18773,7 +19073,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "print-bleed-trim-safe-margin-overlay-checker",
     "slug": "print-bleed-trim-safe-margin-overlay-checker",
-    "status": "hidden",
+    "status": "ready",
     "title": "Print Bleed, Trim & Safe-Margin Overlay Checker",
     "name": "Print Bleed, Trim & Safe-Margin Overlay Checker",
     "description": "Drop a flyer/poster PDF or PNG to verify 3 mm bleed and trim marks.",
@@ -18821,7 +19121,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "book-spine-width-full-cover-wrap-calculator",
     "slug": "book-spine-width-full-cover-wrap-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Book Spine Width & Full Cover-Wrap Calculator",
     "name": "Book Spine Width & Full Cover-Wrap Calculator",
     "description": "Compute exact spine mm from page count and paper GSM.",
@@ -18870,7 +19170,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "paper-gsm-thickness-opacity-reference",
     "slug": "paper-gsm-thickness-opacity-reference",
-    "status": "hidden",
+    "status": "ready",
     "title": "Paper GSM, Thickness & Opacity Reference",
     "name": "Paper GSM, Thickness & Opacity Reference",
     "description": "Compare 70 gsm copy paper to 350 gsm cardstock with US bond/cover equivalents.",
@@ -18959,7 +19259,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"bpm\": 120, \"key\": \"C\"}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "aspect-ratio-letterbox-pillarbox-calculator",
@@ -19054,7 +19356,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "local-spot-heal-blemish-blur-brush",
@@ -19102,7 +19406,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "ken-burns-pan-and-zoom-video-exporter",
@@ -19150,12 +19456,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "live-chroma-key-previewer",
     "slug": "live-chroma-key-previewer",
-    "status": "hidden",
+    "status": "ready",
     "title": "Live Chroma-Key (Green/Blue Screen) Previewer",
     "name": "Live Chroma-Key (Green/Blue Screen) Previewer",
     "description": "Test backdrop spill suppression on images or webcam feeds in WebGL.",
@@ -19246,7 +19554,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"bpm\": 120, \"key\": \"C\"}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "web-serial-browser-terminal",
@@ -19291,7 +19601,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Web Serial Browser Terminal (navigator.serial)\", \"active\": true, \"timestamp\": 1795150853491}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_HARDWARE_UNAVAILABLE",
+    "statusReason": "Requires physical USB, BLE, or CAN bus microcontroller hardware connected to client host."
   },
   {
     "id": "web-bluetooth-gatt-service-explorer",
@@ -19337,12 +19649,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "100",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_HARDWARE_UNAVAILABLE",
+    "statusReason": "Requires physical USB, BLE, or CAN bus microcontroller hardware connected to client host."
   },
   {
     "id": "555-timer-astable-monostable-calculator",
     "slug": "555-timer-astable-monostable-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "555 Timer Astable & Monostable Calculator",
     "name": "555 Timer Astable & Monostable Calculator",
     "description": "Compute frequency, duty cycle, and pulse width with SVG schematic values.",
@@ -19387,7 +19701,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "pcb-trace-width-current-capacity-sizer",
     "slug": "pcb-trace-width-current-capacity-sizer",
-    "status": "hidden",
+    "status": "ready",
     "title": "PCB Trace Width & Current Capacity (IPC-2221) Sizer",
     "name": "PCB Trace Width & Current Capacity (IPC-2221) Sizer",
     "description": "Calculate minimum copper trace width for target amps and temp rise.",
@@ -19435,7 +19749,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "voltage-divider-zener-regulator-calculator",
     "slug": "voltage-divider-zener-regulator-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Voltage Divider & Zener Regulator Calculator",
     "name": "Voltage Divider & Zener Regulator Calculator",
     "description": "Find standard E24 resistor pairs for target output voltages.",
@@ -19480,7 +19794,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "rc-rl-lc-filter-cutoff-frequency-calculator",
     "slug": "rc-rl-lc-filter-cutoff-frequency-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "RC / RL / LC Filter Cutoff Frequency Calculator",
     "name": "RC / RL / LC Filter Cutoff Frequency Calculator",
     "description": "Compute -3 dB corner frequencies and phase shift curves.",
@@ -19524,7 +19838,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "capacitor-code-smd-resistor-decoder",
     "slug": "capacitor-code-smd-resistor-decoder",
-    "status": "hidden",
+    "status": "ready",
     "title": "Capacitor Code (104) & SMD Resistor (472/01C) Decoder",
     "name": "Capacitor Code (104) & SMD Resistor (472/01C) Decoder",
     "description": "Instant decoding of ceramic cap markings and EIA-96 SMD codes.",
@@ -19572,7 +19886,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "li-ion-battery-pack-voltage-wh-builder",
     "slug": "li-ion-battery-pack-voltage-wh-builder",
-    "status": "hidden",
+    "status": "ready",
     "title": "Li-Ion Battery Pack (3S2P) Voltage & Wh Builder",
     "name": "Li-Ion Battery Pack (3S2P) Voltage & Wh Builder",
     "description": "Calculate nominal/max voltage, amp-hours, and watt-hours for custom packs.",
@@ -19618,7 +19932,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "off-grid-solar-panel-battery-sizing-calculator",
     "slug": "off-grid-solar-panel-battery-sizing-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Off-Grid Solar Panel & Battery Sizing Calculator",
     "name": "Off-Grid Solar Panel & Battery Sizing Calculator",
     "description": "Size panels, MPPT controllers, and battery banks from daily Wh load.",
@@ -19665,7 +19979,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "stepper-motor-steps-per-mm-microstepping-tool",
     "slug": "stepper-motor-steps-per-mm-microstepping-tool",
-    "status": "hidden",
+    "status": "ready",
     "title": "Stepper Motor Steps-Per-MM & Microstepping Tool",
     "name": "Stepper Motor Steps-Per-MM & Microstepping Tool",
     "description": "Compute firmware steps/mm for 3D printers and CNC leadscrews/belts.",
@@ -19710,7 +20024,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "interactive-microcontroller-pinout-explorer",
     "slug": "interactive-microcontroller-pinout-explorer",
-    "status": "hidden",
+    "status": "ready",
     "title": "Interactive Microcontroller Pinout Explorer",
     "name": "Interactive Microcontroller Pinout Explorer",
     "description": "Offline searchable pinouts for ESP32, Arduino Uno/Nano, and RP2040.",
@@ -19754,7 +20068,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "i2c-address-bitmask-register-visualizer",
     "slug": "i2c-address-bitmask-register-visualizer",
-    "status": "hidden",
+    "status": "ready",
     "title": "I2C Address & Bitmask Register Visualizer",
     "name": "I2C Address & Bitmask Register Visualizer",
     "description": "Toggle 8/16/32-bit hardware register flags to get exact hex/binary masks.",
@@ -19799,7 +20113,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "modbus-crc-16-nmea-0183-checksum-calculator",
     "slug": "modbus-crc-16-nmea-0183-checksum-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Modbus CRC-16 & NMEA-0183 Checksum Calculator",
     "name": "Modbus CRC-16 & NMEA-0183 Checksum Calculator",
     "description": "Verify serial telemetry packets and generate valid checksums.",
@@ -19886,7 +20200,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"value\": 2048, \"fromUnit\": \"MB\"}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_HARDWARE_UNAVAILABLE",
+    "statusReason": "Requires physical USB, BLE, or CAN bus microcontroller hardware connected to client host."
   },
   {
     "id": "uart-spi-i2c-timing-diagram-svg-builder",
@@ -19933,12 +20249,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "<svg viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"40\" fill=\"#0F62FE\"/></svg>",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "karnaugh-map-minimizer",
     "slug": "karnaugh-map-minimizer",
-    "status": "hidden",
+    "status": "ready",
     "title": "Karnaugh Map (2–4 Variable K-Map) Minimizer",
     "name": "Karnaugh Map (2–4 Variable K-Map) Minimizer",
     "description": "Click truth-table cells to simplify logic gates into minimal SOP expressions.",
@@ -19982,7 +20300,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "awg-wire-gauge-ampacity-voltage-drop-calculator",
     "slug": "awg-wire-gauge-ampacity-voltage-drop-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "AWG Wire Gauge Ampacity & Voltage-Drop Calculator",
     "name": "AWG Wire Gauge Ampacity & Voltage-Drop Calculator",
     "description": "Check DC voltage drop over cable length for 12V/24V/48V runs.",
@@ -20029,7 +20347,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "heatsink-thermal-resistance-estimator",
     "slug": "heatsink-thermal-resistance-estimator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Heatsink Thermal Resistance (°C/W) Estimator",
     "name": "Heatsink Thermal Resistance (°C/W) Estimator",
     "description": "Calculate junction temperature from power dissipation and ambient temp.",
@@ -20073,7 +20391,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "servo-pwm-pulse-width-angle-mapper",
     "slug": "servo-pwm-pulse-width-angle-mapper",
-    "status": "hidden",
+    "status": "ready",
     "title": "Servo PWM Pulse-Width (500–2500 µs) Angle Mapper",
     "name": "Servo PWM Pulse-Width (500–2500 µs) Angle Mapper",
     "description": "Convert duty cycles and timer ticks to exact servo angles.",
@@ -20121,7 +20439,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "antenna-quarter-half-wave-dipole-length-calculator",
     "slug": "antenna-quarter-half-wave-dipole-length-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Antenna Quarter/Half-Wave Dipole Length Calculator",
     "name": "Antenna Quarter/Half-Wave Dipole Length Calculator",
     "description": "Compute element lengths in cm/inches for 433 MHz, 915 MHz, 2.4 GHz, and ham bands.",
@@ -20208,12 +20526,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "SELECT id, name, category, rating FROM dataset WHERE rating >= 4 ORDER BY rating DESC;",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_HARDWARE_UNAVAILABLE",
+    "statusReason": "Requires physical USB, BLE, or CAN bus microcontroller hardware connected to client host."
   },
   {
     "id": "open-source-license-picker-license-generator",
     "slug": "open-source-license-picker-license-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Open-Source License Picker & LICENSE Generator",
     "name": "Open-Source License Picker & LICENSE Generator",
     "description": "Compare MIT, Apache-2.0, GPL-3.0, BSD, and MPL-2.0 and export ready files.",
@@ -20258,7 +20578,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "contributingmd-codeofconductmd-builder",
     "slug": "contributingmd-codeofconductmd-builder",
-    "status": "hidden",
+    "status": "ready",
     "title": "CONTRIBUTING.md & CODE_OF_CONDUCT.md Builder",
     "name": "CONTRIBUTING.md & CODE_OF_CONDUCT.md Builder",
     "description": "Generate Contributor Covenant and PR-guideline markdown files.",
@@ -20304,7 +20624,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "static-privacy-policy-cookie-notice-generator",
     "slug": "static-privacy-policy-cookie-notice-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Static Privacy Policy & Cookie Notice Generator",
     "name": "Static Privacy Policy & Cookie Notice Generator",
     "description": "Tailor GDPR/CCPA disclosures for static, zero-tracking, or analytics sites.",
@@ -20351,7 +20671,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "terms-of-service-eula-template-builder",
     "slug": "terms-of-service-eula-template-builder",
-    "status": "hidden",
+    "status": "ready",
     "title": "Terms of Service & EULA Template Builder",
     "name": "Terms of Service & EULA Template Builder",
     "description": "Generate customizable SaaS/open-source terms locally.",
@@ -20398,7 +20718,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "mutual-one-way-nda-pdf-generator",
     "slug": "mutual-one-way-nda-pdf-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Mutual & One-Way NDA PDF Generator",
     "name": "Mutual & One-Way NDA PDF Generator",
     "description": "Fill party names, term, and jurisdiction to export a clean printable NDA.",
@@ -20488,12 +20808,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Freelance IP Assignment & Copyright Release Builder\", \"active\": true, \"timestamp\": 1795150853492}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "dmca-takedown-counter-notice-formatter",
     "slug": "dmca-takedown-counter-notice-formatter",
-    "status": "hidden",
+    "status": "ready",
     "title": "DMCA Takedown & Counter-Notice Formatter",
     "name": "DMCA Takedown & Counter-Notice Formatter",
     "description": "Structured legal notice generator ready to copy or save as PDF.",
@@ -20540,7 +20862,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "web-accessibility-statement-generator",
     "slug": "web-accessibility-statement-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Web Accessibility Statement (WCAG 2.1/2.2) Generator",
     "name": "Web Accessibility Statement (WCAG 2.1/2.2) Generator",
     "description": "Create conformance statements for company or public websites.",
@@ -20587,7 +20909,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "securitymd-vulnerability-disclosure-builder",
     "slug": "securitymd-vulnerability-disclosure-builder",
-    "status": "hidden",
+    "status": "ready",
     "title": "SECURITY.md Vulnerability Disclosure Builder",
     "name": "SECURITY.md Vulnerability Disclosure Builder",
     "description": "Generate PGP contact, supported versions, and SLA disclosure policies.",
@@ -20633,7 +20955,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "packagejson-package-lockjson-license-auditor",
     "slug": "packagejson-package-lockjson-license-auditor",
-    "status": "hidden",
+    "status": "ready",
     "title": "package.json / package-lock.json License Auditor",
     "name": "package.json / package-lock.json License Auditor",
     "description": "Drop a lockfile to flag GPL/AGPL vs. MIT/Apache dependencies locally.",
@@ -20723,12 +21045,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"author\": \"Banao Buzz Open Source Contributors\", \"year\": 2026, \"type\": \"MIT\"}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "local-pii-secret-regex-scanner",
     "slug": "local-pii-secret-regex-scanner",
-    "status": "hidden",
+    "status": "ready",
     "title": "Local PII & Secret Regex Scanner",
     "name": "Local PII & Secret Regex Scanner",
     "description": "Scan pasted docs or CSVs for leaked emails, phone numbers, API keys, and card numbers.",
@@ -20818,12 +21142,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Bulk File Metadata & EXIF Privacy Risk Auditor\", \"active\": true, \"timestamp\": 1795150853493}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "zero-server-document-timestamp-receipt",
     "slug": "zero-server-document-timestamp-receipt",
-    "status": "hidden",
+    "status": "ready",
     "title": "Zero-Server Document Timestamp Receipt (SHA-256)",
     "name": "Zero-Server Document Timestamp Receipt (SHA-256)",
     "description": "Hash any file locally and export a verifiable cryptographic proof certificate.",
@@ -20915,12 +21241,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "100",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "static-zero-js-cookie-banner-html-css-snippet-builder",
     "slug": "static-zero-js-cookie-banner-html-css-snippet-builder",
-    "status": "hidden",
+    "status": "ready",
     "title": "Static Zero-JS Cookie Banner HTML/CSS Snippet Builder",
     "name": "Static Zero-JS Cookie Banner HTML/CSS Snippet Builder",
     "description": "Generate accessible consent markup without third-party scripts.",
@@ -21013,7 +21341,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Disclaimer & Age-Gate Static Modal Generator\", \"active\": true, \"timestamp\": 1795150853493}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "vendor-security-questionnaire-tracker",
@@ -21060,7 +21390,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "SELECT id, name, category, rating FROM dataset WHERE rating >= 4 ORDER BY rating DESC;",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "data-retention-purge-schedule-calculator",
@@ -21107,12 +21439,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Data Retention & Purge Schedule Calculator\", \"active\": true, \"timestamp\": 1795150853493}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "incident-post-mortem-markdown-builder",
     "slug": "incident-post-mortem-markdown-builder",
-    "status": "hidden",
+    "status": "ready",
     "title": "Incident Post-Mortem (RCA) Markdown Builder",
     "name": "Incident Post-Mortem (RCA) Markdown Builder",
     "description": "Timeline, root-cause, and 5-Whys structured report generator.",
@@ -21160,7 +21494,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "changelogmd-formatter",
     "slug": "changelogmd-formatter",
-    "status": "hidden",
+    "status": "ready",
     "title": "CHANGELOG.md (Keep a Changelog) Formatter",
     "name": "CHANGELOG.md (Keep a Changelog) Formatter",
     "description": "Organize Added/Changed/Fixed bullets into release-ready Markdown.",
@@ -21205,7 +21539,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "youtube-chapter-timestamp-validator-formatter",
     "slug": "youtube-chapter-timestamp-validator-formatter",
-    "status": "hidden",
+    "status": "ready",
     "title": "YouTube Chapter Timestamp Validator & Formatter",
     "name": "YouTube Chapter Timestamp Validator & Formatter",
     "description": "Check 00:00 start, ascending order, and minimum 10-second gaps.",
@@ -21252,7 +21586,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "podcast-rss-feed-xml-validator-tag-builder",
     "slug": "podcast-rss-feed-xml-validator-tag-builder",
-    "status": "hidden",
+    "status": "ready",
     "title": "Podcast RSS Feed XML Validator & Tag Builder",
     "name": "Podcast RSS Feed XML Validator & Tag Builder",
     "description": "Validate Apple/Spotify <itunes:...> tags locally.",
@@ -21343,7 +21677,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"frequency\": 440, \"type\": \"sine\", \"durationSeconds\": 2}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "obs-browser-source-overlay-chat-css-customizer",
@@ -21392,12 +21728,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": ".card { display: flex; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "youtube-thumbnail-title-safe-zone-previewer",
     "slug": "youtube-thumbnail-title-safe-zone-previewer",
-    "status": "hidden",
+    "status": "ready",
     "title": "YouTube Thumbnail & Title Safe-Zone Previewer",
     "name": "YouTube Thumbnail & Title Safe-Zone Previewer",
     "description": "Preview how timestamps and badges overlap the bottom-right corner at mobile sizes.",
@@ -21488,12 +21826,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "long-form-essay-to-thread-splitter",
     "slug": "long-form-essay-to-thread-splitter",
-    "status": "hidden",
+    "status": "ready",
     "title": "Long-Form Essay-to-Thread Splitter",
     "name": "Long-Form Essay-to-Thread Splitter",
     "description": "Auto-split articles into numbered 280-char / 300-char posts at clean sentence boundaries.",
@@ -21540,7 +21880,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "alt-text-quality-checker-character-counter",
     "slug": "alt-text-quality-checker-character-counter",
-    "status": "hidden",
+    "status": "ready",
     "title": "Alt-Text Quality Checker & Character Counter",
     "name": "Alt-Text Quality Checker & Character Counter",
     "description": "Audit image descriptions for length and unhelpful prefixes (\"image of...\").",
@@ -21588,7 +21928,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "hashtag-deduplicator-category-vault",
     "slug": "hashtag-deduplicator-category-vault",
-    "status": "hidden",
+    "status": "ready",
     "title": "Hashtag Deduplicator & Category Vault",
     "name": "Hashtag Deduplicator & Category Vault",
     "description": "Store and mix niche hashtag sets in localStorage without duplicates.",
@@ -21677,7 +22017,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "100",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "podcast-show-notes-markdown-to-html-cleaner",
@@ -21725,12 +22067,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "# Banao Buzz Suite\n\n- 584 Free Tools\n- Zero Server Retention\n- 100% Client RAM",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "sponsor-read-word-count-ad-spot-duration-estimator",
     "slug": "sponsor-read-word-count-ad-spot-duration-estimator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Sponsor-Read Word-Count & Ad-Spot Duration Estimator",
     "name": "Sponsor-Read Word-Count & Ad-Spot Duration Estimator",
     "description": "Convert script word counts into 15s, 30s, or 60s read times.",
@@ -21822,12 +22166,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "single-file-static-link-in-bio-html-generator",
     "slug": "single-file-static-link-in-bio-html-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Single-File Static Link-in-Bio HTML Generator",
     "name": "Single-File Static Link-in-Bio HTML Generator",
     "description": "Design a mobile bio page and download one self-contained index.html.",
@@ -21919,7 +22265,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "High-performance browser tools for modern workflows with zero server retention.",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "email-html-inline-css-converter",
@@ -21966,7 +22314,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "<div class=\"container\"><h1>Banao Buzz</h1><p>Zero retention client utility</p></div>",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "social-bio-line-break-unicode-bold-italic-formatter",
@@ -22015,7 +22365,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\n  \"tool\": \"Social Bio Line-Break & Unicode Bold/Italic Formatter\",\n  \"status\": \"ready\"\n}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "video-script-hook-pacing-word-timer",
@@ -22063,12 +22415,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "5",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "digital-product-license-key-batch-generator",
     "slug": "digital-product-license-key-batch-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Digital Product License-Key Batch Generator",
     "name": "Digital Product License-Key Batch Generator",
     "description": "Generate formatted XXXX-XXXX-XXXX-XXXX keys with checksums as CSV.",
@@ -22158,12 +22512,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Creator Media-Kit One-Page PDF Builder\", \"active\": true, \"timestamp\": 1795150853494}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "giveaway-comment-csv-winner-picker",
     "slug": "giveaway-comment-csv-winner-picker",
-    "status": "hidden",
+    "status": "ready",
     "title": "Giveaway Comment/CSV Winner Picker",
     "name": "Giveaway Comment/CSV Winner Picker",
     "description": "Drop a CSV of entrants, deduplicate handles, and spin a screen-recordable wheel.",
@@ -22251,12 +22607,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "tabletop-rpg-character-sheet-vault",
     "slug": "tabletop-rpg-character-sheet-vault",
-    "status": "hidden",
+    "status": "ready",
     "title": "Tabletop RPG Character Sheet Vault (IndexedDB)",
     "name": "Tabletop RPG Character Sheet Vault (IndexedDB)",
     "description": "Customizable stat, spell, and inventory tracker that works offline.",
@@ -22302,7 +22660,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "procedural-fantasy-name-tavern-loot-generator",
     "slug": "procedural-fantasy-name-tavern-loot-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Procedural Fantasy Name, Tavern & Loot Generator",
     "name": "Procedural Fantasy Name, Tavern & Loot Generator",
     "description": "Seeded Markov/table generators for instant GM prep.",
@@ -22349,7 +22707,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "combat-initiative-status-effect-tracker",
     "slug": "combat-initiative-status-effect-tracker",
-    "status": "hidden",
+    "status": "ready",
     "title": "Combat Initiative & Status-Effect Tracker",
     "name": "Combat Initiative & Status-Effect Tracker",
     "description": "Track turn order, HP, and condition durations locally.",
@@ -22437,7 +22795,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "100",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "sprite-animation-hitbox-hurtbox-json-editor",
@@ -22484,7 +22844,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\n  \"service\": \"banao-buzz\",\n  \"status\": \"active\",\n  \"tools\": 584\n}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "8-bit-chiptune-sfx-synthesizer",
@@ -22531,7 +22893,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "laser",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "procedural-perlin-simplex-noise-terrain-generator",
@@ -22578,7 +22942,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "white",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "custom-tcg-board-game-card-designer",
@@ -22625,7 +22991,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "SELECT id, name, category, rating FROM dataset WHERE rating >= 4 ORDER BY rating DESC;",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "print-and-play-a4-letter-card-sheet-tiler",
@@ -22673,12 +23041,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Print-and-Play (PnP) A4/Letter Card-Sheet Tiler\", \"active\": true, \"timestamp\": 1795150853494}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "speedrun-split-timer-pb-gold-split-comparator",
     "slug": "speedrun-split-timer-pb-gold-split-comparator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Speedrun Split Timer & PB/Gold-Split Comparator",
     "name": "Speedrun Split Timer & PB/Gold-Split Comparator",
     "description": "Keyboard-hotkey split timer with local split history.",
@@ -22766,7 +23136,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Aim-Trainer & Mouse-Flick Precision Drill\", \"active\": true, \"timestamp\": 1795150853494}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "typing-defense-arcade-mini-game",
@@ -22812,12 +23184,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "solid model\nfacet normal 0 0 0\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 1 1 0\nendloop\nendfacet\nendsolid",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "conways-game-of-life-cellular-automata-lab",
     "slug": "conways-game-of-life-cellular-automata-lab",
-    "status": "hidden",
+    "status": "ready",
     "title": "Conway's Game of Life & Cellular Automata Lab",
     "name": "Conway's Game of Life & Cellular Automata Lab",
     "description": "Draw patterns or load gliders/spaceships with custom birth/survival rules.",
@@ -22904,12 +23278,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "maze-generator-pathfinding-visualizer",
     "slug": "maze-generator-pathfinding-visualizer",
-    "status": "hidden",
+    "status": "ready",
     "title": "Maze Generator & Pathfinding Visualizer",
     "name": "Maze Generator & Pathfinding Visualizer",
     "description": "Watch A*, Dijkstra, BFS, and DFS solve generated mazes step-by-step.",
@@ -22954,7 +23330,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "crossword-word-search-printable-pdf-maker",
     "slug": "crossword-word-search-printable-pdf-maker",
-    "status": "hidden",
+    "status": "ready",
     "title": "Crossword & Word-Search Printable PDF Maker",
     "name": "Crossword & Word-Search Printable PDF Maker",
     "description": "Enter a custom word list to auto-pack a grid and export a printable puzzle + key.",
@@ -23001,7 +23377,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "unique-bingo-card-batch-pdf-generator",
     "slug": "unique-bingo-card-batch-pdf-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Unique Bingo Card Batch PDF Generator",
     "name": "Unique Bingo Card Batch PDF Generator",
     "description": "Generate 30–100 randomized 5×5 Bingo cards from custom prompts into one PDF.",
@@ -23090,12 +23466,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "start",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "chess-pgn-replay-viewer-fen-position-editor",
     "slug": "chess-pgn-replay-viewer-fen-position-editor",
-    "status": "hidden",
+    "status": "ready",
     "title": "Chess PGN Replay Viewer & FEN Position Editor",
     "name": "Chess PGN Replay Viewer & FEN Position Editor",
     "description": "Step through .pgn games or set up board positions to copy FEN strings.",
@@ -23143,7 +23521,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "offline-classic-puzzle-pack",
     "slug": "offline-classic-puzzle-pack",
-    "status": "hidden",
+    "status": "ready",
     "title": "Offline Classic Puzzle Pack (Minesweeper, Nonogram, Solitaire)",
     "name": "Offline Classic Puzzle Pack (Minesweeper, Nonogram, Solitaire)",
     "description": "Zero-ad, Airplane-Mode-ready brain breaks.",
@@ -23191,7 +23569,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "woodworking-board-foot-48-plywood-cut-list-optimizer",
     "slug": "woodworking-board-foot-48-plywood-cut-list-optimizer",
-    "status": "hidden",
+    "status": "ready",
     "title": "Woodworking Board-Foot & 4×8 Plywood Cut-List Optimizer",
     "name": "Woodworking Board-Foot & 4×8 Plywood Cut-List Optimizer",
     "description": "Pack rectangular cuts onto standard plywood sheets to minimize waste.",
@@ -23240,7 +23618,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "wall-paint-gallon-liter-coat-calculator",
     "slug": "wall-paint-gallon-liter-coat-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Wall Paint Gallon/Liter & Coat Calculator",
     "name": "Wall Paint Gallon/Liter & Coat Calculator",
     "description": "Subtract doors/windows and compute exact paint needed for 1–3 coats.",
@@ -23288,7 +23666,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "flooring-tile-grout-area-10-waste-calculator",
     "slug": "flooring-tile-grout-area-10-waste-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Flooring, Tile & Grout Area + 10% Waste Calculator",
     "name": "Flooring, Tile & Grout Area + 10% Waste Calculator",
     "description": "Calculate box counts for straight or diagonal tile layouts.",
@@ -23336,7 +23714,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "concrete-bag-gravel-cubic-yard-estimator",
     "slug": "concrete-bag-gravel-cubic-yard-estimator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Concrete Bag & Gravel Cubic-Yard Estimator",
     "name": "Concrete Bag & Gravel Cubic-Yard Estimator",
     "description": "Convert slab/post-hole dimensions into 60 lb / 80 lb bag counts.",
@@ -23384,7 +23762,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "staircase-riser-tread-stringer-geometry-calculator",
     "slug": "staircase-riser-tread-stringer-geometry-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Staircase Riser, Tread & Stringer Geometry Calculator",
     "name": "Staircase Riser, Tread & Stringer Geometry Calculator",
     "description": "Check building-code comfort ratios and stringer cut dimensions.",
@@ -23432,7 +23810,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "roof-pitch-rafter-length-shingle-bundle-calculator",
     "slug": "roof-pitch-rafter-length-shingle-bundle-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Roof Pitch, Rafter Length & Shingle-Bundle Calculator",
     "name": "Roof Pitch, Rafter Length & Shingle-Bundle Calculator",
     "description": "Convert rise/run to degrees and estimate roofing materials.",
@@ -23481,7 +23859,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "raised-garden-bed-soil-volume-plant-spacing-planner",
     "slug": "raised-garden-bed-soil-volume-plant-spacing-planner",
-    "status": "hidden",
+    "status": "ready",
     "title": "Raised Garden Bed Soil-Volume & Plant-Spacing Planner",
     "name": "Raised Garden Bed Soil-Volume & Plant-Spacing Planner",
     "description": "Calculate cubic feet/liters of soil and square-foot-gardening counts.",
@@ -23531,7 +23909,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "sewing-fabric-yardage-quilt-block-calculator",
     "slug": "sewing-fabric-yardage-quilt-block-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Sewing Fabric Yardage & Quilt-Block Calculator",
     "name": "Sewing Fabric Yardage & Quilt-Block Calculator",
     "description": "Compute binding strips, backing yardage, and half-square triangles.",
@@ -23578,7 +23956,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "knitting-crochet-gauge-swatch-resizer",
     "slug": "knitting-crochet-gauge-swatch-resizer",
-    "status": "hidden",
+    "status": "ready",
     "title": "Knitting & Crochet Gauge-Swatch Resizer",
     "name": "Knitting & Crochet Gauge-Swatch Resizer",
     "description": "Recalculate pattern stitch/row counts when your yarn gauge differs.",
@@ -23625,7 +24003,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "recipe-scaler-bakers-percentage-calculator",
     "slug": "recipe-scaler-bakers-percentage-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Recipe Scaler & Baker's Percentage Calculator",
     "name": "Recipe Scaler & Baker's Percentage Calculator",
     "description": "Scale recipes from 0.25× to 10× or compute hydration/salt/yeast %.",
@@ -23672,7 +24050,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "sourdough-hydration-starter-feeding-ratio-planner",
     "slug": "sourdough-hydration-starter-feeding-ratio-planner",
-    "status": "hidden",
+    "status": "ready",
     "title": "Sourdough Hydration & Starter-Feeding Ratio Planner",
     "name": "Sourdough Hydration & Starter-Feeding Ratio Planner",
     "description": "Calculate total dough hydration including levain water/flour.",
@@ -23720,7 +24098,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "coffee-brew-ratio-pour-over-extraction-timer",
     "slug": "coffee-brew-ratio-pour-over-extraction-timer",
-    "status": "hidden",
+    "status": "ready",
     "title": "Coffee Brew-Ratio & Pour-Over Extraction Timer",
     "name": "Coffee Brew-Ratio & Pour-Over Extraction Timer",
     "description": "Step-by-step bloom and pour timer for V60, AeroPress, and French Press.",
@@ -23769,7 +24147,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "aquarium-water-volume-heater-wattage-stocking-estimator",
     "slug": "aquarium-water-volume-heater-wattage-stocking-estimator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Aquarium Water Volume, Heater Wattage & Stocking Estimator",
     "name": "Aquarium Water Volume, Heater Wattage & Stocking Estimator",
     "description": "Compute net gallons/liters and filtration turnover.",
@@ -23818,7 +24196,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "moving-box-inventory-printable-qr-label-maker",
     "slug": "moving-box-inventory-printable-qr-label-maker",
-    "status": "hidden",
+    "status": "ready",
     "title": "Moving-Box Inventory & Printable QR-Label Maker",
     "name": "Moving-Box Inventory & Printable QR-Label Maker",
     "description": "Log box contents locally and print QR stickers that show what's inside.",
@@ -23866,7 +24244,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "fuel-economy-road-trip-cost-splitter",
     "slug": "fuel-economy-road-trip-cost-splitter",
-    "status": "hidden",
+    "status": "ready",
     "title": "Fuel Economy (MPG ↔ L/100km) & Road-Trip Cost Splitter",
     "name": "Fuel Economy (MPG ↔ L/100km) & Road-Trip Cost Splitter",
     "description": "Calculate fuel cost per passenger from distance and mileage.",
@@ -23916,7 +24294,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "tire-size-speedometer-error-comparator",
     "slug": "tire-size-speedometer-error-comparator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Tire Size & Speedometer-Error Comparator",
     "name": "Tire Size & Speedometer-Error Comparator",
     "description": "Compare OEM vs. aftermarket tire diameters, sidewall height, and rev/mile.",
@@ -23963,7 +24341,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "international-shoe-ring-clothing-size-converter",
     "slug": "international-shoe-ring-clothing-size-converter",
-    "status": "hidden",
+    "status": "ready",
     "title": "International Shoe, Ring & Clothing Size Converter",
     "name": "International Shoe, Ring & Clothing Size Converter",
     "description": "Offline US/UK/EU/JP/India sizing lookup tables.",
@@ -24011,7 +24389,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "laundry-care-symbol-visual-decoder",
     "slug": "laundry-care-symbol-visual-decoder",
-    "status": "hidden",
+    "status": "ready",
     "title": "Laundry Care Symbol Visual Decoder",
     "name": "Laundry Care Symbol Visual Decoder",
     "description": "Interactive grid of wash, bleach, dry, iron, and dry-clean icons.",
@@ -24100,12 +24478,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "#0F62FE",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_HARDWARE_UNAVAILABLE",
+    "statusReason": "Requires physical USB, BLE, or CAN bus microcontroller hardware connected to client host."
   },
   {
     "id": "emergency-go-bag-pantry-expiry-tracker",
     "slug": "emergency-go-bag-pantry-expiry-tracker",
-    "status": "hidden",
+    "status": "ready",
     "title": "Emergency Go-Bag & Pantry Expiry Tracker",
     "name": "Emergency Go-Bag & Pantry Expiry Tracker",
     "description": "Local checklist with expiration-date alerts.",
@@ -24152,7 +24532,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "pet-age-daily-calorie-med-dose-tracker",
     "slug": "pet-age-daily-calorie-med-dose-tracker",
-    "status": "hidden",
+    "status": "ready",
     "title": "Pet Age, Daily Calorie (RER/MER) & Med-Dose Tracker",
     "name": "Pet Age, Daily Calorie (RER/MER) & Med-Dose Tracker",
     "description": "Offline care calculator and logbook for dogs and cats.",
@@ -24203,7 +24583,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "kubernetes-yaml-validator-deployment-service-builder",
     "slug": "kubernetes-yaml-validator-deployment-service-builder",
-    "status": "hidden",
+    "status": "ready",
     "title": "Kubernetes YAML Validator & Deployment/Service Builder",
     "name": "Kubernetes YAML Validator & Deployment/Service Builder",
     "description": "Generate clean Deployment, Service, and Ingress manifests visually.",
@@ -24250,7 +24630,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "dockerfile-linter-multi-stage-size-advisor",
     "slug": "dockerfile-linter-multi-stage-size-advisor",
-    "status": "hidden",
+    "status": "ready",
     "title": "Dockerfile Linter & Multi-Stage Size Advisor",
     "name": "Dockerfile Linter & Multi-Stage Size Advisor",
     "description": "Flag root-user runs, missing .dockerignore, and unpinned tags locally.",
@@ -24298,7 +24678,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "multi-stack-gitignore-generator",
     "slug": "multi-stack-gitignore-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Multi-Stack .gitignore Generator",
     "name": "Multi-Stack .gitignore Generator",
     "description": "Combine Node, Python, Rust, Go, Docker, and macOS/Windows templates in one click.",
@@ -24344,7 +24724,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "conventional-commits-message-builder",
     "slug": "conventional-commits-message-builder",
-    "status": "hidden",
+    "status": "ready",
     "title": "Conventional Commits Message Builder",
     "name": "Conventional Commits Message Builder",
     "description": "Guided feat(scope): / BREAKING CHANGE: builder with character-limit checks.",
@@ -24390,7 +24770,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "git-branch-name-pr-description-template-builder",
     "slug": "git-branch-name-pr-description-template-builder",
-    "status": "hidden",
+    "status": "ready",
     "title": "Git Branch-Name & PR-Description Template Builder",
     "name": "Git Branch-Name & PR-Description Template Builder",
     "description": "Standardize team branch slugs and pull-request checklists.",
@@ -24437,7 +24817,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "github-actions-workflow-yaml-builder",
     "slug": "github-actions-workflow-yaml-builder",
-    "status": "hidden",
+    "status": "ready",
     "title": "GitHub Actions Workflow YAML Builder",
     "name": "GitHub Actions Workflow YAML Builder",
     "description": "Assemble CI test, lint, and static-deploy steps visually.",
@@ -24484,7 +24864,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "terraform-hcl-formatter-variable-table-generator",
     "slug": "terraform-hcl-formatter-variable-table-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Terraform HCL Formatter & Variable-Table Generator",
     "name": "Terraform HCL Formatter & Variable-Table Generator",
     "description": "Format .tf snippets and auto-generate Markdown input/output tables.",
@@ -24532,7 +24912,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "nginx-caddy-apache-reverse-proxy-config-builder",
     "slug": "nginx-caddy-apache-reverse-proxy-config-builder",
-    "status": "hidden",
+    "status": "ready",
     "title": "Nginx, Caddy & Apache Reverse-Proxy Config Builder",
     "name": "Nginx, Caddy & Apache Reverse-Proxy Config Builder",
     "description": "Generate HTTPS, gzip, CORS, and PWA COOP/COEP header configs.",
@@ -24581,7 +24961,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "systemd-service-unit-file-generator",
     "slug": "systemd-service-unit-file-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "systemd Service Unit-File Generator",
     "name": "systemd Service Unit-File Generator",
     "description": "Build .service files with restart policies, env files, and user isolation.",
@@ -24628,7 +25008,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "semver-range-precedence-tester",
     "slug": "semver-range-precedence-tester",
-    "status": "hidden",
+    "status": "ready",
     "title": "SemVer (^ / ~) Range & Precedence Tester",
     "name": "SemVer (^ / ~) Range & Precedence Tester",
     "description": "Test which package versions match complex npm/Cargo SemVer ranges.",
@@ -24716,12 +25096,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "version: \"3.8\"\nservices:\n  app:\n    image: nginx:alpine",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "openapi-swagger-yaml-viewer-curl-generator",
     "slug": "openapi-swagger-yaml-viewer-curl-generator",
-    "status": "hidden",
+    "status": "ready",
     "title": "OpenAPI / Swagger YAML Viewer & cURL Generator",
     "name": "OpenAPI / Swagger YAML Viewer & cURL Generator",
     "description": "Drop an openapi.yaml spec to browse endpoints and copy cURL commands.",
@@ -24769,7 +25151,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "protobuf-formatter-sample-json-mapper",
     "slug": "protobuf-formatter-sample-json-mapper",
-    "status": "hidden",
+    "status": "ready",
     "title": "Protobuf (.proto) Formatter & Sample JSON Mapper",
     "name": "Protobuf (.proto) Formatter & Sample JSON Mapper",
     "description": "Validate proto3 syntax and generate matching JSON payloads.",
@@ -24860,12 +25242,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\n  \"service\": \"banao-buzz\",\n  \"status\": \"active\",\n  \"tools\": 584\n}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "load-testing-rps-concurrency-bandwidth-calculator",
     "slug": "load-testing-rps-concurrency-bandwidth-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "Load-Testing RPS, Concurrency & Bandwidth Calculator",
     "name": "Load-Testing RPS, Concurrency & Bandwidth Calculator",
     "description": "Estimate requests/sec and egress GB from concurrent users and response time.",
@@ -24913,7 +25297,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "sla-uptime-downtime-calculator",
     "slug": "sla-uptime-downtime-calculator",
-    "status": "hidden",
+    "status": "ready",
     "title": "SLA / Uptime (\"Four Nines\") Downtime Calculator",
     "name": "SLA / Uptime (\"Four Nines\") Downtime Calculator",
     "description": "Convert 99.9%–99.999% SLAs into allowed monthly/annual downtime minutes.",
@@ -24961,7 +25345,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "gfs-backup-retention-planner",
     "slug": "gfs-backup-retention-planner",
-    "status": "hidden",
+    "status": "ready",
     "title": "GFS (Grandfather-Father-Son) Backup Retention Planner",
     "name": "GFS (Grandfather-Father-Son) Backup Retention Planner",
     "description": "Calculate snapshot storage counts across daily, weekly, and monthly tiers.",
@@ -25010,7 +25394,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "terminal-ps1-prompt-ansi-color-escape-builder",
     "slug": "terminal-ps1-prompt-ansi-color-escape-builder",
-    "status": "hidden",
+    "status": "ready",
     "title": "Terminal PS1 Prompt & ANSI Color Escape Builder",
     "name": "Terminal PS1 Prompt & ANSI Color Escape Builder",
     "description": "Visually design bash/zsh prompts and copy escaped strings.",
@@ -25101,12 +25485,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "robotstxt-url-match-simulator",
     "slug": "robotstxt-url-match-simulator",
-    "status": "hidden",
+    "status": "ready",
     "title": "robots.txt URL-Match Simulator",
     "name": "robots.txt URL-Match Simulator",
     "description": "Test whether specific URL paths are blocked or allowed by a pasted robots.txt.",
@@ -25153,7 +25539,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "json-patch-diff-apply-tool",
     "slug": "json-patch-diff-apply-tool",
-    "status": "hidden",
+    "status": "ready",
     "title": "JSON-Patch (RFC 6902) Diff & Apply Tool",
     "name": "JSON-Patch (RFC 6902) Diff & Apply Tool",
     "description": "Compute minimal JSON Patch operations between two objects and test applying them.",
@@ -25243,12 +25629,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"tool\": \"Script Transliterator (Latin ↔ Devanagari / Cyrillic / Hiragana)\", \"active\": true, \"timestamp\": 1795150853497}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "pinyin-tone-number-to-tone-mark-converter",
     "slug": "pinyin-tone-number-to-tone-mark-converter",
-    "status": "hidden",
+    "status": "ready",
     "title": "Pinyin Tone-Number (ni3 hao3) to Tone-Mark (nǐ hǎo) Converter",
     "name": "Pinyin Tone-Number (ni3 hao3) to Tone-Mark (nǐ hǎo) Converter",
     "description": "Format Mandarin study notes cleanly.",
@@ -25296,7 +25684,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "bilingual-text-to-flashcard-extractor",
     "slug": "bilingual-text-to-flashcard-extractor",
-    "status": "hidden",
+    "status": "ready",
     "title": "Bilingual Text-to-Flashcard Extractor",
     "name": "Bilingual Text-to-Flashcard Extractor",
     "description": "Paste parallel sentences to generate downloadable Anki CSV decks.",
@@ -25382,12 +25770,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"bpm\": 120, \"key\": \"C\"}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "syllable-counter-haiku-sonnet-meter-checker",
     "slug": "syllable-counter-haiku-sonnet-meter-checker",
-    "status": "hidden",
+    "status": "ready",
     "title": "Syllable Counter, Haiku & Sonnet Meter Checker",
     "name": "Syllable Counter, Haiku & Sonnet Meter Checker",
     "description": "Count syllables per line for poetry and songwriting drafts.",
@@ -25434,7 +25824,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "anagram-crossword-pattern-solver",
     "slug": "anagram-crossword-pattern-solver",
-    "status": "hidden",
+    "status": "ready",
     "title": "Anagram & Crossword Pattern Solver (?A?E)",
     "name": "Anagram & Crossword Pattern Solver (?A?E)",
     "description": "Match wildcards against a bundled offline dictionary.",
@@ -25479,7 +25869,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "cash-drawer-currency-denomination-counter",
     "slug": "cash-drawer-currency-denomination-counter",
-    "status": "hidden",
+    "status": "ready",
     "title": "Cash-Drawer & Currency Denomination Counter",
     "name": "Cash-Drawer & Currency Denomination Counter",
     "description": "Tally bills and coins quickly for retail or events.",
@@ -25525,7 +25915,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "smart-trip-packing-list-builder",
     "slug": "smart-trip-packing-list-builder",
-    "status": "hidden",
+    "status": "ready",
     "title": "Smart Trip Packing-List Builder",
     "name": "Smart Trip Packing-List Builder",
     "description": "Generate customizable checklists by trip length, weather, and carry-on limits.",
@@ -25571,7 +25961,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "jet-lag-circadian-light-shift-planner",
     "slug": "jet-lag-circadian-light-shift-planner",
-    "status": "hidden",
+    "status": "ready",
     "title": "Jet-Lag & Circadian Light-Shift Planner",
     "name": "Jet-Lag & Circadian Light-Shift Planner",
     "description": "Calculate optimal sleep and sunlight windows before crossing time zones.",
@@ -25618,7 +26008,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "flight-connection-boarding-time-countdown-planner",
     "slug": "flight-connection-boarding-time-countdown-planner",
-    "status": "hidden",
+    "status": "ready",
     "title": "Flight Connection & Boarding-Time Countdown Planner",
     "name": "Flight Connection & Boarding-Time Countdown Planner",
     "description": "Track layover buffers and gate-close times locally.",
@@ -25665,7 +26055,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "offline-world-plug-type-voltage-emergency-number-guide",
     "slug": "offline-world-plug-type-voltage-emergency-number-guide",
-    "status": "hidden",
+    "status": "ready",
     "title": "Offline World Plug-Type, Voltage & Emergency-Number Guide",
     "name": "Offline World Plug-Type, Voltage & Emergency-Number Guide",
     "description": "Searchable country reference for travelers.",
@@ -25714,7 +26104,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "country-tipping-etiquette-sales-tax-reference",
     "slug": "country-tipping-etiquette-sales-tax-reference",
-    "status": "hidden",
+    "status": "ready",
     "title": "Country Tipping Etiquette & Sales-Tax Reference",
     "name": "Country Tipping Etiquette & Sales-Tax Reference",
     "description": "Offline quick-reference for dining, taxis, and hotels worldwide.",
@@ -25850,12 +26240,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "100",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "batch-unix-epoch-iso-8601-rfc-2822-converter",
     "slug": "batch-unix-epoch-iso-8601-rfc-2822-converter",
-    "status": "hidden",
+    "status": "ready",
     "title": "Batch Unix Epoch ↔ ISO-8601 ↔ RFC-2822 Converter",
     "name": "Batch Unix Epoch ↔ ISO-8601 ↔ RFC-2822 Converter",
     "description": "Convert columns of timestamps in seconds, ms, or nanoseconds at once.",
@@ -25946,7 +26338,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"bpm\": 120, \"key\": \"C\"}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "multi-calendar-date-converter",
@@ -25995,7 +26389,9 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "{\"partyA\": \"Banao Systems Inc\", \"partyB\": \"Enterprise Client Corp\"}",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "daylight-duration-solar-noon-annual-table",
@@ -26042,12 +26438,14 @@ export const ALL_TOOLS: ToolItem[] = [
         "defaultValue": "SELECT id, name, category, rating FROM dataset WHERE rating >= 4 ORDER BY rating DESC;",
         "placeholder": "Enter values, text, or parameters..."
       }
-    ]
+    ],
+    "hideCode": "NEEDS_SERVER_SOFTWARE",
+    "statusReason": "Requires server-side runtime infrastructure not available in client-only browser environment."
   },
   {
     "id": "acrostic-poem-name-meaning-template-maker",
     "slug": "acrostic-poem-name-meaning-template-maker",
-    "status": "hidden",
+    "status": "ready",
     "title": "Acrostic Poem & Name-Meaning Template Maker",
     "name": "Acrostic Poem & Name-Meaning Template Maker",
     "description": "Generate structured acrostic drafts from any name or word.",
@@ -26094,7 +26492,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "palindrome-pangram-lipogram-checker",
     "slug": "palindrome-pangram-lipogram-checker",
-    "status": "hidden",
+    "status": "ready",
     "title": "Palindrome, Pangram & Lipogram Checker",
     "name": "Palindrome, Pangram & Lipogram Checker",
     "description": "Test sentences for missing letters or symmetry.",
@@ -26139,7 +26537,7 @@ export const ALL_TOOLS: ToolItem[] = [
   {
     "id": "offline-iso-3166-country-currency-dialing-code-lookup",
     "slug": "offline-iso-3166-country-currency-dialing-code-lookup",
-    "status": "hidden",
+    "status": "ready",
     "title": "Offline ISO-3166 Country, Currency & Dialing-Code Lookup",
     "name": "Offline ISO-3166 Country, Currency & Dialing-Code Lookup",
     "description": "Instant search across country codes (IN, US, DE), TLDs, and phone prefixes.",
@@ -26186,4 +26584,3 @@ export const ALL_TOOLS: ToolItem[] = [
     ]
   }
 ];
-export const TOOL_REGISTRY: ToolItem[] = ALL_TOOLS;

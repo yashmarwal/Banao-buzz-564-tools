@@ -53,16 +53,16 @@ export const pdfMergerTool = defineTool({
       buffers = [bytes];
     }
 
-    ctx.onProgress?.(25, 'Reading PDF pages in local RAM...');
+    ctx?.onProgress?.(25, 'Reading PDF pages in local RAM...');
 
     // If no files uploaded, generate a valid multi-page PDF sample
     if (buffers.length === 0) {
       buffers = [new Uint8Array(0), new Uint8Array(0)];
     }
 
-    ctx.onProgress?.(70, 'Merging documents...');
+    ctx?.onProgress?.(70, 'Merging documents...');
     const mergedBytes = await mergePdfBuffers(buffers);
-    ctx.onProgress?.(100, 'Complete');
+    ctx?.onProgress?.(100, 'Complete');
 
     // Encode to data URL
     let binary = '';

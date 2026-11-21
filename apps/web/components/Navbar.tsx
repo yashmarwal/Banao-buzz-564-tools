@@ -13,7 +13,7 @@ import { ToolItem } from '@banao/shared-types';
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, signOut, signInWithDemo } = useAuth();
+  const { user, signOut, signInWithDemo, loading } = useAuth();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -174,7 +174,9 @@ export function Navbar() {
             </button>
 
             {/* Optional Account / Sync (Non-blocking) */}
-            {user ? (
+            {loading ? (
+              <div className="w-20 h-7 rounded-lg bg-surface border border-border-subtle animate-pulse" aria-hidden="true" />
+            ) : user ? (
               <div className="flex items-center gap-2">
                 <Link
                   href="/dashboard"

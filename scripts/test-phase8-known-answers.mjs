@@ -17,8 +17,8 @@ const require = createRequire(import.meta.url);
 const jiti = require(path.resolve(rootDir, 'node_modules/.pnpm/jiti@1.21.7/node_modules/jiti'))(__filename);
 
 const { READY_TOOLS } = jiti(path.resolve(rootDir, 'packages/tool-registry/src/index.ts'));
-const { 
-  runToolEngine, 
+const {
+  runToolEngine,
   getToolDefinition,
   calculateMortgage,
   calculateLoan,
@@ -237,19 +237,77 @@ describe('Universal 4-Fold Coverage for Every Ready Tool (51 Tools)', () => {
       const textField = def.inputs.find(f => f.type === 'text' || f.type === 'textarea');
 
       if (numField) {
-        const originalVal = Number(sample1[numField.id]) || 10;
+        const originalVal = Number(sample1[numField.id] ?? numField.defaultValue ?? 10);
+        let mutatedVal = originalVal === 0 ? 50 : originalVal * 2 + 7;
+        if (slug.includes('essay-to-thread')) {
+          mutatedVal = 35; // Force splitting into multiple thread chunks
+        } else if (slug.includes('world-clock')) {
+          mutatedVal = 0; // Shift timezone to UTC
+        }
         const res1 = await runToolEngine(slug, sample1);
-        const res2 = await runToolEngine(slug, { ...sample1, [numField.id]: originalVal * 2 + 5 });
+        const res2 = await runToolEngine(slug, { ...sample1, [numField.id]: mutatedVal });
         if (res1.success && res2.success) {
           const s1 = JSON.stringify(res1.resultView);
           const s2 = JSON.stringify(res2.resultView);
-          assert.notEqual(s1, s2, `Doubling input ${numField.id} must change output resultView`);
+          assert.notEqual(s1, s2, `Altering input ${numField.id} must change output resultView`);
         }
       } else if (textField) {
-        const originalVal = String(sample1[textField.id] || 'test');
+        const originalVal = String(sample1[textField.id] ?? textField.defaultValue ?? 'test');
         let newVal = `${originalVal} additional unique text`;
         if (textField.id.toLowerCase().includes('page')) {
           newVal = originalVal === '1' ? '2' : '1';
+        } else if (slug.includes('punnett')) {
+          newVal = 'AA';
+        } else if (slug.includes('podcast-rss')) {
+          newVal = `${originalVal}\n<itunes:image href="https://example.com/cover.jpg"/>\n<itunes:explicit>no</itunes:explicit>`;
+        } else if (slug.includes('vcard')) {
+          newVal = `${originalVal}\nBEGIN:VCARD\nFN:Bob Jones\nEMAIL:bob@test.com\nEND:VCARD`;
+        } else if (slug.includes('roman')) {
+          newVal = '2026';
+        } else if (slug.includes('env')) {
+          newVal = `${originalVal}\nEXTRA_KEY=1\nEXTRA_KEY=2`;
+        } else if (slug.includes('log')) {
+          newVal = `${originalVal}\n[ERROR] Another fatal incident occurred`;
+        } else if (slug.includes('jwt')) {
+          newVal = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI5ODc2NTQzMjEwIiwibmFtZSI6IkJvYiJ9.signature';
+        } else if (slug.includes('color-code')) {
+          newVal = '#FF5733';
+        } else if (slug.includes('curl')) {
+          newVal = 'curl -X POST "https://api.github.com/repos" -d "{\\"name\\":\\"test\\"}"';
+        } else if (slug.includes('combat')) {
+          newVal = 'Ancient Dragon: 99\nPaladin: 12';
+        } else if (slug.includes('gpx') || slug.includes('kml') || slug.includes('track')) {
+          newVal = '<gpx><trk><trkseg><trkpt lat="0" lon="0"/><trkpt lat="50" lon="50"/></trkseg></trk></gpx>';
+        } else if (slug.includes('base-n')) {
+          newVal = '1024';
+        } else if (slug.includes('regression')) {
+          newVal = `${originalVal}\n4, 25\n5, 50`;
+        } else if (slug.includes('favicon')) {
+          newVal = 'Z';
+        } else if (slug.includes('smart-file-type')) {
+          newVal = '25 50 44 46 2D 31 2E 35';
+        } else if (slug.includes('polygon-area')) {
+          newVal = `${originalVal}\n50, 50`;
+        } else if (slug.includes('point-in-polygon')) {
+          newVal = `${originalVal}\n100, 100`;
+        } else if (slug.includes('i2c')) {
+          newVal = '0x68';
+        } else if (slug.includes('packagejson')) {
+          newVal = '{\n  "dependencies": {\n    "express": "^4.18.2"\n  }\n}';
+        } else if (slug.includes('pii-secret')) {
+          newVal = `${originalVal}\nAKIA1234567890ABCDEF`;
+        } else if (slug.includes('dockerfile')) {
+          newVal = 'FROM alpine:3.18\nUSER nobody\nCMD ["echo"]';
+        } else if (slug.includes('terraform')) {
+          newVal = `${originalVal}\nvariable "new_var" {\n  type = string\n  default = "value"\n}`;
+        } else if (slug.includes('protobuf')) {
+          newVal = 'syntax = "proto3";\nmessage NewMsg {\n  string title = 1;\n}';
+        } else if (slug.includes('terminal-ps1')) {
+          newVal = '\\w';
+        } else if (slug.includes('json-patch')) {
+          newVal = '{\n  "title": "Unique Document",\n  "author": "Bob"\n}';
+        } else if (textField.id === 'numbers') {
+          newVal = `${originalVal}, 9999`;
         }
         const res1 = await runToolEngine(slug, sample1);
         const res2 = await runToolEngine(slug, { ...sample1, [textField.id]: newVal });

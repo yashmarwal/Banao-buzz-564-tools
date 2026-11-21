@@ -65,6 +65,17 @@ export default function NormalUserHomePage() {
   const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
+  // Read URL search params safely on client mount without CSR bailout
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const cat = params.get('category');
+      if (cat) {
+        setSelectedCategory(cat);
+      }
+    } catch { }
+  }, []);
+
   // Load favourites and recents safely from localStorage
   useEffect(() => {
     try {
@@ -312,7 +323,14 @@ export default function NormalUserHomePage() {
               return (
                 <button
                   key={cat.id}
-                  onClick={() => setSelectedCategory(cat.id)}
+                  onClick={() => {
+                    setSelectedCategory(cat.id);
+                    // Reset tab to 'all' so the category filter actually applies,
+                    // but preserve 'favourites' so users can filter favourites by category.
+                    if (activeTab !== 'favourites') {
+                      setActiveTab('all');
+                    }
+                  }}
                   className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-2 cursor-pointer ${isSelected
                     ? 'bg-text-primary text-canvas shadow-sm font-bold'
                     : 'bg-surface text-text-secondary hover:text-text-primary border border-border-subtle hover:border-border-strong'
@@ -394,6 +412,7 @@ export default function NormalUserHomePage() {
           <div className="space-y-3">
             {faqs.map((faq, index) => {
               const isOpen = openFaqIndex === index;
+              const answerId = `faq-answer-${index}`;
               return (
                 <div
                   key={index}
@@ -404,12 +423,16 @@ export default function NormalUserHomePage() {
                     onClick={() => setOpenFaqIndex(isOpen ? null : index)}
                     className="w-full p-5 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-text-primary hover:text-accent transition-colors"
                     aria-expanded={isOpen}
+                    aria-controls={answerId}
                   >
                     <span>{faq.q}</span>
                     <ChevronDown className={`w-4 h-4 text-text-muted shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-accent' : ''}`} />
                   </button>
                   {isOpen && (
-                    <div className="px-5 pb-5 text-xs sm:text-sm text-text-secondary leading-relaxed border-t border-border-subtle/50 pt-3">
+                    <div
+                      id={answerId}
+                      className="px-5 pb-5 text-xs sm:text-sm text-text-secondary leading-relaxed border-t border-border-subtle/50 pt-3"
+                    >
                       {faq.a}
                     </div>
                   )}

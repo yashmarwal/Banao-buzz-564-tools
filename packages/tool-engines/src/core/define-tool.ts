@@ -139,28 +139,56 @@ export interface ToolDefinition<I = any, O = any> {
   [key: string]: any;
 }
 
-export function defineTool<I = ToolInputValues, O = any>(def: {
+export interface ToolDefinitionInput<I = any, O = any> {
   id: string;
-  slug: string;
+  slug?: string;
   title: string;
-  summary: string;
-  category: string;
-  categoryId: string;
-  status: ToolStatus;
+  summary?: string;
+  description?: string;
+  category?: string;
+  categoryId?: string;
+  domain?: string;
+  status?: ToolStatus;
   needs?: Array<'text' | 'file' | 'camera' | 'microphone' | 'network' | 'gpu'>;
-  inputs: FieldSpec[];
+  inputs?: FieldSpec[];
+  parameters?: FieldSpec[] | any[];
   examples?: ToolExample<any>[];
   validate?: (values: Record<string, unknown>) => { ok: true; value: any } | { ok: false; errors: Record<string, string> };
-  run: (value: any, ctx: RunContext) => Promise<any> | any;
-  present?: (output: any) => ResultView;
+  run?: (value: any, ctx?: RunContext) => Promise<any> | any;
+  execute?: (value: any, ctx?: RunContext) => Promise<any> | any;
+  present?: (output: any) => ResultView | any;
   [key: string]: any;
-}): ToolDefinition<I, O> {
+}
+
+export function defineTool<I = ToolInputValues, O = any>(def: ToolDefinitionInput<I, O>): ToolDefinition<I, O> {
   const result: any = { ...def };
+  if (!result.slug) {
+    result.slug = result.id;
+  }
+  if (!result.summary && result.description) {
+    result.summary = result.description;
+  }
+  if (!result.inputs && result.parameters) {
+    result.inputs = result.parameters;
+  }
+  if (!result.run && result.execute) {
+    result.run = result.execute;
+  }
   if (!result.examples) {
     result.examples = [];
   }
   if (!result.present) {
-    result.present = (output: any) => output;
+    result.present = (output: any) => {
+      if (output && typeof output === 'object') {
+        if (!output.details && Array.isArray(output.stats)) {
+          output.details = output.stats;
+        }
+        if (!output.details && Array.isArray(output.breakdown)) {
+          output.details = output.breakdown.map((b: string, i: number) => ({ label: `Item ${i + 1}`, value: b }));
+        }
+      }
+      return output;
+    };
   }
   return result as ToolDefinition<I, O>;
 }

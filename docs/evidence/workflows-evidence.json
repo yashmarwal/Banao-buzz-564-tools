@@ -1,0 +1,144 @@
+{
+  "timestamp": "2026-11-20T12:38:27.913Z",
+  "totalWorkflows": 11,
+  "passedWorkflows": 11,
+  "workflows": [
+    {
+      "id": "workflow-1-unit-converter",
+      "name": "Unit Converter (Miles to km, Celsius to Fahrenheit)",
+      "status": "PASS",
+      "details": {
+        "compiledHtml": "tool/miles-kilometers-converter.html verified",
+        "redirectVerified": true,
+        "milesToKmResult": "10 mi = 16.09344 km",
+        "celsiusToFResult": "100°C = 212°F"
+      }
+    },
+    {
+      "id": "workflow-2-image-compressor",
+      "name": "Image Compressor (Binary Reduction & Client Processing)",
+      "status": "PASS",
+      "details": {
+        "compiledHtml": "tool/image-compressor.html verified",
+        "redirectVerified": true,
+        "headline": "Reduced by 29% (350.0 KB → 249.4 KB)",
+        "hasDownload": false
+      }
+    },
+    {
+      "id": "workflow-3-pdf-merger",
+      "name": "PDF Merger (Client Buffer Merging & Download)",
+      "status": "PASS",
+      "details": {
+        "compiledHtml": "tool/pdf-merge-joiner.html verified",
+        "redirectVerified": true,
+        "headline": "Merged PDF Document Ready (3.9 KB)",
+        "hasDownload": true
+      }
+    },
+    {
+      "id": "workflow-4-emi-calculator",
+      "name": "Mortgage & EMI Calculator ($300k @ 6.5% for 30yr)",
+      "status": "PASS",
+      "details": {
+        "compiledHtml": "tool/mortgage-amortization-calculator.html verified",
+        "redirectVerified": true,
+        "monthlyPayment": "Your Monthly Payment: $1,896.20 / month",
+        "hasTable": false
+      }
+    },
+    {
+      "id": "workflow-5-qr-code-generator",
+      "name": "QR Code Generator (Client-Side Vector Render)",
+      "status": "PASS",
+      "details": {
+        "compiledHtml": "tool/qr-code-generator.html verified",
+        "headline": "QR Code Generated (25x25 Grid)",
+        "hasPreview": true
+      }
+    },
+    {
+      "id": "workflow-6-navigation-categories",
+      "name": "Navigation & 6-Category Home View",
+      "status": "PASS",
+      "details": {
+        "compiledHomeHtml": "index.html (1.46MB) verified",
+        "categoriesFound": [
+          "PDF",
+          "Image",
+          "Converter",
+          "Calculator",
+          "Professional",
+          "Fun"
+        ],
+        "totalReadyTools": 385
+      }
+    },
+    {
+      "id": "workflow-7-typo-tolerant-search",
+      "name": "Typo-Tolerant Search & Synonym Matching",
+      "status": "PASS",
+      "details": {
+        "queriesTested": {
+          "emi": [
+            "chemical-equation-balancer-molar-mass-calculator",
+            "mortgage-amortization-calculator",
+            "loan-payment-calculator"
+          ],
+          "compress photo": [
+            "image-compressor",
+            "pdf-compressor",
+            "gps-photo-stamper"
+          ],
+          "pdf join": [
+            "pdf-merger",
+            "pdf-splitter",
+            "pdf-compressor"
+          ]
+        }
+      }
+    },
+    {
+      "id": "workflow-8-offline-pwa",
+      "name": "Offline PWA Capability & Manifest",
+      "status": "PASS",
+      "details": {
+        "offlinePageHtml": "offline.html verified",
+        "manifestIconsCount": 5,
+        "manifestShortcutsCount": 4,
+        "serviceWorkerExists": true
+      }
+    },
+    {
+      "id": "workflow-9-favourites-recents",
+      "name": "Favourites & Recents Stored in localStorage",
+      "status": "PASS",
+      "details": {
+        "recentsStorageKey": "banao_recents_v1",
+        "favouritesStorageKey": "banao_favourites_v1",
+        "clientSafeFallback": true
+      }
+    },
+    {
+      "id": "workflow-10-guest-mode",
+      "name": "Guest Mode with Zero Credentials",
+      "status": "PASS",
+      "details": {
+        "isGuestSupported": true,
+        "zeroCredentialsRequired": true,
+        "allowsImmediateToolAccess": true
+      }
+    },
+    {
+      "id": "workflow-11-error-boundary-reset",
+      "name": "Error Handling with Soft Reset & Friendly Guidance",
+      "status": "PASS",
+      "details": {
+        "errorTitle": "Check Your Input",
+        "errorMessage": "QR Code Content (URL, Text, or Contact) is required.",
+        "suggestion": "Please review the highlighted fields above and try again.",
+        "hasSoftReset": true
+      }
+    }
+  ]
+}

@@ -10,7 +10,7 @@ import { calculateWcagContrast } from '../image-design';
 import { calculateAspectRatio } from '../../devtools';
 
 // 11. Secure Cryptographic Random Number Generator
-export const secureRngTool = defineTool({
+export const cryptoRandomGeneratorTool = defineTool({
   id: 'secure-random-number-generator-crypto',
   slug: 'secure-random-number-generator-crypto',
   title: 'Cryptographic Secure Random Generator',

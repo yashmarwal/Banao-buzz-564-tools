@@ -7,7 +7,7 @@ An open-source, installable Progressive Web App (PWA) hosting **free in-browser 
 ## 1. Core Philosophy & Transparency
 
 - **Runs on your device:** Calculations, text conversions, PDF manipulations, and image processing happen client-side in your browser's local memory. Your files and calculation inputs are never transmitted to external cloud servers.
-- **Honest metrics:** No exaggerated tool counts or phantom frameworks. The launch set features **51 ready tools** (51 fully implemented, thoroughly tested, and ready tools with zero fake stubs) across 6 intuitive categories. Catalog entries that are not yet built are hidden until ready.
+- **Honest metrics:** No exaggerated tool counts or phantom frameworks. The launch set features **385 ready tools** (385 fully implemented, thoroughly tested, and ready tools with zero fake stubs) across 6 intuitive categories. Catalog entries that are not yet built are hidden until ready.
 - **Guest-first privacy:** You do not need an account. Guest users store favourites, recent tools, theme preferences, and local usage counters strictly on their own device in `localStorage`.
 - **Transparent authentication:** Signing in via Supabase (email magic link or Google OAuth) is completely optional. For signed-in users, Supabase stores strictly: email address, user ID, and an atomic usage counter (`tool_id`, `category_id`, `usage_count`, `last_used_at`). Users can permanently delete their profile and usage data at any time.
 

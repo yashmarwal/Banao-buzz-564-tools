@@ -8,6 +8,75 @@ const nextConfig = {
   eslint: {
     ignoreDuringBuilds: false,
   },
+  async redirects() {
+    return [
+      {
+        source: '/tools/:slug',
+        destination: '/tool/:slug',
+        permanent: true,
+      },
+      {
+        source: '/app/:slug',
+        destination: '/tool/:slug',
+        permanent: true,
+      },
+      {
+        source: '/calculator/miles-to-km',
+        destination: '/tool/miles-to-kilometers-converter',
+        permanent: true,
+      },
+      {
+        source: '/calculator/emi',
+        destination: '/tool/loan-payment-calculator',
+        permanent: true,
+      },
+      {
+        source: '/calculator/mortgage',
+        destination: '/tool/mortgage-amortization-calculator',
+        permanent: true,
+      },
+      {
+        source: '/calculator/bmi',
+        destination: '/tool/bmi-calculator',
+        permanent: true,
+      },
+      {
+        source: '/calculator/percentage',
+        destination: '/tool/percentage-calculator',
+        permanent: true,
+      },
+      {
+        source: '/pdf/merge',
+        destination: '/tool/pdf-merger',
+        permanent: true,
+      },
+      {
+        source: '/pdf/split',
+        destination: '/tool/pdf-splitter',
+        permanent: true,
+      },
+      {
+        source: '/pdf/rotate',
+        destination: '/tool/pdf-rotate-pages',
+        permanent: true,
+      },
+      {
+        source: '/image/compress',
+        destination: '/tool/image-compressor',
+        permanent: true,
+      },
+      {
+        source: '/image/crop',
+        destination: '/tool/image-cropper',
+        permanent: true,
+      },
+      {
+        source: '/converter/csv-to-json',
+        destination: '/tool/csv-to-json-converter',
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

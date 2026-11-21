@@ -96,7 +96,7 @@ export function ToolCard({ tool, isFavorite = false, onToggleFavorite }: ToolCar
         </span>
         <Link
           href={`/tool/${tool.slug}`}
-          className="inline-flex items-center gap-1 text-xs font-bold text-accent hover:text-accent-hover transition-colors group-hover:translate-x-0.5 transition-transform"
+          className="inline-flex items-center gap-1 text-xs font-bold text-accent hover:text-accent-hover transition-all group-hover:translate-x-0.5"
         >
           <span>Use Tool</span>
           <ArrowUpRight className="w-3.5 h-3.5" />

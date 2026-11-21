@@ -442,7 +442,7 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
       </div>
 
       {/* Sticky Bottom Run Bar on Mobile Devices */}
-      <div className="sm:hidden fixed bottom-0 left-0 right-0 p-3 bg-surface/95 backdrop-blur-md border-t border-border-subtle z-30 shadow-2xl flex items-center gap-2 pb-safe">
+      <div role="toolbar" aria-label="Tool actions" className="sm:hidden fixed bottom-0 left-0 right-0 p-3 bg-surface/95 backdrop-blur-md border-t border-border-subtle z-30 shadow-2xl flex items-center gap-2 pb-safe">
         <button
           type="button"
           onClick={handleReset}

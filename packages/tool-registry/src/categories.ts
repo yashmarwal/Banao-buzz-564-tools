@@ -303,9 +303,21 @@ export function getUserCategoryForTool(tool: ToolItem): UserCategoryId {
     s.includes('image') || s.includes('jpg') || s.includes('png') || s.includes('webp') ||
     s.includes('svg') || s.includes('gif') || s.includes('crop') || s.includes('flipper') ||
     s.includes('palette') || s.includes('gradient') || s.includes('color-picker') ||
-    s.includes('ocr') || s.includes('frame') || s.includes('photo') || c.includes('image')
+    s.includes('ocr') || s.includes('frame') || s.includes('photo') || c.includes('image') ||
+    c.includes('image-design') || c.includes('photography') || c.includes('cinema')
   ) {
     return 'image';
+  }
+
+  // 2b. Audio/Video → fun (creative media tools)
+  if (
+    s.includes('audio') || s.includes('video') || s.includes('mp3') || s.includes('mp4') ||
+    s.includes('wav') || s.includes('ogg') || s.includes('flac') || s.includes('waveform') ||
+    s.includes('recorder') || s.includes('music') || s.includes('beat') || s.includes('tempo') ||
+    s.includes('podcast') || s.includes('subtitle') || s.includes('caption') || s.includes('srt') ||
+    c.includes('audio-video') || c.includes('audio') || c.includes('music')
+  ) {
+    return 'fun';
   }
 
   // 3. Calculator
@@ -335,11 +347,31 @@ export function getUserCategoryForTool(tool: ToolItem): UserCategoryId {
     return 'converter';
   }
 
-  // 5. Fun
+  // 4b. Developer & Security tools → converter (dev utilities)
+  if (
+    s.includes('encoder') || s.includes('decoder') || s.includes('cipher') ||
+    s.includes('encrypt') || s.includes('decrypt') || s.includes('regex') ||
+    s.includes('diff') || s.includes('lint') || s.includes('minif') || s.includes('prettif') ||
+    s.includes('format') || s.includes('beautif') || s.includes('token') || s.includes('key-gen') ||
+    s.includes('checksum') || s.includes('crc') || s.includes('ssh') || s.includes('ssl') ||
+    s.includes('certificate') || s.includes('ping') || s.includes('whois') || s.includes('dns') ||
+    s.includes('ip-') || s.includes('-ip') || s.includes('subnet') || s.includes('cidr') ||
+    c.includes('developer') || c.includes('security') || c.includes('cryptography') ||
+    c.includes('developer-security') || c.includes('security-cryptography') ||
+    c.includes('devops') || c.includes('web-design')
+  ) {
+    return 'converter';
+  }
+
+  // 5. Fun / Creative
   if (
     s.includes('2048') || s.includes('game') || s.includes('vaporwave') || s.includes('glitch') ||
     s.includes('lorem') || s.includes('unscrambler') || s.includes('typewriter') ||
-    s.includes('metronome') || c.includes('game')
+    s.includes('metronome') || s.includes('dice') || s.includes('spinner') ||
+    s.includes('random') || s.includes('shuffle') || s.includes('emoji') ||
+    s.includes('ascii') || s.includes('aesthetic') || s.includes('meme') ||
+    c.includes('game') || c.includes('gaming') || c.includes('tabletop') || c.includes('rpg') ||
+    c.includes('p2p-interactive') || c.includes('camera-qr-ar')
   ) {
     return 'fun';
   }
