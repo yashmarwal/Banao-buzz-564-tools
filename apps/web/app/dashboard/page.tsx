@@ -1,41 +1,56 @@
 'use client';
 
-import React, { useEffect, Suspense } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import React, { useState, useEffect, Suspense, useMemo } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { ALL_TOOLS, READY_TOOLS, getToolsByCategory } from '@banao/tool-registry';
+import { DesktopWorkstation } from '@/components/surfaces/desktop/DesktopWorkstation';
+import { MobileNativeShell } from '@/components/surfaces/mobile/MobileNativeShell';
 
-function DashboardRedirect() {
+function DashboardContent() {
   const searchParams = useSearchParams();
-  const router = useRouter();
+  const toolParam = searchParams.get('tool');
+  const categoryParam = searchParams.get('category');
+
+  const [isMobile, setIsMobile] = useState<boolean | null>(null);
 
   useEffect(() => {
-    const toolParam = searchParams.get('tool');
-    const categoryParam = searchParams.get('category');
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
-    let targetSlug = READY_TOOLS[0]?.slug || 'mortgage-amortization-calculator';
-
+  const initialTool = useMemo(() => {
     if (toolParam) {
       const found = ALL_TOOLS.find(t => t.slug === toolParam || t.id === toolParam);
-      if (found) targetSlug = found.slug;
+      if (found) return found;
     } else if (categoryParam) {
       const catTools = getToolsByCategory(categoryParam);
-      if (catTools.length > 0) {
-        targetSlug = catTools[0].slug;
-      } else {
-        const allCatTools = getToolsByCategory(categoryParam, true);
-        if (allCatTools.length > 0) targetSlug = allCatTools[0].slug;
-      }
+      if (catTools.length > 0) return catTools[0];
+      const allCatTools = getToolsByCategory(categoryParam, true);
+      if (allCatTools.length > 0) return allCatTools[0];
     }
+    return READY_TOOLS[0] || ALL_TOOLS[0];
+  }, [toolParam, categoryParam]);
 
-    router.replace(`/tool/${targetSlug}`);
-  }, [searchParams, router]);
+  if (isMobile === null) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen bg-canvas text-text-secondary">
+        <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin mb-3" />
+        <span className="text-xs uppercase font-semibold text-text-muted">Loading Workstation...</span>
+      </div>
+    );
+  }
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-canvas text-text-secondary">
-      <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin mb-3" />
-      <span className="text-xs uppercase font-semibold text-text-muted">
-        Opening utility...
-      </span>
+    <div className="min-h-screen bg-canvas text-text-primary">
+      {isMobile ? (
+        <MobileNativeShell initialTool={initialTool} initialCategory={categoryParam || undefined} />
+      ) : (
+        <DesktopWorkstation initialTool={initialTool} initialCategory={categoryParam || undefined} />
+      )}
     </div>
   );
 }
@@ -46,13 +61,11 @@ export default function DashboardPage() {
       fallback={
         <div className="flex flex-col items-center justify-center min-h-screen bg-canvas text-text-secondary">
           <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin mb-3" />
-          <span className="text-xs uppercase font-semibold text-text-muted">
-            Loading...
-          </span>
+          <span className="text-xs uppercase font-semibold text-text-muted">Loading Workstation...</span>
         </div>
       }
     >
-      <DashboardRedirect />
+      <DashboardContent />
     </Suspense>
   );
 }

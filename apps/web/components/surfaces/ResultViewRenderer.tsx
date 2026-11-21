@@ -11,12 +11,28 @@ import {
   PomodoroTimerViewer,
   QRCodeViewer,
   ContrastViewer,
-  AspectRatioViewer
+  AspectRatioViewer,
+  YouTubeThumbnailViewer,
+  ColorPaletteViewer,
+  InvoiceViewer,
+  JWTViewer,
+  MarkdownViewer,
+  RegexViewer,
+  TimestampViewer,
+  DiscountTipViewer
 } from './InteractiveToolViewers';
+import {
+  Game2048Viewer,
+  MousePollingRateViewer,
+  DisplayRefreshRateViewer,
+  KeyboardRolloverViewer,
+  TabAudioRecorderViewer
+} from './LiveHardwareViewers';
 
 interface ResultViewRendererProps {
   view: ResultView;
   toolTitle?: string;
+  onReset?: () => void;
 }
 
 export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps) {
@@ -76,6 +92,33 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
   }
   if (view.customViewer === 'qr' && view.customData) {
     return <QRCodeViewer data={view.customData} />;
+  }
+  if (view.customViewer === 'youtube' && view.customData) {
+    return <YouTubeThumbnailViewer data={view.customData} />;
+  }
+  if (view.customViewer === 'color-palette' && view.customData) {
+    return <ColorPaletteViewer data={view.customData} />;
+  }
+  if (view.customViewer === 'invoice' && view.customData) {
+    return <InvoiceViewer data={view.customData} />;
+  }
+  if (view.customViewer === 'jwt' && view.customData) {
+    return <JWTViewer data={view.customData} />;
+  }
+  if (view.customViewer === '2048' || toolTitle?.includes('2048')) {
+    return <Game2048Viewer initialData={view.customData} />;
+  }
+  if (view.customViewer === 'mouse-polling' || toolTitle?.includes('Mouse Polling')) {
+    return <MousePollingRateViewer />;
+  }
+  if (view.customViewer === 'refresh-rate' || toolTitle?.includes('Refresh Rate')) {
+    return <DisplayRefreshRateViewer />;
+  }
+  if (view.customViewer === 'keyboard-rollover' || toolTitle?.includes('Rollover')) {
+    return <KeyboardRolloverViewer />;
+  }
+  if (view.customViewer === 'audio-recorder' || toolTitle?.includes('Audio Recorder')) {
+    return <TabAudioRecorderViewer bitrate={view.details?.find(d => d.label.includes('Bitrate'))?.value as string || '192'} />;
   }
 
   const copyPayload = view.copyText || view.textResult || view.headline;
@@ -151,19 +194,30 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
         {view.details && view.details.length > 0 && (
           <div className="pt-4 border-t border-border-subtle">
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-              {view.details.map((detail, idx) => (
-                <div
-                  key={idx}
-                  className="p-3.5 rounded-xl bg-surface border border-border-subtle space-y-1 shadow-2xs"
-                >
-                  <span className="text-[11px] font-semibold tracking-wider text-text-muted uppercase block">
-                    {detail.label}
-                  </span>
-                  <div className="text-sm sm:text-base font-bold text-text-primary truncate">
-                    {detail.value}
+              {view.details.map((detail, idx) => {
+                const isHexColor = typeof detail.value === 'string' && /^#[0-9A-Fa-f]{6}$/.test(detail.value.trim());
+                return (
+                  <div
+                    key={idx}
+                    className="p-3.5 rounded-xl bg-surface border border-border-subtle space-y-1 shadow-2xs"
+                  >
+                    <span className="text-[11px] font-semibold tracking-wider text-text-muted uppercase block">
+                      {detail.label}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      {isHexColor && (
+                        <span
+                          className="w-4 h-4 rounded-full border border-black/20 shadow-xs inline-block shrink-0"
+                          style={{ backgroundColor: String(detail.value).trim() }}
+                        />
+                      )}
+                      <div className="text-sm sm:text-base font-bold text-text-primary truncate">
+                        {detail.value}
+                      </div>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}

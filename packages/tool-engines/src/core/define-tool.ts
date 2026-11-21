@@ -15,7 +15,8 @@ export type FieldType =
   | 'file'
   | 'date'
   | 'color'
-  | 'slider';
+  | 'slider'
+  | 'string';
 
 export interface FieldOption {
   label: string;
@@ -102,6 +103,7 @@ export interface RunFile {
   size?: number;
   data?: Uint8Array | ArrayBuffer | string;
   bytes?: Uint8Array | ArrayBuffer;
+  dataUrl?: string;
   [key: string]: any;
 }
 
@@ -160,35 +162,220 @@ export interface ToolDefinitionInput<I = any, O = any> {
   [key: string]: any;
 }
 
-export function defineTool<I = ToolInputValues, O = any>(def: ToolDefinitionInput<I, O>): ToolDefinition<I, O> {
-  const result: any = { ...def };
-  if (!result.slug) {
-    result.slug = result.id;
+export const FILE_REQUIRED_SLUGS = new Set([
+  'image-compressor', 'image-resizer', 'image-cropper', 'image-flipper-rotator',
+  'image-color-picker', 'jpg-png-converter', 'webp-to-jpg-png-svg-converter',
+  'png-svg-converter', 'bulk-image-format-converter', 'gif-maker-from-images',
+  'image-watermark-eraser', 'gps-photo-stamper', 'linkedin-profile-frame-editor',
+  'avif-to-jpg-png-converter', 'heic-to-jpg-png-converter', 'tesseract-image-to-text-ocr',
+  'pdf-compressor', 'pdf-page-reorder-duplicate', 'pdf-add-image-logo-watermark',
+  'pdf-e-signature-pad', 'pdf-highlighter-underline-strikethrough', 'pdf-true-text-redactor',
+  'images-png-heic-to-pdf-converter', 'pdf-to-plain-text-converter', 'pdf-to-markdown-converter',
+  'pdf-image-extractor', 'pdf-to-powerpoint-converter', 'pdf-to-jpg-converter',
+  'pdf-to-png-converter', 'searchable-ocr-pdf-generator', 'pdf-splitter',
+  'pdf-rotate-pages', 'pdf-delete-pages', 'pdf-add-text-watermark', 'zip-archive-extractor'
+]);
+
+/**
+ * Formats any ResultView into a clean, human-friendly plain-English document
+ * (NEVER raw JSON) for Copy to Clipboard and Download!
+ */
+export function formatResultViewAsHumanText(view: ResultView, toolTitle = 'Banao Buzz Utility'): string {
+  if (typeof view.textResult === 'string' && view.textResult.trim().length > 0) {
+    return view.textResult;
   }
-  if (!result.summary && result.description) {
-    result.summary = result.description;
+
+  const lines: string[] = [];
+  if (toolTitle) {
+    lines.push(`${toolTitle.toUpperCase()}`);
+    lines.push('='.repeat(Math.min(60, toolTitle.length + 4)));
   }
-  if (!result.inputs && result.parameters) {
-    result.inputs = result.parameters;
+  if (view.headline) {
+    lines.push(view.headline);
   }
-  if (!result.run && result.execute) {
-    result.run = result.execute;
+  if (view.subheadline) {
+    lines.push(view.subheadline);
   }
-  if (!result.examples) {
-    result.examples = [];
+
+  if (Array.isArray(view.details) && view.details.length > 0) {
+    lines.push('');
+    for (const item of view.details) {
+      lines.push(`• ${item.label}: ${item.value}`);
+    }
   }
-  if (!result.present) {
-    result.present = (output: any) => {
-      if (output && typeof output === 'object') {
-        if (!output.details && Array.isArray(output.stats)) {
-          output.details = output.stats;
-        }
-        if (!output.details && Array.isArray(output.breakdown)) {
-          output.details = output.breakdown.map((b: string, i: number) => ({ label: `Item ${i + 1}`, value: b }));
-        }
-      }
-      return output;
+
+  if (view.table && Array.isArray(view.table.headers) && Array.isArray(view.table.rows) && view.table.rows.length > 0) {
+    lines.push('');
+    lines.push(view.table.headers.join(' | '));
+    lines.push(view.table.headers.map(() => '---').join(' | '));
+    for (const row of view.table.rows) {
+      lines.push(row.map(cell => String(cell ?? '')).join(' | '));
+    }
+  }
+
+  return lines.join('\n').trim();
+}
+
+export function normalizeToResultView(raw: any, toolTitle = ''): ResultView {
+  if (!raw || typeof raw !== 'object') {
+    const str = String(raw ?? 'Done');
+    return {
+      headline: str,
+      textResult: str,
+      copyText: str
     };
   }
+
+  const view: ResultView = { ...raw };
+
+  // 1. Ensure headline exists
+  if (!view.headline) {
+    view.headline = raw.title || raw.summary || 'Result Ready';
+  }
+
+  // Preserve backwards compatibility properties
+  if (raw.data && view.data === undefined) {
+    view.data = raw.data;
+  }
+  if (raw.files && view.files === undefined) {
+    view.files = raw.files;
+  }
+  if (raw.content && view.content === undefined) {
+    view.content = raw.content;
+  }
+
+  // 2. Normalize text content -> textResult
+  if (!view.textResult && typeof raw.content === 'string') {
+    view.textResult = raw.content;
+  } else if (!view.textResult && typeof raw.text === 'string') {
+    view.textResult = raw.text;
+  }
+
+  // 3. Normalize data / stats / breakdown -> human-friendly details[] cards
+  if (!Array.isArray(view.details) || view.details.length === 0) {
+    if (Array.isArray(raw.stats)) {
+      view.details = raw.stats.map((s: any) => ({ label: String(s.label), value: String(s.value) }));
+    } else if (raw.data && typeof raw.data === 'object' && !Array.isArray(raw.data)) {
+      view.details = Object.entries(raw.data)
+        .filter(([_, v]) => typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean')
+        .map(([k, v]) => ({
+          label: k.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase()),
+          value: typeof v === 'boolean' ? (v ? 'Yes' : 'No') : String(v)
+        }));
+    } else if (Array.isArray(raw.breakdown)) {
+      view.details = raw.breakdown.map((b: string, i: number) => ({ label: `Detail ${i + 1}`, value: b }));
+    }
+  }
+
+  // 4. Normalize files[] -> download & visual preview
+  if (Array.isArray(raw.files) && raw.files.length > 0) {
+    const firstFile = raw.files[0];
+    const fileUrl = firstFile.dataUrl || firstFile.content || raw.dataUrl;
+    if (fileUrl && !view.download) {
+      view.download = {
+        filename: firstFile.name || 'download-output',
+        mimeType: firstFile.mimeType || 'application/octet-stream',
+        content: fileUrl
+      };
+    }
+    if (fileUrl && !view.preview) {
+      const mime = String(firstFile.mimeType || '');
+      if (mime.startsWith('image/')) {
+        view.preview = { type: 'image', dataUrl: fileUrl };
+      } else if (mime === 'application/pdf') {
+        view.preview = { type: 'pdf', dataUrl: fileUrl };
+      } else if (mime.startsWith('audio/')) {
+        view.preview = { type: 'audio', dataUrl: fileUrl };
+      }
+    }
+  } else if (raw.dataUrl && !view.preview) {
+    if (String(raw.dataUrl).startsWith('data:application/pdf')) {
+      view.preview = { type: 'pdf', dataUrl: raw.dataUrl };
+    } else if (String(raw.dataUrl).startsWith('data:image/')) {
+      view.preview = { type: 'image', dataUrl: raw.dataUrl };
+    }
+  }
+
+  // 5. Normalize specialized custom viewers (YouTube, Color Palette, Invoice, etc.)
+  if (raw.thumbnails && raw.videoId) {
+    view.customViewer = 'youtube';
+    view.customData = {
+      videoId: raw.videoId,
+      url: raw.url || `https://www.youtube.com/watch?v=${raw.videoId}`,
+      recommendedUrl: raw.thumbnails.maxres || raw.thumbnails.high || raw.thumbnails.hq,
+      thumbnails: {
+        maxres: raw.thumbnails.maxres,
+        standard: raw.thumbnails.standard || raw.thumbnails.hq,
+        high: raw.thumbnails.high || raw.thumbnails.hq,
+        medium: raw.thumbnails.medium || raw.thumbnails.mq,
+        default: raw.thumbnails.default || raw.thumbnails.mq
+      },
+      resolutions: [
+        { label: 'Max Resolution (HD 1080p/720p)', quality: 'HD', dimensions: '1280 × 720', url: raw.thumbnails.maxres },
+        { label: 'High Quality (HQ 480p)', quality: 'HQ', dimensions: '480 × 360', url: raw.thumbnails.high || raw.thumbnails.hq },
+        { label: 'Medium Quality (MQ 360p)', quality: 'MQ', dimensions: '320 × 180', url: raw.thumbnails.medium || raw.thumbnails.mq }
+      ]
+    };
+  } else if (raw.analogous && raw.complementary && raw.hex) {
+    view.customViewer = 'color-palette';
+    view.customData = raw;
+  }
+
+  // 6. Ensure copyText is ALWAYS human-readable text (NEVER raw JSON!)
+  if (!view.copyText) {
+    if (Array.isArray(raw.actions)) {
+      const copyAct = raw.actions.find((a: any) => a.copyContent);
+      if (copyAct) view.copyText = copyAct.copyContent;
+    }
+    if (!view.copyText) {
+      view.copyText = formatResultViewAsHumanText(view, toolTitle);
+    }
+  }
+
+  return view;
+}
+
+export function defineTool<I = ToolInputValues, O = any>(def: ToolDefinitionInput<I, O>): ToolDefinition<I, O> {
+  const result: any = { ...def };
+  if (!result.slug) result.slug = result.id;
+  if (!result.summary && result.description) result.summary = result.description;
+  if (!result.inputs && result.parameters) result.inputs = result.parameters;
+  if (!result.inputs) result.inputs = [];
+  if (!result.run && result.execute) result.run = result.execute;
+  if (!result.examples) result.examples = [];
+
+  // Auto-inject file upload input if tool needs files but forgot type: 'file'
+  const hasFileField = result.inputs.some((f: FieldSpec) => f.type === 'file');
+  const needsFile = (Array.isArray(result.needs) && result.needs.includes('file')) || FILE_REQUIRED_SLUGS.has(result.slug);
+  if (needsFile && !hasFileField) {
+    const isPdf = result.slug.includes('pdf');
+    const isZip = result.slug.includes('zip');
+    const accept = isPdf
+      ? 'application/pdf,.pdf'
+      : isZip
+      ? 'application/zip,.zip'
+      : 'image/*,.jpg,.jpeg,.png,.webp,.gif,.svg,.avif,.heic';
+    result.inputs = [
+      {
+        id: 'file',
+        label: isPdf ? 'Upload PDF Document' : isZip ? 'Upload ZIP Archive' : 'Upload Image / Photo',
+        type: 'file',
+        accept,
+        required: false,
+        help: 'Select or drop a file from your device (processed 100% locally in browser memory).'
+      },
+      ...result.inputs
+    ];
+  }
+
+  const userPresent = result.present;
+  result.present = (output: any) => {
+    const presented = typeof userPresent === 'function' ? userPresent(output) : output;
+    return normalizeToResultView(
+      { ...(typeof output === 'object' ? output : {}), ...(typeof presented === 'object' ? presented : {}) },
+      result.title
+    );
+  };
+
   return result as ToolDefinition<I, O>;
 }

@@ -11,7 +11,8 @@ import {
   parseToolError,
   getSampleInputsForTool,
   getToolDefinition,
-  runToolEngine
+  runToolEngine,
+  formatResultViewAsHumanText
 } from '@banao/tool-engines';
 import { useAuth } from '@/context/AuthContext';
 import { ToolErrorState } from './ToolErrorState';
@@ -115,7 +116,10 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
     try {
       const def = getToolDefinition(tool.slug || tool.id);
       if (def) {
-        const res = await runToolEngine(def.slug || def.id, inputs);
+        const ctx = {
+          files: inputs.__uploadedFiles || (inputs.file instanceof Uint8Array ? [{ name: inputs.fileName || 'upload', bytes: inputs.file, data: inputs.file, size: inputs.file.byteLength }] : undefined)
+        };
+        const res = await runToolEngine(def.slug || def.id, inputs, ctx);
         if (res.success) {
           setOutput(res.resultView);
           setErrorDetails(null);
@@ -178,12 +182,9 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
 
   const handleCopy = () => {
     if (!output) return;
-    let textToCopy = '';
-    if (typeof output === 'object') {
-      textToCopy = output.copyText || output.textResult || output.headline || JSON.stringify(output, null, 2);
-    } else {
-      textToCopy = String(output);
-    }
+    const textToCopy = typeof output === 'object'
+      ? (output.copyText || formatResultViewAsHumanText(output, tool.title))
+      : String(output);
     navigator.clipboard.writeText(textToCopy);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -245,8 +246,27 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
       }
     }
 
-    const content = typeof output === 'object' ? (output.textResult || JSON.stringify(output, null, 2)) : String(output);
-    const blob = new Blob([content], { type: 'text/plain' });
+    // If table exists, export clean CSV spreadsheet
+    if (output.table && Array.isArray(output.table.headers) && Array.isArray(output.table.rows) && output.table.rows.length > 0) {
+      const csvLines = [
+        output.table.headers.map((h: string) => `"${String(h).replace(/"/g, '""')}"`).join(','),
+        ...output.table.rows.map((row: any[]) =>
+          row.map((cell: any) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')
+        )
+      ];
+      const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${tool.slug}-schedule.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      return;
+    }
+
+    // Otherwise export clean human report text (never raw JSON)
+    const content = typeof output === 'object' ? (output.textResult || formatResultViewAsHumanText(output, tool.title)) : String(output);
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

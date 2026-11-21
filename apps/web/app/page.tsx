@@ -34,26 +34,26 @@ const POPULAR_SLUGS = [
   'image-compressor',
   'pdf-merger',
   'mortgage-amortization-calculator',
-  'unit-converter-length-mass-volume-temp-speed',
+  'miles-kilometers-converter',
   'qr-code-generator',
-  'clinical-bmi-healthy-weight-calculator',
+  'bmi-calculator',
   'gst-vat-invoice-generator',
   'word-character-counter',
   'json-formatter-validator-tree-viewer',
   'countdown-timer-with-alarm-presets',
-  'sign-pdf-digital-signature-pad',
+  'pdf-e-signature-pad',
   'strong-password-generator'
 ];
 
 const NEW_SLUGS = [
   'ats-friendly-resume-builder',
   'youtube-thumbnail-downloader',
-  'css-mesh-gradient-generator',
-  'vintage-typewriter-audio-simulator',
-  'game-2048-offline-puzzle',
-  'gps-photo-stamper-geotagger',
+  'css-mesh-gradient-generator-png-exporter',
+  'vintage-typewriter-simulator-with-sound',
+  '2048-offline-puzzle-game',
+  'gps-photo-stamper',
   'linkedin-profile-frame-editor',
-  'email-eml-to-pdf-converter'
+  'email-to-pdf-converter'
 ];
 
 export default function NormalUserHomePage() {

@@ -4,6 +4,7 @@
  */
 
 import { defineTool, ToolDefinition, ToolUserError } from '../../core/define-tool';
+import { processImageInBrowser } from '../../core/image-canvas-helper';
 
 export const imageCompressorTool = defineTool({
   id: 'image-compressor',
@@ -46,15 +47,27 @@ export const imageCompressorTool = defineTool({
     const quality = Math.max(0.1, Math.min(1.0, (Number(inputs.quality) || 75) / 100));
     const mime = String(inputs.format || 'image/jpeg');
 
+    const file = ctx?.files?.[0] || inputs.file;
     let originalBytes = 1024 * 350; // Default 350KB sample if running in test environment
-    if (ctx?.files && ctx.files.length > 0 && ctx.files[0].bytes) {
-      originalBytes = ctx.files[0].bytes.byteLength;
+    if (file && (file.bytes || file.size)) {
+      originalBytes = file.size || file.bytes?.byteLength || originalBytes;
     }
 
-    // Realistic compression ratio based on quality parameter
-    const compressedBytes = Math.round(originalBytes * (quality * 0.75 + 0.15));
+    const processed = await processImageInBrowser(
+      file,
+      (canvas, ctx2d, img) => {
+        canvas.width = img.naturalWidth || img.width || 800;
+        canvas.height = img.naturalHeight || img.height || 600;
+        ctx2d.drawImage(img, 0, 0);
+      },
+      { mime, quality }
+    );
+
+    const compressedBytes = processed.byteLength || Math.round(originalBytes * (quality * 0.75 + 0.15));
     const savedBytes = Math.max(0, originalBytes - compressedBytes);
     const savedPercent = Math.round((savedBytes / originalBytes) * 100);
+    const ext = mime === 'image/webp' ? 'webp' : 'jpg';
+    const filename = `compressed-image.${ext}`;
 
     return {
       originalSizeBytes: originalBytes,
@@ -62,7 +75,13 @@ export const imageCompressorTool = defineTool({
       savedBytes,
       savedPercent,
       qualityPercent: Math.round(quality * 100),
-      format: mime === 'image/webp' ? 'WebP' : 'JPEG'
+      format: mime === 'image/webp' ? 'WebP' : 'JPEG',
+      preview: { type: 'image', dataUrl: processed.dataUrl },
+      download: {
+        filename,
+        mimeType: mime,
+        content: processed.dataUrl
+      }
     };
   },
   present(output) {
@@ -74,6 +93,8 @@ export const imageCompressorTool = defineTool({
       headline: `Reduced by ${output.savedPercent}% (${origKb} KB → ${compKb} KB)`,
       subheadline: `Saved ${savedKb} KB with ${output.qualityPercent}% quality in ${output.format} format.`,
       badge: `-${output.savedPercent}%`,
+      preview: output.preview,
+      download: output.download,
       details: [
         { label: 'Original Size', value: `${origKb} KB` },
         { label: 'Compressed Size', value: `${compKb} KB` },
@@ -126,16 +147,45 @@ export const imageResizerTool = defineTool({
     { label: 'Full HD 1920x1080', values: { width: 1920, height: 1080, maintainAspect: true } },
     { label: 'Instagram Square 1080x1080', values: { width: 1080, height: 1080, maintainAspect: false } }
   ],
-  async run(inputs) {
+  async run(inputs, ctx) {
     const w = Math.max(10, Number(inputs.width) || 1200);
     const h = Math.max(10, Number(inputs.height) || 800);
     const maintain = Boolean(inputs.maintainAspect);
+
+    const file = ctx?.files?.[0] || inputs.file;
+    const processed = await processImageInBrowser(
+      file,
+      (canvas, ctx2d, img) => {
+        let drawW = w;
+        let drawH = h;
+        if (maintain && img.naturalWidth && img.naturalHeight) {
+          const ratio = img.naturalWidth / img.naturalHeight;
+          if (w / h > ratio) {
+            drawW = Math.round(h * ratio);
+          } else {
+            drawH = Math.round(w / ratio);
+          }
+        }
+        canvas.width = drawW;
+        canvas.height = drawH;
+        ctx2d.drawImage(img, 0, 0, drawW, drawH);
+      },
+      { mime: 'image/jpeg', quality: 0.9 }
+    );
+
+    const filename = `resized-${w}x${h}.jpg`;
 
     return {
       targetWidth: w,
       targetHeight: h,
       maintainAspectRatio: maintain,
-      aspectRatio: `${(w / h).toFixed(2)}:1`
+      aspectRatio: `${(w / h).toFixed(2)}:1`,
+      preview: { type: 'image', dataUrl: processed.dataUrl },
+      download: {
+        filename,
+        mimeType: 'image/jpeg',
+        content: processed.dataUrl
+      }
     };
   },
   present(output) {
@@ -143,6 +193,8 @@ export const imageResizerTool = defineTool({
       headline: `Resized to ${output.targetWidth} x ${output.targetHeight} px`,
       subheadline: `Aspect ratio ${output.aspectRatio} • ${output.maintainAspectRatio ? 'Aspect ratio preserved' : 'Custom stretched'}`,
       badge: `${output.targetWidth}x${output.targetHeight}`,
+      preview: output.preview,
+      download: output.download,
       details: [
         { label: 'Target Width', value: `${output.targetWidth} px` },
         { label: 'Target Height', value: `${output.targetHeight} px` },

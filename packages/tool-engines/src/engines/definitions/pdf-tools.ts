@@ -18,6 +18,8 @@ function uint8ArrayToDataUrl(bytes: Uint8Array, mime: string): string {
 
 function toUint8Array(file?: any): Uint8Array | null {
   if (!file) return null;
+  if (file instanceof Uint8Array) return file;
+  if (file instanceof ArrayBuffer) return new Uint8Array(file);
   const raw = file.bytes ?? file.data;
   if (!raw) return null;
   if (raw instanceof Uint8Array) return raw;

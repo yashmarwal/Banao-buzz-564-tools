@@ -69,7 +69,10 @@ export async function executeTool(tool: ToolItem, inputs: Record<string, any> = 
       }
     }
 
-    const res = await runToolEngine(tool.slug || tool.id, mergedInputs);
+    const ctx = {
+      files: inputs.__uploadedFiles || (inputs.file instanceof Uint8Array ? [{ name: inputs.fileName || 'upload', bytes: inputs.file, data: inputs.file, size: inputs.file.byteLength }] : undefined)
+    };
+    const res = await runToolEngine(tool.slug || tool.id, mergedInputs, ctx);
     if (res.success) {
       return {
         success: true,

@@ -1,6 +1,12 @@
 import { ToolItem, ToolErrorDetails } from '@banao/shared-types';
+import { getToolDefinition } from './core/runner-framework';
 
 export function getSampleInputsForTool(tool: ToolItem): Record<string, any> {
+  const def = getToolDefinition(tool.slug || tool.id);
+  if (def && def.examples && def.examples.length > 0 && def.examples[0].values) {
+    return { ...def.examples[0].values };
+  }
+
   const slug = tool.slug;
 
   if (slug.includes('jwt')) {

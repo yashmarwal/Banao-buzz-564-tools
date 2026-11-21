@@ -1828,34 +1828,66 @@ export function UniversalHumanResultViewer({
     );
   }
 
-  // 5. Fallback for Arrays / Lists
+  // 5. Fallback for Arrays / Lists (Render clean HTML table or cards - never raw JSON dumps)
   if (Array.isArray(data)) {
+    const isObjectList = data.length > 0 && typeof data[0] === 'object' && data[0] !== null;
+    const headers = isObjectList ? Object.keys(data[0]) : [];
+    const plainTextAll = isObjectList
+      ? [
+          headers.map(h => h.replace(/([A-Z])/g, ' $1').toUpperCase()).join('\t'),
+          ...data.map((row: any) => headers.map(h => String(row[h] ?? '')).join('\t'))
+        ].join('\n')
+      : data.map(String).join('\n');
+
     return (
       <div className="space-y-4">
         <div className="p-4 rounded-xl border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#13161C] shadow-sm space-y-3">
-          <div className="flex items-center justify-between text-xs font-mono">
+          <div className="flex items-center justify-between text-xs">
             <span className="font-bold text-[#111827] dark:text-white">{data.length} Results Generated</span>
             <button
-              onClick={() => handleCopy(JSON.stringify(data, null, 2))}
-              className="py-1 px-2.5 rounded border border-[#CBD5E1] dark:border-[#2B3242] text-xs font-semibold flex items-center gap-1"
+              onClick={() => handleCopy(plainTextAll)}
+              className="py-1 px-2.5 rounded border border-[#CBD5E1] dark:border-[#2B3242] text-xs font-semibold flex items-center gap-1 hover:bg-[#F1F5F9] dark:hover:bg-[#1E293B] transition-colors"
             >
               {copied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
               <span>{copied ? 'Copied' : 'Copy All'}</span>
             </button>
           </div>
-          <div className="divide-y divide-[#E2E5EB] dark:divide-[#2B3242] max-h-72 overflow-y-auto">
-            {data.map((item, idx) => (
-              <div key={idx} className="py-2 px-1 text-xs font-mono flex items-center justify-between">
-                <span className="truncate">{typeof item === 'object' ? JSON.stringify(item) : String(item)}</span>
-                <button
-                  onClick={() => handleCopy(typeof item === 'object' ? JSON.stringify(item) : String(item))}
-                  className="p-1 hover:text-[#0F62FE]"
-                >
-                  <Copy className="w-3 h-3" />
-                </button>
-              </div>
-            ))}
-          </div>
+          {isObjectList ? (
+            <div className="overflow-x-auto rounded-lg border border-[#E2E5EB] dark:border-[#2B3242]">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-[#F8F9FA] dark:bg-[#1C2029] border-b border-[#E2E5EB] dark:border-[#2B3242] text-[11px] font-semibold text-[#6B7280]">
+                  <tr>
+                    {headers.map(h => (
+                      <th key={h} className="p-2.5 capitalize">{h.replace(/([A-Z])/g, ' $1')}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E2E5EB] dark:divide-[#2B3242] text-[11px]">
+                  {data.map((row, idx) => (
+                    <tr key={idx} className="hover:bg-[#F8F9FA] dark:hover:bg-[#1F242F]">
+                      {headers.map(h => (
+                        <td key={h} className="p-2.5">{String(row[h] ?? '')}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="divide-y divide-[#E2E5EB] dark:divide-[#2B3242] max-h-72 overflow-y-auto">
+              {data.map((item, idx) => (
+                <div key={idx} className="py-2 px-1 text-xs flex items-center justify-between">
+                  <span className="truncate">{String(item)}</span>
+                  <button
+                    onClick={() => handleCopy(String(item))}
+                    className="p-1 hover:text-[#0F62FE]"
+                  >
+                    <Copy className="w-3 h-3" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     );

@@ -8,6 +8,10 @@ const nextConfig = {
   eslint: {
     ignoreDuringBuilds: false,
   },
+  webpack: (config) => {
+    config.cache = false;
+    return config;
+  },
   async redirects() {
     return [
       {

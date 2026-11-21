@@ -286,6 +286,51 @@ export const loremIpsumGeneratorTool = defineTool({
 });
 
 // 4. 2048 Offline Puzzle Game Engine
+let persistent2048Grid: number[][] = [
+  [0, 2, 0, 0],
+  [0, 0, 4, 0],
+  [0, 0, 0, 0],
+  [2, 0, 0, 0]
+];
+let persistent2048Score = 8;
+
+function slideAndMergeLine(line: number[]): { newLine: number[]; scoreEarned: number } {
+  const nonZero = line.filter(x => x !== 0);
+  const newLine: number[] = [];
+  let scoreEarned = 0;
+
+  for (let i = 0; i < nonZero.length; i++) {
+    if (i < nonZero.length - 1 && nonZero[i] === nonZero[i + 1]) {
+      const merged = nonZero[i] * 2;
+      newLine.push(merged);
+      scoreEarned += merged;
+      i++; // Skip merged partner
+    } else {
+      newLine.push(nonZero[i]);
+    }
+  }
+
+  while (newLine.length < 4) {
+    newLine.push(0);
+  }
+
+  return { newLine, scoreEarned };
+}
+
+function spawnRandomTile(grid: number[][]): void {
+  const empty: Array<{ r: number; c: number }> = [];
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 4; c++) {
+      if (grid[r][c] === 0) empty.push({ r, c });
+    }
+  }
+  if (empty.length > 0) {
+    const idx = Math.floor(Math.random() * empty.length);
+    const { r, c } = empty[idx];
+    grid[r][c] = Math.random() < 0.9 ? 2 : 4;
+  }
+}
+
 export const game2048Tool = defineTool({
   id: '2048-offline-puzzle-game',
   slug: '2048-offline-puzzle-game',
@@ -310,40 +355,102 @@ export const game2048Tool = defineTool({
     }
   ],
   examples: [
-    { label: 'Start Fresh 2048 Board', values: { action: 'init' } }
+    { label: 'Start Fresh 2048 Board', values: { action: 'init' } },
+    { label: 'Slide Tiles Left', values: { action: 'left' } },
+    { label: 'Slide Tiles Up', values: { action: 'up' } }
   ],
   run(inputs) {
-    // 4x4 matrix
-    const grid: number[][] = [
-      [0, 2, 0, 0],
-      [0, 0, 4, 0],
-      [0, 0, 0, 0],
-      [2, 0, 0, 0]
-    ];
+    const act = String(inputs.action || 'init').toLowerCase();
 
-    let maxTile = 4;
-    let score = 8;
+    if (act === 'init') {
+      persistent2048Grid = [
+        [0, 0, 0, 0],
+        [0, 0, 0, 0],
+        [0, 0, 0, 0],
+        [0, 0, 0, 0]
+      ];
+      spawnRandomTile(persistent2048Grid);
+      spawnRandomTile(persistent2048Grid);
+      persistent2048Score = 0;
+    } else {
+      let moved = false;
+      let totalEarned = 0;
+
+      if (act === 'left') {
+        for (let r = 0; r < 4; r++) {
+          const { newLine, scoreEarned } = slideAndMergeLine(persistent2048Grid[r]);
+          if (newLine.some((v, idx) => v !== persistent2048Grid[r][idx])) moved = true;
+          persistent2048Grid[r] = newLine;
+          totalEarned += scoreEarned;
+        }
+      } else if (act === 'right') {
+        for (let r = 0; r < 4; r++) {
+          const rev = persistent2048Grid[r].slice().reverse();
+          const { newLine, scoreEarned } = slideAndMergeLine(rev);
+          const finalLine = newLine.reverse();
+          if (finalLine.some((v, idx) => v !== persistent2048Grid[r][idx])) moved = true;
+          persistent2048Grid[r] = finalLine;
+          totalEarned += scoreEarned;
+        }
+      } else if (act === 'up') {
+        for (let c = 0; c < 4; c++) {
+          const col = [persistent2048Grid[0][c], persistent2048Grid[1][c], persistent2048Grid[2][c], persistent2048Grid[3][c]];
+          const { newLine, scoreEarned } = slideAndMergeLine(col);
+          if (newLine.some((v, idx) => v !== persistent2048Grid[idx][c])) moved = true;
+          for (let r = 0; r < 4; r++) persistent2048Grid[r][c] = newLine[r];
+          totalEarned += scoreEarned;
+        }
+      } else if (act === 'down') {
+        for (let c = 0; c < 4; c++) {
+          const col = [persistent2048Grid[3][c], persistent2048Grid[2][c], persistent2048Grid[1][c], persistent2048Grid[0][c]];
+          const { newLine, scoreEarned } = slideAndMergeLine(col);
+          const finalCol = newLine.reverse();
+          if (finalCol.some((v, idx) => v !== persistent2048Grid[idx][c])) moved = true;
+          for (let r = 0; r < 4; r++) persistent2048Grid[r][c] = finalCol[r];
+          totalEarned += scoreEarned;
+        }
+      }
+
+      if (moved) {
+        persistent2048Score += totalEarned;
+        spawnRandomTile(persistent2048Grid);
+      }
+    }
+
+    const grid = persistent2048Grid.map(r => r.slice());
+    let maxTile = 0;
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        if (grid[r][c] > maxTile) maxTile = grid[r][c];
+      }
+    }
+
+    const status = maxTile >= 2048 ? '2048 Tile Reached!' : 'Active';
 
     return {
       grid,
-      score,
+      score: persistent2048Score,
       maxTile,
-      status: 'Active',
-      formattedBoard: grid.map(r => r.map(c => String(c).padStart(4, ' ')).join(' | ')).join('\n')
+      status,
+      action: act,
+      formattedBoard: grid.map(r => r.map(c => String(c === 0 ? '.' : c).padStart(4, ' ')).join(' | ')).join('\n')
     };
   },
   present(output) {
     return {
-      headline: `2048 Game Ready (Score: ${output.score})`,
+      headline: `2048 Score: ${output.score}`,
       subheadline: `Highest Tile: ${output.maxTile} • 4x4 Grid Active`,
-      badge: '2048 Active',
-      textResult: output.formattedBoard,
-      copyText: `2048 Game Board:\n${output.formattedBoard}`,
+      badge: `Score: ${output.score}`,
+      customViewer: '2048',
+      customData: output,
       details: [
         { label: 'Current Score', value: String(output.score) },
-        { label: 'Max Tile', value: String(output.maxTile) },
-        { label: 'Game Status', value: output.status }
-      ]
+        { label: 'Highest Tile', value: String(output.maxTile) },
+        { label: 'Game Status', value: output.status },
+        { label: 'Last Action', value: output.action }
+      ],
+      textResult: output.formattedBoard,
+      copyText: `2048 Game Board (Score: ${output.score}):\n${output.formattedBoard}`
     };
   }
 });
