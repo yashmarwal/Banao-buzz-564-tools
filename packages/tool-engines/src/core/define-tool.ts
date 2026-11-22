@@ -168,6 +168,7 @@ export const FILE_REQUIRED_SLUGS = new Set([
   'png-svg-converter', 'bulk-image-format-converter', 'gif-maker-from-images',
   'image-watermark-eraser', 'gps-photo-stamper', 'linkedin-profile-frame-editor',
   'avif-to-jpg-png-converter', 'heic-to-jpg-png-converter', 'tesseract-image-to-text-ocr',
+  'image-to-favicon-apple-touch-icon-tester', 'halftone-image-filter-studio',
   'pdf-compressor', 'pdf-page-reorder-duplicate', 'pdf-add-image-logo-watermark',
   'pdf-e-signature-pad', 'pdf-highlighter-underline-strikethrough', 'pdf-true-text-redactor',
   'images-png-heic-to-pdf-converter', 'pdf-to-plain-text-converter', 'pdf-to-markdown-converter',

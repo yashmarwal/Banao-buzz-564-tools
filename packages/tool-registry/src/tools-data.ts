@@ -3763,26 +3763,26 @@ export const ALL_TOOLS: ToolItem[] = [
       "design"
     ],
     "isOnline": false,
-    "engineType": "audio-synth",
-    "outputType": "audio",
-    "inputType": "textarea",
-    "defaultSampleInput": "{\"bpm\": 120, \"key\": \"C\"}",
+    "engineType": "canvas-graphics",
+    "outputType": "image",
+    "inputType": "file",
+    "defaultSampleInput": "sample-photo.jpg",
     "parameters": [
       {
-        "id": "input",
-        "label": "Primary Input / Data",
-        "type": "textarea",
-        "defaultValue": "{\"bpm\": 120, \"key\": \"C\"}",
-        "placeholder": "Enter values, text, or parameters..."
+        "id": "file",
+        "label": "Upload Image / Photo",
+        "type": "file",
+        "defaultValue": "sample-photo.jpg",
+        "placeholder": "Select or drop image file..."
       }
     ],
     "inputs": [
       {
-        "id": "input",
-        "label": "Primary Input / Data",
-        "type": "textarea",
-        "defaultValue": "{\"bpm\": 120, \"key\": \"C\"}",
-        "placeholder": "Enter values, text, or parameters..."
+        "id": "file",
+        "label": "Upload Image / Photo",
+        "type": "file",
+        "defaultValue": "sample-photo.jpg",
+        "placeholder": "Select or drop image file..."
       }
     ]
   },
@@ -16367,24 +16367,24 @@ export const ALL_TOOLS: ToolItem[] = [
     "isOnline": false,
     "engineType": "canvas-graphics",
     "outputType": "canvas",
-    "inputType": "textarea",
-    "defaultSampleInput": "#0F62FE",
+    "inputType": "file",
+    "defaultSampleInput": "icon.png",
     "parameters": [
       {
-        "id": "input",
-        "label": "Primary Input / Data",
-        "type": "textarea",
-        "defaultValue": "#0F62FE",
-        "placeholder": "Enter values, text, or parameters..."
+        "id": "file",
+        "label": "Upload Icon / Image",
+        "type": "file",
+        "defaultValue": "icon.png",
+        "placeholder": "Select or drop icon image..."
       }
     ],
     "inputs": [
       {
-        "id": "input",
-        "label": "Primary Input / Data",
-        "type": "textarea",
-        "defaultValue": "#0F62FE",
-        "placeholder": "Enter values, text, or parameters..."
+        "id": "file",
+        "label": "Upload Icon / Image",
+        "type": "file",
+        "defaultValue": "icon.png",
+        "placeholder": "Select or drop icon image..."
       }
     ]
   },

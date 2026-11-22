@@ -338,7 +338,14 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
             errors={fieldErrors}
             examples={toolDef.examples}
             onApplyExample={(sampleValues) => {
-              setInputs(sampleValues);
+              setInputs(prev => ({
+                ...prev,
+                ...sampleValues,
+                __uploadedFiles: prev.__uploadedFiles,
+                file: sampleValues.file ?? prev.file,
+                fileName: prev.fileName,
+                dataUrl: prev.dataUrl
+              }));
               setFieldErrors({});
             }}
           />
