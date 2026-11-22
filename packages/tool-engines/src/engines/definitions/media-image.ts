@@ -173,19 +173,28 @@ export const imageResizerTool = defineTool({
       { mime: 'image/jpeg', quality: 0.9 }
     );
 
-    const filename = `resized-${w}x${h}.jpg`;
+    const finalW = file ? (processed.width || w) : w;
+    const finalH = file ? (processed.height || h) : h;
+    const filename = `resized-${finalW}x${finalH}.jpg`;
 
     return {
-      targetWidth: w,
-      targetHeight: h,
+      targetWidth: finalW,
+      targetHeight: finalH,
       maintainAspectRatio: maintain,
-      aspectRatio: `${(w / h).toFixed(2)}:1`,
+      aspectRatio: `${(finalW / finalH).toFixed(2)}:1`,
       preview: { type: 'image', dataUrl: processed.dataUrl },
       download: {
         filename,
         mimeType: 'image/jpeg',
         content: processed.dataUrl
-      }
+      },
+      files: [
+        {
+          name: filename,
+          mimeType: 'image/jpeg',
+          dataUrl: processed.dataUrl
+        }
+      ]
     };
   },
   present(output) {
