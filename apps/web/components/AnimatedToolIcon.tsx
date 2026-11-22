@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
 import { 
   FileText, Image as ImageIcon, Video, Terminal, Database, Calculator, 
   Cpu, Box, ShieldCheck, Wrench, Check, Music, Settings, 
@@ -98,21 +97,18 @@ export function AnimatedToolIcon({
   if (isProcessing) {
     return (
       <div className={`${sizeClasses} ${badgeStyle.bg} ${badgeStyle.text} border ${badgeStyle.border} flex items-center justify-center shrink-0 shadow-sm ${className}`}>
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ repeat: Infinity, duration: 0.9, ease: 'linear' }}
-        >
+        <div className="animate-spin">
           <RefreshCw size={iconSizes} strokeWidth={2} />
-        </motion.div>
+        </div>
       </div>
     );
   }
 
-  // 2. If operation completed, render animated green checkmark with SVG draw
+  // 2. If operation completed, render animated green checkmark
   if (isComplete) {
     return (
       <div className={`${sizeClasses} bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center shrink-0 shadow-sm ${className}`}>
-        <motion.svg
+        <svg
           width={iconSizes}
           height={iconSizes}
           viewBox="0 0 24 24"
@@ -121,39 +117,29 @@ export function AnimatedToolIcon({
           strokeWidth="3"
           strokeLinecap="round"
           strokeLinejoin="round"
+          className="transition-transform duration-200 scale-100"
         >
-          <motion.path
-            d="M20 6L9 17L4 12"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 0.35, ease: 'easeOut' }}
-          />
-        </motion.svg>
+          <path d="M20 6L9 17L4 12" />
+        </svg>
       </div>
     );
   }
 
-  // 3. Domain Micro-Animations on Hover / Idle
+  // 3. Domain Micro-Animations on Hover / Idle (hardware accelerated CSS transitions)
   return (
-    <div className={`${sizeClasses} ${badgeStyle.bg} ${badgeStyle.text} border ${badgeStyle.border} flex items-center justify-center shrink-0 shadow-enterprise transition-all ${className}`}>
+    <div className={`${sizeClasses} ${badgeStyle.bg} ${badgeStyle.text} border ${badgeStyle.border} flex items-center justify-center shrink-0 shadow-sm transition-all duration-200 ${className}`}>
       {/* PDF / Document: sheet lift / tilt */}
       {domainType === 'pdf' && (
-        <motion.div
-          animate={isHovered ? { translateY: -2, rotate: -4 } : { translateY: 0, rotate: 0 }}
-          transition={{ type: 'spring', stiffness: 450, damping: 25 }}
-        >
+        <div className={`transition-transform duration-200 ${isHovered ? '-translate-y-0.5 -rotate-3' : ''}`}>
           <FileText size={iconSizes} strokeWidth={1.75} />
-        </motion.div>
+        </div>
       )}
 
       {/* Image / Design: corner reticle expansion */}
       {domainType === 'image' && (
-        <motion.div
-          animate={isHovered ? { scale: 1.15 } : { scale: 1 }}
-          transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-        >
+        <div className={`transition-transform duration-200 ${isHovered ? 'scale-110' : ''}`}>
           <ImageIcon size={iconSizes} strokeWidth={1.75} />
-        </motion.div>
+        </div>
       )}
 
       {/* Audio / Waveform: 3 vertical equalizer bars */}
@@ -167,103 +153,72 @@ export function AnimatedToolIcon({
 
       {/* Dev / SQL / Code: bracket expansion < > */}
       {domainType === 'dev' && (
-        <motion.div
-          animate={isHovered ? { scale: 1.12 } : { scale: 1 }}
-          transition={{ duration: 0.15 }}
-          className="flex items-center"
-        >
+        <div className={`transition-transform duration-150 flex items-center ${isHovered ? 'scale-110' : ''}`}>
           <Code2 size={iconSizes} strokeWidth={1.75} />
-        </motion.div>
+        </div>
       )}
 
       {/* Finance / Calculator: tactile click scale */}
       {domainType === 'finance' && (
-        <motion.div
-          animate={isHovered ? { scale: 1.12 } : { scale: 1 }}
-          transition={{ duration: 0.15 }}
-        >
+        <div className={`transition-transform duration-150 ${isHovered ? 'scale-110' : ''}`}>
           <Calculator size={iconSizes} strokeWidth={1.75} />
-        </motion.div>
+        </div>
       )}
 
       {/* AI / OCR: cognitive scan pulse */}
       {domainType === 'ai' && (
-        <motion.div
-          animate={isHovered ? { rotate: [0, -6, 6, 0] } : { rotate: 0 }}
-          transition={{ duration: 0.35, ease: 'easeInOut' }}
-        >
+        <div className={`transition-transform duration-300 ${isHovered ? 'rotate-6 scale-105' : ''}`}>
           <Cpu size={iconSizes} strokeWidth={1.75} />
-        </motion.div>
+        </div>
       )}
 
       {/* 3D / CAD: isometric rotation */}
       {domainType === '3d' && (
-        <motion.div
-          animate={isHovered ? { rotateY: 180 } : { rotateY: 0 }}
-          transition={{ duration: 0.4 }}
-        >
+        <div className={`transition-transform duration-300 ${isHovered ? 'rotate-12 scale-105' : ''}`}>
           <Box size={iconSizes} strokeWidth={1.75} />
-        </motion.div>
+        </div>
       )}
 
       {/* Hardware / Network: connection pulse */}
       {domainType === 'hardware' && (
-        <motion.div
-          animate={isHovered ? { scale: 1.12 } : { scale: 1 }}
-          transition={{ duration: 0.15 }}
-        >
+        <div className={`transition-transform duration-150 ${isHovered ? 'scale-110' : ''}`}>
           <Binary size={iconSizes} strokeWidth={1.75} />
-        </motion.div>
+        </div>
       )}
 
       {/* Legal & Compliance: balance scale tilt */}
       {domainType === 'legal' && (
-        <motion.div
-          animate={isHovered ? { rotate: [-4, 4, 0] } : { rotate: 0 }}
-          transition={{ duration: 0.3 }}
-        >
+        <div className={`transition-transform duration-300 ${isHovered ? '-rotate-6 scale-105' : ''}`}>
           <Scale size={iconSizes} strokeWidth={1.75} />
-        </motion.div>
+        </div>
       )}
 
       {/* Security & Cryptography: lock engage */}
       {domainType === 'security' && (
-        <motion.div
-          animate={isHovered ? { scale: 1.12 } : { scale: 1 }}
-          transition={{ duration: 0.15 }}
-        >
+        <div className={`transition-transform duration-150 ${isHovered ? 'scale-110' : ''}`}>
           <ShieldCheck size={iconSizes} strokeWidth={1.75} />
-        </motion.div>
+        </div>
       )}
 
       {/* Writing & Content: pen tilt */}
       {domainType === 'writing' && (
-        <motion.div
-          animate={isHovered ? { rotate: -12, translateY: -1 } : { rotate: 0, translateY: 0 }}
-          transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-        >
+        <div className={`transition-transform duration-200 ${isHovered ? '-rotate-12 -translate-y-0.5' : ''}`}>
           <PenTool size={iconSizes} strokeWidth={1.75} />
-        </motion.div>
+        </div>
       )}
 
       {/* Converter / Gear: spring turn on hover */}
       {domainType === 'converter' && (
-        <motion.div
-          animate={isHovered ? { rotate: 90 } : { rotate: 0 }}
-          transition={{ type: 'spring', stiffness: 350, damping: 22 }}
-        >
+        <div className={`transition-transform duration-300 ${isHovered ? 'rotate-90' : ''}`}>
           <Settings size={iconSizes} strokeWidth={1.75} />
-        </motion.div>
+        </div>
       )}
 
       {/* Fallback */}
       {domainType === 'misc' && (
-        <motion.div
-          animate={isHovered ? { scale: 1.1 } : { scale: 1 }}
-          transition={{ duration: 0.15 }}
-        >
+        <div className={`transition-transform duration-150 ${isHovered ? 'scale-110' : ''}`}>
           <Wrench size={iconSizes} strokeWidth={1.75} />
-        </motion.div>
+        </div>
       )}
     </div>
   );

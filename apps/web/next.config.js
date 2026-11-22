@@ -1,7 +1,14 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  transpilePackages: ['@banao/shared-types', '@banao/tool-registry', '@banao/tool-engines'],
+  transpilePackages: [
+    'framer-motion',
+    'motion-dom',
+    'motion-utils',
+    '@banao/shared-types',
+    '@banao/tool-registry',
+    '@banao/tool-engines'
+  ],
   typescript: {
     ignoreBuildErrors: false,
   },

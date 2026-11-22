@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
 
 interface BanaoBuzzLogoProps {
   size?: 'sm' | 'md' | 'lg';
@@ -62,14 +61,13 @@ export function BanaoBuzzLogo({
   return (
     <div id="banao-buzz-mark" className={`inline-flex items-center gap-2.5 select-none ${className}`}>
       {/* 40-Tile Modular BB SVG Emblem */}
-      <motion.svg
+      <svg
         width={totalWidth}
         height={totalHeight}
         viewBox={`0 0 ${totalWidth} ${totalHeight}`}
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="shrink-0"
-        whileHover="hover"
+        className="shrink-0 group cursor-pointer"
       >
         {/* First B (20 tiles) */}
         {B_GRID.map((row, r) =>
@@ -102,7 +100,7 @@ export function BanaoBuzzLogo({
 
             if (isCobalt) {
               return (
-                <motion.rect
+                <rect
                   key={`b2-cobalt-${r}-${c}`}
                   x={x}
                   y={y}
@@ -110,23 +108,8 @@ export function BanaoBuzzLogo({
                   height={tileSize}
                   rx={radius}
                   fill={cobaltColor}
-                  animate={{
-                    opacity: [0.85, 1, 0.85],
-                    scale: [1, 1.15, 1],
-                  }}
-                  variants={{
-                    hover: {
-                      scale: 1.25,
-                      fill: '#0043CE',
-                      transition: { duration: 0.2, delay: cobaltIdx * 0.08 }
-                    }
-                  }}
-                  transition={{
-                    duration: 2.2,
-                    repeat: Infinity,
-                    ease: 'easeInOut',
-                    delay: cobaltIdx * 0.25,
-                  }}
+                  className="animate-pulse transition-all duration-300 group-hover:fill-[#0043CE]"
+                  style={{ animationDelay: `${cobaltIdx * 250}ms` }}
                 />
               );
             }
@@ -144,7 +127,7 @@ export function BanaoBuzzLogo({
             );
           })
         )}
-      </motion.svg>
+      </svg>
 
       {/* Typography: BANAO BUZZ & BUSINESS & UTILITY SUITE */}
       {showText && (
