@@ -181,8 +181,13 @@ export const FILE_REQUIRED_SLUGS = new Set([
  * (NEVER raw JSON) for Copy to Clipboard and Download!
  */
 export function formatResultViewAsHumanText(view: ResultView, toolTitle = 'Banao Buzz Utility'): string {
-  if (typeof view.textResult === 'string' && view.textResult.trim().length > 0) {
-    return view.textResult;
+  const hasDetails = Array.isArray(view.details) && view.details.length > 0;
+  const hasTable = Boolean(view.table && Array.isArray(view.table.headers) && Array.isArray(view.table.rows) && view.table.rows.length > 0);
+  const hasTextResult = typeof view.textResult === 'string' && view.textResult.trim().length > 0;
+
+  // If view has ONLY textResult and no details/table/headline, return textResult directly
+  if (!hasDetails && !hasTable && !view.headline && hasTextResult) {
+    return view.textResult!;
   }
 
   const lines: string[] = [];
@@ -197,20 +202,25 @@ export function formatResultViewAsHumanText(view: ResultView, toolTitle = 'Banao
     lines.push(view.subheadline);
   }
 
-  if (Array.isArray(view.details) && view.details.length > 0) {
+  if (hasDetails) {
     lines.push('');
-    for (const item of view.details) {
+    for (const item of view.details!) {
       lines.push(`• ${item.label}: ${item.value}`);
     }
   }
 
-  if (view.table && Array.isArray(view.table.headers) && Array.isArray(view.table.rows) && view.table.rows.length > 0) {
+  if (hasTable) {
     lines.push('');
-    lines.push(view.table.headers.join(' | '));
-    lines.push(view.table.headers.map(() => '---').join(' | '));
-    for (const row of view.table.rows) {
+    lines.push(view.table!.headers.join(' | '));
+    lines.push(view.table!.headers.map(() => '---').join(' | '));
+    for (const row of view.table!.rows) {
       lines.push(row.map(cell => String(cell ?? '')).join(' | '));
     }
+  }
+
+  if (hasTextResult) {
+    lines.push('');
+    lines.push(view.textResult!);
   }
 
   return lines.join('\n').trim();
@@ -245,10 +255,28 @@ export function normalizeToResultView(raw: any, toolTitle = ''): ResultView {
   }
 
   // 2. Normalize text content -> textResult
-  if (!view.textResult && typeof raw.content === 'string') {
-    view.textResult = raw.content;
-  } else if (!view.textResult && typeof raw.text === 'string') {
-    view.textResult = raw.text;
+  const primaryTextCandidate =
+    raw.textResult ?? raw.content ?? raw.text ?? raw.outputCsv ?? raw.outputSql ??
+    raw.outputSchema ?? raw.mdTable ?? raw.asciiTable ?? raw.filteredLogs ??
+    raw.code ?? raw.compose ?? raw.resultText ?? raw.commitMessage ?? raw.gitignore ??
+    raw.manifest ?? raw.minified ?? raw.svg ?? raw.css ?? raw.cssRule ?? raw.clampCss ??
+    raw.vcard ?? raw.html ?? raw.yaml ?? raw.conf ?? raw.unit ?? raw.md ?? raw.tos ??
+    raw.notice ?? raw.statement ?? raw.diff ?? raw.result ?? raw.policy ?? raw.ndaText ??
+    raw.changelogMd ?? raw.tableStr ?? raw.tsv ?? raw.shiftedText ?? raw.prose ??
+    raw.apa ?? raw.component ?? raw.snippet ?? raw.scaledText ?? raw.settlementsText ??
+    raw.formattedText ?? raw.keysText ?? raw.tagsText ?? raw.prTemplate ?? raw.headers ??
+    (typeof raw.output === 'string' ? raw.output : undefined);
+
+  if (!view.textResult && typeof primaryTextCandidate === 'string' && primaryTextCandidate.trim().length > 0) {
+    view.textResult = primaryTextCandidate;
+  }
+
+  if (!view.textResult && typeof view.copyText === 'string' && (view.copyText.includes(' ') || view.copyText.includes('\n'))) {
+    view.textResult = view.copyText;
+  }
+
+  if (typeof raw.svg === 'string' && raw.svg.trim().startsWith('<svg') && !view.preview) {
+    view.preview = { type: 'svg', svgContent: raw.svg };
   }
 
   // 3. Normalize data / stats / breakdown -> human-friendly details[] cards
@@ -265,6 +293,11 @@ export function normalizeToResultView(raw: any, toolTitle = ''): ResultView {
     } else if (Array.isArray(raw.breakdown)) {
       view.details = raw.breakdown.map((b: string, i: number) => ({ label: `Detail ${i + 1}`, value: b }));
     }
+  }
+
+  // Independently check breakdown for step-by-step text result (e.g. expanded-suite-d tools)
+  if (Array.isArray(raw.breakdown) && raw.breakdown.length > 0 && !view.textResult) {
+    view.textResult = raw.breakdown.map((b: string) => `• ${b}`).join('\n');
   }
 
   // 4. Normalize files[] -> download & visual preview

@@ -473,6 +473,18 @@ export const macAddressLookupTool = defineTool({
   }
 });
 
+async function computeSriDigest(raw: string, algo: 'SHA-384' | 'SHA-512'): Promise<string> {
+  const enc = new TextEncoder().encode(raw);
+  const cryptoObj = typeof crypto !== 'undefined' ? crypto : (globalThis as any).crypto;
+  const buf = await cryptoObj.subtle.digest(algo, enc);
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) {
+    bin += String.fromCharCode(bytes[i]);
+  }
+  return btoa(bin);
+}
+
 export const sriHashGeneratorTool = defineTool({
   id: 'sri-hash-generator',
   slug: 'sri-hash-generator',
@@ -485,24 +497,31 @@ export const sriHashGeneratorTool = defineTool({
     { id: 'content', label: 'Script / CSS File Content', type: 'textarea', defaultValue: 'console.log("Secure CDN Script");', required: true }
   ],
   examples: [{ label: 'Generate SRI hash for script snippet', values: { content: 'function init(){}' } }],
-  run(inputs) {
+  async run(inputs) {
     const raw = String(inputs.content || '');
-    // Simple deterministic hash representation
-    let hash = 0;
-    for (let i = 0; i < raw.length; i++) {
-      hash = ((hash << 5) - hash) + raw.charCodeAt(i);
-      hash |= 0;
-    }
-    const fakeB64 = btoa(String(Math.abs(hash)).padStart(32, 'a')).slice(0, 44);
-    const sriTag = `integrity="sha384-${fakeB64}" crossorigin="anonymous"`;
-    return { sriTag, hashType: 'SHA-384' };
+    const sha384B64 = await computeSriDigest(raw, 'SHA-384');
+    const sha512B64 = await computeSriDigest(raw, 'SHA-512');
+    const sriTag384 = `integrity="sha384-${sha384B64}" crossorigin="anonymous"`;
+    const sriTag512 = `integrity="sha512-${sha512B64}" crossorigin="anonymous"`;
+    return {
+      sriTag: sriTag384,
+      sriTag512,
+      sha384: sha384B64,
+      sha512: sha512B64,
+      hashType: 'SHA-384'
+    };
   },
   present(output) {
     return {
       headline: output.sriTag,
       subheadline: 'Subresource Integrity attribute ready for <script> or <link>',
       badge: 'SRI Tag',
-      details: [{ label: 'SRI Attribute', value: output.sriTag }],
+      details: [
+        { label: 'SRI Attribute (SHA-384)', value: output.sriTag },
+        { label: 'SHA-384 Digest', value: output.sha384 },
+        { label: 'SRI Attribute (SHA-512)', value: output.sriTag512 }
+      ],
+      textResult: output.sriTag,
       copyText: output.sriTag
     };
   }
@@ -541,12 +560,34 @@ export const freelanceQuoteBuilderTool = defineTool({
     return { client, proj, total, items: parsed };
   },
   present(output) {
+    const rows = output.items.map((i: any) => [i.item, `$${i.cost.toLocaleString()}`]);
+    const quoteDoc = [
+      `FREELANCE PROJECT QUOTE / PROPOSAL`,
+      `Client: ${output.client}`,
+      `Project: ${output.proj}`,
+      `Total Estimated Cost: $${output.total.toLocaleString()}`,
+      ``,
+      `SCOPE OF WORK & DELIVERABLES:`,
+      ...output.items.map((i: any) => `• ${i.item}: $${i.cost.toLocaleString()}`),
+      ``,
+      `Payment Terms: Due within 14 days of invoice. Deliverables transferred upon settlement.`
+    ].join('\n');
+
     return {
       headline: `Total Quote: $${output.total.toLocaleString()} for ${output.client}`,
       subheadline: `Project: ${output.proj} (${output.items.length} deliverables)`,
       badge: `$${output.total.toLocaleString()}`,
-      details: [{ label: 'Client', value: output.client }, { label: 'Project', value: output.proj }, { label: 'Estimated Total', value: `$${output.total}` }],
-      copyText: `Quote for ${output.client} (${output.proj}): $${output.total}`
+      details: [
+        { label: 'Client', value: output.client },
+        { label: 'Project', value: output.proj },
+        { label: 'Estimated Total', value: `$${output.total.toLocaleString()}` }
+      ],
+      table: {
+        headers: ['Deliverable Item', 'Estimated Cost'],
+        rows
+      },
+      textResult: quoteDoc,
+      copyText: quoteDoc
     };
   }
 });

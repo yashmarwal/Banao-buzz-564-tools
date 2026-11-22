@@ -180,14 +180,31 @@ export function MobileNativeShell({ initialTool, initialCategory }: MobileNative
   const handleDownload = () => {
     if (!output) return;
 
-    if (output.download && output.download.url) {
-      const a = document.createElement('a');
-      a.href = output.download.url;
-      a.download = output.download.filename || `${selectedTool.slug}-result`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      return;
+    if (output.download) {
+      const d = output.download;
+      let url = '';
+      if (typeof d.content === 'string') {
+        if (d.content.startsWith('data:')) {
+          url = d.content;
+        } else {
+          const blob = new Blob([d.content], { type: d.mimeType || 'text/plain' });
+          url = URL.createObjectURL(blob);
+        }
+      } else if (d.content instanceof Uint8Array) {
+        const blob = new Blob([d.content], { type: d.mimeType || 'application/octet-stream' });
+        url = URL.createObjectURL(blob);
+      } else if (d.content instanceof Blob) {
+        url = URL.createObjectURL(d.content);
+      }
+      if (url) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = d.filename || `${selectedTool.slug}-result`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        return;
+      }
     }
 
     if (output.table && Array.isArray(output.table.rows) && output.table.rows.length > 0) {
@@ -207,7 +224,7 @@ export function MobileNativeShell({ initialTool, initialCategory }: MobileNative
     }
 
     const content = typeof output === 'object' 
-      ? formatResultViewAsHumanText(output, selectedTool.title) 
+      ? (output.textResult || formatResultViewAsHumanText(output, selectedTool.title))
       : String(output);
 
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8;' });

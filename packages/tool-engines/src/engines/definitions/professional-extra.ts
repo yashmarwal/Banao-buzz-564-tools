@@ -205,37 +205,54 @@ export const emailSubjectPreviewTool = defineTool({
     const isMobileSafe = charCount <= 42;
     const isDesktopSafe = charCount <= 65;
 
+    const simulatedViews = [
+      {
+        client: 'Apple Mail (iOS)',
+        sender: sender.substring(0, 20),
+        subjectSnippet: subject.substring(0, 38) + (subject.length > 38 ? '...' : ''),
+        preheaderSnippet: preheader.substring(0, 45) + '...'
+      },
+      {
+        client: 'Gmail (Android)',
+        sender: sender.substring(0, 24),
+        subjectSnippet: subject.substring(0, 46) + (subject.length > 46 ? '...' : ''),
+        preheaderSnippet: preheader.substring(0, 50) + '...'
+      },
+      {
+        client: 'Outlook Desktop',
+        sender: sender,
+        subjectSnippet: subject.substring(0, 70),
+        preheaderSnippet: preheader
+      }
+    ];
+
+    const tableRows = simulatedViews.map(v => [v.client, v.sender, v.subjectSnippet, v.preheaderSnippet]);
+    const summaryText = simulatedViews.map(v => `[${v.client}]\nSender: ${v.sender}\nSubject: ${v.subjectSnippet}\nSnippet: ${v.preheaderSnippet}`).join('\n\n');
+
     return {
       type: 'custom',
       title: 'Email Inbox Simulation',
       headline: `${charCount} characters (${isMobileSafe ? 'Optimal for mobile' : 'May truncate on smartphones'})`,
       badge: { label: isMobileSafe ? 'Mobile Friendly' : 'Truncation Warning', color: isMobileSafe ? 'green' : 'yellow' },
+      details: [
+        { label: 'Character Count', value: `${charCount} chars` },
+        { label: 'Mobile iPhone Limit', value: '35 - 41 chars' },
+        { label: 'Mobile Android Limit', value: '45 - 50 chars' },
+        { label: 'Desktop Outlook Limit', value: '65 - 75 chars' }
+      ],
+      table: {
+        headers: ['Email Client', 'Sender Preview', 'Subject Line Preview', 'Preheader Snippet'],
+        rows: tableRows
+      },
       data: {
         characterCount: charCount,
         mobileIPhoneCutoff: '35 - 41 chars',
         mobileGmailCutoff: '45 - 50 chars',
         desktopOutlookCutoff: '65 - 75 chars',
-        simulatedViews: [
-          {
-            client: 'Apple Mail (iOS)',
-            sender: sender.substring(0, 20),
-            subjectSnippet: subject.substring(0, 38) + (subject.length > 38 ? '...' : ''),
-            preheaderSnippet: preheader.substring(0, 45) + '...'
-          },
-          {
-            client: 'Gmail (Android)',
-            sender: sender.substring(0, 24),
-            subjectSnippet: subject.substring(0, 46) + (subject.length > 46 ? '...' : ''),
-            preheaderSnippet: preheader.substring(0, 50) + '...'
-          },
-          {
-            client: 'Outlook Desktop',
-            sender: sender,
-            subjectSnippet: subject.substring(0, 70),
-            preheaderSnippet: preheader
-          }
-        ]
+        simulatedViews
       },
+      textResult: summaryText,
+      copyText: subject,
       actions: [
         { label: 'Copy Subject Line', primary: true, copyContent: subject }
       ]
@@ -362,7 +379,7 @@ export const tweetMockupGeneratorTool = defineTool({
   <line x1="40" y1="240" x2="560" y2="240" stroke="#2f3336" stroke-width="1"/>
   <text x="40" y="275" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#71767b">10:42 AM · Nov 20, 2026 · 1.2M Views</text>
 </svg>`;
-    const dataUrl = `data:image/svg+xml;base64,${btoa(svg)}`;
+    const dataUrl = `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(svg)))}`;
 
     return {
       type: 'image',
@@ -527,7 +544,7 @@ background-image:
       svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="800" height="500" fill="#0d1b2a"/><circle cx="200" cy="150" r="300" fill="#00f5d4" opacity="0.6"/><circle cx="650" cy="350" r="300" fill="#7b2cbf" opacity="0.6"/></svg>`;
     }
 
-    const dataUrl = `data:image/svg+xml;base64,${btoa(svg)}`;
+    const dataUrl = `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(svg)))}`;
 
     return {
       type: 'text',

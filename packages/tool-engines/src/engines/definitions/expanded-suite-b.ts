@@ -30,30 +30,85 @@ export const oklchColorConverterTool = defineTool({
     const g = ((num >> 8) & 255) / 255;
     const b = (num & 255) / 255;
 
-    // Approx CMYK
+    // 1. CMYK
     const k = 1 - Math.max(r, g, b);
     const cmykC = k < 1 ? Math.round(((1 - r - k) / (1 - k)) * 100) : 0;
     const cmykM = k < 1 ? Math.round(((1 - g - k) / (1 - k)) * 100) : 0;
     const cmykY = k < 1 ? Math.round(((1 - b - k) / (1 - k)) * 100) : 0;
     const cmykK = Math.round(k * 100);
+    const cmykStr = `cmyk(${cmykC}%, ${cmykM}%, ${cmykY}%, ${cmykK}%)`;
 
-    // Approx OKLCH
-    const l = Math.round((0.2126 * r + 0.7152 * g + 0.0722 * b) * 100);
-    const oklch = `oklch(${l}% 0.18 245)`;
+    // 2. Linear sRGB
+    const srgbToLinear = (v: number) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+    const lr = srgbToLinear(r);
+    const lg = srgbToLinear(g);
+    const lb = srgbToLinear(b);
+
+    // 3. CIE XYZ (D65) -> CIE L*a*b*
+    const X = 0.4124564 * lr + 0.3575761 * lg + 0.1804375 * lb;
+    const Y = 0.2126729 * lr + 0.7151522 * lg + 0.0721750 * lb;
+    const Z = 0.0193339 * lr + 0.1191920 * lg + 0.9503041 * lb;
+
+    const fLab = (t: number) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+    const fx = fLab(X / 0.95047);
+    const fy = fLab(Y / 1.00000);
+    const fz = fLab(Z / 1.08883);
+
+    const labL = Math.max(0, Math.min(100, 116 * fy - 16));
+    const labA = 500 * (fx - fy);
+    const labB = 200 * (fy - fz);
+    const labStr = `Lab(${labL.toFixed(1)}, ${labA.toFixed(1)}, ${labB.toFixed(1)})`;
+
+    // 4. OKLab & OKLCH (Björn Ottosson model)
+    const l_cone = 0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb;
+    const m_cone = 0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb;
+    const s_cone = 0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb;
+
+    const l_ = Math.cbrt(l_cone);
+    const m_ = Math.cbrt(m_cone);
+    const s_ = Math.cbrt(s_cone);
+
+    const okL = 0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_;
+    const okA = 1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_;
+    const okB = 0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_;
+
+    const okC = Math.sqrt(okA * okA + okB * okB);
+    let okH = (Math.atan2(okB, okA) * 180) / Math.PI;
+    if (okH < 0) okH += 360;
+
+    const oklch = `oklch(${(Math.max(0, Math.min(1, okL)) * 100).toFixed(1)}% ${okC.toFixed(3)} ${okH.toFixed(1)})`;
 
     return {
       hex: `#${c.toUpperCase()}`,
+      srgb: `rgb(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)})`,
       cmyk: `C:${cmykC}% M:${cmykM}% Y:${cmykY}% K:${cmykK}%`,
+      cmykCss: cmykStr,
+      lab: labStr,
       oklch
     };
   },
   present(output) {
+    const report = [
+      `COLOR SPACE CONVERSION REPORT: ${output.hex}`,
+      `• CSS OKLCH: ${output.oklch}`,
+      `• CIE L*a*b*: ${output.lab}`,
+      `• CMYK Print: ${output.cmyk}`,
+      `• sRGB: ${output.srgb}`
+    ].join('\n');
+
     return {
-      headline: `${output.hex} = ${output.cmyk}`,
-      subheadline: `CSS OKLCH: ${output.oklch}`,
+      headline: `${output.hex} = ${output.oklch}`,
+      subheadline: `CIE ${output.lab} | ${output.cmyk}`,
       badge: output.hex,
-      details: [{ label: 'HEX', value: output.hex }, { label: 'CMYK Print Breakdown', value: output.cmyk }, { label: 'CSS OKLCH', value: output.oklch }],
-      copyText: `${output.hex} | ${output.cmyk} | ${output.oklch}`
+      details: [
+        { label: 'HEX', value: output.hex },
+        { label: 'CSS OKLCH', value: output.oklch },
+        { label: 'CIE L*a*b*', value: output.lab },
+        { label: 'CMYK Print Breakdown', value: output.cmyk },
+        { label: 'sRGB', value: output.srgb }
+      ],
+      textResult: report,
+      copyText: `${output.hex} | ${output.oklch} | ${output.lab} | ${output.cmyk}`
     };
   }
 });
@@ -422,12 +477,14 @@ export const gitBranchPrBuilderTool = defineTool({
     return { branch, prTemplate };
   },
   present(output) {
+    const fullText = `git checkout -b ${output.branch}\n\n${output.prTemplate}`;
     return {
       headline: output.branch,
       subheadline: 'Git Branch Name & PR Description Template',
       badge: 'Git Branch',
       details: [{ label: 'Branch Command', value: `git checkout -b ${output.branch}` }],
-      copyText: `git checkout -b ${output.branch}`
+      textResult: fullText,
+      copyText: fullText
     };
   }
 });

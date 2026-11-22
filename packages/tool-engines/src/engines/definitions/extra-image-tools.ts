@@ -26,23 +26,39 @@ export const exifGpsMetadataRemoverTool = defineTool({
   examples: [
     { label: 'Scrub metadata from sample JPEG', values: { photo: 'sample.jpg' } }
   ],
-  async run(inputs) {
-    const file = inputs.photo as File | { name: string; size: number; arrayBuffer?: () => Promise<ArrayBuffer>; data?: Uint8Array };
-    if (!file) {
+  async run(inputs, ctx) {
+    const rawInput = ctx?.files?.[0] || inputs.photo || inputs.file;
+    if (!rawInput) {
       throw new ToolUserError('Missing File', 'Please select a JPEG or PNG image to strip metadata from.', 'Choose an image file.');
     }
 
+    const file = rawInput as any;
     let bytes: Uint8Array;
+    let fileName = file.name || 'clean-photo.jpg';
+
     if (file instanceof Uint8Array) {
       bytes = file;
+    } else if (file.bytes instanceof Uint8Array) {
+      bytes = file.bytes;
     } else if (typeof file === 'string') {
-      bytes = new Uint8Array([0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0xFF, 0xD9]);
-    } else if ((file as any).arrayBuffer) {
-      bytes = new Uint8Array(await (file as any).arrayBuffer());
-    } else if ((file as any).data) {
-      bytes = (file as any).data;
+      if (file.startsWith('data:')) {
+        try {
+          const b64 = file.split(',')[1] || '';
+          const bin = atob(b64);
+          bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        } catch {
+          bytes = new Uint8Array([0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0xFF, 0xD9]);
+        }
+      } else {
+        bytes = new Uint8Array([0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0xFF, 0xD9]);
+      }
+    } else if (typeof file.arrayBuffer === 'function') {
+      bytes = new Uint8Array(await file.arrayBuffer());
+    } else if (file.data) {
+      bytes = file.data;
     } else {
-      bytes = new Uint8Array([0xFF, 0xD8, 0xFF, 0xD9]);
+      bytes = new Uint8Array([0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0xFF, 0xD9]);
     }
 
     const originalSize = bytes.length;
@@ -92,10 +108,10 @@ export const exifGpsMetadataRemoverTool = defineTool({
     }
 
     const newSize = scrubbedBytes.length;
-    const bytesSaved = originalSize - newSize;
+    const bytesSaved = Math.max(0, originalSize - newSize);
 
     return {
-      name: (file as any).name || 'clean-photo.jpg',
+      name: fileName,
       originalSize,
       newSize,
       bytesSaved,
@@ -104,6 +120,17 @@ export const exifGpsMetadataRemoverTool = defineTool({
     };
   },
   present(output) {
+    const isPng = output.name.toLowerCase().endsWith('.png');
+    const mimeType = isPng ? 'image/png' : 'image/jpeg';
+    const cleanFilename = `scrubbed-${output.name || 'photo.jpg'}`;
+
+    let bin = '';
+    const chunk = 16384;
+    for (let i = 0; i < output.fileData.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, output.fileData.subarray(i, i + chunk));
+    }
+    const dataUrl = `data:${mimeType};base64,${btoa(bin)}`;
+
     return {
       headline: `Metadata Scrubbed (${output.bytesSaved} bytes stripped)`,
       subheadline: `Removed EXIF, GPS coordinates & camera metadata`,
@@ -114,6 +141,20 @@ export const exifGpsMetadataRemoverTool = defineTool({
         { label: 'Bytes Removed', value: `${output.bytesSaved} B` },
         { label: 'Metadata Segments Cleared', value: String(output.strippedSegments) }
       ],
+      preview: { type: 'image', dataUrl },
+      download: {
+        filename: cleanFilename,
+        mimeType,
+        content: output.fileData
+      },
+      files: [
+        {
+          name: cleanFilename,
+          mimeType,
+          dataUrl
+        }
+      ],
+      textResult: `Photo privacy sanitization complete. ${output.bytesSaved} bytes of hidden EXIF/GPS metadata removed. Clean photo ready for download.`,
       copyText: `Sanitized photo metadata: ${output.bytesSaved} bytes removed.`
     };
   }

@@ -33,7 +33,7 @@ describe('Phase 9 Production Remediation Contracts (Gates A - E)', () => {
     assert.ok(READY_TOOLS.length >= 385, `Expected >= 385 ready tools, got ${READY_TOOLS.length}`);
 
     for (const tool of READY_TOOLS) {
-      const isJsonTool = tool.slug.includes('json') || tool.slug.includes('manifest') || tool.slug.includes('schema');
+      const isJsonTool = tool.slug.includes('json') || tool.slug.includes('manifest') || tool.slug.includes('schema') || tool.slug.includes('minifier') || tool.slug.includes('beautifier');
       const def = getToolDefinition(tool.slug || tool.id);
       const sample = def?.examples?.[0]?.values || {};
       const res = await runToolEngine(tool.slug, sample);
@@ -171,5 +171,43 @@ describe('Phase 9 Production Remediation Contracts (Gates A - E)', () => {
     for (const slug of newSlugs) {
       assert.ok(readySlugSet.has(slug), `New slug "${slug}" from homepage must exist in READY_TOOLS`);
     }
+  });
+
+  it('Gate F: Production Remediation Forensic Audit Checks', async () => {
+    // 1. Assert that sri-hash-generator produces a real 64-character base64 SHA-384 digest (not starting with YWFhYWFh)
+    const sriRes = await runToolEngine('sri-hash-generator', { content: 'function init(){ console.log("SRI Test"); }' });
+    assert.ok(sriRes.success, `sri-hash-generator execution failed: ${sriRes.error}`);
+    const sha384Match = sriRes.resultView?.headline?.match(/sha384-([A-Za-z0-9+/=]+)/);
+    assert.ok(sha384Match, `sri-hash-generator must produce integrity="sha384-..." attribute`);
+    const sha384Digest = sha384Match[1];
+    assert.equal(sha384Digest.length, 64, `SHA-384 Base64 digest must be exactly 64 characters, got ${sha384Digest.length}`);
+    assert.ok(!sha384Digest.startsWith('YWFhYWFh'), `SHA-384 digest must be a real cryptographic digest, not fake padding`);
+
+    // 2. Assert textResult on text/code/csv/legal/expanded-suite-d tools
+    const textToolsToVerify = [
+      'csv-deduplicator-dirty-row-cleaner',
+      'json-to-sql-insert-statement-generator',
+      'multi-stack-gitignore-generator',
+      'terms-of-service-eula-template-builder',
+      'sewing-fabric-yardage-quilt-block-calculator'
+    ];
+
+    for (const slug of textToolsToVerify) {
+      const def = getToolDefinition(slug);
+      assert.ok(def, `Tool ${slug} definition must exist`);
+      const sample = def?.examples?.[0]?.values || {};
+      const res = await runToolEngine(slug, sample);
+      assert.ok(res.success, `Tool ${slug} failed to execute: ${res.error}`);
+      assert.ok(res.resultView?.textResult, `Tool ${slug} MUST return a non-empty resultView.textResult`);
+      assert.ok(res.resultView.textResult.trim().length > 0, `Tool ${slug} resultView.textResult must not be whitespace`);
+    }
+
+    // 3. Assert exif-gps-metadata-remover returns defined resultView.download
+    const exifDef = getToolDefinition('exif-gps-metadata-remover');
+    const exifSample = exifDef?.examples?.[0]?.values || { photo: 'sample.jpg' };
+    const exifRes = await runToolEngine('exif-gps-metadata-remover', exifSample);
+    assert.ok(exifRes.success, `exif-gps-metadata-remover failed to execute: ${exifRes.error}`);
+    assert.ok(exifRes.resultView?.download, `exif-gps-metadata-remover MUST return a defined resultView.download`);
+    assert.ok(exifRes.resultView.download.filename.startsWith('scrubbed-'), `exif-gps-metadata-remover download filename must start with scrubbed-`);
   });
 });
