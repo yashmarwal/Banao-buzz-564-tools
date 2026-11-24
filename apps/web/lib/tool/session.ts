@@ -1,0 +1,88 @@
+/**
+ * Pure helpers shared by every surface that runs a tool (tool page, Studio tab, mobile).
+ * No imports on purpose: they are unit-tested directly with node:test.
+ * Anything that needs the engines (e.g. the human-readable report) is passed in as a function.
+ */
+
+interface FieldLike {
+  id: string;
+  type: string;
+  defaultValue?: any;
+  min?: number;
+}
+
+interface DefinitionLike {
+  inputs: FieldLike[];
+  examples?: Array<{ values?: Record<string, any> }>;
+}
+
+export interface DownloadFile {
+  filename: string;
+  mimeType: string;
+  content: string | Uint8Array | Blob;
+}
+
+const BOOLEAN_TYPES = new Set(['checkbox', 'toggle', 'boolean']);
+
+/**
+ * Starting values for a tool's form: field defaults, then the first example, then currency.
+ * With no definition (legacy tools) the caller's fallback is returned untouched.
+ */
+export function initialInputsFor(
+  def: DefinitionLike | null,
+  fallback: Record<string, any>,
+  currency: string
+): Record<string, any> {
+  if (!def) return fallback;
+
+  const initial: Record<string, any> = {};
+  for (const f of def.inputs) {
+    if (f.defaultValue !== undefined) initial[f.id] = f.defaultValue;
+    else if (f.type === 'number') initial[f.id] = f.min ?? 0;
+    else if (BOOLEAN_TYPES.has(f.type)) initial[f.id] = false;
+    else initial[f.id] = '';
+  }
+  const example = def.examples?.[0]?.values;
+  if (example) Object.assign(initial, example);
+  initial.currency = currency;
+  return initial;
+}
+
+/** Text placed on the clipboard for a result. */
+export function resolveCopyText(output: any, humanText: () => string): string {
+  return typeof output === 'object' && output !== null
+    ? output.copyText || humanText()
+    : String(output);
+}
+
+function csvCell(value: unknown): string {
+  return `"${String(value ?? '').replace(/"/g, '""')}"`;
+}
+
+/** The file a result should download, or null when there is nothing to download. */
+export function resolveDownload(output: any, slug: string, humanText: () => string): DownloadFile | null {
+  if (!output) return null;
+
+  const d = output.download;
+  if (d && d.content !== undefined && d.content !== null) {
+    const fallbackMime =
+      typeof d.content === 'string'
+        ? 'text/plain'
+        : d.content instanceof Uint8Array
+          ? 'application/octet-stream'
+          : (d.content as Blob).type || 'application/octet-stream';
+    return { filename: d.filename, mimeType: d.mimeType || fallbackMime, content: d.content };
+  }
+
+  const table = output.table;
+  if (table && Array.isArray(table.headers) && Array.isArray(table.rows) && table.rows.length > 0) {
+    const lines = [
+      table.headers.map(csvCell).join(','),
+      ...table.rows.map((row: unknown[]) => row.map(csvCell).join(','))
+    ];
+    return { filename: `${slug}-schedule.csv`, mimeType: 'text/csv;charset=utf-8;', content: lines.join('\n') };
+  }
+
+  const text = typeof output === 'object' ? output.textResult || humanText() : String(output);
+  return { filename: `${slug}-result.txt`, mimeType: 'text/plain;charset=utf-8;', content: text };
+}

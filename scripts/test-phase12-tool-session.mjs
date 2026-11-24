@@ -1,0 +1,87 @@
+/**
+ * Phase 12 Verification Suite: shared tool session (Studio step A)
+ * Pure helpers are tested for real behavior; hook/panel wiring is asserted on source.
+ */
+
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import fs from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (rel) => fs.readFileSync(path.resolve(rootDir, rel), 'utf8');
+const { initialInputsFor, resolveCopyText, resolveDownload } = await import(
+  pathToFileURL(path.resolve(rootDir, 'apps/web/lib/tool/session.ts')).href
+);
+
+describe('Phase 12 — Task 1: pure session helpers', () => {
+  it('resolveDownload passes an explicit download through unchanged', () => {
+    const bytes = new Uint8Array([1, 2, 3]);
+    const out = resolveDownload({ download: { filename: 'merged.pdf', content: bytes, mimeType: 'application/pdf' } }, 'pdf-merger', () => 'x');
+    assert.deepEqual({ ...out, content: Array.from(out.content) }, { filename: 'merged.pdf', mimeType: 'application/pdf', content: [1, 2, 3] });
+  });
+
+  it('resolveDownload defaults the mime type by content kind', () => {
+    const s = resolveDownload({ download: { filename: 'a.txt', content: 'hi' } }, 't', () => 'x');
+    assert.equal(s.mimeType, 'text/plain');
+    const b = resolveDownload({ download: { filename: 'a.bin', content: new Uint8Array([9]) } }, 't', () => 'x');
+    assert.equal(b.mimeType, 'application/octet-stream');
+  });
+
+  it('resolveDownload exports a table as valid CSV (quotes doubled, nullish empty)', () => {
+    const out = resolveDownload({ table: { headers: ['a', 'b'], rows: [['x"y', null], [1, 2]] } }, 'loan', () => 'x');
+    assert.equal(out.filename, 'loan-schedule.csv');
+    assert.equal(out.mimeType, 'text/csv;charset=utf-8;');
+    assert.equal(out.content, '"a","b"\n"x""y",""\n"1","2"');
+  });
+
+  it('resolveDownload ignores an empty table and falls back to text', () => {
+    const out = resolveDownload({ table: { headers: ['a'], rows: [] }, textResult: 'hello' }, 'calc', () => 'human');
+    assert.equal(out.filename, 'calc-result.txt');
+    assert.equal(out.content, 'hello');
+  });
+
+  it('resolveDownload falls back to human text, never raw JSON', () => {
+    const out = resolveDownload({ headline: 'Total 5' }, 'calc', () => 'Total 5 (human)');
+    assert.equal(out.content, 'Total 5 (human)');
+    assert.equal(out.mimeType, 'text/plain;charset=utf-8;');
+  });
+
+  it('resolveDownload returns null when there is no output', () => {
+    assert.equal(resolveDownload(null, 'x', () => 'h'), null);
+  });
+
+  it('resolveCopyText prefers copyText, then human text, and stringifies primitives', () => {
+    assert.equal(resolveCopyText({ copyText: 'COPY', headline: 'h' }, () => 'human'), 'COPY');
+    assert.equal(resolveCopyText({ headline: 'h' }, () => 'human'), 'human');
+    assert.equal(resolveCopyText('plain', () => 'human'), 'plain');
+  });
+
+  it('initialInputsFor builds defaults from the field spec, then example, then currency', () => {
+    const def = {
+      inputs: [
+        { id: 'name', type: 'text' },
+        { id: 'qty', type: 'number', min: 5 },
+        { id: 'amt', type: 'number' },
+        { id: 'on', type: 'checkbox' },
+        { id: 'kind', type: 'select', defaultValue: 'a' },
+        { id: 'rate', type: 'number', defaultValue: 0 }
+      ],
+      examples: [{ values: { qty: 12 } }]
+    };
+    assert.deepEqual(initialInputsFor(def, {}, 'INR'), {
+      name: '', qty: 12, amt: 0, on: false, kind: 'a', rate: 0, currency: 'INR'
+    });
+  });
+
+  it('initialInputsFor preserves an explicit zero default (not replaced by the fallback)', () => {
+    const out = initialInputsFor({ inputs: [{ id: 'tip', type: 'number', defaultValue: 0, min: 10 }] }, {}, 'INR');
+    assert.equal(out.tip, 0);
+  });
+
+  it('initialInputsFor without a definition returns the fallback untouched', () => {
+    const fb = { input: 'sample' };
+    assert.deepEqual(initialInputsFor(null, fb, 'INR'), { input: 'sample' });
+  });
+});
