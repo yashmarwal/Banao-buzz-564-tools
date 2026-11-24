@@ -125,3 +125,27 @@ describe('Phase 12 — Task 2: useToolSession hook', () => {
     assert.match(hook, /saveFile\(/);
   });
 });
+
+describe('Phase 12 — Task 3: ResultPanel', () => {
+  const panel = read('apps/web/components/tool/ResultPanel.tsx');
+  const runner = read('apps/web/components/ToolRunner.tsx');
+
+  it('exports ResultPanel with a polite live region and all three result renderers', () => {
+    assert.match(panel, /export function ResultPanel/);
+    assert.match(panel, /aria-live="polite"/);
+    for (const name of ['ToolErrorState', 'ResultViewRenderer', 'UniversalHumanResultViewer']) {
+      assert.match(panel, new RegExp(name));
+    }
+  });
+
+  it('renders nothing before the first run', () => {
+    assert.match(panel, /output === null && errorDetails === null/);
+  });
+
+  it('ToolRunner composes ResultPanel instead of inlining result markup', () => {
+    assert.match(runner, /<ResultPanel\b/);
+    for (const banned of ['<ToolErrorState', '<ResultViewRenderer', 'UniversalHumanResultViewer', 'parseToolError']) {
+      assert.ok(!runner.includes(banned), `ToolRunner must not contain ${banned}`);
+    }
+  });
+});

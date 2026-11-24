@@ -1,0 +1,92 @@
+'use client';
+
+import React from 'react';
+import { Copy, Download, Check, CheckCircle2 } from 'lucide-react';
+import type { ToolItem, ToolErrorDetails } from '@banao/shared-types';
+import { parseToolError } from '@banao/tool-engines';
+import { ToolErrorState } from '../ToolErrorState';
+import { ResultViewRenderer } from '../surfaces/ResultViewRenderer';
+import { UniversalHumanResultViewer } from '../surfaces/InteractiveToolViewers';
+
+interface ResultPanelProps {
+  tool: ToolItem;
+  inputs: Record<string, any>;
+  output: any;
+  errorDetails: ToolErrorDetails | null;
+  executionTime: number | null;
+  copied: boolean;
+  resultRef: React.RefObject<HTMLDivElement | null>;
+  onCopy: () => void;
+  onDownload: () => void;
+  onReset: () => void;
+  onLoadSample: (sample: Record<string, any>) => void;
+}
+
+/** The result card shared by every surface: headline/table/preview, errors, Copy and Download. */
+export function ResultPanel({
+  tool, inputs, output, errorDetails, executionTime, copied, resultRef,
+  onCopy, onDownload, onReset, onLoadSample
+}: ResultPanelProps) {
+  if (output === null && errorDetails === null) return null;
+
+  return (
+      <div
+        ref={resultRef}
+        tabIndex={-1}
+        aria-live="polite"
+        className="space-y-4 pt-6 border-t border-border-subtle focus:outline-none"
+      >
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm font-bold text-text-primary">
+              Result
+            </h3>
+            {executionTime !== null && (
+              <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
+                <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                <span>Calculated</span>
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={onCopy}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border-2 border-pop-ink bg-surface px-3 text-[12px] font-bold text-text-primary shadow-toon-sm transition-transform hover:-translate-y-0.5 dark:border-black"
+            >
+              {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copied ? 'Copied' : 'Copy'}</span>
+            </button>
+
+            <button
+              onClick={onDownload}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border-2 border-pop-ink bg-pop-sun px-3 text-[12px] font-extrabold text-pop-ink shadow-toon-sm transition-transform hover:-translate-y-0.5 dark:border-black"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Download</span>
+            </button>
+          </div>
+        </div>
+
+        {errorDetails ? (
+          <ToolErrorState
+            error={errorDetails}
+            onLoadSample={onLoadSample}
+            onReset={onReset}
+            toolName={tool.title}
+          />
+        ) : typeof output === 'object' && output?.error ? (
+          <ToolErrorState
+            error={parseToolError(output.error, tool, inputs)}
+            onLoadSample={onLoadSample}
+            onReset={onReset}
+            toolName={tool.title}
+          />
+        ) : output && typeof output === 'object' && ('headline' in output || 'customViewer' in output) ? (
+          <ResultViewRenderer view={output} toolTitle={tool.title} />
+        ) : (
+          <UniversalHumanResultViewer tool={tool} output={output} />
+        )}
+      </div>
+  );
+}
