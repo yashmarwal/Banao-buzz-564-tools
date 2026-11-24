@@ -36,7 +36,11 @@ export const supabase = (clientInstance || {
     onAuthStateChange: () => ({
       data: { subscription: { unsubscribe: () => {} } }
     }),
-    signInWithOtp: async () => ({
+    signUp: async () => ({
+      data: { user: null, session: null },
+      error: { message: 'Authentication is not configured on this installation.' }
+    }),
+    signInWithPassword: async () => ({
       data: { user: null, session: null },
       error: { message: 'Authentication is not configured on this installation.' }
     }),

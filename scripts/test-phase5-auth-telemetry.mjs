@@ -405,21 +405,16 @@ describe('Phase 5 — Auth Contract & Security Verification', () => {
     assert.ok(!authCode.includes('demo@banaobuzz.local'), 'AuthContext must not contain fake mock credentials');
   });
 
-  it('guest sign in visibly labels user as Guest and cannot override real sessions', () => {
-    const authContextPath = path.resolve(rootDir, 'apps/web/context/AuthContext.tsx');
-    const authCode = fs.readFileSync(authContextPath, 'utf8');
-    assert.match(authCode, /displayName:\s*'Guest'/, 'Guest mode must be visibly labelled Guest');
-    assert.match(authCode, /isGuest:\s*true/, 'Guest state must maintain isGuest: true');
+  it('there is no guest identity: sign-in is required to run tools', () => {
+    const authCode = fs.readFileSync(path.resolve(rootDir, 'apps/web/context/AuthContext.tsx'), 'utf8');
+    assert.ok(!/displayName:\s*'Guest'/.test(authCode), 'No fake Guest user');
+    assert.ok(!authCode.includes('isGuest'), 'No guest state');
   });
 
-  it('signInWithOtp contract displays message to check email and does not falsely sign user in', () => {
-    const authModalPath = path.resolve(rootDir, 'apps/web/components/AuthModal.tsx');
-    const modalCode = fs.readFileSync(authModalPath, 'utf8');
-    assert.match(
-      modalCode,
-      /Check your email for a sign-in link/,
-      'Must prompt user to check email upon submitting OTP request'
-    );
+  it('email sign-up without a session says to confirm email and does not falsely sign user in', () => {
+    const authCode = fs.readFileSync(path.resolve(rootDir, 'apps/web/context/AuthContext.tsx'), 'utf8');
+    assert.match(authCode, /Check your email to confirm your account/);
+    assert.match(authCode, /if \(!data\.session\) return \{ message:/, 'Must return before treating user as signed in');
   });
 });
 

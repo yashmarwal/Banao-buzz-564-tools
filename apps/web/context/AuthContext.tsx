@@ -1,7 +1,9 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import type { User } from '@supabase/supabase-js';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
+import { devAuthBypass } from '@/lib/env';
 import { UserProfile, FeatureUsageMetric } from '@banao/shared-types';
 
 export const STORAGE_KEY_USAGE = 'banao_usage_v1';
@@ -94,94 +96,88 @@ export function saveLocalUsage(metrics: FeatureUsageMetric[]): void {
 
 export interface AuthContextType {
   user: UserProfile | null;
-  isGuest: boolean;
+  isSignedIn: boolean;
+  /** True when Run is allowed: signed in, or local-dev bypass. */
+  canRun: boolean;
   loading: boolean;
   isConfigured: boolean;
-  signIn: (email: string) => Promise<{ error?: string; message?: string }>;
-  signUp: (email: string) => Promise<{ error?: string; message?: string }>;
-  signInWithOtp: (email: string) => Promise<{ error?: string; message?: string }>;
+  authModalOpen: boolean;
+  openAuthModal: () => void;
+  closeAuthModal: () => void;
+  /** Call first in every Run handler. false = blocked (modal opened), true = go. */
+  requireAuth: () => boolean;
+  signUpWithPassword: (email: string, password: string) => Promise<{ error?: string; message?: string }>;
+  signInWithPassword: (email: string, password: string) => Promise<{ error?: string }>;
   signInWithGoogle: () => Promise<{ error?: string }>;
-  signInWithDemo: () => void;
   signOut: () => Promise<void>;
   usageMetrics: FeatureUsageMetric[];
   recordToolUsage: (toolId: string, categoryId: string) => Promise<void>;
 }
 
+const NOT_CONFIGURED = "Sign-in isn't set up yet.";
+
 const AuthContext = createContext<AuthContextType>({
   user: null,
-  isGuest: true,
+  isSignedIn: false,
+  canRun: false,
   loading: true,
   isConfigured: false,
-  signIn: async () => ({}),
-  signUp: async () => ({}),
-  signInWithOtp: async () => ({}),
+  authModalOpen: false,
+  openAuthModal: () => {},
+  closeAuthModal: () => {},
+  requireAuth: () => false,
+  signUpWithPassword: async () => ({}),
+  signInWithPassword: async () => ({}),
   signInWithGoogle: async () => ({}),
-  signInWithDemo: () => {},
   signOut: async () => {},
   usageMetrics: [],
   recordToolUsage: async () => {}
 });
 
+function toProfile(u: User): UserProfile {
+  return {
+    id: u.id,
+    email: u.email || '',
+    displayName: u.user_metadata?.full_name || u.email?.split('@')[0] || 'User',
+    avatarUrl: u.user_metadata?.avatar_url,
+    themePreference: 'light',
+    createdAt: u.created_at
+  };
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
-  const [isGuest, setIsGuest] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(true);
+  const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
   const [usageMetrics, setUsageMetrics] = useState<FeatureUsageMetric[]>([]);
+
+  const isSignedIn = user !== null;
+  const canRun = isSignedIn || devAuthBypass;
 
   // Load initial local usage
   useEffect(() => {
     setUsageMetrics(loadLocalUsage());
   }, []);
 
-  // Supabase Auth listener & Session Management
+  // Supabase Auth listener & session management
   useEffect(() => {
     if (!isSupabaseConfigured) {
       setLoading(false);
-      setIsGuest(true);
       return;
     }
 
-    // Check for existing real session
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session?.user) {
-        const u = session.user;
-        setUser({
-          id: u.id,
-          email: u.email || '',
-          displayName: u.user_metadata?.full_name || u.email?.split('@')[0] || 'User',
-          avatarUrl: u.user_metadata?.avatar_url,
-          themePreference: 'light',
-          createdAt: u.created_at
-        });
-        setIsGuest(false);
-      } else {
-        setUser(null);
-        setIsGuest(true);
-      }
+      setUser(session?.user ? toProfile(session.user) : null);
       setLoading(false);
     }).catch(() => {
       setLoading(false);
-      setIsGuest(true);
     });
 
-    // Subscribe to auth state updates (e.g. Magic Link click redirect, Token Refresh, Sign Out)
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (session?.user) {
-        const u = session.user;
-        setUser({
-          id: u.id,
-          email: u.email || '',
-          displayName: u.user_metadata?.full_name || u.email?.split('@')[0] || 'User',
-          avatarUrl: u.user_metadata?.avatar_url,
-          themePreference: 'light',
-          createdAt: u.created_at
-        });
-        setIsGuest(false);
-      } else {
-        setUser(null);
-        setIsGuest(true);
-      }
+    // Fires on OAuth/email-confirm redirects, token refresh and sign out.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ? toProfile(session.user) : null);
       setLoading(false);
+      if (session?.user) setAuthModalOpen(false);
     });
 
     return () => {
@@ -189,93 +185,59 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  /**
-   * Real Supabase Magic Link / OTP Sign-In
-   * Does NOT mark the user as signed in until the email link is opened.
-   */
-  const signInWithOtp = useCallback(async (email: string) => {
+  const openAuthModal = useCallback(() => setAuthModalOpen(true), []);
+  const closeAuthModal = useCallback(() => setAuthModalOpen(false), []);
+
+  const requireAuth = useCallback(() => {
+    if (canRun) return true;
+    // Session still resolving: don't flash the modal at someone who is signed in.
+    if (loading && isSupabaseConfigured) return false;
+    setAuthModalOpen(true);
+    return false;
+  }, [canRun, loading]);
+
+  const signUpWithPassword = useCallback(async (email: string, password: string) => {
     const cleanEmail = email.trim();
-    if (!cleanEmail) {
-      return { error: 'Please enter a valid email address.' };
-    }
+    if (!cleanEmail) return { error: 'Please enter a valid email address.' };
+    if (password.length < 8) return { error: 'Password must be at least 8 characters.' };
+    if (!isSupabaseConfigured) return { error: NOT_CONFIGURED };
 
-    if (!isSupabaseConfigured) {
-      return {
-        error: 'Authentication is not configured on this installation. You can use all tools freely as a guest.'
-      };
-    }
-
-    const redirectUrl = typeof window !== 'undefined'
-      ? `${window.location.origin}/`
-      : undefined;
-
-    const { error } = await supabase.auth.signInWithOtp({
+    const { data, error } = await supabase.auth.signUp({
       email: cleanEmail,
-      options: {
-        emailRedirectTo: redirectUrl
-      }
+      password,
+      options: { emailRedirectTo: window.location.href }
     });
-
-    if (error) {
-      return { error: error.message };
+    if (error) return { error: error.message };
+    // Supabase answers an already-registered email with a user that has no identities.
+    if (data.user && data.user.identities?.length === 0) {
+      return { error: 'That email already has an account. Sign in instead.' };
     }
-
-    return {
-      message: 'Check your email for a sign-in link'
-    };
-  }, []);
-
-  /**
-   * Real Supabase Google OAuth
-   */
-  const signInWithGoogle = useCallback(async () => {
-    if (!isSupabaseConfigured) {
-      return {
-        error: 'Google Sign-In is not configured on this installation. You can use all tools freely as a guest.'
-      };
-    }
-
-    const redirectUrl = typeof window !== 'undefined'
-      ? `${window.location.origin}/`
-      : undefined;
-
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: redirectUrl
-      }
-    });
-
-    if (error) {
-      return { error: error.message };
-    }
-
+    // Email confirmation on: no session until the link is opened. Not signed in yet.
+    if (!data.session) return { message: 'Check your email to confirm your account' };
     return {};
   }, []);
 
-  const signIn = signInWithOtp;
-  const signUp = signInWithOtp;
+  const signInWithPassword = useCallback(async (email: string, password: string) => {
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !password) return { error: 'Enter your email and password.' };
+    if (!isSupabaseConfigured) return { error: NOT_CONFIGURED };
 
-  /**
-   * Visibly labelled guest mode (no fake identity, cannot override real session)
-   */
-  const signInWithDemo = useCallback(() => {
-    // If a real user session is active, do not override
-    if (user && !isGuest) return;
+    const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
+    return error ? { error: error.message } : {};
+  }, []);
 
-    setUser({
-      id: 'guest',
-      email: '',
-      displayName: 'Guest',
-      themePreference: 'light',
-      createdAt: new Date().toISOString()
+  const signInWithGoogle = useCallback(async () => {
+    if (!isSupabaseConfigured) return { error: NOT_CONFIGURED };
+
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: window.location.href }
     });
-    setIsGuest(true);
-  }, [user, isGuest]);
+    return error ? { error: error.message } : {};
+  }, []);
 
   const signOut = useCallback(async () => {
     setUser(null);
-    setIsGuest(true);
     if (isSupabaseConfigured) {
       try {
         await supabase.auth.signOut();
@@ -284,10 +246,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   /**
-   * Privacy-Safe Usage Tracking
-   * - Local-first: updates single store (banao_usage_v1)
-   * - Authenticated users sync via supabase.rpc('increment_tool_usage', ...)
-   * - Anonymous/guest users stay 100% local (zero network calls)
+   * Local-first usage counter; signed-in users also sync the atomic counter to Supabase.
    */
   const recordToolUsage = useCallback(async (toolId: string, categoryId: string) => {
     if (!toolId) return;
@@ -306,12 +265,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } else {
         next = [
           ...prev,
-          {
-            toolId,
-            categoryId: categoryId || 'general',
-            usageCount: 1,
-            lastUsedAt: nowIso
-          }
+          { toolId, categoryId: categoryId || 'general', usageCount: 1, lastUsedAt: nowIso }
         ];
       }
 
@@ -319,8 +273,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return next;
     });
 
-    // Authenticated users sync atomic counter to Supabase backend
-    if (user && !isGuest && isSupabaseConfigured) {
+    if (user && isSupabaseConfigured) {
       try {
         await supabase.rpc('increment_tool_usage', {
           p_tool_id: toolId,
@@ -328,22 +281,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           p_delta: 1
         });
       } catch {
-        // Sync gracefully degrades when offline; local counter is preserved
+        // Offline: the local counter is preserved.
       }
     }
-  }, [user, isGuest]);
+  }, [user]);
 
   return (
     <AuthContext.Provider value={{
       user,
-      isGuest,
+      isSignedIn,
+      canRun,
       loading,
       isConfigured: isSupabaseConfigured,
-      signIn,
-      signUp,
-      signInWithOtp,
+      authModalOpen,
+      openAuthModal,
+      closeAuthModal,
+      requireAuth,
+      signUpWithPassword,
+      signInWithPassword,
       signInWithGoogle,
-      signInWithDemo,
       signOut,
       usageMetrics,
       recordToolUsage

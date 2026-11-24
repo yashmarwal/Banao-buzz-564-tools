@@ -43,3 +43,10 @@ function parseEnv(): AppEnvConfig {
 
 export const env: AppEnvConfig = parseEnv();
 export const isSupabaseConfigured = env.isSupabaseConfigured;
+
+/**
+ * Local-dev escape hatch: `next dev` with no Supabase keys lets tools run so the
+ * UI can be built and tested before auth is wired up. Never true in a production
+ * build, where unconfigured auth blocks Run with a clear message instead.
+ */
+export const devAuthBypass = process.env.NODE_ENV === 'development' && !isSupabaseConfigured;

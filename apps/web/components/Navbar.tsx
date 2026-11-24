@@ -8,7 +8,6 @@ import {
   ArrowUpRight
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { AuthModal } from '@/components/AuthModal';
 import { BanaoBuzzLogo } from '@/components/BanaoBuzzLogo';
 import { CommandPalette } from '@/components/CommandPalette';
 import { ToolItem } from '@banao/shared-types';
@@ -24,8 +23,7 @@ const NAV_LINKS = [
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, signOut } = useAuth();
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const { user, signOut, openAuthModal } = useAuth();
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
@@ -143,7 +141,7 @@ export function Navbar() {
               </div>
             ) : (
               <button
-                onClick={() => setIsAuthModalOpen(true)}
+                onClick={openAuthModal}
                 className="toon-press flex h-10 items-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-pop-ink bg-accent px-3 text-[13px] font-extrabold text-white shadow-toon-sm hover:bg-accent-hover dark:border-black sm:px-4"
               >
                 <span>Sign in</span>
@@ -193,7 +191,6 @@ export function Navbar() {
         )}
       </header>
 
-      <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
       <CommandPalette
         isOpen={isCommandPaletteOpen}
         onClose={() => setIsCommandPaletteOpen(false)}

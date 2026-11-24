@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
+import { AuthModalHost } from '@/components/AuthModal';
 import { ClientErrorBoundary } from '@/components/ClientErrorBoundary';
 import { ServiceWorkerUpdateBanner } from '@/components/ServiceWorkerUpdateBanner';
 
@@ -40,6 +41,7 @@ export default function RootLayout({
         <ClientErrorBoundary>
           <AuthProvider>
             {children}
+            <AuthModalHost />
           </AuthProvider>
         </ClientErrorBoundary>
         <ServiceWorkerUpdateBanner />
