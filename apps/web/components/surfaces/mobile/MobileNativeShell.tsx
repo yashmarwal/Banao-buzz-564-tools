@@ -51,7 +51,7 @@ interface MobileNativeShellProps {
 }
 
 export function MobileNativeShell({ initialTool, initialCategory }: MobileNativeShellProps) {
-  const { usageMetrics = [], recordToolUsage } = useAuth();
+  const { usageMetrics = [], recordToolUsage, requireAuth } = useAuth();
   
   // 4 Primary Tabs: 'tools' | 'search' | 'recents' | 'starred'
   const [activeTab, setActiveTab] = useState<'tools' | 'search' | 'recents' | 'starred'>('tools');
@@ -150,6 +150,7 @@ export function MobileNativeShell({ initialTool, initialCategory }: MobileNative
   }, [selectedTool]);
 
   const handleExecute = async () => {
+    if (!requireAuth()) return;
     setExecuting(true);
     setErrorDetails(null);
     try {

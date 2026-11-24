@@ -60,7 +60,7 @@ interface DesktopWorkstationProps {
 }
 
 export function DesktopWorkstation({ initialTool, initialCategory }: DesktopWorkstationProps) {
-  const { user, usageMetrics = [], recordToolUsage, signOut } = useAuth();
+  const { user, usageMetrics = [], recordToolUsage, signOut, requireAuth } = useAuth();
   
   // App Switcher Popover State
   const [appSwitcherOpen, setAppSwitcherOpen] = useState(false);
@@ -222,6 +222,7 @@ export function DesktopWorkstation({ initialTool, initialCategory }: DesktopWork
   };
 
   const handleExecute = async () => {
+    if (!requireAuth()) return;
     if (executing) return;
     setExecuting(true);
     setErrorDetails(null);

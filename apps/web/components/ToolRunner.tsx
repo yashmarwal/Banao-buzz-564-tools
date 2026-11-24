@@ -41,7 +41,7 @@ function getActionButtonLabel(tool: ToolItem, executing: boolean): string {
 }
 
 export function ToolRunner({ tool }: ToolRunnerProps) {
-  const { recordToolUsage } = useAuth();
+  const { recordToolUsage, requireAuth } = useAuth();
   const toolDef = getToolDefinition(tool.slug || tool.id);
   // The currency picker belongs to money tools only, and only when the tool does
   // not already ask for a currency inside its own form.
@@ -131,6 +131,7 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
   };
 
   const handleExecute = useCallback(async () => {
+    if (!requireAuth()) return;
     setExecuting(true);
     setErrorDetails(null);
     setFieldErrors({});
@@ -206,7 +207,7 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
     } finally {
       setExecuting(false);
     }
-  }, [inputs, tool, recordToolUsage]);
+  }, [inputs, tool, recordToolUsage, requireAuth]);
 
   // Keyboard shortcut: Ctrl/Cmd + Enter to run
   useEffect(() => {

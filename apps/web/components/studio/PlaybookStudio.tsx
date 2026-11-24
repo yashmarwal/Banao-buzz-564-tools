@@ -30,6 +30,7 @@ import {
   type Playbook
 } from '@/lib/studio/playbooks';
 import { CURRENCY_CHOICES } from '@/lib/studio/money';
+import { useAuth } from '@/context/AuthContext';
 import {
   buildPack,
   downloadResult,
@@ -168,6 +169,7 @@ export function PlaybookStudio() {
 
   const [outcomes, setOutcomes] = useState<StepOutcome[]>([]);
   const [derived, setDerived] = useState<Array<{ label: string; value: string }>>([]);
+  const { requireAuth } = useAuth();
   const [running, setRunning] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
 
@@ -224,6 +226,7 @@ export function PlaybookStudio() {
   };
 
   const runSelected = async () => {
+    if (!requireAuth()) return;
     if (running) return;
     setRunning(true);
     setOutcomes([]);
@@ -248,6 +251,7 @@ export function PlaybookStudio() {
   };
 
   const runStack = async () => {
+    if (!requireAuth()) return;
     if (running || stackSlugs.length === 0) return;
     setRunning(true);
     setOutcomes([]);

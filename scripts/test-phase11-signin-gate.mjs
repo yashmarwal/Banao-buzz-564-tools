@@ -87,3 +87,33 @@ describe('Phase 11 — Task 2: auth modal', () => {
     assert.match(modal, /Sign-in isn't set up yet/);
   });
 });
+
+describe('Phase 11 — Task 3: every Run entry point is gated', () => {
+  const handlers = [
+    ['apps/web/components/ToolRunner.tsx', 'const handleExecute =', 'setExecuting(true)'],
+    ['apps/web/components/surfaces/desktop/DesktopWorkstation.tsx', 'const handleExecute =', 'setExecuting(true)'],
+    ['apps/web/components/surfaces/mobile/MobileNativeShell.tsx', 'const handleExecute =', 'setExecuting(true)'],
+    ['apps/web/components/studio/PlaybookStudio.tsx', 'const runSelected', 'setRunning(true)'],
+    ['apps/web/components/studio/PlaybookStudio.tsx', 'const runStack', 'setRunning(true)']
+  ];
+
+  for (const [file, start, work] of handlers) {
+    it(`${path.basename(file)} ${start.replace('const ', '')} calls requireAuth() before starting work`, () => {
+      const src = read(file);
+      const from = src.indexOf(start);
+      assert.ok(from > -1, `${start} not found in ${file}`);
+      const body = src.slice(from, from + 600);
+      const gate = body.indexOf('requireAuth()');
+      const go = body.indexOf(work);
+      assert.ok(gate > -1, 'requireAuth() missing');
+      assert.ok(go === -1 || gate < go, 'requireAuth() must come before the work starts');
+    });
+  }
+
+  it('DevAuthBanner is shown only for the dev bypass', () => {
+    const banner = read('apps/web/components/DevAuthBanner.tsx');
+    assert.match(banner, /devAuthBypass/);
+    assert.match(banner, /sign-in not configured/i);
+    assert.match(read('apps/web/app/layout.tsx'), /<DevAuthBanner\b/);
+  });
+});
