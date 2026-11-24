@@ -1,0 +1,225 @@
+'use client';
+
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import type { ToolItem, ToolErrorDetails } from '@banao/shared-types';
+import {
+  executeTool,
+  parseToolError,
+  getSampleInputsForTool,
+  getToolDefinition,
+  runToolEngine,
+  formatResultViewAsHumanText
+} from '@banao/tool-engines';
+import { useAuth } from '@/context/AuthContext';
+import { CURRENCY_EVENT, getPreferredCurrency } from '@/components/CurrencySelect';
+import { initialInputsFor, resolveCopyText, resolveDownload } from '@/lib/tool/session';
+import { saveFile } from '@/lib/tool/saveFile';
+
+/**
+ * Everything needed to run one tool: form values, result, errors, run/reset/copy/download.
+ * One implementation for every surface (tool page, Studio tab, mobile shell).
+ */
+export function useToolSession(tool: ToolItem) {
+  const { recordToolUsage, requireAuth } = useAuth();
+  const slug = tool.slug || tool.id;
+  const toolDef = getToolDefinition(slug);
+  const resultRef = useRef<HTMLDivElement>(null);
+
+  const [inputs, setInputs] = useState<Record<string, any>>({});
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [output, setOutput] = useState<any>(null);
+  const [errorDetails, setErrorDetails] = useState<ToolErrorDetails | null>(null);
+  const [executing, setExecuting] = useState(false);
+  const [executionTime, setExecutionTime] = useState<number | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [isDragOver, setIsDragOver] = useState(false);
+
+  const startingInputs = useCallback((): Record<string, any> => {
+    const def = getToolDefinition(slug);
+    if (def) return initialInputsFor(def, {}, getPreferredCurrency());
+    const sample = getSampleInputsForTool(tool);
+    return {
+      ...sample,
+      input: sample.input !== undefined ? sample.input : (tool.inputs?.[0]?.defaultValue || '')
+    };
+  }, [tool, slug]);
+
+  // New tool: fresh inputs, clear the previous result, remember it as recent.
+  useEffect(() => {
+    setInputs(startingInputs());
+    setFieldErrors({});
+    setOutput(null);
+    setErrorDetails(null);
+    setExecutionTime(null);
+
+    try {
+      const recRaw = localStorage.getItem('banao_recents_v1');
+      const list: string[] = recRaw ? JSON.parse(recRaw) : [];
+      const next = [tool.slug, ...list.filter(s => s !== tool.slug)].slice(0, 12);
+      localStorage.setItem('banao_recents_v1', JSON.stringify(next));
+    } catch { }
+  }, [tool, startingInputs]);
+
+  useEffect(() => {
+    const onCurrencyChange = (event: Event) => {
+      const next = (event as CustomEvent<string>).detail;
+      if (next) setInputs((prev) => ({ ...prev, currency: next }));
+    };
+    window.addEventListener(CURRENCY_EVENT, onCurrencyChange);
+    return () => window.removeEventListener(CURRENCY_EVENT, onCurrencyChange);
+  }, []);
+
+  const handleFileDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragOver(false);
+    const file = e.dataTransfer?.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const content = (event.target?.result as string) || '';
+      setInputs((prev) => ({ ...prev, input: content, fileName: file.name }));
+    };
+    if (file.type.startsWith('image/')) {
+      reader.readAsDataURL(file);
+    } else {
+      reader.readAsText(file);
+    }
+  };
+
+  const handleExecute = useCallback(async () => {
+    if (!requireAuth()) return;
+    setExecuting(true);
+    setErrorDetails(null);
+    setFieldErrors({});
+
+    const scrollToResult = () => {
+      setTimeout(() => {
+        resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 60);
+    };
+
+    try {
+      const def = getToolDefinition(slug);
+      if (def) {
+        // File tools never silently run on a generated sample document.
+        const needsFile = Array.isArray(def.needs) && def.needs.includes('file');
+        const hasUpload = Array.isArray(inputs.__uploadedFiles)
+          ? inputs.__uploadedFiles.length > 0
+          : Boolean(inputs.file);
+        if (needsFile && !hasUpload) {
+          setErrorDetails({
+            code: 'USER_INPUT_ERROR',
+            category: 'missing_input',
+            title: 'Add a file to continue',
+            message: 'This tool works on your document. Choose or drop a file in the upload box first.',
+            suggestion: 'Tap the upload area above and pick a file from your device.'
+          });
+          setOutput({ error: 'A file is required before this tool can run.' });
+          setExecuting(false);
+          return;
+        }
+
+        const ctx = {
+          files: inputs.__uploadedFiles || (inputs.file instanceof Uint8Array ? [{ name: inputs.fileName || 'upload', bytes: inputs.file, data: inputs.file, size: inputs.file.byteLength }] : undefined)
+        };
+        const res = await runToolEngine(def.slug || def.id, { ...inputs, currency: inputs.currency || getPreferredCurrency() }, ctx);
+        if (res.success) {
+          setOutput(res.resultView);
+          setErrorDetails(null);
+          setFieldErrors({});
+          setExecutionTime(res.durationMs);
+          await recordToolUsage(tool.id, tool.categoryId);
+          scrollToResult();
+        } else {
+          setErrorDetails({
+            code: 'USER_INPUT_ERROR',
+            category: 'missing_input',
+            title: res.error.title,
+            message: res.error.message,
+            suggestion: res.error.suggestion
+          });
+          if (res.error.fieldId) {
+            setFieldErrors({ [res.error.fieldId]: res.error.message });
+          }
+          setOutput(null);
+        }
+      } else {
+        const res = await executeTool(tool, inputs);
+        if (res.success) {
+          setOutput(res.data);
+          setErrorDetails(null);
+          setExecutionTime(res.executionTimeMs || 0);
+          await recordToolUsage(tool.id, tool.categoryId);
+          scrollToResult();
+        } else {
+          const errDet = res.errorDetails || parseToolError(res.error, tool, inputs);
+          setErrorDetails(errDet);
+          setOutput({ error: res.error });
+        }
+      }
+    } catch (e: any) {
+      const errDet = parseToolError(e, tool, inputs);
+      setErrorDetails(errDet);
+      setOutput({ error: e.message || 'Execution error' });
+    } finally {
+      setExecuting(false);
+    }
+  }, [inputs, tool, slug, recordToolUsage, requireAuth]);
+
+  // Keyboard shortcut: Ctrl/Cmd + Enter to run
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        handleExecute();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [handleExecute]);
+
+  const humanText = () => formatResultViewAsHumanText(output, tool.title);
+
+  const handleCopy = async () => {
+    if (!output) return;
+    try {
+      await navigator.clipboard.writeText(resolveCopyText(output, humanText));
+    } catch {
+      return; // clipboard blocked: don't claim success
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleReset = () => {
+    setInputs(startingInputs());
+    setFieldErrors({});
+    setOutput(null);
+    setErrorDetails(null);
+    setExecutionTime(null);
+  };
+
+  const handleDownload = () => {
+    const file = resolveDownload(output, slug, humanText);
+    if (file) saveFile(file);
+  };
+
+  return {
+    toolDef,
+    resultRef,
+    inputs, setInputs,
+    fieldErrors, setFieldErrors,
+    output, setOutput,
+    errorDetails, setErrorDetails,
+    executing,
+    executionTime,
+    copied,
+    isDragOver, setIsDragOver,
+    handleFileDrop,
+    handleExecute,
+    handleCopy,
+    handleReset,
+    handleDownload
+  };
+}

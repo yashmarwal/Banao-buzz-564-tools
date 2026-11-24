@@ -97,7 +97,7 @@ describe('Phase 11 — Task 2: auth modal', () => {
 
 describe('Phase 11 — Task 3: every Run entry point is gated', () => {
   const handlers = [
-    ['apps/web/components/ToolRunner.tsx', 'const handleExecute =', 'setExecuting(true)'],
+    ['apps/web/hooks/useToolSession.ts', 'const handleExecute =', 'setExecuting(true)'],
     ['apps/web/components/surfaces/desktop/DesktopWorkstation.tsx', 'const handleExecute =', 'setExecuting(true)'],
     ['apps/web/components/surfaces/mobile/MobileNativeShell.tsx', 'const handleExecute =', 'setExecuting(true)'],
     ['apps/web/components/studio/PlaybookStudio.tsx', 'const runSelected', 'setRunning(true)'],

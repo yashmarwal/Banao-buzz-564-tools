@@ -85,3 +85,43 @@ describe('Phase 12 — Task 1: pure session helpers', () => {
     assert.deepEqual(initialInputsFor(null, fb, 'INR'), { input: 'sample' });
   });
 });
+
+describe('Phase 12 — Task 2: useToolSession hook', () => {
+  const runner = read('apps/web/components/ToolRunner.tsx');
+  const hook = read('apps/web/hooks/useToolSession.ts');
+  const save = read('apps/web/lib/tool/saveFile.ts');
+
+  it('ToolRunner delegates to the hook and holds no run logic of its own', () => {
+    assert.match(runner, /useToolSession\(/);
+    for (const banned of ['useState(', 'runToolEngine(', 'executeTool(', 'createObjectURL', 'localStorage']) {
+      assert.ok(!runner.includes(banned), `ToolRunner must not contain ${banned}`);
+    }
+  });
+
+  it('the run handler gates on requireAuth() before it starts work', () => {
+    const body = hook.slice(hook.indexOf('const handleExecute'));
+    const gate = body.indexOf('requireAuth()');
+    assert.ok(gate > -1 && gate < body.indexOf('setExecuting(true)'));
+  });
+
+  it('keeps Ctrl/Cmd+Enter and the currency listener, both cleaned up on unmount', () => {
+    assert.match(hook, /ctrlKey \|\| e\.metaKey/);
+    assert.equal((hook.match(/removeEventListener/g) || []).length >= 2, true);
+    assert.match(hook, /CURRENCY_EVENT/);
+    assert.match(hook, /banao_recents_v1/);
+  });
+
+  it('copy only reports success after the clipboard write succeeds', () => {
+    const copy = hook.slice(hook.indexOf('const handleCopy'));
+    const write = copy.indexOf('clipboard.writeText');
+    const done = copy.indexOf('setCopied(true)');
+    assert.ok(write > -1 && done > write, 'setCopied(true) must come after writeText');
+    assert.match(copy.slice(0, 700), /await navigator\.clipboard|\.then\(|try \{/);
+  });
+
+  it('downloads revoke their object URLs and use the shared resolver', () => {
+    assert.match(save, /revokeObjectURL/);
+    assert.match(hook, /resolveDownload\(/);
+    assert.match(hook, /saveFile\(/);
+  });
+});
