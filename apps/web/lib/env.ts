@@ -46,7 +46,10 @@ export const isSupabaseConfigured = env.isSupabaseConfigured;
 
 /**
  * Local-dev escape hatch: `next dev` with no Supabase keys lets tools run so the
- * UI can be built and tested before auth is wired up. Never true in a production
- * build, where unconfigured auth blocks Run with a clear message instead.
+ * UI can be built and tested before auth is wired up. In a production build it is
+ * false (unconfigured auth blocks Run with a clear message) unless the build was
+ * made with NEXT_PUBLIC_E2E_AUTH_BYPASS=1 for Playwright. Either way it is never
+ * true once Supabase is configured.
  */
-export const devAuthBypass = process.env.NODE_ENV === 'development' && !isSupabaseConfigured;
+export const devAuthBypass =
+  (process.env.NODE_ENV === 'development' || process.env.NEXT_PUBLIC_E2E_AUTH_BYPASS === '1') && !isSupabaseConfigured;

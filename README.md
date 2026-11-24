@@ -8,8 +8,8 @@ An open-source, installable Progressive Web App (PWA) hosting **free in-browser 
 
 - **Runs on your device:** Calculations, text conversions, PDF manipulations, and image processing happen client-side in your browser's local memory. Your files and calculation inputs are never transmitted to external cloud servers.
 - **Honest metrics:** No exaggerated tool counts or phantom frameworks. The catalog is a curated **164 ready tools** — every one fully implemented, tested against known answers, and running with no fake stubs — organised into 8 demand-led categories. Long-tail tools that nobody searches for were removed rather than padded out; unfinished entries stay hidden.
-- **Guest-first privacy:** You do not need an account. Guest users store favourites, recent tools, theme preferences, and local usage counters strictly on their own device in `localStorage`.
-- **Transparent authentication:** Signing in via Supabase (email magic link or Google OAuth) is completely optional. For signed-in users, Supabase stores strictly: email address, user ID, and an atomic usage counter (`tool_id`, `category_id`, `usage_count`, `last_used_at`). Users can permanently delete their profile and usage data at any time.
+- **Free account, private files:** Every tool is free. A free account (Google, or email + password) is required to run a tool; browsing tool pages is open. Your files and inputs never leave your device. Favourites, recents, theme and local usage counters are stored in `localStorage`.
+- **Transparent authentication:** Sign-in runs on Supabase. For signed-in users, Supabase stores strictly: email address, user ID, and an atomic usage counter (`tool_id`, `category_id`, `usage_count`, `last_used_at`). Users can permanently delete their profile and usage data at any time.
 
 ---
 
@@ -48,7 +48,7 @@ banao-buzz-564/
 
 | Storage Key | Location | Purpose |
 | :--- | :--- | :--- |
-| `banao_usage_v1` | `localStorage` | Personal execution counts for guest users (device only). |
+| `banao_usage_v1` | `localStorage` | Personal execution counts (device copy). |
 | `banao_favourites_v1` | `localStorage` | Tool slugs pinned as favourites. |
 | `banao_recents_v1` | `localStorage` | Recently accessed tools for quick navigation. |
 | `banao_theme_v1` | `localStorage` | Color theme preference (`light`, `dark`, `system`). |
@@ -74,6 +74,14 @@ pnpm dev
 http://localhost:3000
 ```
 
+### Auth setup (when you connect Supabase)
+Without keys, `pnpm dev` runs tools with a visible "Dev mode" banner (local bypass only). A production build without keys blocks Run with "Sign-in isn't set up yet."
+1. Create a Supabase project; run the SQL in `supabase/migrations/` in order.
+2. Put `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `NEXT_PUBLIC_APP_URL` in `apps/web/.env.local` and in Vercel.
+3. Supabase → Authentication → Providers: enable Email (confirm email on) and Google (needs a Google Cloud OAuth client).
+4. Supabase → Authentication → URL Configuration: add your site URL and `http://localhost:3000/**` to the redirect allow-list.
+5. Replace the built-in email sender with a custom SMTP provider before launch (the default allows only a few emails per hour).
+
 ### Verification Pipeline
 ```bash
 # Run all unit/contract suites (Phase 1–9, link integrity, and 100-customer stress audit)
@@ -84,6 +92,7 @@ pnpm typecheck
 
 # Run production Next.js build
 pnpm build
+# (for e2e, build with the test flag: NEXT_PUBLIC_E2E_AUTH_BYPASS=1 pnpm build)
 
 # Run real-browser E2E tests (requires a prior build; installs Chromium once)
 npx playwright install chromium

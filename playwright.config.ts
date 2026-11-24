@@ -1,5 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// The gate blocks Run in production builds without Supabase keys. Build the app for e2e with:
+//   NEXT_PUBLIC_E2E_AUTH_BYPASS=1 pnpm build
+// (the flag is ignored whenever Supabase is configured).
+//
 // Allow the E2E run to use a free port so it never attaches to an unrelated
 // server (e.g. another checkout already listening on 3000).
 const PORT = Number(process.env.PORT || 3000);

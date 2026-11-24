@@ -89,7 +89,7 @@ function getToolFaqs(tool: ToolItem) {
     },
     {
       q: `Are there any hidden costs, limits, or watermarks?`,
-      a: `No. All utilities on Banao Buzz are free with no sign-up requirement, no subscription, no file watermark, and no artificial daily usage cap.`
+      a: `No. Every utility on Banao Buzz is free. You only need a free account (Google or email) to run a tool. No subscription, no file watermark, and no daily usage cap.`
     },
     {
       q: `How can I report an issue or suggest a feature?`,

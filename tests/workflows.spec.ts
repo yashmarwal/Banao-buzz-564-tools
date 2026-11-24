@@ -195,8 +195,9 @@ test.describe('11 Critical User Workflows (Verified in Real Browser)', () => {
     expect(recents).toContain('mortgage-amortization-calculator');
   });
 
-  // 10. Guest Mode with No Credentials
-  test('Workflow 10: Guest users can use tools immediately without auth barriers', async ({ page }) => {
+  // 10. Local dev bypass: no Supabase keys -> tools run, no guest escape hatch exists
+  // (the e2e web server runs `next dev`/unconfigured; in production Run requires sign-in)
+  test('Workflow 10: with auth unconfigured in dev, tools run and there is no guest button', async ({ page }) => {
     // Clear any credentials
     await page.goto('/');
     await page.evaluate(() => {
@@ -215,6 +216,7 @@ test.describe('11 Critical User Workflows (Verified in Real Browser)', () => {
     // Verify result is computed without any login modal blocking execution
     await expect(page.locator('body')).toContainText(/Tip|Total/i);
     await expect(page.locator('text=Sign in required')).not.toBeVisible();
+    await expect(page.getByText(/continue as guest/i)).toHaveCount(0);
   });
 
   // 11. Error Boundary with Soft Reset

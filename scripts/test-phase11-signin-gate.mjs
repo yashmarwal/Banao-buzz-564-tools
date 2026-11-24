@@ -37,6 +37,13 @@ describe('Phase 11 — Task 1: auth core', () => {
     assert.match(env, /!isConfigured|!isSupabaseConfigured/);
   });
 
+  it('e2e test builds can opt in via NEXT_PUBLIC_E2E_AUTH_BYPASS, still only when Supabase is unconfigured', () => {
+    const line = env.slice(env.indexOf('export const devAuthBypass'));
+    assert.match(line, /NEXT_PUBLIC_E2E_AUTH_BYPASS\s*===\s*'1'/);
+    assert.match(line, /&&\s*!isSupabaseConfigured/, 'bypass must never apply once Supabase is configured');
+    assert.match(read('playwright.config.ts'), /NEXT_PUBLIC_E2E_AUTH_BYPASS/);
+  });
+
   it('rejects short passwords locally before any Supabase call', () => {
     const fn = auth.slice(auth.indexOf('const signUpWithPassword'));
     const guard = fn.indexOf('length < 8');
@@ -115,5 +122,45 @@ describe('Phase 11 — Task 3: every Run entry point is gated', () => {
     assert.match(banner, /devAuthBypass/);
     assert.match(banner, /sign-in not configured/i);
     assert.match(read('apps/web/app/layout.tsx'), /<DevAuthBanner\b/);
+  });
+});
+
+describe('Phase 11 — Task 4: copy tells the truth about required free sign-in', () => {
+  const files = [
+    'apps/web/app/page.tsx',
+    'apps/web/app/tool/[slug]/page.tsx',
+    'apps/web/app/legal/privacy/page.tsx',
+    'apps/web/app/legal/terms/page.tsx',
+    'apps/web/app/legal/cookies/page.tsx',
+    'README.md'
+  ];
+  const banned = [
+    /no sign-up requirement/i,
+    /No sign-up,/i,
+    /no sign-up wall/i,
+    /do not need to register or sign in/i,
+    /Do I need an account\?[\s\S]{0,40}a: 'No\./,
+    /User Accounts \(Optional\)/i,
+    /Guest \(Anonymous\) Users/i,
+    /for guest users/i,
+    /Guest-first/i,
+    /completely optional/i
+  ];
+
+  for (const file of files) {
+    it(`${file} has no guest-mode or optional-account claims`, () => {
+      const src = read(file);
+      for (const re of banned) assert.ok(!re.test(src), `${file} still matches ${re}`);
+    });
+  }
+
+  it('landing FAQ says a free account is needed to run tools', () => {
+    assert.match(read('apps/web/app/page.tsx'), /free account/i);
+  });
+
+  it('privacy page describes what an account stores', () => {
+    const p = read('apps/web/app/legal/privacy/page.tsx');
+    assert.match(p, /On Your Device/);
+    assert.match(p, /user_feature_usage/);
   });
 });

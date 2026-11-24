@@ -40,7 +40,7 @@ export default function CookiePolicyPage() {
               <tr>
                 <td className="py-2.5 px-3 font-mono text-[11px] text-accent">banao_usage_v1</td>
                 <td className="py-2.5 px-3">Local Storage</td>
-                <td className="py-2.5 px-3">Maintains personal execution counts for guest users.</td>
+                <td className="py-2.5 px-3">Keeps your personal execution counts on this device.</td>
                 <td className="py-2.5 px-3 font-semibold text-emerald-600">No (Device Only)</td>
               </tr>
               <tr>

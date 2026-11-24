@@ -31,9 +31,9 @@ export default function TermsPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-base font-bold text-text-primary">3. User Accounts (Optional)</h2>
+        <h2 className="text-base font-bold text-text-primary">3. User Accounts</h2>
         <p>
-          You do not need to register or sign in to use any tool. If you choose to sign in using Supabase authentication, we securely associate your optional saved favourites and recents across devices.
+          Running a tool requires a free account, created with Google or an email address and password. Accounts are free and tools carry no charge. Authentication is handled by Supabase; we store your email, user ID and per-tool usage counters so your most-used tools can follow you across devices. You can delete your account data at any time.
         </p>
       </section>
 

@@ -97,11 +97,11 @@ describe('Phase 7 — Legal Pages Behavioral Alignment', () => {
     assert.ok(cookieCode.includes('Exchange Rate API'), 'Must disclose Exchange Rate API');
   });
 
-  it('Privacy Policy explicitly contrasts guest device-only mode with authenticated Supabase counters', () => {
+  it('Privacy Policy explicitly contrasts on-device storage with authenticated Supabase counters', () => {
     const privacyPath = path.resolve(rootDir, 'apps/web/app/legal/privacy/page.tsx');
     const privacyCode = fs.readFileSync(privacyPath, 'utf8');
 
-    assert.match(privacyCode, /Guest \(Anonymous\) Users/i, 'Must have distinct guest privacy section');
+    assert.match(privacyCode, /On Your Device/i, 'Must have distinct on-device privacy section');
     assert.match(privacyCode, /Authenticated \(Signed-In\) Users/i, 'Must have distinct authenticated section');
     assert.match(privacyCode, /user_feature_usage/i, 'Must name user_feature_usage table');
     assert.ok(privacyCode.includes('supabase.co'));

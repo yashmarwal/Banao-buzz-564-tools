@@ -24,9 +24,9 @@ export default function PrivacyPolicyPage() {
         <h2 className="text-base font-bold text-text-primary">2. What We Store (and Where)</h2>
         <div className="space-y-3 text-xs">
           <div className="p-4 rounded-xl bg-canvas border border-border-subtle space-y-2">
-            <h3 className="font-bold text-text-primary text-sm">A. For Guest (Anonymous) Users:</h3>
+            <h3 className="font-bold text-text-primary text-sm">A. On Your Device (always):</h3>
             <p>
-              If you do not sign in, <strong>zero personal data is transmitted to or stored on our servers</strong>. All data stays strictly on your physical device:
+              <strong>Your files and tool inputs are never transmitted to or stored on our servers.</strong> These small preferences stay on your physical device:
             </p>
             <ul className="list-disc pl-5 space-y-1 text-text-muted">
               <li><code className="text-text-primary font-mono text-[11px]">banao_usage_v1</code>: Local execution counts for your recent tools.</li>
@@ -39,7 +39,7 @@ export default function PrivacyPolicyPage() {
           <div className="p-4 rounded-xl bg-canvas border border-border-subtle space-y-2">
             <h3 className="font-bold text-text-primary text-sm">B. For Authenticated (Signed-In) Users:</h3>
             <p>
-              If you choose to sign in via Supabase (email magic link or Google OAuth) to sync your account across devices, our database stores strictly:
+              A free account is required to run tools. You sign in through Supabase with Google OAuth or an email address and password, and our database stores strictly:
             </p>
             <ul className="list-disc pl-5 space-y-1 text-text-muted">
               <li><strong className="text-text-primary">Authentication Record:</strong> Your verified email address, user ID, display name, and avatar URL.</li>

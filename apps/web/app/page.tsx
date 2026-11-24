@@ -239,7 +239,7 @@ export default function HomePage() {
     },
     {
       q: 'Do I need an account?',
-      a: 'No. Open a tool and use it immediately. An optional account only adds cross-device favourites and usage history.'
+      a: 'Yes, a free account. Sign in with Google, or create one with an email and password, to run any tool. No card, no trial, no limits. Browsing every tool page needs no account.'
     },
     {
       q: 'Where do my files go?',
@@ -303,7 +303,7 @@ export default function HomePage() {
                 className="mt-7 max-w-lg text-[14.5px] font-semibold leading-relaxed text-text-secondary sm:text-base"
               >
                 Merge PDFs, convert pages to images, compress photos, run the numbers.
-                No sign-up, no watermarks, nothing leaves your browser.
+                Free forever, no watermarks, nothing leaves your browser.
               </motion.p>
 
               {/* Hero search */}
@@ -869,7 +869,7 @@ export default function HomePage() {
               {[
                 { title: 'Choose a tool', body: 'Search or browse eight groups. Every listing is a working tool, not a placeholder.' },
                 { title: 'Work locally', body: 'Files and text stay in browser memory. Nothing is uploaded or retained.' },
-                { title: 'Take the result', body: 'Copy the output or download the file. No watermark, no sign-up wall.' }
+                { title: 'Take the result', body: 'Copy the output or download the file. No watermark, no payment, ever.' }
               ].map((step, index) => (
                 <motion.div
                   key={step.title}
