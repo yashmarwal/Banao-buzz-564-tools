@@ -234,3 +234,29 @@ describe('Phase 13 — Task 3: Studio shell skeleton', () => {
     has(read('apps/web/components/studio/RecipesPanel.tsx'), 'PlaybookStudio');
   });
 });
+
+describe('Phase 13 — Task 4: Rail', () => {
+  const has = (src, s) => assert.ok(src.includes(s), `expected to find: ${s}`);
+
+  it('Rail offers search, pinned, recent and category accordions with real state attributes', () => {
+    const rail = read('apps/web/components/studio/Rail.tsx');
+    for (const s of ['export function Rail', 'searchToolsSmart', 'ACTIVE_USER_CATEGORIES', 'getToolsByUserCategory',
+      'banao_favourites_v1', 'banao_recents_v1', 'aria-expanded', 'aria-current', 'No tool matches', 'Pinned', 'Recent']) {
+      has(rail, s);
+    }
+  });
+
+  it('Rail refreshes when favourites or recents change', () => {
+    const rail = read('apps/web/components/studio/Rail.tsx');
+    has(rail, 'banao-favourites-changed');
+    has(rail, 'banao-recents-changed');
+    has(read('apps/web/app/tool/[slug]/FavouriteButton.tsx'), 'banao-favourites-changed');
+    has(read('apps/web/hooks/useToolSession.ts'), 'banao-recents-changed');
+  });
+
+  it('StudioShell renders the Rail and passes the active tool', () => {
+    const shell = read('apps/web/components/studio/StudioShell.tsx');
+    has(shell, '<Rail');
+    has(shell, 'activeSlug=');
+  });
+});

@@ -35,6 +35,7 @@ export function FavouriteButton({ toolId, toolTitle }: FavouriteButtonProps) {
         setIsFav(true);
       }
       localStorage.setItem('banao_favourites_v1', JSON.stringify(favs));
+      window.dispatchEvent(new Event('banao-favourites-changed')); // lets the Studio rail refresh Pinned
     } catch (e) {}
   };
 

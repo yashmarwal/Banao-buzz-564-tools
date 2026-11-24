@@ -63,6 +63,7 @@ export function useToolSession(tool: ToolItem, { shortcut = true }: { shortcut?:
       const list: string[] = recRaw ? JSON.parse(recRaw) : [];
       const next = [tool.slug, ...list.filter(s => s !== tool.slug)].slice(0, 12);
       localStorage.setItem('banao_recents_v1', JSON.stringify(next));
+      window.dispatchEvent(new Event('banao-recents-changed')); // lets the Studio rail refresh Recent
     } catch { }
   }, [tool, startingInputs]);
 

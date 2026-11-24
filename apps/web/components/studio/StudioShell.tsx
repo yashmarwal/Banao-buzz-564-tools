@@ -17,6 +17,7 @@ import {
   type StudioTab,
   type WorkspaceState
 } from '@/lib/studio/workspace';
+import { Rail } from './Rail';
 import { TabStrip, tabDomId, panelDomId } from './TabStrip';
 import { StudioToolPanel } from './StudioToolPanel';
 import { RecipesPanel } from './RecipesPanel';
@@ -66,10 +67,11 @@ function EmptyState({ onOpenTool, onOpenRecipes }: { onOpenTool: (tool: ToolItem
     []
   );
 
-  const ToolButton = ({ tool }: { tool: ToolItem }) => {
+  const renderToolButton = (tool: ToolItem) => {
     const Glyph = getToolGlyph(tool);
     return (
       <button
+        key={tool.id}
         type="button"
         onClick={() => onOpenTool(tool)}
         className="flex min-h-11 items-center gap-2.5 rounded-xl border-2 border-border-strong bg-surface px-3 text-left text-[13px] font-bold text-text-primary hover:border-pop-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -104,7 +106,7 @@ function EmptyState({ onOpenTool, onOpenRecipes }: { onOpenTool: (tool: ToolItem
           <section className="mt-7 text-left" aria-label="Recent tools">
             <h2 className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-text-muted">Pick up where you left off</h2>
             <div className="grid gap-2 sm:grid-cols-2">
-              {recents.map((tool) => <ToolButton key={tool.id} tool={tool} />)}
+              {recents.map(renderToolButton)}
             </div>
           </section>
         )}
@@ -112,7 +114,7 @@ function EmptyState({ onOpenTool, onOpenRecipes }: { onOpenTool: (tool: ToolItem
         <section className="mt-7 text-left" aria-label="Popular tools">
           <h2 className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-text-muted">Popular starting points</h2>
           <div className="grid gap-2 sm:grid-cols-2">
-            {starters.map((tool) => <ToolButton key={tool.id} tool={tool} />)}
+            {starters.map(renderToolButton)}
           </div>
         </section>
 
@@ -129,7 +131,7 @@ function EmptyState({ onOpenTool, onOpenRecipes }: { onOpenTool: (tool: ToolItem
   );
 }
 
-export function StudioShell({ initialToolSlug }: StudioShellProps) {
+export function StudioShell({ initialToolSlug, initialCategory }: StudioShellProps) {
   // This component only ever renders in the browser (StudioApp waits for mount), so reading
   // localStorage in the lazy initializer cannot cause a hydration mismatch.
   const [state, dispatch] = useReducer(workspaceReducer, initialToolSlug, initialWorkspace);
@@ -160,6 +162,8 @@ export function StudioShell({ initialToolSlug }: StudioShellProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeId]);
 
+  const activeTab = tabs.find((t) => t.id === activeId);
+  const activeSlug = activeTab?.kind === 'tool' ? activeTab.slug ?? null : null;
   const openTool = (tool: ToolItem) => dispatch({ type: 'open', tab: toolTab(tool.slug) });
   const openRecipes = () => dispatch({ type: 'open', tab: RECIPES_TAB });
   const titleFor = (tab: StudioTab) => (tab.kind === 'recipes' ? 'Recipes' : openableTool(tab.slug || '')?.title ?? tab.slug ?? 'Tool');
@@ -168,6 +172,14 @@ export function StudioShell({ initialToolSlug }: StudioShellProps) {
     <div className="flex h-[100dvh] flex-col overflow-hidden bg-canvas text-text-primary">
       <Navbar onSelectTool={openTool} />
 
+      <div className="flex min-h-0 flex-1">
+      <Rail
+        activeSlug={activeSlug}
+        recipesActive={activeId === RECIPES_TAB.id}
+        initialCategory={initialCategory}
+        onOpenTool={openTool}
+        onOpenRecipes={openRecipes}
+      />
       <main className="flex min-h-0 min-w-0 flex-1 flex-col">
         {tabs.length === 0 ? (
           <EmptyState onOpenTool={openTool} onOpenRecipes={openRecipes} />
@@ -202,6 +214,7 @@ export function StudioShell({ initialToolSlug }: StudioShellProps) {
           </>
         )}
       </main>
+      </div>
     </div>
   );
 }
