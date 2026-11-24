@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import type { User } from '@supabase/supabase-js';
+import type { Session, User } from '@supabase/supabase-js';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { devAuthBypass } from '@/lib/env';
 import { UserProfile, FeatureUsageMetric } from '@banao/shared-types';
@@ -109,6 +109,10 @@ export interface AuthContextType {
   signUpWithPassword: (email: string, password: string) => Promise<{ error?: string; message?: string }>;
   signInWithPassword: (email: string, password: string) => Promise<{ error?: string }>;
   signInWithGoogle: () => Promise<{ error?: string }>;
+  /** True after a password-reset email link is opened; the modal then asks for a new password. */
+  recoveryMode: boolean;
+  resetPassword: (email: string) => Promise<{ error?: string; message?: string }>;
+  updatePassword: (password: string) => Promise<{ error?: string }>;
   signOut: () => Promise<void>;
   usageMetrics: FeatureUsageMetric[];
   recordToolUsage: (toolId: string, categoryId: string) => Promise<void>;
@@ -129,6 +133,9 @@ const AuthContext = createContext<AuthContextType>({
   signUpWithPassword: async () => ({}),
   signInWithPassword: async () => ({}),
   signInWithGoogle: async () => ({}),
+  recoveryMode: false,
+  resetPassword: async () => ({}),
+  updatePassword: async () => ({}),
   signOut: async () => {},
   usageMetrics: [],
   recordToolUsage: async () => {}
@@ -145,8 +152,27 @@ function toProfile(u: User): UserProfile {
   };
 }
 
+const AUTH_STORAGE_KEY = 'banao_supabase_auth_token';
+
+/**
+ * Session -> profile. This is an offline PWA: with no network an expired access token
+ * can't refresh and getSession() returns null, so fall back to the user in the stored
+ * session instead of locking a signed-in person out of every tool.
+ */
+function resolveUser(session: Session | null): UserProfile | null {
+  if (session?.user) return toProfile(session.user);
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    try {
+      const stored = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) || 'null');
+      if (stored?.user) return toProfile(stored.user as User);
+    } catch {}
+  }
+  return null;
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
+  const [recoveryMode, setRecoveryMode] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
   const [usageMetrics, setUsageMetrics] = useState<FeatureUsageMetric[]>([]);
@@ -167,17 +193,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ? toProfile(session.user) : null);
+      setUser(resolveUser(session));
       setLoading(false);
     }).catch(() => {
+      setUser(resolveUser(null));
       setLoading(false);
     });
 
-    // Fires on OAuth/email-confirm redirects, token refresh and sign out.
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ? toProfile(session.user) : null);
+    // Fires on OAuth/email-confirm redirects, token refresh, password recovery and sign out.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      setUser(resolveUser(session));
       setLoading(false);
-      if (session?.user) setAuthModalOpen(false);
+      if (event === 'PASSWORD_RECOVERY') {
+        setRecoveryMode(true);
+        setAuthModalOpen(true);
+      } else if (session?.user) {
+        setAuthModalOpen(false);
+      }
     });
 
     return () => {
@@ -234,6 +266,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       options: { redirectTo: window.location.href }
     });
     return error ? { error: error.message } : {};
+  }, []);
+
+  const resetPassword = useCallback(async (email: string) => {
+    const cleanEmail = email.trim();
+    if (!cleanEmail) return { error: 'Enter your email first.' };
+    if (!isSupabaseConfigured) return { error: NOT_CONFIGURED };
+
+    const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
+      redirectTo: window.location.href
+    });
+    if (error) return { error: error.message };
+    return { message: 'If that email has an account, a reset link is on its way.' };
+  }, []);
+
+  const updatePassword = useCallback(async (password: string) => {
+    if (password.length < 8) return { error: 'Password must be at least 8 characters.' };
+    if (!isSupabaseConfigured) return { error: NOT_CONFIGURED };
+
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) return { error: error.message };
+    setRecoveryMode(false);
+    setAuthModalOpen(false);
+    return {};
   }, []);
 
   const signOut = useCallback(async () => {
@@ -300,6 +355,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signUpWithPassword,
       signInWithPassword,
       signInWithGoogle,
+      recoveryMode,
+      resetPassword,
+      updatePassword,
       signOut,
       usageMetrics,
       recordToolUsage

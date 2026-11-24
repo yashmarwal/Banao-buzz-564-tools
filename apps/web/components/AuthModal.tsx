@@ -14,10 +14,14 @@ interface AuthModalProps {
 }
 
 export function AuthModal({ isOpen, onClose }: AuthModalProps) {
-  const { signUpWithPassword, signInWithPassword, signInWithGoogle, isConfigured } = useAuth();
+  const {
+    signUpWithPassword, signInWithPassword, signInWithGoogle, isConfigured,
+    recoveryMode, resetPassword, updatePassword
+  } = useAuth();
   const [mode, setMode] = useState<Mode>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -57,6 +61,26 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
     setBusy(false);
   };
 
+  const handleForgot = async () => {
+    setBusy(true);
+    setError(null);
+    setMessage(null);
+    const res = await resetPassword(email);
+    if (res.error) setError(res.error);
+    else if (res.message) setMessage(res.message);
+    setBusy(false);
+  };
+
+  const handleNewPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    const res = await updatePassword(newPassword);
+    if (res.error) setError(res.error);
+    else setNewPassword('');
+    setBusy(false);
+  };
+
   const isSignup = mode === 'signup';
 
   return (
@@ -80,13 +104,44 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
         </div>
 
         <h2 id="auth-modal-title" className="font-display text-2xl font-extrabold tracking-tight">
-          {isSignup ? 'Create your free account' : 'Sign in to run tools'}
+          {recoveryMode ? 'Choose a new password' : isSignup ? 'Create your free account' : 'Sign in to run tools'}
         </h2>
         <p className="mb-5 mt-1.5 text-[13px] font-semibold leading-relaxed text-text-secondary">
           Every tool is free. An account is all it takes: no payment, no watermark, no limits.
         </p>
 
-        {!isConfigured && !devAuthBypass ? (
+        {recoveryMode ? (
+          <form onSubmit={handleNewPassword} className="space-y-3">
+            <div className="relative">
+              <Lock className="absolute left-3 top-3 h-4 w-4 text-text-muted" />
+              <input
+                type="password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="New password (8+ characters)"
+                aria-label="New password"
+                autoComplete="new-password"
+                minLength={8}
+                required
+                className="toon-input w-full rounded-xl py-2.5 pl-9 pr-3 text-[13px] font-semibold text-text-primary placeholder:text-text-muted"
+              />
+            </div>
+            {error && (
+              <div role="alert" className="toon-sm flex items-start gap-2 rounded-xl bg-pop-coral p-3 text-[12.5px] font-bold text-pop-ink">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
+            <button
+              type="submit"
+              disabled={busy}
+              className="toon-sm toon-press flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-2.5 text-[13px] font-extrabold text-white disabled:opacity-50"
+            >
+              <span>{busy ? 'One moment…' : 'Save new password'}</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </form>
+        ) : !isConfigured && !devAuthBypass ? (
           <div className="toon-sm flex items-start gap-2.5 rounded-2xl bg-pop-sun p-4 text-pop-ink">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <p className="text-[12.5px] font-bold leading-snug">
@@ -168,6 +223,19 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </form>
+
+            {!isSignup && (
+              <p className="text-center text-[12px] font-semibold">
+                <button
+                  type="button"
+                  onClick={handleForgot}
+                  disabled={busy}
+                  className="font-extrabold text-text-secondary underline underline-offset-2 hover:text-text-primary disabled:opacity-50"
+                >
+                  Forgot password?
+                </button>
+              </p>
+            )}
 
             <p className="text-center text-[12.5px] font-semibold text-text-secondary">
               {isSignup ? 'Already have an account?' : 'New here?'}{' '}

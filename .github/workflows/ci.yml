@@ -51,6 +51,9 @@ jobs:
 
       - name: Production Next.js Build
         run: pnpm build
+        env:
+          # CI has no Supabase keys; this lets the e2e tests run tools. Ignored whenever Supabase is configured.
+          NEXT_PUBLIC_E2E_AUTH_BYPASS: '1'
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium

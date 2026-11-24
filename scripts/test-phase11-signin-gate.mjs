@@ -171,3 +171,34 @@ describe('Phase 11 — Task 4: copy tells the truth about required free sign-in'
     assert.match(p, /user_feature_usage/);
   });
 });
+
+describe('Phase 11 — Final review fixes', () => {
+  const auth = read('apps/web/context/AuthContext.tsx');
+  const modal = read('apps/web/components/AuthModal.tsx');
+
+  it('CI builds with the e2e bypass flag so tool e2e tests can run', () => {
+    const ci = read('.github/workflows/ci.yml');
+    const step = ci.slice(ci.indexOf('Production Next.js Build'), ci.indexOf('Install Playwright Chromium'));
+    assert.match(step, /NEXT_PUBLIC_E2E_AUTH_BYPASS:\s*'1'/);
+  });
+
+  it('offline PWA: a stored session keeps you signed in when the token cannot refresh offline', () => {
+    assert.match(auth, /navigator\.onLine/);
+    assert.match(auth, /banao_supabase_auth_token/);
+    // both the initial getSession path and the auth-state listener must use the same resolver
+    assert.equal((auth.match(/resolveUser\(/g) || []).length >= 3, true, 'resolveUser defined and used in getSession + listener');
+  });
+
+  it('password accounts can reset a forgotten password', () => {
+    assert.match(modal, /Forgot password\?/);
+    assert.match(auth, /resetPasswordForEmail/);
+    assert.match(auth, /PASSWORD_RECOVERY/);
+    assert.match(auth, /updateUser\(\{\s*password/);
+    assert.match(modal, /Choose a new password/);
+    assert.match(read('apps/web/lib/supabase.ts'), /resetPasswordForEmail/);
+  });
+
+  it('Terms does not claim usage counters follow you across devices (nothing reads them back)', () => {
+    assert.ok(!/follow you across devices/i.test(read('apps/web/app/legal/terms/page.tsx')));
+  });
+});

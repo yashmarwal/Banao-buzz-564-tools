@@ -33,7 +33,7 @@ export default function TermsPage() {
       <section className="space-y-3">
         <h2 className="text-base font-bold text-text-primary">3. User Accounts</h2>
         <p>
-          Running a tool requires a free account, created with Google or an email address and password. Accounts are free and tools carry no charge. Authentication is handled by Supabase; we store your email, user ID and per-tool usage counters so your most-used tools can follow you across devices. You can delete your account data at any time.
+          Running a tool requires a free account, created with Google or an email address and password. Accounts are free and tools carry no charge. Authentication is handled by Supabase; we store your email, user ID and a simple per-tool usage count. You can delete your account data at any time.
         </p>
       </section>
 
