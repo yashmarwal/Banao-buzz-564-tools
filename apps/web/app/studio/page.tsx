@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Layers, ShieldCheck, Users, Zap } from 'lucide-react';
+import { Layers, ShieldCheck, Zap } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { PlaybookStudio } from '@/components/studio/PlaybookStudio';
@@ -36,12 +36,6 @@ export default function StudioPage() {
             <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-pop-ink bg-pop-sky px-2.5 py-1 text-[11px] font-extrabold text-pop-ink">
               <ShieldCheck className="h-3 w-3" /> On device
             </span>
-            <Link
-              href="/together"
-              className="inline-flex items-center gap-1.5 rounded-full border-2 border-pop-ink bg-pop-lilac px-2.5 py-1 text-[11px] font-extrabold text-pop-ink"
-            >
-              <Users className="h-3 w-3" /> Group room
-            </Link>
           </div>
         </header>
 

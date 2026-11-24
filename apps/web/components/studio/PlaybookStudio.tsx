@@ -616,20 +616,6 @@ export function PlaybookStudio() {
           the step shows the error instead of a placeholder result.
         </p>
       </div>
-
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-pop-ink bg-pop-lilac px-4 py-3 text-pop-ink shadow-toon-sm">
-        <Users className="h-5 w-5" strokeWidth={2.5} />
-        <p className="flex-1 text-[12.5px] font-bold leading-snug">
-          Planning something with other people? Open a group room — everyone adds a budget and a vote, and the fair
-          pick, split and calendar invite come out the other side.
-        </p>
-        <Link
-          href="/together"
-          className="inline-flex items-center gap-1 rounded-lg border-2 border-pop-ink bg-surface px-3 py-1.5 text-[12px] font-extrabold text-pop-ink"
-        >
-          Group room <ArrowRight className="h-3.5 w-3.5" />
-        </Link>
-      </div>
     </div>
   );
 }
