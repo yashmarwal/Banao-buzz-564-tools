@@ -1,16 +1,21 @@
 'use client';
 
 import React from 'react';
-import { 
+import {
   FileText, Image as ImageIcon, Video, Terminal, Database, Calculator, 
   Cpu, Box, ShieldCheck, Wrench, Check, Music, Settings, 
   Code2, Scale, PenTool, Hash, RefreshCw, Layers, Lock,
   Globe, Share2, Sparkles, FolderArchive, Binary
 } from 'lucide-react';
+import { getToolGlyph } from './ToolGlyph';
 
 interface AnimatedToolIconProps {
   categoryId?: string;
   category?: string;
+  /** When the icon represents one specific tool, pass its slug/title so it gets
+   *  its own glyph instead of the shared category icon. */
+  slug?: string;
+  title?: string;
   isProcessing?: boolean;
   isComplete?: boolean;
   size?: 'sm' | 'md' | 'lg' | 'xl';
@@ -21,6 +26,8 @@ interface AnimatedToolIconProps {
 export function AnimatedToolIcon({
   categoryId = 'misc',
   category = '',
+  slug,
+  title = '',
   isProcessing = false,
   isComplete = false,
   size = 'md',
@@ -125,25 +132,33 @@ export function AnimatedToolIcon({
     );
   }
 
+  const ToolGlyph = slug ? getToolGlyph({ slug, title: title || category, category }) : null;
+
   // 3. Domain Micro-Animations on Hover / Idle (hardware accelerated CSS transitions)
   return (
     <div className={`${sizeClasses} ${badgeStyle.bg} ${badgeStyle.text} border ${badgeStyle.border} flex items-center justify-center shrink-0 shadow-sm transition-all duration-200 ${className}`}>
+      {ToolGlyph ? (
+        <div className={`transition-transform duration-200 ${isHovered ? 'scale-110' : ''}`}>
+          <ToolGlyph size={iconSizes} strokeWidth={1.75} />
+        </div>
+      ) : null}
+
       {/* PDF / Document: sheet lift / tilt */}
-      {domainType === 'pdf' && (
+      {!ToolGlyph && domainType === 'pdf' && (
         <div className={`transition-transform duration-200 ${isHovered ? '-translate-y-0.5 -rotate-3' : ''}`}>
           <FileText size={iconSizes} strokeWidth={1.75} />
         </div>
       )}
 
       {/* Image / Design: corner reticle expansion */}
-      {domainType === 'image' && (
+      {!ToolGlyph && domainType === 'image' && (
         <div className={`transition-transform duration-200 ${isHovered ? 'scale-110' : ''}`}>
           <ImageIcon size={iconSizes} strokeWidth={1.75} />
         </div>
       )}
 
       {/* Audio / Waveform: 3 vertical equalizer bars */}
-      {domainType === 'audio' && (
+      {!ToolGlyph && domainType === 'audio' && (
         <div className="flex items-center gap-[2.5px] h-4">
           <span className={`w-[2.5px] rounded-full bg-current ${isHovered ? 'eq-bar-1' : 'h-2.5'}`} />
           <span className={`w-[2.5px] rounded-full bg-current ${isHovered ? 'eq-bar-2' : 'h-4'}`} />
@@ -152,70 +167,70 @@ export function AnimatedToolIcon({
       )}
 
       {/* Dev / SQL / Code: bracket expansion < > */}
-      {domainType === 'dev' && (
+      {!ToolGlyph && domainType === 'dev' && (
         <div className={`transition-transform duration-150 flex items-center ${isHovered ? 'scale-110' : ''}`}>
           <Code2 size={iconSizes} strokeWidth={1.75} />
         </div>
       )}
 
       {/* Finance / Calculator: tactile click scale */}
-      {domainType === 'finance' && (
+      {!ToolGlyph && domainType === 'finance' && (
         <div className={`transition-transform duration-150 ${isHovered ? 'scale-110' : ''}`}>
           <Calculator size={iconSizes} strokeWidth={1.75} />
         </div>
       )}
 
       {/* AI / OCR: cognitive scan pulse */}
-      {domainType === 'ai' && (
+      {!ToolGlyph && domainType === 'ai' && (
         <div className={`transition-transform duration-300 ${isHovered ? 'rotate-6 scale-105' : ''}`}>
           <Cpu size={iconSizes} strokeWidth={1.75} />
         </div>
       )}
 
       {/* 3D / CAD: isometric rotation */}
-      {domainType === '3d' && (
+      {!ToolGlyph && domainType === '3d' && (
         <div className={`transition-transform duration-300 ${isHovered ? 'rotate-12 scale-105' : ''}`}>
           <Box size={iconSizes} strokeWidth={1.75} />
         </div>
       )}
 
       {/* Hardware / Network: connection pulse */}
-      {domainType === 'hardware' && (
+      {!ToolGlyph && domainType === 'hardware' && (
         <div className={`transition-transform duration-150 ${isHovered ? 'scale-110' : ''}`}>
           <Binary size={iconSizes} strokeWidth={1.75} />
         </div>
       )}
 
       {/* Legal & Compliance: balance scale tilt */}
-      {domainType === 'legal' && (
+      {!ToolGlyph && domainType === 'legal' && (
         <div className={`transition-transform duration-300 ${isHovered ? '-rotate-6 scale-105' : ''}`}>
           <Scale size={iconSizes} strokeWidth={1.75} />
         </div>
       )}
 
       {/* Security & Cryptography: lock engage */}
-      {domainType === 'security' && (
+      {!ToolGlyph && domainType === 'security' && (
         <div className={`transition-transform duration-150 ${isHovered ? 'scale-110' : ''}`}>
           <ShieldCheck size={iconSizes} strokeWidth={1.75} />
         </div>
       )}
 
       {/* Writing & Content: pen tilt */}
-      {domainType === 'writing' && (
+      {!ToolGlyph && domainType === 'writing' && (
         <div className={`transition-transform duration-200 ${isHovered ? '-rotate-12 -translate-y-0.5' : ''}`}>
           <PenTool size={iconSizes} strokeWidth={1.75} />
         </div>
       )}
 
       {/* Converter / Gear: spring turn on hover */}
-      {domainType === 'converter' && (
+      {!ToolGlyph && domainType === 'converter' && (
         <div className={`transition-transform duration-300 ${isHovered ? 'rotate-90' : ''}`}>
           <Settings size={iconSizes} strokeWidth={1.75} />
         </div>
       )}
 
       {/* Fallback */}
-      {domainType === 'misc' && (
+      {!ToolGlyph && domainType === 'misc' && (
         <div className={`transition-transform duration-150 ${isHovered ? 'scale-110' : ''}`}>
           <Wrench size={iconSizes} strokeWidth={1.75} />
         </div>

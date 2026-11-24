@@ -1,107 +1,137 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import { Globe, Zap, ArrowUpRight, Heart, FileText, Image as ImageIcon, Calculator, ArrowLeftRight, Briefcase, Smile } from 'lucide-react';
+import {
+  Globe, ArrowUpRight, Heart, FileText, Image as ImageIcon, Calculator,
+  ArrowLeftRight, Briefcase, Zap, Terminal, Type, Sparkles
+} from 'lucide-react';
 import { ToolItem } from '@banao/shared-types';
-import { getUserCategoryForTool, UserCategoryId } from '@banao/tool-registry';
+import { getUserCategoryForTool, isMostSearched, UserCategoryId } from '@banao/tool-registry';
+import { getToolGlyph } from './ToolGlyph';
 
 interface ToolCardProps {
   tool: ToolItem;
   isFavorite?: boolean;
   onToggleFavorite?: (toolId: string) => void;
+  /** Optional editorial rank, e.g. 1 for the most searched tool. */
+  rank?: number;
 }
 
 const CATEGORY_ICONS: Record<UserCategoryId, React.ComponentType<{ className?: string }>> = {
   pdf: FileText,
   image: ImageIcon,
-  converter: ArrowLeftRight,
+  text: Type,
+  developer: Terminal,
   calculator: Calculator,
-  professional: Briefcase,
-  fun: Smile
+  converter: ArrowLeftRight,
+  business: Briefcase,
+  everyday: Sparkles
 };
 
-const CATEGORY_COLORS: Record<UserCategoryId, { bg: string; text: string; border: string }> = {
-  pdf: { bg: 'bg-red-50 dark:bg-red-950/40', text: 'text-red-700 dark:text-red-400', border: 'border-red-200 dark:border-red-900/40' },
-  image: { bg: 'bg-blue-50 dark:bg-blue-950/40', text: 'text-blue-700 dark:text-blue-400', border: 'border-blue-200 dark:border-blue-900/40' },
-  converter: { bg: 'bg-emerald-50 dark:bg-emerald-950/40', text: 'text-emerald-700 dark:text-emerald-400', border: 'border-emerald-200 dark:border-emerald-900/40' },
-  calculator: { bg: 'bg-amber-50 dark:bg-amber-950/40', text: 'text-amber-700 dark:text-amber-400', border: 'border-amber-200 dark:border-amber-900/40' },
-  professional: { bg: 'bg-purple-50 dark:bg-purple-950/40', text: 'text-purple-700 dark:text-purple-400', border: 'border-purple-200 dark:border-purple-900/40' },
-  fun: { bg: 'bg-pink-50 dark:bg-pink-950/40', text: 'text-pink-700 dark:text-pink-400', border: 'border-pink-200 dark:border-pink-900/40' }
+const CATEGORY_LABELS: Record<UserCategoryId, string> = {
+  pdf: 'PDF',
+  image: 'Image',
+  text: 'Text',
+  developer: 'Developer',
+  calculator: 'Calculator',
+  converter: 'Converter',
+  business: 'Business',
+  everyday: 'Everyday'
 };
 
-export function ToolCard({ tool, isFavorite = false, onToggleFavorite }: ToolCardProps) {
+/** Chunky pastel tile per category — colour-coded, high contrast in both themes. */
+const CATEGORY_TILE: Record<UserCategoryId, string> = {
+  pdf: 'bg-[#FFE0D6] text-[#8A2B12]',
+  image: 'bg-[#D9EEFF] text-[#0B4A7A]',
+  text: 'bg-[#FFF0BF] text-[#6B4A00]',
+  developer: 'bg-[#EDE2FF] text-[#46258F]',
+  calculator: 'bg-[#D6F7E7] text-[#0B5D3B]',
+  converter: 'bg-[#FFE3C7] text-[#7A3E00]',
+  business: 'bg-[#FFE1EC] text-[#8A1F45]',
+  everyday: 'bg-[#D8F5F2] text-[#0B5A56]'
+};
+
+export function ToolCard({ tool, isFavorite = false, onToggleFavorite, rank }: ToolCardProps) {
   const userCategory = getUserCategoryForTool(tool);
-  const Icon = CATEGORY_ICONS[userCategory] || Zap;
-  const badgeTheme = CATEGORY_COLORS[userCategory] || { bg: 'bg-gray-100', text: 'text-gray-700', border: 'border-gray-200' };
+  const Icon = getToolGlyph(tool);
+  const popular = isMostSearched(tool.slug);
 
   return (
-    <div className="group relative rounded-2xl border border-border-subtle bg-surface hover:border-border-strong p-5 transition-all duration-200 flex flex-col justify-between hover:shadow-lg hover:-translate-y-0.5">
-      <div>
-        {/* Top Header with Category Badge & Favourite Heart */}
-        <div className="flex items-start justify-between gap-3 mb-3.5">
-          <div className="flex items-center gap-2">
-            <div className={`w-8 h-8 rounded-xl flex items-center justify-center border ${badgeTheme.bg} ${badgeTheme.border}`}>
-              <Icon className={`w-4 h-4 ${badgeTheme.text}`} />
-            </div>
-            <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${badgeTheme.bg} ${badgeTheme.text} ${badgeTheme.border}`}>
-              {userCategory}
+    <article className="toon toon-press group relative flex h-full flex-col rounded-2xl bg-surface p-4 sm:p-5">
+      <div className="mb-3 flex items-start justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span
+            className={`flex h-10 w-10 items-center justify-center rounded-xl border-2 border-pop-ink dark:border-black ${CATEGORY_TILE[userCategory]}`}
+          >
+            <Icon className="h-[18px] w-[18px]" />
+          </span>
+          {rank !== undefined && (
+            <span className="font-display text-[13px] font-extrabold tabular-nums text-text-muted">
+              {String(rank).padStart(2, '0')}
             </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {tool.isOnline ? (
-              <span className="inline-flex items-center gap-1 text-[10px] font-medium text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-full border border-amber-200 dark:border-amber-900/40">
-                <Globe className="w-2.5 h-2.5" /> Online
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-900/40">
-                <Zap className="w-2.5 h-2.5" /> Device
-              </span>
-            )}
-
-            {onToggleFavorite && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  onToggleFavorite(tool.id);
-                }}
-                className="p-1.5 rounded-lg hover:bg-canvas transition-colors text-text-muted hover:text-red-500 cursor-pointer"
-                title={isFavorite ? 'Remove from favourites' : 'Save to favourites'}
-                aria-label={isFavorite ? `Remove ${tool.title} from favourites` : `Save ${tool.title} to favourites`}
-              >
-                <Heart className={`w-4 h-4 transition-transform active:scale-125 ${isFavorite ? 'fill-red-500 text-red-500' : ''}`} />
-              </button>
-            )}
-          </div>
+          )}
+          {popular && rank === undefined && (
+            <span className="sticker bg-pop-sun text-[9px] uppercase text-pop-ink">Popular</span>
+          )}
         </div>
 
-        {/* Title & One-line Plain Explanation */}
-        <Link href={`/tool/${tool.slug}`} className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg">
-          <h3 className="font-bold text-sm sm:text-base text-text-primary group-hover:text-accent transition-colors mb-1.5 line-clamp-1">
-            {tool.title}
-          </h3>
-          <p className="text-xs sm:text-sm text-text-secondary line-clamp-2 leading-relaxed">
-            {tool.description}
-          </p>
-        </Link>
+        <div className="flex items-center gap-1">
+          {onToggleFavorite && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onToggleFavorite(tool.id);
+              }}
+              className={`flex h-9 w-9 items-center justify-center rounded-xl transition-colors ${
+                isFavorite
+                  ? 'text-pop-coral'
+                  : 'text-text-muted hover:bg-canvas hover:text-pop-coral'
+              }`}
+              title={isFavorite ? 'Remove from favourites' : 'Save to favourites'}
+              aria-label={isFavorite ? `Remove ${tool.title} from favourites` : `Save ${tool.title} to favourites`}
+            >
+              <Heart className={`h-4 w-4 ${isFavorite ? 'fill-pop-coral' : ''}`} />
+            </button>
+          )}
+          <ArrowUpRight className="h-4 w-4 text-text-muted transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" />
+        </div>
       </div>
 
-      {/* Bottom Action Link */}
-      <div className="mt-4 pt-3.5 border-t border-border-subtle flex items-center justify-between text-xs">
-        <span className="text-[11px] text-text-muted">
-          {tool.isOnline ? 'Online API • Encrypted' : 'Runs on your device • Private'}
+      <Link
+        href={`/tool/${tool.slug}`}
+        className="flex-1 rounded-lg focus:outline-none focus-visible:ring-4 focus-visible:ring-accent-light"
+      >
+        <h3 className="mb-1.5 line-clamp-2 font-display text-[16px] font-extrabold leading-snug text-text-primary transition-colors group-hover:text-accent">
+          {tool.title}
+        </h3>
+        <p className="line-clamp-2 min-h-[2.5rem] text-[13px] leading-relaxed text-text-secondary">
+          {tool.description}
+        </p>
+      </Link>
+
+      <div className="mt-4 flex items-center justify-between border-t-2 border-dashed border-border-subtle pt-3">
+        <span className="text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-text-muted">
+          {CATEGORY_LABELS[userCategory]}
         </span>
-        <Link
-          href={`/tool/${tool.slug}`}
-          className="inline-flex items-center gap-1 text-xs font-bold text-accent hover:text-accent-hover transition-all group-hover:translate-x-0.5"
-        >
-          <span>Use Tool</span>
-          <ArrowUpRight className="w-3.5 h-3.5" />
-        </Link>
+        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-text-muted">
+          {tool.isOnline ? (
+            <>
+              <Globe className="h-3.5 w-3.5" />
+              Online
+            </>
+          ) : (
+            <>
+              <Zap className="h-3.5 w-3.5 text-pop-mint" />
+              On device
+            </>
+          )}
+        </span>
       </div>
-    </div>
+    </article>
   );
 }
+
+export { CATEGORY_ICONS, CATEGORY_LABELS, CATEGORY_TILE };

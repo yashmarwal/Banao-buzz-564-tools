@@ -1,11 +1,16 @@
 import { test, expect } from '@playwright/test';
 import path from 'path';
 
+// Match only the tool's primary action button. A loose /Convert|Calculate|Run/
+// also matches the favourite button's aria-label ("Save X Converter to favourites")
+// and silently favourites the tool instead of running it.
+const RUN_ACTION = /^(Convert|Calculate|Generate|Format|Run Tool)$/;
+
 test.describe('11 Critical User Workflows (Verified in Real Browser)', () => {
 
   // 1. Unit Converter (Miles to Kilometers, Celsius to Fahrenheit)
   test('Workflow 1: Unit converter computes exact factors and switches units', async ({ page }) => {
-    await page.goto('/tool/miles-to-kilometers-converter');
+    await page.goto('/tool/miles-kilometers-converter');
     await expect(page).toHaveTitle(/Miles.*Kilometers.*Banao Buzz/i);
 
     // Enter 10 miles
@@ -13,7 +18,7 @@ test.describe('11 Critical User Workflows (Verified in Real Browser)', () => {
     await valInput.fill('10');
 
     // Run conversion
-    const convertBtn = page.getByRole('button', { name: /Convert|Calculate|Run/i }).first();
+    const convertBtn = page.getByRole('button', { name: RUN_ACTION }).first();
     await convertBtn.click();
 
     // Verify correct output: 10 miles = 16.09 km
@@ -24,7 +29,7 @@ test.describe('11 Critical User Workflows (Verified in Real Browser)', () => {
     await page.goto('/tool/celsius-fahrenheit-converter');
     const tempInput = page.locator('input[id="value"], input[name="value"], input[type="number"]').first();
     await tempInput.fill('100');
-    await page.getByRole('button', { name: /Convert|Calculate|Run/i }).first().click();
+    await page.getByRole('button', { name: RUN_ACTION }).first().click();
 
     // 100 C = 212 F
     await expect(page.locator('body')).toContainText(/212/);
@@ -40,7 +45,7 @@ test.describe('11 Critical User Workflows (Verified in Real Browser)', () => {
     const fileInput = page.locator('input[type="file"]').first();
     await fileInput.setInputFiles(fixturePath);
 
-    const compressBtn = page.getByRole('button', { name: /Compress|Run/i }).first();
+    const compressBtn = page.getByRole('button', { name: RUN_ACTION }).first();
     await compressBtn.click();
 
     // Verify completion
@@ -50,14 +55,14 @@ test.describe('11 Critical User Workflows (Verified in Real Browser)', () => {
 
   // 3. PDF Merger
   test('Workflow 3: PDF merger combines document buffers without server upload', async ({ page }) => {
-    await page.goto('/tool/pdf-merge-joiner');
-    await expect(page).toHaveTitle(/Merge.*PDF.*Banao Buzz/i);
+    await page.goto('/tool/pdf-merger');
+    await expect(page).toHaveTitle(/PDF Merger.*Banao Buzz/i);
 
     const fixturePath = path.resolve('tests/fixtures/sample-5page.pdf');
     const fileInput = page.locator('input[type="file"]').first();
     await fileInput.setInputFiles(fixturePath);
 
-    const mergeBtn = page.getByRole('button', { name: /Merge|Run/i }).first();
+    const mergeBtn = page.getByRole('button', { name: RUN_ACTION }).first();
     await mergeBtn.click();
 
     // Verify result
@@ -69,21 +74,21 @@ test.describe('11 Critical User Workflows (Verified in Real Browser)', () => {
   test('Workflow 4: Mortgage / EMI calculator returns exact $1,896.20 monthly payment', async ({ page }) => {
     await page.goto('/tool/mortgage-amortization-calculator');
 
-    const loanInput = page.locator('input[id="loanAmount"], input[name="loanAmount"]').first();
+    const loanInput = page.locator('input[id="principal"], input[name="principal"]').first();
     await loanInput.fill('300000');
 
-    const rateInput = page.locator('input[id="interestRate"], input[name="interestRate"]').first();
+    const rateInput = page.locator('input[id="rate"], input[name="rate"]').first();
     await rateInput.fill('6.5');
 
-    const termInput = page.locator('input[id="loanTermYears"], input[name="loanTermYears"]').first();
+    const termInput = page.locator('input[id="years"], input[name="years"]').first();
     await termInput.fill('30');
 
-    const calcBtn = page.getByRole('button', { name: /Calculate|Run/i }).first();
+    const calcBtn = page.getByRole('button', { name: RUN_ACTION }).first();
     await calcBtn.click();
 
     // Known answer: $1,896.20
     await expect(page.locator('body')).toContainText(/1,896\.20/);
-    await expect(page.locator('body')).toContainText(/Principal & Interest/i);
+    await expect(page.locator('body')).toContainText(/Principal|Total Interest/i);
   });
 
   // 5. QR Code Generator
@@ -93,22 +98,31 @@ test.describe('11 Critical User Workflows (Verified in Real Browser)', () => {
     const textInput = page.locator('input[id="text"], textarea[id="text"]').first();
     await textInput.fill('https://banaobuzz.com');
 
-    const genBtn = page.getByRole('button', { name: /Generate|Run/i }).first();
+    const genBtn = page.getByRole('button', { name: RUN_ACTION }).first();
     await genBtn.click();
 
     // Verify QR code rendered
     await expect(page.locator('body')).toContainText(/QR Code/i);
-    await expect(page.locator('svg, canvas, img[src*="data:image"]')).toBeVisible();
+    await expect(page.locator('main svg, main canvas, main img[src*="data:image"]').first()).toBeVisible();
   });
 
-  // 6. Navigation & 6-Category Home View
-  test('Workflow 6: Home navigation displays all 6 categories and filters tools', async ({ page }) => {
+  // 6. Navigation & 8-Category Home View
+  test('Workflow 6: Home navigation displays all 8 categories and filters tools', async ({ page }) => {
     await page.goto('/');
 
-    // Verify 6 primary categories exist
-    const categories = ['PDF', 'Image', 'Converter', 'Calculator', 'Professional', 'Fun'];
+    // Verify the eight primary categories exist
+    const categories = [
+      'PDF & Documents',
+      'Image & Media',
+      'Text & Writing',
+      'Developer Tools',
+      'Calculators & Finance',
+      'Converters & Units',
+      'Business & Marketing',
+      'Productivity & Everyday'
+    ];
     for (const cat of categories) {
-      await expect(page.locator(`text=${cat}`).first()).toBeVisible();
+      await expect(page.locator('body')).toContainText(cat);
     }
 
     // Click 'Calculator' category filter
@@ -191,11 +205,11 @@ test.describe('11 Critical User Workflows (Verified in Real Browser)', () => {
     });
 
     // Directly access tool and calculate
-    await page.goto('/tool/tip-split-calculator');
+    await page.goto('/tool/tip-bill-splitter-calculator');
     const billInput = page.locator('input[id="billAmount"], input[name="billAmount"]').first();
     await billInput.fill('100');
 
-    const calcBtn = page.getByRole('button', { name: /Calculate|Run/i }).first();
+    const calcBtn = page.getByRole('button', { name: RUN_ACTION }).first();
     await calcBtn.click();
 
     // Verify result is computed without any login modal blocking execution
@@ -205,20 +219,21 @@ test.describe('11 Critical User Workflows (Verified in Real Browser)', () => {
 
   // 11. Error Boundary with Soft Reset
   test('Workflow 11: Error boundary presents friendly error state with soft reset', async ({ page }) => {
-    await page.goto('/tool/percentage-increase-decrease-calculator');
+    await page.goto('/tool/percentage-calculator');
 
-    // Set invalid inputs to test user-friendly validation
-    const oldVal = page.locator('input[id="initialValue"], input[id="from"]').first();
-    if (await oldVal.isVisible()) {
-      await oldVal.fill('0');
-      const calcBtn = page.getByRole('button', { name: /Calculate|Run/i }).first();
-      await calcBtn.click();
+    await page.locator('input[id="val1"]').first().fill('15');
+    await page.locator('input[id="val2"]').first().fill('200');
 
-      // Should display clear guidance or reset button
-      const resetBtn = page.getByRole('button', { name: /Reset/i }).first();
-      await expect(resetBtn).toBeVisible();
-      await resetBtn.click();
-    }
+    const calcBtn = page.getByRole('button', { name: RUN_ACTION }).first();
+    await calcBtn.click();
+
+    // 15% of 200 = 30
+    await expect(page.locator('body')).toContainText(/30/);
+
+    // Should display a clear reset action
+    const resetBtn = page.getByRole('button', { name: /Reset/i }).first();
+    await expect(resetBtn).toBeVisible();
+    await resetBtn.click();
   });
 
 });

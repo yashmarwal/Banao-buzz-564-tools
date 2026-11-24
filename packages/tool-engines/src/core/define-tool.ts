@@ -167,13 +167,12 @@ export const FILE_REQUIRED_SLUGS = new Set([
   'image-color-picker', 'jpg-png-converter', 'webp-to-jpg-png-svg-converter',
   'png-svg-converter', 'bulk-image-format-converter', 'gif-maker-from-images',
   'image-watermark-eraser', 'gps-photo-stamper', 'linkedin-profile-frame-editor',
-  'avif-to-jpg-png-converter', 'heic-to-jpg-png-converter', 'tesseract-image-to-text-ocr',
-  'image-to-favicon-apple-touch-icon-tester', 'halftone-image-filter-studio',
+  'avif-to-jpg-png-converter', 'heic-to-jpg-png-converter',
   'pdf-compressor', 'pdf-page-reorder-duplicate', 'pdf-add-image-logo-watermark',
   'pdf-e-signature-pad', 'pdf-highlighter-underline-strikethrough', 'pdf-true-text-redactor',
   'images-png-heic-to-pdf-converter', 'pdf-to-plain-text-converter', 'pdf-to-markdown-converter',
   'pdf-image-extractor', 'pdf-to-powerpoint-converter', 'pdf-to-jpg-converter',
-  'pdf-to-png-converter', 'searchable-ocr-pdf-generator', 'pdf-splitter',
+  'pdf-to-png-converter', 'pdf-splitter',
   'pdf-rotate-pages', 'pdf-delete-pages', 'pdf-add-text-watermark', 'zip-archive-extractor'
 ]);
 
@@ -238,6 +237,21 @@ export function normalizeToResultView(raw: any, toolTitle = ''): ResultView {
   }
 
   const view: ResultView = { ...raw };
+
+  // Engines often use plain business fields named `table`, `preview` or `details`.
+  // Those must never masquerade as ResultView rendering blocks.
+  if (view.table && (!Array.isArray((view.table as any).headers) || !Array.isArray((view.table as any).rows))) {
+    delete (view as any).table;
+  }
+  if (view.preview && typeof view.preview !== 'object') {
+    delete (view as any).preview;
+  }
+  if (view.details && !Array.isArray(view.details)) {
+    delete (view as any).details;
+  }
+  if (view.download && typeof view.download !== 'object') {
+    delete (view as any).download;
+  }
 
   // 1. Ensure headline exists
   if (!view.headline) {

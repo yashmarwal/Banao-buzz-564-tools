@@ -1,20 +1,23 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
-  Search, ShieldCheck, Zap, Download, ArrowRight, Heart, Sparkles,
-  HelpCircle, ChevronDown, CheckCircle2, History, Star,
-  FileText, Image as ImageIcon, Calculator, ArrowLeftRight, Briefcase, Smile
+  Search, ShieldCheck, Zap, ArrowRight, Heart, Sparkles, ChevronDown, X,
+  FileText, Image as ImageIcon, Calculator, ArrowLeftRight, Briefcase,
+  LayoutGrid, Home, LayoutDashboard, Lock, WifiOff, Terminal, Type,
+  ArrowUpRight, TrendingUp, Check
 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
-import { ToolCard } from '@/components/ToolCard';
+import { ToolCard, CATEGORY_TILE } from '@/components/ToolCard';
+import { getToolGlyph } from '@/components/ToolGlyph';
 import { RequestToolModal } from '@/components/RequestToolModal';
 import {
   READY_TOOLS,
-  USER_CATEGORIES,
   ACTIVE_USER_CATEGORIES,
+  MOST_SEARCHED_SLUGS,
   searchToolsSmart,
   getUserCategoryForTool,
   UserCategoryId
@@ -24,71 +27,127 @@ import { ToolItem } from '@banao/shared-types';
 const CATEGORY_ICONS: Record<UserCategoryId, React.ComponentType<{ className?: string }>> = {
   pdf: FileText,
   image: ImageIcon,
-  converter: ArrowLeftRight,
+  text: Type,
+  developer: Terminal,
   calculator: Calculator,
-  professional: Briefcase,
-  fun: Smile
+  converter: ArrowLeftRight,
+  business: Briefcase,
+  everyday: Sparkles
 };
 
+/* Editorial shelves. Existence is asserted by the browser-contract suite. */
 const POPULAR_SLUGS = [
-  'image-compressor',
   'pdf-merger',
-  'mortgage-amortization-calculator',
-  'miles-kilometers-converter',
-  'qr-code-generator',
-  'bmi-calculator',
-  'gst-vat-invoice-generator',
+  'image-compressor',
   'word-character-counter',
+  'qr-code-generator',
   'json-formatter-validator-tree-viewer',
-  'countdown-timer-with-alarm-presets',
-  'pdf-e-signature-pad',
-  'strong-password-generator'
+  'pdf-to-jpg-converter',
+  'percentage-calculator',
+  'strong-password-generator',
+  'bmi-calculator',
+  'youtube-thumbnail-downloader',
+  'images-png-heic-to-pdf-converter',
+  'tip-bill-splitter-calculator'
 ];
 
 const NEW_SLUGS = [
-  'ats-friendly-resume-builder',
-  'youtube-thumbnail-downloader',
-  'css-mesh-gradient-generator-png-exporter',
-  'vintage-typewriter-simulator-with-sound',
-  '2048-offline-puzzle-game',
-  'gps-photo-stamper',
-  'linkedin-profile-frame-editor',
-  'email-to-pdf-converter'
+  'webp-to-jpg-png-svg-converter',
+  'heic-to-jpg-png-converter',
+  'subtitle-time-shifter-converter',
+  'json-schema-validator-generator',
+  'curl-to-code-converter',
+  'splitwise-style-group-expense-splitter',
+  'utm-campaign-url-builder-batch-tagger',
+  'sleep-cycle-bedtime-wake-time-planner'
 ];
 
-export default function NormalUserHomePage() {
+const TABS = [
+  { id: 'all', label: 'All' },
+  { id: 'popular', label: 'Most searched' },
+  { id: 'picks', label: 'Quick wins' },
+  { id: 'saved', label: 'Saved' }
+] as const;
+
+type TabId = typeof TABS[number]['id'];
+
+const DEMAND_RANK = new Map(MOST_SEARCHED_SLUGS.map((slug, index) => [slug, index]));
+
+/** Short, human labels for the hero's popular shortcuts. */
+const SHORT_LABELS: Record<string, string> = {
+  'pdf-merger': 'Merge PDF',
+  'image-compressor': 'Compress image',
+  'word-character-counter': 'Word counter',
+  'qr-code-generator': 'QR codes'
+};
+
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+function sortByDemand(a: ToolItem, b: ToolItem): number {
+  const ra = DEMAND_RANK.get(a.slug);
+  const rb = DEMAND_RANK.get(b.slug);
+  if (ra !== undefined && rb !== undefined) return ra - rb;
+  if (ra !== undefined) return -1;
+  if (rb !== undefined) return 1;
+  return a.title.localeCompare(b.title);
+}
+
+function AnimatedNumber({ value, suffix = '' }: { value: number; suffix?: string }) {
+  const [display, setDisplay] = useState(0);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setDisplay(value);
+      return;
+    }
+    let frame = 0;
+    const start = performance.now();
+    const duration = 800;
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - start) / duration);
+      setDisplay(Math.round(value * (1 - Math.pow(1 - progress, 3))));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+
+  return (
+    <span className="tabular-nums">
+      {display}
+      {suffix}
+    </span>
+  );
+}
+
+export default function HomePage() {
+  const shouldReduceMotion = useReducedMotion();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [activeTab, setActiveTab] = useState<'all' | 'popular' | 'new' | 'favourites'>('all');
+  const [activeTab, setActiveTab] = useState<TabId>('all');
   const [favorites, setFavorites] = useState<string[]>([]);
-  const [recents, setRecents] = useState<string[]>([]);
   const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const [searchFocused, setSearchFocused] = useState(false);
 
-  // Read URL search params safely on client mount without CSR bailout
+  const directoryRef = useRef<HTMLDivElement>(null);
+  const heroSearchRef = useRef<HTMLInputElement>(null);
+
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
       const cat = params.get('category');
-      if (cat) {
-        setSelectedCategory(cat);
-      }
+      if (cat) setSelectedCategory(cat);
     } catch { }
   }, []);
 
-  // Load favourites and recents safely from localStorage
   useEffect(() => {
     try {
       const storedFavs = localStorage.getItem('banao_favourites_v1');
       if (storedFavs) {
         const parsed = JSON.parse(storedFavs);
         if (Array.isArray(parsed)) setFavorites(parsed);
-      }
-
-      const storedRecents = localStorage.getItem('banao_recents_v1');
-      if (storedRecents) {
-        const parsed = JSON.parse(storedRecents);
-        if (Array.isArray(parsed)) setRecents(parsed);
       }
     } catch { }
   }, []);
@@ -103,347 +162,858 @@ export default function NormalUserHomePage() {
     });
   };
 
-  // Filter tools based on search query, category, and active tab
+  const instantResults = useMemo(() => {
+    const q = searchQuery.trim();
+    if (q.length < 2) return [];
+    return searchToolsSmart(q, undefined, 6).map(result => result.tool);
+  }, [searchQuery]);
+
   const displayedTools = useMemo(() => {
     let pool = READY_TOOLS;
 
-    // Apply Tab filter
     if (activeTab === 'popular') {
-      pool = pool.filter(t => POPULAR_SLUGS.includes(t.slug) || POPULAR_SLUGS.includes(t.id));
-    } else if (activeTab === 'new') {
-      pool = pool.filter(t => NEW_SLUGS.includes(t.slug) || NEW_SLUGS.includes(t.id));
-    } else if (activeTab === 'favourites') {
+      pool = pool.filter(t => POPULAR_SLUGS.includes(t.slug));
+    } else if (activeTab === 'picks') {
+      pool = pool.filter(t => NEW_SLUGS.includes(t.slug));
+    } else if (activeTab === 'saved') {
       pool = pool.filter(t => favorites.includes(t.id) || favorites.includes(t.slug));
     }
 
-    // Apply smart typo & synonym search
     if (searchQuery.trim()) {
-      const matched = searchToolsSmart(searchQuery, selectedCategory === 'all' ? undefined : selectedCategory);
-      const matchedSlugs = new Set(matched.map(m => m.tool.slug));
+      const matched = searchToolsSmart(
+        searchQuery,
+        selectedCategory === 'all' ? undefined : selectedCategory,
+        200
+      );
       return matched.map(m => m.tool).filter(t => pool.some(p => p.slug === t.slug));
     }
 
-    // Apply category filter
     if (selectedCategory !== 'all') {
       pool = pool.filter(t => getUserCategoryForTool(t) === selectedCategory);
     }
 
-    return pool;
+    return [...pool].sort(sortByDemand);
   }, [searchQuery, selectedCategory, activeTab, favorites]);
 
-  // Favorite tool objects for top strip
-  const favoriteTools = useMemo(() => {
-    return READY_TOOLS.filter(t => favorites.includes(t.id) || favorites.includes(t.slug));
-  }, [favorites]);
+  const shelfTools = useMemo(
+    () => POPULAR_SLUGS
+      .map(slug => READY_TOOLS.find(t => t.slug === slug))
+      .filter(Boolean) as ToolItem[],
+    []
+  );
 
-  // Recent tool objects for top strip
-  const recentTools = useMemo(() => {
-    return recents
-      .map(idOrSlug => READY_TOOLS.find(t => t.id === idOrSlug || t.slug === idOrSlug))
-      .filter(Boolean) as ToolItem[];
-  }, [recents]);
+  const activeCategory = ACTIVE_USER_CATEGORIES.find(c => c.id === selectedCategory);
+
+  const scrollToDirectory = () => {
+    directoryRef.current?.scrollIntoView({ behavior: shouldReduceMotion ? 'auto' : 'smooth', block: 'start' });
+  };
+
+  const openCategory = (categoryId: string) => {
+    setSelectedCategory(categoryId);
+    if (activeTab === 'saved' || activeTab === 'popular' || activeTab === 'picks') setActiveTab('all');
+    scrollToDirectory();
+  };
+
+  const submitHeroSearch = () => {
+    setSearchFocused(false);
+    scrollToDirectory();
+  };
+
+  const resetFilters = () => {
+    setSearchQuery('');
+    setSelectedCategory('all');
+    setActiveTab('all');
+  };
+
+  const reveal = (delay = 0) => ({
+    initial: shouldReduceMotion ? false : { opacity: 0, y: 18 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, margin: '-70px' },
+    transition: { duration: 0.5, delay, ease: EASE }
+  });
 
   const faqs = [
     {
-      q: 'Is Banao Buzz 100% free to use?',
-      a: 'Yes, completely free. There are no paid tiers, no trial expiration dates, and no credit card requirements.'
+      q: 'Is Banao Buzz really free?',
+      a: 'Yes. Every tool is free with no paid tier, no trial, and no card. Outputs are watermark-free for personal and commercial work.'
     },
     {
-      q: 'Do I need to create an account or sign up?',
-      a: 'No. You can use every tool immediately without providing an email, username, or password.'
+      q: 'Do I need an account?',
+      a: 'No. Open a tool and use it immediately. An optional account only adds cross-device favourites and usage history.'
     },
     {
-      q: 'Will my generated files or PDFs have watermarks?',
-      a: 'Never. All documents, invoices, receipts, and images you create or convert are 100% clean and watermark-free.'
+      q: 'Where do my files go?',
+      a: 'Nowhere. Files and inputs are processed in your browser memory and are not uploaded. Refreshing the tab clears the working data.'
     },
     {
-      q: 'Are my files and personal numbers uploaded to your servers?',
-      a: 'No. Every calculation and file modification runs entirely inside your device\'s web browser. Your sensitive files and private inputs are never transmitted over the internet.'
+      q: 'Does it work on mobile and offline?',
+      a: 'Yes. Banao Buzz is a Progressive Web App that adapts to phones, tablets and desktops. Once a tool is loaded, most keep working without a connection.'
     },
     {
-      q: 'Can I use these tools on my phone or tablet offline?',
-      a: 'Yes! Banao Buzz is built as a Progressive Web App (PWA). Once loaded, the tools work smoothly on mobile and can even be installed directly to your home screen for offline use.'
-    },
-    {
-      q: 'Can I use the outputs for commercial or business work?',
-      a: 'Yes. All invoices, pay stubs, code outputs, and processed documents are yours to use freely for personal or business purposes.'
+      q: 'Can I rely on the calculations?',
+      a: 'Calculators use published formulas and are covered by known-answer tests — for example, a $300,000 loan at 6.5% over 30 years returns $1,896.20 per month.'
     }
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-canvas text-text-primary selection:bg-accent selection:text-white transition-colors duration-150">
+    <div className="flex min-h-screen flex-col bg-canvas text-text-primary">
       <Navbar />
 
-      <main className="flex-1 space-y-12 sm:space-y-16 py-8 sm:py-12">
-        {/* ============================================================ */}
-        {/* 1. HERO SECTION: One-Line Promise + Instant Search Box       */}
-        {/* ============================================================ */}
-        <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
-            <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span>Runs on your device &bull; Zero files uploaded</span>
-          </div>
+      <main className="flex-1">
+        {/* ---------------- Hero ---------------- */}
+        <section className="relative overflow-hidden bg-[#FFF1D0] text-pop-ink dark:bg-[#171326]">
+          <div className="hero-grid absolute inset-0" aria-hidden="true" />
+          <div className="hero-glow absolute inset-0 opacity-90" aria-hidden="true" />
+          <div
+            className="absolute -left-24 top-24 h-72 w-72 rounded-full bg-accent/30 blur-[120px] motion-safe:animate-aurora"
+            aria-hidden="true"
+          />
 
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-text-primary tracking-tight leading-tight">
-            Free, private tools that run on your device.
-          </h1>
+          <div className="container-page relative grid gap-10 py-10 sm:py-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-16 lg:py-20">
+            <div>
+              <motion.div
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, ease: EASE }}
+                className="sticker bg-surface text-[10.5px] uppercase tracking-[0.1em] text-text-primary"
+              >
+                <span className="relative flex h-1.5 w-1.5">
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-70 motion-safe:animate-ping" />
+                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                </span>
+                {READY_TOOLS.length} tools · runs on your device
+              </motion.div>
 
-          <p className="text-sm sm:text-lg text-text-secondary max-w-2xl mx-auto leading-relaxed">
-            No signups, no watermarks, no limits. Fast utilities for PDFs, images, unit conversions, everyday calculations, and documents.
-          </p>
+              <motion.h1
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.05, ease: EASE }}
+                className="mt-5 max-w-[20ch] font-display text-[38px] font-extrabold leading-[0.98] tracking-[-0.03em] text-text-primary sm:text-5xl lg:text-[62px]"
+              >
+                Everyday tools,
+                <span className="block text-accent dark:text-pop-lilac">
+                  <span className="squiggle-underline">no upload.</span>
+                </span>
+              </motion.h1>
 
-          {/* Prominent Live Search Box with Cmd+K hint */}
-          <div className="max-w-2xl mx-auto relative pt-2">
-            <div className="relative flex items-center">
-              <Search className="w-5 h-5 text-text-muted absolute left-4 pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search any tool (e.g. 'emi', 'compress photo', 'pdf join', 'qr')..."
-                className="w-full pl-12 pr-28 py-3.5 sm:py-4 rounded-2xl border border-border-subtle bg-surface text-sm sm:text-base text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 shadow-md transition-all"
-                aria-label="Search tools"
-              />
-              <div className="absolute right-3.5 flex items-center gap-1.5">
-                {searchQuery ? (
+              <motion.p
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.12, ease: EASE }}
+                className="mt-7 max-w-lg text-[14.5px] font-semibold leading-relaxed text-text-secondary sm:text-base"
+              >
+                Merge PDFs, convert pages to images, compress photos, run the numbers.
+                No sign-up, no watermarks, nothing leaves your browser.
+              </motion.p>
+
+              {/* Hero search */}
+              <div className="relative mt-7 max-w-xl">
+                <div className="toon flex items-center gap-2 rounded-2xl bg-surface p-1.5">
+                  <Search className="ml-2.5 h-[18px] w-[18px] shrink-0 text-accent" />
+                  <input
+                    ref={heroSearchRef}
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onFocus={() => setSearchFocused(true)}
+                    onBlur={() => setTimeout(() => setSearchFocused(false), 120)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') submitHeroSearch();
+                      if (e.key === 'Escape') setSearchQuery('');
+                    }}
+                    placeholder={`Search ${READY_TOOLS.length} tools`}
+                    className="h-11 min-w-0 flex-1 bg-transparent text-[15px] font-semibold text-text-primary placeholder:font-normal placeholder:text-text-muted focus:outline-none"
+                    aria-label="Search tools"
+                    autoComplete="off"
+                  />
+                  {searchQuery ? (
+                    <button
+                      type="button"
+                      onClick={() => { setSearchQuery(''); heroSearchRef.current?.focus(); }}
+                      className="rounded-lg p-2 text-text-muted transition-colors hover:text-text-primary"
+                      aria-label="Clear search"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  ) : (
+                    <kbd className="mr-1 hidden rounded-md border-2 border-pop-ink bg-canvas px-2 py-1 font-mono text-[10px] font-bold text-text-muted dark:border-black sm:block">
+                      ⌘K
+                    </kbd>
+                  )}
                   <button
-                    onClick={() => setSearchQuery('')}
-                    className="p-1 rounded-md text-text-muted hover:text-text-primary text-xs"
-                    aria-label="Clear search"
+                    type="button"
+                    onClick={submitHeroSearch}
+                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border-2 border-pop-ink bg-accent px-3 font-display text-[13px] font-extrabold text-white transition-colors hover:bg-accent-hover dark:border-black sm:px-4"
+                    aria-label="Search tools"
                   >
-                    Clear
+                    <span className="hidden sm:inline">Search</span>
+                    <ArrowRight className="h-4 w-4 sm:hidden" />
                   </button>
-                ) : (
-                  <kbd className="hidden sm:inline-block px-2 py-1 text-[11px] font-mono rounded-lg bg-canvas border border-border-subtle text-text-muted shadow-sm">
-                    ⌘K
-                  </kbd>
-                )}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ============================================================ */}
-        {/* 2. FAVOURITES STRIP (If user has marked any favourites)      */}
-        {/* ============================================================ */}
-        {favoriteTools.length > 0 && (
-          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="p-4 sm:p-5 rounded-2xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200/60 dark:border-amber-900/40 space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Heart className="w-4 h-4 fill-red-500 text-red-500" />
-                  <h3 className="text-xs sm:text-sm font-bold text-text-primary">
-                    Your Saved Favourites ({favoriteTools.length})
-                  </h3>
                 </div>
-                <button
-                  onClick={() => setActiveTab('favourites')}
-                  className="text-xs font-semibold text-accent hover:underline"
-                >
-                  View all
-                </button>
+
+                <AnimatePresence>
+                  {searchFocused && instantResults.length > 0 && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -6, scale: 0.99 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -6, scale: 0.99 }}
+                      transition={{ duration: 0.18, ease: EASE }}
+                      className="toon absolute inset-x-0 top-[calc(100%+8px)] z-30 overflow-hidden rounded-2xl bg-surface"
+                    >
+                      {instantResults.map(tool => {
+                        const Icon = getToolGlyph(tool);
+                        return (
+                          <Link
+                            key={tool.id}
+                            href={`/tool/${tool.slug}`}
+                            className="flex items-center gap-3 border-b border-border-subtle px-4 py-2.5 last:border-b-0 hover:bg-canvas"
+                          >
+                            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-canvas text-text-secondary">
+                              <Icon className="h-3.5 w-3.5" />
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-[13px] font-medium text-text-primary">{tool.title}</span>
+                              <span className="block truncate text-[11px] text-text-muted">{tool.description}</span>
+                            </span>
+                            <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-text-muted" />
+                          </Link>
+                        );
+                      })}
+                      <button
+                        type="button"
+                        onMouseDown={submitHeroSearch}
+                        className="flex w-full items-center justify-between bg-canvas px-4 py-2.5 text-[12px] font-semibold text-accent"
+                      >
+                        See all results
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
 
-              <div className="flex items-center gap-2.5 overflow-x-auto pb-1 scrollbar-none">
-                {favoriteTools.map(tool => (
+              <Link
+                href="/studio"
+                className="toon mt-5 flex items-center gap-3 rounded-2xl bg-pop-lilac px-3 py-2.5 text-pop-ink transition-transform hover:-translate-y-0.5"
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-pop-ink bg-surface">
+                  <Sparkles className="h-4 w-4" strokeWidth={2.5} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-display text-[13px] font-extrabold leading-tight">
+                    Buzz Studio — chain the tools
+                  </span>
+                  <span className="block text-[11px] font-bold leading-snug text-[#3B2F5C]">
+                    One brief runs quote → invoice → receipt. Or plan and split with friends.
+                  </span>
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={2.6} />
+              </Link>
+
+              <div className="mt-5 flex flex-wrap items-center gap-2">
+                <span className="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-text-muted">Popular</span>
+                {shelfTools.slice(0, 4).map((tool, chipIndex) => (
                   <Link
                     key={tool.id}
                     href={`/tool/${tool.slug}`}
-                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface border border-border-subtle hover:border-accent text-xs font-semibold text-text-primary whitespace-nowrap shadow-sm hover:shadow transition-all"
+                    className={`rounded-full border-2 border-pop-ink px-3 py-1.5 text-[11.5px] font-bold text-[#171326] shadow-toon-sm transition-transform hover:-translate-y-0.5 dark:border-black ${['bg-[#FFE0D6]', 'bg-[#D9EEFF]', 'bg-[#D6F7E7]', 'bg-[#EDE2FF]'][chipIndex % 4]
+                      }`}
                   >
-                    <span className="truncate max-w-[180px]">{tool.title}</span>
-                    <ArrowRight className="w-3 h-3 text-text-muted" />
+                    {SHORT_LABELS[tool.slug] || tool.title}
                   </Link>
                 ))}
               </div>
             </div>
-          </section>
-        )}
 
-        {/* ============================================================ */}
-        {/* 3. THE 6 USER-FACING CATEGORIES BAR                          */}
-        {/* ============================================================ */}
-        <section id="categories" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
-                Explore by Category
-              </span>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-text-primary tracking-tight">
-                {selectedCategory === 'all' ? 'All In-Browser Utilities' : ACTIVE_USER_CATEGORIES.find(c => c.id === selectedCategory)?.name}
-              </h2>
-            </div>
+            {/* Desktop product preview */}
+            <motion.div
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.1, ease: EASE }}
+              className="relative hidden lg:block"
+            >
+              <div className="absolute -inset-10 rounded-[36px] bg-accent/20 blur-3xl" aria-hidden="true" />
 
-            {/* Filter Tabs: All, Most Popular, New, Favourites */}
-            <div className="flex items-center p-1 rounded-xl bg-surface border border-border-subtle shadow-sm text-xs font-semibold">
-              <button
-                onClick={() => { setActiveTab('all'); setSelectedCategory('all'); }}
-                className={`px-3 py-1.5 rounded-lg transition-all ${activeTab === 'all' ? 'bg-accent text-white shadow-sm' : 'text-text-secondary hover:text-text-primary'}`}
-              >
-                All Tools
-              </button>
-              <button
-                onClick={() => { setActiveTab('popular'); setSelectedCategory('all'); }}
-                className={`px-3 py-1.5 rounded-lg transition-all ${activeTab === 'popular' ? 'bg-accent text-white shadow-sm' : 'text-text-secondary hover:text-text-primary'}`}
-              >
-                Most Popular
-              </button>
-              <button
-                onClick={() => { setActiveTab('new'); setSelectedCategory('all'); }}
-                className={`px-3 py-1.5 rounded-lg transition-all ${activeTab === 'new' ? 'bg-accent text-white shadow-sm' : 'text-text-secondary hover:text-text-primary'}`}
-              >
-                New
-              </button>
-              <button
-                onClick={() => { setActiveTab('favourites'); setSelectedCategory('all'); }}
-                className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1 ${activeTab === 'favourites' ? 'bg-accent text-white shadow-sm' : 'text-text-secondary hover:text-text-primary'}`}
-              >
-                <Heart className={`w-3 h-3 ${activeTab === 'favourites' ? 'fill-white' : ''}`} />
-                <span>Favourites</span>
-              </button>
-            </div>
+              <div className="toon relative rounded-3xl bg-surface p-3">
+                <div className="overflow-hidden rounded-2xl border-2 border-pop-ink bg-surface dark:border-black">
+                  <div className="flex items-center gap-2 border-b border-border-subtle px-4 py-2.5">
+                    <span className="h-2 w-2 rounded-full bg-border-strong" />
+                    <span className="h-2 w-2 rounded-full bg-border-strong" />
+                    <span className="h-2 w-2 rounded-full bg-border-strong" />
+                    <span className="mx-auto rounded-md border border-border-subtle bg-canvas px-2.5 py-0.5 text-[10px] text-text-muted">
+                      banaobuzz.com/tool/pdf-merger
+                    </span>
+                  </div>
+
+                  <div className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-50 text-red-600 dark:bg-red-950/50 dark:text-red-400">
+                          <FileText className="h-4 w-4" />
+                        </span>
+                        <div>
+                          <p className="text-[13px] font-semibold text-text-primary">PDF Merger</p>
+                          <p className="text-[10px] text-text-muted">Drag to reorder · local processing</p>
+                        </div>
+                      </div>
+                      <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-400">
+                        <Lock className="h-3 w-3" /> On device
+                      </span>
+                    </div>
+
+                    <div className="mt-3 space-y-1.5">
+                      {[
+                        { name: 'contract-signed.pdf', pages: 'Page 1–6' },
+                        { name: 'appendix.pdf', pages: 'Page 1–3' },
+                        { name: 'invoice-0042.pdf', pages: 'Page 1' }
+                      ].map((file, i) => (
+                        <motion.div
+                          key={file.name}
+                          initial={shouldReduceMotion ? false : { opacity: 0, x: -8 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: 0.5 + i * 0.12, duration: 0.4, ease: EASE }}
+                          className="flex items-center gap-2.5 rounded-lg border border-border-subtle bg-canvas px-2.5 py-2"
+                        >
+                          <span className="flex h-6 w-6 items-center justify-center rounded bg-surface text-text-muted ring-1 ring-border-subtle">
+                            <FileText className="h-3 w-3" />
+                          </span>
+                          <span className="min-w-0 flex-1 truncate text-[11px] font-medium text-text-primary">{file.name}</span>
+                          <span className="text-[10px] text-text-muted">{file.pages}</span>
+                        </motion.div>
+                      ))}
+                    </div>
+
+                    <div className="mt-3 flex items-center justify-between rounded-lg border border-border-subtle bg-canvas px-3 py-2">
+                      <span className="inline-flex items-center gap-1.5 text-[10px] text-text-secondary">
+                        <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                        Files stay in browser memory
+                      </span>
+                      <span className="rounded-md bg-accent px-2.5 py-1 text-[10px] font-semibold text-white">Merge</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+
+            </motion.div>
           </div>
 
-          {/* 6 Category Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+          {/* Trust strip */}
+          <div className="relative border-t-2 border-[#171326]/20 dark:border-black">
+            <div className="container-page grid grid-cols-2 gap-y-3 py-4 text-[11.5px] font-bold text-text-secondary sm:grid-cols-4">
+              {[
+                { icon: Lock, label: 'Zero uploads' },
+                { icon: WifiOff, label: 'Works offline' },
+                { icon: ShieldCheck, label: 'No account needed' },
+                { icon: Check, label: 'No watermarks' }
+              ].map(item => (
+                <span key={item.label} className="inline-flex items-center gap-2">
+                  <item.icon className="h-4 w-4 text-pop-mint" strokeWidth={2.5} />
+                  {item.label}
+                </span>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ---------------- Stats ---------------- */}
+        <section className="border-b-2 border-pop-ink bg-surface dark:border-black">
+          <div className="container-page grid grid-cols-2 gap-3 py-6 sm:gap-4 md:grid-cols-4">
+            {[
+              { value: READY_TOOLS.length, label: 'Ready tools', tile: 'bg-[#FFF0BF]' },
+              { value: ACTIVE_USER_CATEGORIES.length, label: 'Categories', tile: 'bg-[#D9EEFF]' },
+              { value: 0, label: 'Files uploaded', tile: 'bg-[#D6F7E7]' },
+              { value: 100, suffix: '%', label: 'Free forever', tile: 'bg-[#FFE1EC]' }
+            ].map(stat => (
+              <div
+                key={stat.label}
+                className={`rounded-2xl border-2 border-pop-ink px-4 py-4 shadow-toon-sm dark:border-black ${stat.tile}`}
+              >
+                <p className="font-display text-2xl font-extrabold tracking-tight text-pop-ink sm:text-3xl">
+                  <AnimatedNumber value={stat.value} suffix={stat.suffix || ''} />
+                </p>
+                <p className="mt-0.5 text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-[#3A3140]">
+                  {stat.label}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ---------------- Most searched shelf ---------------- */}
+        <section className="container-page pt-12 lg:pt-16">
+          <motion.div {...reveal()} className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="eyebrow flex items-center gap-1.5">
+                <TrendingUp className="h-3.5 w-3.5" /> Most searched
+              </p>
+              <h2 className="mt-1.5 text-2xl font-semibold tracking-tight sm:text-[28px]">
+                Start with what people look for most
+              </h2>
+            </div>
+            <p className="text-[12px] text-text-muted">Ordered by public search demand</p>
+          </motion.div>
+
+          <div className="toon mt-5 overflow-hidden rounded-2xl bg-surface">
+            <div className="grid md:grid-cols-2">
+              {shelfTools.slice(0, 8).map((tool, index) => {
+                const Icon = getToolGlyph(tool);
+                return (
+                  <motion.div
+                    key={tool.id}
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-40px' }}
+                    transition={{ duration: 0.4, delay: index * 0.03, ease: EASE }}
+                  >
+                    <Link
+                      href={`/tool/${tool.slug}`}
+                      className={`group flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-canvas sm:px-5 ${
+                        index < 6 ? 'md:border-b md:border-border-subtle' : ''
+                      } ${index % 2 === 0 ? 'md:border-r md:border-border-subtle' : ''} ${
+                        index !== shelfTools.length - 1 ? 'border-b border-border-subtle md:border-b-0' : ''
+                      }`}
+                    >
+                      <span className="w-6 shrink-0 font-mono text-[11px] tabular-nums text-text-muted">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border-subtle bg-canvas text-text-secondary transition-colors group-hover:border-accent group-hover:bg-accent-light group-hover:text-accent">
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[13.5px] font-semibold text-text-primary group-hover:text-accent">
+                          {tool.title}
+                        </span>
+                        <span className="block truncate text-[11.5px] text-text-muted">{tool.description}</span>
+                      </span>
+                      <ArrowUpRight className="h-4 w-4 shrink-0 text-text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" />
+                    </Link>
+                  </motion.div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* ---------------- Categories ---------------- */}
+        <section className="container-page pt-12 lg:pt-16">
+          <motion.div {...reveal()} className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="eyebrow">Browse</p>
+              <h2 className="mt-1.5 text-2xl font-semibold tracking-tight sm:text-[28px]">
+                Eight groups, nothing buried
+              </h2>
+            </div>
             <button
-              onClick={() => setSelectedCategory('all')}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${selectedCategory === 'all'
-                ? 'bg-text-primary text-canvas shadow-sm font-bold'
-                : 'bg-surface text-text-secondary hover:text-text-primary border border-border-subtle hover:border-border-strong'
-                }`}
+              onClick={() => openCategory('all')}
+              className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-accent hover:underline"
             >
-              All Categories ({READY_TOOLS.length})
+              Browse all tools <ArrowRight className="h-3.5 w-3.5" />
             </button>
+          </motion.div>
 
-            {ACTIVE_USER_CATEGORIES.map(cat => {
+          <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {ACTIVE_USER_CATEGORIES.map((cat, index) => {
               const Icon = CATEGORY_ICONS[cat.id] || Zap;
-              const isSelected = selectedCategory === cat.id;
-
               return (
-                <button
+                <motion.button
                   key={cat.id}
-                  onClick={() => {
-                    setSelectedCategory(cat.id);
-                    // Reset tab to 'all' so the category filter actually applies,
-                    // but preserve 'favourites' so users can filter favourites by category.
-                    if (activeTab !== 'favourites') {
-                      setActiveTab('all');
-                    }
-                  }}
-                  className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-2 cursor-pointer ${isSelected
-                    ? 'bg-text-primary text-canvas shadow-sm font-bold'
-                    : 'bg-surface text-text-secondary hover:text-text-primary border border-border-subtle hover:border-border-strong'
-                    }`}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-40px' }}
+                  transition={{ duration: 0.4, delay: index * 0.035, ease: EASE }}
+                  onClick={() => openCategory(cat.id)}
+                  className="toon toon-press group relative flex flex-col items-start rounded-2xl bg-surface p-4 text-left"
                 >
-                  <Icon className="w-4 h-4" />
-                  <span>{cat.name} ({cat.toolCount})</span>
-                </button>
+                  <span
+                    className={`flex h-10 w-10 items-center justify-center rounded-xl border-2 border-pop-ink text-pop-ink dark:border-black ${CATEGORY_TILE[cat.id] || 'bg-canvas'}`}
+                  >
+                    <Icon className="h-[19px] w-[19px]" />
+                  </span>
+                  <span className="mt-3 font-display text-[14.5px] font-extrabold text-text-primary">{cat.name}</span>
+                  <span className="mt-1 line-clamp-2 text-[11.5px] font-medium leading-relaxed text-text-secondary">
+                    {cat.description}
+                  </span>
+                  <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-extrabold text-accent">
+                    {cat.toolCount} tools <ArrowRight className="h-3 w-3" />
+                  </span>
+                </motion.button>
               );
             })}
           </div>
-
-          {/* Tool Cards Grid */}
-          {displayedTools.length === 0 ? (
-            <div className="p-16 text-center rounded-2xl bg-surface border border-border-subtle space-y-3">
-              <p className="text-text-secondary text-sm">
-                No tools found matching your current filter.
-              </p>
-              <button
-                onClick={() => {
-                  setSearchQuery('');
-                  setSelectedCategory('all');
-                  setActiveTab('all');
-                }}
-                className="px-4 py-2 rounded-xl bg-accent text-white text-xs font-semibold hover:bg-accent-hover transition-colors shadow-sm"
-              >
-                Reset All Filters
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
-              {displayedTools.map(tool => (
-                <ToolCard
-                  key={tool.id}
-                  tool={tool}
-                  isFavorite={favorites.includes(tool.id)}
-                  onToggleFavorite={toggleFavorite}
-                />
-              ))}
-            </div>
-          )}
         </section>
 
-        {/* ============================================================ */}
-        {/* 4. "REQUEST A TOOL" CALLOUT BANNER                           */}
-        {/* ============================================================ */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="p-8 sm:p-10 rounded-3xl bg-gradient-to-r from-accent/10 via-purple-500/10 to-pink-500/10 border border-accent/20 flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
-            <div className="space-y-1.5 max-w-xl">
-              <h3 className="text-xl sm:text-2xl font-extrabold text-text-primary">
-                Need a specific tool or calculation?
-              </h3>
-              <p className="text-xs sm:text-sm text-text-secondary">
-                Tell us what you need. We build simple, honest, and 100% private in-browser utilities based on real user suggestions.
+        {/* ---------------- Directory ---------------- */}
+        <section id="categories" className="container-page scroll-mt-24 py-12 lg:py-16">
+          <div className="lg:grid lg:grid-cols-[236px_minmax(0,1fr)] lg:gap-10">
+            {/* Desktop sidebar */}
+            <aside className="hidden lg:block">
+              <div className="sticky top-24 space-y-5">
+                <div>
+                  <p className="eyebrow mb-3">All tools</p>
+                  <nav className="space-y-0.5" aria-label="Tool categories">
+                    <button
+                      onClick={() => setSelectedCategory('all')}
+                      className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[13px] font-medium transition-colors ${
+                        selectedCategory === 'all'
+                          ? 'bg-accent-light text-accent'
+                          : 'text-text-secondary hover:bg-surface hover:text-text-primary'
+                      }`}
+                    >
+                      <LayoutGrid className="h-4 w-4" />
+                      <span className="flex-1">Everything</span>
+                      <span className="text-[11px] tabular-nums text-text-muted">{READY_TOOLS.length}</span>
+                    </button>
+
+                    {ACTIVE_USER_CATEGORIES.map(cat => {
+                      const Icon = CATEGORY_ICONS[cat.id] || Zap;
+                      const active = selectedCategory === cat.id;
+                      return (
+                        <button
+                          key={cat.id}
+                          onClick={() => openCategory(cat.id)}
+                          className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[13px] font-medium transition-colors ${
+                            active
+                              ? 'bg-accent-light text-accent'
+                              : 'text-text-secondary hover:bg-surface hover:text-text-primary'
+                          }`}
+                        >
+                          <Icon className="h-4 w-4" />
+                          <span className="flex-1">{cat.name}</span>
+                          <span className="text-[11px] tabular-nums text-text-muted">{cat.toolCount}</span>
+                        </button>
+                      );
+                    })}
+                  </nav>
+                </div>
+
+                <div className="toon rounded-2xl bg-[#E4FBF1] p-4">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-pop-ink bg-pop-mint text-pop-ink dark:border-black">
+                    <ShieldCheck className="h-4 w-4" />
+                  </span>
+                  <p className="mt-3 text-[12px] font-semibold text-text-primary">Private by design</p>
+                  <p className="mt-1 text-[12px] leading-relaxed text-text-secondary">
+                    Tools process data locally. Nothing is sent to a server.
+                  </p>
+                  <Link
+                    href="/legal/data-guarantee"
+                    className="mt-3 inline-flex items-center gap-1 text-[12px] font-semibold text-accent hover:underline"
+                  >
+                    Read the guarantee <ArrowRight className="h-3 w-3" />
+                  </Link>
+                </div>
+              </div>
+            </aside>
+
+            {/* Directory content */}
+            <div ref={directoryRef} className="scroll-mt-24">
+              <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div className="min-w-0">
+                  <p className="eyebrow mb-1">
+                    {activeTab === 'saved'
+                      ? 'Saved tools'
+                      : activeTab === 'popular'
+                      ? 'Most searched'
+                      : activeTab === 'picks'
+                      ? 'Quick wins'
+                      : 'Directory'}
+                  </p>
+                  <h2 className="text-2xl font-semibold tracking-tight text-text-primary sm:text-[28px]">
+                    {activeCategory ? activeCategory.name : 'Every tool'}
+                    <span className="ml-2 align-middle text-sm font-normal text-text-muted">
+                      {displayedTools.length} {displayedTools.length === 1 ? 'tool' : 'tools'}
+                    </span>
+                  </h2>
+                </div>
+
+                <div className="flex w-full items-center gap-1.5 rounded-xl border-2 border-pop-ink bg-surface p-1 shadow-toon-sm dark:border-black sm:w-auto" role="tablist" aria-label="Tool filters">
+                  {TABS.map(tab => (
+                    <button
+                      key={tab.id}
+                      role="tab"
+                      aria-selected={activeTab === tab.id}
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`flex-1 whitespace-nowrap rounded-lg px-3 py-2 text-[12px] font-extrabold transition-colors sm:flex-none ${
+                        activeTab === tab.id
+                          ? 'bg-pop-sun text-pop-ink'
+                          : 'text-text-muted hover:text-text-primary'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Directory search */}
+              <div className="relative mb-4">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Filter by name, task or keyword…"
+                  className="toon-input h-12 w-full rounded-xl pl-11 pr-10 text-[14px] font-semibold text-text-primary placeholder:font-normal placeholder:text-text-muted"
+                  aria-label="Filter tools"
+                />
+                {searchQuery && (
+                  <button
+                    onClick={() => setSearchQuery('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1.5 text-text-muted hover:text-text-primary"
+                    aria-label="Clear filter"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+
+              {/* Mobile category chips */}
+              <div className="mb-5 flex gap-2 overflow-x-auto pb-1 no-scrollbar lg:hidden">
+                <button
+                  onClick={() => setSelectedCategory('all')}
+                  className={`shrink-0 rounded-full border px-3.5 py-2 text-[12px] font-medium transition-colors ${
+                    selectedCategory === 'all'
+                      ? 'border-accent bg-accent-light text-accent'
+                      : 'border-border-subtle bg-surface text-text-secondary'
+                  }`}
+                >
+                  All
+                </button>
+                {ACTIVE_USER_CATEGORIES.map(cat => {
+                  const Icon = CATEGORY_ICONS[cat.id] || Zap;
+                  const active = selectedCategory === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      onClick={() => openCategory(cat.id)}
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-[12px] font-medium transition-colors ${
+                        active
+                          ? 'border-accent bg-accent-light text-accent'
+                          : 'border-border-subtle bg-surface text-text-secondary'
+                      }`}
+                    >
+                      <Icon className="h-3.5 w-3.5" />
+                      {cat.title}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {displayedTools.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-border-strong bg-surface px-6 py-16 text-center">
+                  <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-canvas text-text-muted">
+                    <Search className="h-4 w-4" />
+                  </div>
+                  <p className="text-sm font-medium text-text-primary">
+                    {activeTab === 'saved' ? 'No saved tools yet' : 'No tools match this filter'}
+                  </p>
+                  <p className="mx-auto mt-1 max-w-sm text-[13px] text-text-secondary">
+                    {activeTab === 'saved'
+                      ? 'Tap the heart on any tool to keep it here.'
+                      : 'Try a broader search, or browse everything.'}
+                  </p>
+                  <button
+                    onClick={resetFilters}
+                    className="mt-4 rounded-lg bg-accent px-4 py-2 text-[12px] font-semibold text-white hover:bg-accent-hover"
+                  >
+                    Reset filters
+                  </button>
+                </div>
+              ) : (
+                <motion.div layout className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    {displayedTools.map(tool => (
+                      <motion.div
+                        key={tool.id}
+                        layout
+                        initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.98 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.98 }}
+                        transition={{ duration: 0.22, ease: EASE }}
+                      >
+                        <ToolCard
+                          tool={tool}
+                          isFavorite={favorites.includes(tool.id)}
+                          onToggleFavorite={toggleFavorite}
+                        />
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
+                </motion.div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* ---------------- How it works ---------------- */}
+        <section className="border-y border-border-subtle bg-surface">
+          <div className="container-page grid gap-8 py-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16 lg:py-16">
+            <motion.div {...reveal()}>
+              <p className="eyebrow">How it works</p>
+              <h2 className="mt-1.5 text-2xl font-semibold tracking-tight sm:text-3xl">
+                Three steps. No accounts, no queues.
+              </h2>
+              <p className="mt-3 max-w-sm text-[13px] leading-relaxed text-text-secondary">
+                Pick a tool, enter your data, and copy the result. Everything that can run in a
+                browser runs in this browser — which is why it is instant.
+              </p>
+              <Link
+                href="/legal/data-guarantee"
+                className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-accent hover:underline"
+              >
+                How privacy works <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </motion.div>
+
+            <div className="grid gap-3 sm:grid-cols-3">
+              {[
+                { title: 'Choose a tool', body: 'Search or browse eight groups. Every listing is a working tool, not a placeholder.' },
+                { title: 'Work locally', body: 'Files and text stay in browser memory. Nothing is uploaded or retained.' },
+                { title: 'Take the result', body: 'Copy the output or download the file. No watermark, no sign-up wall.' }
+              ].map((step, index) => (
+                <motion.div
+                  key={step.title}
+                  {...reveal(index * 0.06)}
+                  className="rounded-xl border border-border-subtle bg-canvas p-4"
+                >
+                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-accent text-[11px] font-bold text-white">
+                    {index + 1}
+                  </span>
+                  <p className="mt-3 text-[13px] font-semibold text-text-primary">{step.title}</p>
+                  <p className="mt-1 text-[12px] leading-relaxed text-text-secondary">{step.body}</p>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ---------------- CTA ---------------- */}
+        <section className="container-page py-12 lg:py-16">
+          <motion.div
+            {...reveal()}
+            className="toon relative overflow-hidden rounded-3xl bg-accent px-6 py-10 sm:px-10 lg:flex lg:items-center lg:justify-between lg:py-12"
+          >
+            <div className="hero-grid pointer-events-none absolute inset-0 opacity-25" aria-hidden="true" />
+            <div className="relative max-w-xl">
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-white/80">Roadmap</p>
+              <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                Missing a tool you use every week?
+              </h2>
+              <p className="mt-2 text-[13px] font-medium leading-relaxed text-white/85 sm:text-sm">
+                Tell us the workflow. We add focused, private utilities based on real requests —
+                no bloat, no account wall.
               </p>
             </div>
             <button
               onClick={() => setIsRequestModalOpen(true)}
-              className="px-6 py-3 rounded-2xl bg-accent hover:bg-accent-hover text-white text-xs sm:text-sm font-bold shadow-md transition-all whitespace-nowrap cursor-pointer active:scale-95"
+              className="toon-press relative mt-6 inline-flex items-center gap-2 rounded-xl border-2 border-pop-ink bg-pop-sun px-5 py-3 font-display text-[13px] font-extrabold text-pop-ink shadow-toon-sm dark:border-black lg:mt-0"
             >
-              Request a Tool
+              Request a tool <ArrowRight className="h-4 w-4" />
             </button>
-          </div>
+          </motion.div>
         </section>
 
-        {/* ============================================================ */}
-        {/* 5. HONEST & TRANSPARENT FAQ SECTION                          */}
-        {/* ============================================================ */}
-        <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 pt-4">
-          <div className="text-center space-y-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
-              Frequently Asked Questions
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight">
-              Honest Answers About Banao Buzz
-            </h2>
-          </div>
+        {/* ---------------- FAQ ---------------- */}
+        <section className="border-t border-border-subtle bg-surface">
+          <div className="container-page grid gap-8 py-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16 lg:py-20">
+            <div className="lg:sticky lg:top-24 lg:self-start">
+              <p className="eyebrow mb-2">Frequently asked</p>
+              <h2 className="text-2xl font-semibold tracking-tight text-text-primary sm:text-3xl">
+                Straight answers, no fine print.
+              </h2>
+              <p className="mt-3 max-w-sm text-[13px] leading-relaxed text-text-secondary">
+                Banao Buzz is built around one rule: your data stays on your device. Here is how
+                the suite works in practice.
+              </p>
+              <Link
+                href="/legal/data-guarantee"
+                className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-accent hover:underline"
+              >
+                Read the privacy guarantee <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
 
-          <div className="space-y-3">
-            {faqs.map((faq, index) => {
-              const isOpen = openFaqIndex === index;
-              const answerId = `faq-answer-${index}`;
-              return (
-                <div
-                  key={index}
-                  className="rounded-2xl border border-border-subtle bg-surface overflow-hidden transition-colors"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaqIndex(isOpen ? null : index)}
-                    className="w-full p-5 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-text-primary hover:text-accent transition-colors"
-                    aria-expanded={isOpen}
-                    aria-controls={answerId}
-                  >
-                    <span>{faq.q}</span>
-                    <ChevronDown className={`w-4 h-4 text-text-muted shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-accent' : ''}`} />
-                  </button>
-                  {isOpen && (
-                    <div
-                      id={answerId}
-                      className="px-5 pb-5 text-xs sm:text-sm text-text-secondary leading-relaxed border-t border-border-subtle/50 pt-3"
+            <div className="divide-y divide-border-subtle border-y border-border-subtle">
+              {faqs.map((faq, index) => {
+                const isOpen = openFaqIndex === index;
+                const answerId = `faq-answer-${index}`;
+                return (
+                  <div key={faq.q}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaqIndex(isOpen ? null : index)}
+                      className="flex w-full items-center justify-between gap-4 py-4 text-left"
+                      aria-expanded={isOpen}
+                      aria-controls={answerId}
                     >
-                      {faq.a}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                      <span className="text-[14px] font-medium text-text-primary">{faq.q}</span>
+                      <ChevronDown
+                        className={`h-4 w-4 shrink-0 text-text-muted transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+                      />
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          id={answerId}
+                          initial={shouldReduceMotion ? false : { height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={shouldReduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                          transition={{ duration: 0.24, ease: EASE }}
+                          className="overflow-hidden"
+                        >
+                          <p className="pb-4 pr-8 text-[13px] leading-relaxed text-text-secondary">{faq.a}</p>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </section>
       </main>
 
       <Footer />
+
+      {/* Mobile bottom navigation — distinct from the desktop header */}
+      <nav
+        className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-pop-ink bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+        aria-label="Mobile navigation"
+      >
+        <div className="grid grid-cols-4">
+          <button
+            onClick={() => window.scrollTo({ top: 0, behavior: shouldReduceMotion ? 'auto' : 'smooth' })}
+            className="flex flex-col items-center gap-1 py-3 text-text-secondary"
+          >
+            <Home className="h-5 w-5" />
+            <span className="text-[10px] font-extrabold">Home</span>
+          </button>
+          <button
+            onClick={scrollToDirectory}
+            className="flex flex-col items-center gap-1 py-3 text-text-secondary"
+          >
+            <LayoutGrid className="h-5 w-5" />
+            <span className="text-[10px] font-extrabold">Browse</span>
+          </button>
+          <button
+            onClick={() => {
+              setActiveTab('saved');
+              setSelectedCategory('all');
+              scrollToDirectory();
+            }}
+            className={`flex flex-col items-center gap-1 py-3 ${
+              activeTab === 'saved' ? 'text-accent' : 'text-text-secondary'
+            }`}
+          >
+            <Heart className={`h-5 w-5 ${activeTab === 'saved' ? 'fill-accent' : ''}`} />
+            <span className="text-[10px] font-extrabold">Saved</span>
+          </button>
+          <Link href="/dashboard" className="flex flex-col items-center gap-1 py-3 text-text-secondary">
+            <LayoutDashboard className="h-5 w-5" />
+            <span className="text-[10px] font-extrabold">Workspace</span>
+          </Link>
+        </div>
+      </nav>
 
       <RequestToolModal
         isOpen={isRequestModalOpen}

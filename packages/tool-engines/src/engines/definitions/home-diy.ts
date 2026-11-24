@@ -3,6 +3,11 @@
  */
 
 import { defineTool, ToolUserError } from '../../core/define-tool';
+import { formatMoney } from '../../currency';
+
+const money = (amount: number, currency?: string, min = 0, max = 2) =>
+  formatMoney(amount, currency, { minimumFractionDigits: min, maximumFractionDigits: max });
+
 
 // 1. Woodworking Board-Foot & Plywood Calculator
 export const woodworkingBoardFootTool = defineTool({
@@ -18,7 +23,7 @@ export const woodworkingBoardFootTool = defineTool({
     { id: 'width', label: 'Width (inches)', type: 'number', defaultValue: 6, min: 1, unit: 'in', required: true },
     { id: 'length', label: 'Length (feet)', type: 'number', defaultValue: 8, min: 1, unit: 'ft', required: true },
     { id: 'pieces', label: 'Number of Boards', type: 'number', defaultValue: 5, min: 1, unit: 'boards' },
-    { id: 'pricePerBf', label: 'Price per Board Foot', type: 'number', defaultValue: 7.5, unit: '$' }
+    { id: 'pricePerBf', label: 'Price per Board Foot', type: 'number', defaultValue: 7.5, unit: '₹' }
   ],
   examples: [
     { label: '5 boards of 1" × 6" × 8ft walnut', values: { thickness: 1, width: 6, length: 8, pieces: 5, pricePerBf: 9.5 } }
@@ -44,14 +49,14 @@ export const woodworkingBoardFootTool = defineTool({
   present(output) {
     return {
       headline: `${output.totalBf} Board Feet (BF)`,
-      subheadline: `${output.pieces} boards • Estimated Material Cost: $${output.totalCost}`,
+      subheadline: `${output.pieces} boards • Estimated Material Cost: ${money(output.totalCost, output.currency)}`,
       badge: `${output.totalBf} BF`,
       details: [
         { label: 'Board Feet per Board', value: `${output.bfPerBoard} BF` },
         { label: 'Total Board Feet', value: `${output.totalBf} BF` },
-        { label: 'Estimated Total Cost', value: `$${output.totalCost}` }
+        { label: 'Estimated Total Cost', value: `${money(output.totalCost, output.currency)}` }
       ],
-      copyText: `Total Board Feet: ${output.totalBf} BF ($${output.totalCost})`
+      copyText: `Total Board Feet: ${output.totalBf} BF (${money(output.totalCost, output.currency)})`
     };
   }
 });
@@ -571,7 +576,7 @@ export const fuelEconomyTripCostTool = defineTool({
   inputs: [
     { id: 'distance', label: 'Trip Distance (miles)', type: 'number', defaultValue: 350, min: 1, unit: 'mi', required: true },
     { id: 'mpg', label: 'Fuel Economy (MPG)', type: 'number', defaultValue: 28, min: 5, unit: 'mpg', required: true },
-    { id: 'gasPrice', label: 'Gas Price per Gallon', type: 'number', defaultValue: 3.50, min: 0.5, unit: '$', required: true },
+    { id: 'gasPrice', label: 'Gas Price per Gallon', type: 'number', defaultValue: 3.50, min: 0.5, unit: '₹', required: true },
     { id: 'passengers', label: 'Number of Travelers to Split', type: 'number', defaultValue: 4, min: 1, unit: 'people' }
   ],
   examples: [
@@ -600,16 +605,16 @@ export const fuelEconomyTripCostTool = defineTool({
   },
   present(output) {
     return {
-      headline: `$${output.totalCost} Total Fuel ($${output.costPerPerson} per person)`,
+      headline: `${money(output.totalCost, output.currency)} Total Fuel (${money(output.costPerPerson, output.currency)} per person)`,
       subheadline: `${output.gallonsUsed} gallons fuel used • ${output.lPer100km} L/100km`,
-      badge: `$${output.costPerPerson} / person`,
+      badge: `${money(output.costPerPerson, output.currency)} / person`,
       details: [
-        { label: 'Total Fuel Cost', value: `$${output.totalCost}` },
-        { label: 'Per Person Split', value: `$${output.costPerPerson}` },
+        { label: 'Total Fuel Cost', value: `${money(output.totalCost, output.currency)}` },
+        { label: 'Per Person Split', value: `${money(output.costPerPerson, output.currency)}` },
         { label: 'Gallons Required', value: `${output.gallonsUsed} gal` },
         { label: 'Fuel Economy in Metric', value: `${output.lPer100km} L/100km` }
       ],
-      copyText: `Road trip fuel: $${output.totalCost} total ($${output.costPerPerson} per person for ${output.pass} travelers)`
+      copyText: `Road trip fuel: ${money(output.totalCost, output.currency)} total (${money(output.costPerPerson, output.currency)} per person for ${output.pass} travelers)`
     };
   }
 });

@@ -468,7 +468,7 @@ export function DesktopWorkstation({ initialTool, initialCategory }: DesktopWork
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search 584 tools (⌘K)..."
+              placeholder={`Search ${TOTAL_READY_TOOLS_COUNT} tools (⌘K)...`}
               className="w-full pl-9 pr-12 py-1.5 rounded-md bg-[#F6F7F9] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242] text-xs text-[#111827] dark:text-[#F8FAFC] placeholder-[#9CA3AF] focus:outline-none focus:border-[#0F62FE] transition-colors"
             />
             <kbd className="absolute right-3 top-2 px-1.5 py-0.5 text-[9px] font-mono rounded bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-[#6B7280]">
@@ -564,7 +564,7 @@ export function DesktopWorkstation({ initialTool, initialCategory }: DesktopWork
                     }`}
                   >
                     <div className="flex items-center gap-2 truncate">
-                      <AnimatedToolIcon categoryId={tool.categoryId} category={tool.category} size="sm" />
+                      <AnimatedToolIcon categoryId={tool.categoryId} category={tool.category} slug={tool.slug} title={tool.title} size="sm" />
                       <span className="text-xs truncate">{tool.title}</span>
                     </div>
                     <span className="text-[10px] font-mono text-[#0F62FE] bg-white dark:bg-[#13161C] px-1.5 py-0.5 rounded border border-[#D0E2FF] dark:border-[#2B3242]">
@@ -595,7 +595,7 @@ export function DesktopWorkstation({ initialTool, initialCategory }: DesktopWork
                     }`}
                     title={tool.title}
                   >
-                    <AnimatedToolIcon categoryId={tool.categoryId} category={tool.category} size="sm" />
+                    <AnimatedToolIcon categoryId={tool.categoryId} category={tool.category} slug={tool.slug} title={tool.title} size="sm" />
                     {!railCollapsed && (
                       <div className="flex-1 min-w-0">
                         <div className="text-xs truncate text-[#111827] dark:text-[#F8FAFC]">{tool.title}</div>
@@ -689,7 +689,7 @@ export function DesktopWorkstation({ initialTool, initialCategory }: DesktopWork
           {/* Active Tool Header Strip */}
           <div className="h-14 border-b border-[#E2E5EB] dark:border-[#232834] bg-white dark:bg-[#13161C] px-6 flex items-center justify-between shadow-enterprise">
             <div className="flex items-center gap-3">
-              <AnimatedToolIcon categoryId={selectedTool.categoryId} category={selectedTool.category} size="md" isProcessing={executing} isComplete={output !== null && !output?.error} />
+              <AnimatedToolIcon categoryId={selectedTool.categoryId} category={selectedTool.category} slug={selectedTool.slug} title={selectedTool.title} size="md" isProcessing={executing} isComplete={output !== null && !output?.error} />
               <div>
                 <h1 className="font-bold text-base text-[#111827] dark:text-[#F8FAFC]">{selectedTool.title}</h1>
                 <span className="text-xs font-mono text-[#6B7280]">{selectedTool.category} &bull; 100% In-Browser Execution</span>

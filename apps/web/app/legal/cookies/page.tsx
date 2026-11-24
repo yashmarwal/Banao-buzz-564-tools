@@ -56,7 +56,7 @@ export default function CookiePolicyPage() {
                 <td className="py-2.5 px-3 font-semibold text-emerald-600">No (Device Only)</td>
               </tr>
               <tr>
-                <td className="py-2.5 px-3 font-mono text-[11px] text-accent">banao_theme_v1</td>
+                <td className="py-2.5 px-3 font-mono text-[11px] text-accent">banao_currency_v1</td>
                 <td className="py-2.5 px-3">Local Storage</td>
                 <td className="py-2.5 px-3">Remembers your interface appearance (light, dark, or system).</td>
                 <td className="py-2.5 px-3 font-semibold text-emerald-600">No (Device Only)</td>

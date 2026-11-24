@@ -29,21 +29,34 @@ export function generateEmailSignature(params: {
   const phone = params.phone || '+1 (555) 234-5678';
   const website = params.website || 'https://enterprise.io';
 
+  // These values become HTML, so escape every user-provided field and only allow
+  // http(s) URLs in the website link. Without this, the signature is an XSS sink
+  // because it is rendered with dangerouslySetInnerHTML.
+  const esc = (value: string) =>
+    String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  const safeWebsite = /^https?:\/\//i.test(String(website).trim()) ? String(website).trim() : '';
+  const safeEmail = String(email).replace(/[^A-Za-z0-9._%+@-]/g, '');
+
   const htmlSignature = `
 <table cellpadding="0" cellspacing="0" border="0" style="font-family: Arial, sans-serif; font-size: 13px; color: #111827; line-height: 1.4;">
   <tr>
     <td style="padding-right: 14px; vertical-align: top; border-right: 2px solid #0F62FE;">
       <div style="width: 48px; height: 48px; border-radius: 8px; background-color: #0F62FE; color: #FFFFFF; font-weight: bold; font-size: 20px; text-align: center; line-height: 48px;">
-        ${name.charAt(0)}
+        ${esc(name.charAt(0))}
       </div>
     </td>
     <td style="padding-left: 14px; vertical-align: top;">
-      <div style="font-size: 15px; font-weight: bold; color: #111827;">${name}</div>
-      <div style="font-size: 12px; color: #4B5563; margin-top: 1px;">${title} &bull; <strong style="color: #0F62FE;">${company}</strong></div>
+      <div style="font-size: 15px; font-weight: bold; color: #111827;">${esc(name)}</div>
+      <div style="font-size: 12px; color: #4B5563; margin-top: 1px;">${esc(title)} &bull; <strong style="color: #0F62FE;">${esc(company)}</strong></div>
       <div style="font-size: 11px; color: #6B7280; margin-top: 6px;">
-        <span>📧 <a href="mailto:${email}" style="color: #0F62FE; text-decoration: none;">${email}</a></span>
-        ${phone ? `<span style="margin-left: 10px;">📞 ${phone}</span>` : ''}
-        ${website ? `<span style="margin-left: 10px;">🌐 <a href="${website}" style="color: #0F62FE; text-decoration: none;">${website}</a></span>` : ''}
+        <span>📧 <a href="mailto:${esc(safeEmail)}" style="color: #0F62FE; text-decoration: none;">${esc(email)}</a></span>
+        ${phone ? `<span style="margin-left: 10px;">📞 ${esc(phone)}</span>` : ''}
+        ${safeWebsite ? `<span style="margin-left: 10px;">🌐 <a href="${esc(safeWebsite)}" style="color: #0F62FE; text-decoration: none;">${esc(safeWebsite)}</a></span>` : ''}
       </div>
     </td>
   </tr>

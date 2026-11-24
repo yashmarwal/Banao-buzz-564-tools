@@ -3,6 +3,11 @@
  */
 
 import { defineTool, ToolUserError } from '../../core/define-tool';
+import { formatMoney } from '../../currency';
+
+const money = (amount: number, currency?: string, min = 0, max = 2) =>
+  formatMoney(amount, currency, { minimumFractionDigits: min, maximumFractionDigits: max });
+
 
 // 1. 3D Print Filament Cost & Weight Estimator
 export const filamentCostTool = defineTool({
@@ -15,7 +20,7 @@ export const filamentCostTool = defineTool({
   status: 'ready',
   inputs: [
     { id: 'gramsUsed', label: 'Filament Weight (Grams)', type: 'number', defaultValue: 120, min: 1, unit: 'g', required: true },
-    { id: 'spoolPrice', label: '1kg Spool Price', type: 'number', defaultValue: 22, min: 5, unit: '$', required: true },
+    { id: 'spoolPrice', label: '1kg Spool Price', type: 'number', defaultValue: 22, min: 5, unit: '₹', required: true },
     {
       id: 'material',
       label: 'Filament Material',
@@ -50,15 +55,15 @@ export const filamentCostTool = defineTool({
   },
   present(output) {
     return {
-      headline: `Print Cost: $${output.printCost} (${output.gramsUsed}g ${output.material})`,
+      headline: `Print Cost: ${money(output.printCost, output.currency)} (${output.gramsUsed}g ${output.material})`,
       subheadline: `Yield: ~${output.printsPerSpool} copies from a standard 1kg spool`,
-      badge: `$${output.printCost}`,
+      badge: `${money(output.printCost, output.currency)}`,
       details: [
-        { label: 'Material Cost per Print', value: `$${output.printCost}` },
+        { label: 'Material Cost per Print', value: `${money(output.printCost, output.currency)}` },
         { label: 'Weight Used', value: `${output.gramsUsed} g` },
         { label: 'Estimated Prints per Spool', value: `${output.printsPerSpool} prints` }
       ],
-      copyText: `3D Print Cost: $${output.printCost} (${output.gramsUsed}g ${output.material})`
+      copyText: `3D Print Cost: ${money(output.printCost, output.currency)} (${output.gramsUsed}g ${output.material})`
     };
   }
 });

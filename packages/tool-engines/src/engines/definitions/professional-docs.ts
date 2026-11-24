@@ -6,6 +6,10 @@
 
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
 import { defineTool, ToolDefinition, ToolUserError } from '../../core/define-tool';
+import { pdfCurrencyLabel, formatMoney, CURRENCY_OPTIONS } from '../../currency';
+
+const money = (amount: number, currency?: string, min = 0, max = 2) =>
+  formatMoney(amount, currency, { minimumFractionDigits: min, maximumFractionDigits: max });
 
 function uint8ArrayToDataUrl(bytes: Uint8Array, mime = 'application/pdf'): string {
   let binary = '';
@@ -57,6 +61,13 @@ export const gstVatInvoiceGeneratorTool = defineTool({
       max: 50
     },
     {
+      id: 'currency',
+      label: 'Currency',
+      type: 'select',
+      defaultValue: 'INR',
+      options: CURRENCY_OPTIONS
+    },
+    {
       id: 'items',
       label: 'Line Items (Format: Item, Qty, Price per line)',
       type: 'textarea',
@@ -82,6 +93,7 @@ export const gstVatInvoiceGeneratorTool = defineTool({
     const invNo = String(inputs.invoiceNumber || 'INV-001');
     const taxRate = Math.max(0, Number(inputs.taxPercent ?? 18));
     const itemsRaw = String(inputs.items || '');
+    const symbol = pdfCurrencyLabel(inputs.currency);
 
     const lineItems: Array<{ description: string; qty: number; unitPrice: number; total: number }> = [];
     const lines = itemsRaw.split('\n').map(l => l.trim()).filter(Boolean);
@@ -134,19 +146,19 @@ export const gstVatInvoiceGeneratorTool = defineTool({
     for (const item of lineItems) {
       page.drawText(item.description.slice(0, 45), { x: 40, y: curY, size: 9, font });
       page.drawText(String(item.qty), { x: 340, y: curY, size: 9, font });
-      page.drawText(`$${item.unitPrice.toFixed(2)}`, { x: 400, y: curY, size: 9, font });
-      page.drawText(`$${item.total.toFixed(2)}`, { x: 490, y: curY, size: 9, font });
+      page.drawText(`${symbol}${item.unitPrice.toFixed(2)}`, { x: 400, y: curY, size: 9, font });
+      page.drawText(`${symbol}${item.total.toFixed(2)}`, { x: 490, y: curY, size: 9, font });
       curY -= 18;
     }
 
     curY -= 15;
     page.drawLine({ start: { x: 340, y: curY + 5 }, end: { x: width - 40, y: curY + 5 }, thickness: 1, color: rgb(0.8, 0.82, 0.86) });
     page.drawText(`Subtotal:`, { x: 340, y: curY - 10, size: 10, font });
-    page.drawText(`$${subtotal.toFixed(2)}`, { x: 490, y: curY - 10, size: 10, font });
+    page.drawText(`${symbol}${subtotal.toFixed(2)}`, { x: 490, y: curY - 10, size: 10, font });
     page.drawText(`Tax (${taxRate}%):`, { x: 340, y: curY - 25, size: 10, font });
-    page.drawText(`$${taxAmount.toFixed(2)}`, { x: 490, y: curY - 25, size: 10, font });
+    page.drawText(`${symbol}${taxAmount.toFixed(2)}`, { x: 490, y: curY - 25, size: 10, font });
     page.drawText(`TOTAL DUE:`, { x: 340, y: curY - 45, size: 12, font: fontBold, color: rgb(0.06, 0.38, 0.99) });
-    page.drawText(`$${grandTotal.toFixed(2)}`, { x: 490, y: curY - 45, size: 12, font: fontBold, color: rgb(0.06, 0.38, 0.99) });
+    page.drawText(`${symbol}${grandTotal.toFixed(2)}`, { x: 490, y: curY - 45, size: 12, font: fontBold, color: rgb(0.06, 0.38, 0.99) });
 
     const pdfBytes = await doc.save();
     const dataUrl = uint8ArrayToDataUrl(pdfBytes);
@@ -168,8 +180,8 @@ export const gstVatInvoiceGeneratorTool = defineTool({
   },
   present(output) {
     return {
-      headline: `Grand Total: $${output.grandTotal.toFixed(2)}`,
-      subheadline: `Invoice ${output.invoiceNumber} • Subtotal: $${output.subtotal.toFixed(2)} • Tax: $${output.taxAmount.toFixed(2)}`,
+      headline: `Grand Total: ${money(output.grandTotal, output.currency, 2, 2)}`,
+      subheadline: `Invoice ${output.invoiceNumber} • Subtotal: ${money(output.subtotal, output.currency, 2, 2)} • Tax: ${money(output.taxAmount, output.currency, 2, 2)}`,
       badge: 'Invoice PDF',
       preview: {
         type: 'pdf',
@@ -184,11 +196,11 @@ export const gstVatInvoiceGeneratorTool = defineTool({
         { label: 'Invoice Number', value: output.invoiceNumber },
         { label: 'Seller', value: output.seller.name },
         { label: 'Buyer', value: output.buyer.name },
-        { label: 'Subtotal', value: `$${output.subtotal.toFixed(2)}` },
-        { label: `Tax (${output.taxRate}%)`, value: `$${output.taxAmount.toFixed(2)}` },
-        { label: 'Grand Total', value: `$${output.grandTotal.toFixed(2)}` }
+        { label: 'Subtotal', value: money(output.subtotal, output.currency, 2, 2) },
+        { label: `Tax (${output.taxRate}%)`, value: money(output.taxAmount, output.currency, 2, 2) },
+        { label: 'Grand Total', value: money(output.grandTotal, output.currency, 2, 2) }
       ],
-      copyText: `Invoice ${output.invoiceNumber}: Total $${output.grandTotal.toFixed(2)}`
+      copyText: `Invoice ${output.invoiceNumber}: Total ${money(output.grandTotal, output.currency, 2, 2)}`
     };
   }
 });
@@ -203,6 +215,13 @@ export const paymentReceiptGeneratorTool = defineTool({
   categoryId: 'business-creators',
   status: 'ready',
   inputs: [
+    {
+      id: 'currency',
+      label: 'Currency',
+      type: 'select',
+      defaultValue: 'INR',
+      options: CURRENCY_OPTIONS
+    },
     {
       id: 'receiptNo',
       label: 'Receipt Number',
@@ -219,7 +238,7 @@ export const paymentReceiptGeneratorTool = defineTool({
     },
     {
       id: 'amount',
-      label: 'Amount Paid ($)',
+      label: 'Amount Paid',
       type: 'number',
       defaultValue: 450,
       min: 0,
@@ -246,7 +265,7 @@ export const paymentReceiptGeneratorTool = defineTool({
     }
   ],
   examples: [
-    { label: '$450 Consultation Receipt', values: { receiptNo: 'REC-2026-881', receivedFrom: 'Sarah Connor', amount: 450, paymentMethod: 'Credit Card', purpose: 'Web Development Consultation' } }
+    { label: '450 Consultation Receipt', values: { receiptNo: 'REC-2026-881', receivedFrom: 'Sarah Connor', amount: 450, paymentMethod: 'Credit Card', purpose: 'Web Development Consultation' } }
   ],
   async run(inputs) {
     const recNo = String(inputs.receiptNo || 'REC-001');
@@ -254,6 +273,7 @@ export const paymentReceiptGeneratorTool = defineTool({
     const amt = Math.max(0, Number(inputs.amount ?? 450));
     const method = String(inputs.paymentMethod || 'Credit Card');
     const purpose = String(inputs.purpose || 'Services Rendered');
+    const symbol = pdfCurrencyLabel(inputs.currency);
 
     const doc = await PDFDocument.create();
     const page = doc.addPage([595.28, 420]); // Half A4 landscape
@@ -270,7 +290,7 @@ export const paymentReceiptGeneratorTool = defineTool({
     page.drawText(`Description: ${purpose}`, { x: 30, y: height - 150, size: 11, font });
     page.drawText(`Date: ${new Date().toLocaleDateString()}`, { x: 30, y: height - 170, size: 11, font });
 
-    page.drawText(`AMOUNT PAID: $${amt.toFixed(2)}`, { x: 30, y: height - 210, size: 15, font: fontBold, color: rgb(0.1, 0.65, 0.35) });
+    page.drawText(`AMOUNT PAID: ${symbol}${amt.toFixed(2)}`, { x: 30, y: height - 210, size: 15, font: fontBold, color: rgb(0.1, 0.65, 0.35) });
 
     // Official PAID stamp box
     page.drawRectangle({ x: width - 160, y: height - 180, width: 110, height: 45, borderColor: rgb(0.1, 0.65, 0.35), borderWidth: 2 });
@@ -291,7 +311,7 @@ export const paymentReceiptGeneratorTool = defineTool({
   },
   present(output) {
     return {
-      headline: `Payment Received: $${output.amount.toFixed(2)} (PAID)`,
+      headline: `Payment Received: ${money(output.amount, output.currency, 2, 2)} (PAID)`,
       subheadline: `Receipt #${output.receiptNo} • ${output.payer} • ${output.method}`,
       badge: 'PAID',
       preview: {
@@ -306,11 +326,11 @@ export const paymentReceiptGeneratorTool = defineTool({
       details: [
         { label: 'Receipt #', value: output.receiptNo },
         { label: 'Payer', value: output.payer },
-        { label: 'Amount', value: `$${output.amount.toFixed(2)}` },
+        { label: 'Amount', value: money(output.amount, output.currency, 2, 2) },
         { label: 'Payment Method', value: output.method },
         { label: 'Purpose', value: output.purpose }
       ],
-      copyText: `Payment Receipt #${output.receiptNo}: $${output.amount.toFixed(2)} Paid by ${output.payer}`
+      copyText: `Payment Receipt #${output.receiptNo}: ${money(output.amount, output.currency, 2, 2)} Paid by ${output.payer}`
     };
   }
 });
@@ -325,6 +345,13 @@ export const payStubGeneratorTool = defineTool({
   categoryId: 'business-creators',
   status: 'ready',
   inputs: [
+    {
+      id: 'currency',
+      label: 'Currency',
+      type: 'select',
+      defaultValue: 'INR',
+      options: CURRENCY_OPTIONS
+    },
     {
       id: 'employer',
       label: 'Employer / Company Name',
@@ -341,7 +368,7 @@ export const payStubGeneratorTool = defineTool({
     },
     {
       id: 'grossSalary',
-      label: 'Gross Pay for Period ($)',
+      label: 'Gross Pay for Period',
       type: 'number',
       defaultValue: 3500,
       min: 0,
@@ -358,13 +385,14 @@ export const payStubGeneratorTool = defineTool({
     }
   ],
   examples: [
-    { label: '$3,500 Gross Pay Stub', values: { employer: 'Apex Systems Corp', employee: 'Morgan Freeman', grossSalary: 3500, fedTaxPercent: 12 } }
+    { label: '3,500 Gross Pay Stub', values: { employer: 'Apex Systems Corp', employee: 'Morgan Freeman', grossSalary: 3500, fedTaxPercent: 12 } }
   ],
   async run(inputs) {
     const employer = String(inputs.employer || 'Employer Corp');
     const employee = String(inputs.employee || 'Employee');
     const gross = Math.max(0, Number(inputs.grossSalary ?? 3500));
     const fedTaxRate = Math.max(0, Number(inputs.fedTaxPercent ?? 12)) / 100;
+    const symbol = pdfCurrencyLabel(inputs.currency);
 
     const fedTax = gross * fedTaxRate;
     const socSec = gross * 0.062;
@@ -386,15 +414,15 @@ export const payStubGeneratorTool = defineTool({
     page.drawText(`Period Ending: ${new Date().toLocaleDateString()}`, { x: width - 180, y: height - 100, size: 10, font });
 
     let curY = height - 150;
-    page.drawText(`Gross Earnings: $${gross.toFixed(2)}`, { x: 30, y: curY, size: 11, font: fontBold });
+    page.drawText(`Gross Earnings: ${symbol}${gross.toFixed(2)}`, { x: 30, y: curY, size: 11, font: fontBold });
     curY -= 25;
-    page.drawText(`Federal Income Tax: -$${fedTax.toFixed(2)}`, { x: 30, y: curY, size: 10, font });
+    page.drawText(`Federal Income Tax: -${symbol}${fedTax.toFixed(2)}`, { x: 30, y: curY, size: 10, font });
     curY -= 15;
-    page.drawText(`Social Security (6.2%): -$${socSec.toFixed(2)}`, { x: 30, y: curY, size: 10, font });
+    page.drawText(`Social Security (6.2%): -${symbol}${socSec.toFixed(2)}`, { x: 30, y: curY, size: 10, font });
     curY -= 15;
-    page.drawText(`Medicare (1.45%): -$${medicare.toFixed(2)}`, { x: 30, y: curY, size: 10, font });
+    page.drawText(`Medicare (1.45%): -${symbol}${medicare.toFixed(2)}`, { x: 30, y: curY, size: 10, font });
     curY -= 25;
-    page.drawText(`NET TAKE-HOME PAY: $${netPay.toFixed(2)}`, { x: 30, y: curY, size: 14, font: fontBold, color: rgb(0.06, 0.38, 0.99) });
+    page.drawText(`NET TAKE-HOME PAY: ${symbol}${netPay.toFixed(2)}`, { x: 30, y: curY, size: 14, font: fontBold, color: rgb(0.06, 0.38, 0.99) });
 
     const pdfBytes = await doc.save();
     const dataUrl = uint8ArrayToDataUrl(pdfBytes);
@@ -411,8 +439,8 @@ export const payStubGeneratorTool = defineTool({
   },
   present(output) {
     return {
-      headline: `Net Take-Home Pay: $${output.netPay.toFixed(2)}`,
-      subheadline: `Gross: $${output.gross.toFixed(2)} • Total Deductions: $${output.deductions.toFixed(2)}`,
+      headline: `Net Take-Home Pay: ${money(output.netPay, output.currency, 2, 2)}`,
+      subheadline: `Gross: ${money(output.gross, output.currency, 2, 2)} • Total Deductions: ${money(output.deductions, output.currency, 2, 2)}`,
       badge: 'Pay Stub',
       preview: {
         type: 'pdf',
@@ -426,9 +454,9 @@ export const payStubGeneratorTool = defineTool({
       details: [
         { label: 'Employer', value: output.employer },
         { label: 'Employee', value: output.employee },
-        { label: 'Gross Pay', value: `$${output.gross.toFixed(2)}` },
-        { label: 'Total Deductions', value: `$${output.deductions.toFixed(2)}` },
-        { label: 'Net Take-Home', value: `$${output.netPay.toFixed(2)}` }
+        { label: 'Gross Pay', value: money(output.gross, output.currency, 2, 2) },
+        { label: 'Total Deductions', value: money(output.deductions, output.currency, 2, 2) },
+        { label: 'Net Take-Home', value: money(output.netPay, output.currency, 2, 2) }
       ]
     };
   }

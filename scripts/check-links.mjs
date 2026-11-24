@@ -51,14 +51,15 @@ test('Footer Navigation Links Integrity', () => {
   const footerPath = path.resolve(rootDir, 'apps/web/components/Footer.tsx');
   const footerContent = fs.readFileSync(footerPath, 'utf-8');
   
-  const hrefMatches = footerContent.match(/href="([^"]+)"/g) || [];
+  // The footer builds its link columns from data arrays, so collect literal
+  // route values from both `href="..."` and `href: '...'` declarations.
+  const hrefMatches = [...footerContent.matchAll(/href[:=]\s*["']([^"']+)["']/g)].map((m) => m[1]);
   assert.ok(hrefMatches.length > 0, 'Footer must contain navigation links');
 
   const toolsDataPath = path.resolve(rootDir, 'packages/tool-registry/src/tools-data.ts');
   const toolsDataCode = fs.readFileSync(toolsDataPath, 'utf-8');
 
-  for (const hrefMatch of hrefMatches) {
-    const href = hrefMatch.replace('href="', '').replace('"', '');
+  for (const href of hrefMatches) {
     assert.ok(href.startsWith('/') || href.startsWith('mailto:'), `Footer link must be relative or mailto: ${href}`);
     
     if (href.startsWith('/tool/')) {

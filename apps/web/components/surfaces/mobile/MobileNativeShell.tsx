@@ -73,6 +73,15 @@ export function MobileNativeShell({ initialTool, initialCategory }: MobileNative
   const [starredIds, setStarredIds] = useState<string[]>([]);
   const [categoryPickerOpen, setCategoryPickerOpen] = useState(false);
 
+  // Restore favourites from the same device-local store used by the desktop tool pages
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('banao_favourites_v1');
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed)) setStarredIds(parsed);
+    } catch { }
+  }, []);
+
   // Sync selectedTool and selectedCategory when URL props change
   useEffect(() => {
     if (initialCategory) {
@@ -257,9 +266,13 @@ export function MobileNativeShell({ initialTool, initialCategory }: MobileNative
   };
 
   const toggleStar = (toolId: string) => {
-    setStarredIds(prev => 
-      prev.includes(toolId) ? prev.filter(id => id !== toolId) : [...prev, toolId]
-    );
+    setStarredIds(prev => {
+      const next = prev.includes(toolId) ? prev.filter(id => id !== toolId) : [...prev, toolId];
+      try {
+        localStorage.setItem('banao_favourites_v1', JSON.stringify(next));
+      } catch { }
+      return next;
+    });
   };
 
   const filteredTools = searchTools(searchQuery, selectedCategory);
@@ -299,7 +312,7 @@ export function MobileNativeShell({ initialTool, initialCategory }: MobileNative
           <div className="p-4 space-y-4">
             {/* Category Filter Pills / Switcher Bar */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar -mx-4 px-4">
-              {ALL_TOOLS.filter(t => selectedTool.categoryId ? t.categoryId === selectedTool.categoryId : true).slice(0, 15).map(tool => (
+              {READY_TOOLS.filter(t => selectedTool.categoryId ? t.categoryId === selectedTool.categoryId : true).slice(0, 15).map(tool => (
                 <button
                   key={tool.id}
                   onClick={() => {
@@ -323,7 +336,7 @@ export function MobileNativeShell({ initialTool, initialCategory }: MobileNative
             {/* Active Tool Meta Header */}
             <div className="p-3.5 bg-white rounded-xl border border-[#E2E5EB] flex items-center justify-between shadow-enterprise">
               <div className="flex items-center gap-3 min-w-0">
-                <AnimatedToolIcon categoryId={selectedTool.categoryId} category={selectedTool.category} size="sm" isProcessing={executing} />
+                <AnimatedToolIcon categoryId={selectedTool.categoryId} category={selectedTool.category} slug={selectedTool.slug} title={selectedTool.title} size="sm" isProcessing={executing} />
                 <div className="min-w-0">
                   <h2 className="text-xs font-bold text-[#111827] truncate">{selectedTool.title}</h2>
                   <div className="flex items-center gap-1 text-[10px] font-mono text-[#6B7280]">
@@ -520,7 +533,7 @@ export function MobileNativeShell({ initialTool, initialCategory }: MobileNative
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search 584 enterprise tools..."
+                placeholder={`Search ${TOTAL_READY_TOOLS_COUNT} tools...`}
                 className="w-full pl-9 pr-3 h-12 rounded-xl border border-[#E2E5EB] bg-white text-xs text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#0F62FE] shadow-enterprise"
               />
             </div>
@@ -536,7 +549,7 @@ export function MobileNativeShell({ initialTool, initialCategory }: MobileNative
                   }}
                   className="w-full p-3 rounded-xl border border-[#E2E5EB] bg-white flex items-center gap-3 text-left shadow-xs active:scale-[0.98] transition-transform"
                 >
-                  <AnimatedToolIcon categoryId={tool.categoryId} category={tool.category} size="sm" />
+                  <AnimatedToolIcon categoryId={tool.categoryId} category={tool.category} slug={tool.slug} title={tool.title} size="sm" />
                   <div className="min-w-0 flex-1">
                     <div className="text-xs font-bold text-[#111827] truncate">{tool.title}</div>
                     <div className="text-[10px] font-mono text-[#6B7280]">{tool.category}</div>
@@ -561,7 +574,7 @@ export function MobileNativeShell({ initialTool, initialCategory }: MobileNative
               </div>
             ) : (
               usageMetrics.map((m) => {
-                const tool = ALL_TOOLS.find(t => t.id === m.toolId);
+                const tool = READY_TOOLS.find(t => t.id === m.toolId);
                 if (!tool) return null;
                 return (
                   <button
@@ -574,7 +587,7 @@ export function MobileNativeShell({ initialTool, initialCategory }: MobileNative
                     className="w-full p-3.5 rounded-xl border border-[#E2E5EB] bg-white flex items-center justify-between text-left shadow-xs active:scale-[0.98] transition-transform"
                   >
                     <div className="flex items-center gap-3 truncate">
-                      <AnimatedToolIcon categoryId={tool.categoryId} category={tool.category} size="sm" />
+                      <AnimatedToolIcon categoryId={tool.categoryId} category={tool.category} slug={tool.slug} title={tool.title} size="sm" />
                       <div className="truncate">
                         <div className="text-xs font-bold text-[#111827] truncate">{tool.title}</div>
                         <div className="text-[10px] font-mono text-[#6B7280]">{tool.category}</div>
@@ -604,7 +617,7 @@ export function MobileNativeShell({ initialTool, initialCategory }: MobileNative
               </div>
             ) : (
               starredIds.map((id) => {
-                const tool = ALL_TOOLS.find(t => t.id === id);
+                const tool = READY_TOOLS.find(t => t.id === id);
                 if (!tool) return null;
                 return (
                   <button
@@ -616,7 +629,7 @@ export function MobileNativeShell({ initialTool, initialCategory }: MobileNative
                     }}
                     className="w-full p-3.5 rounded-xl border border-[#E2E5EB] bg-white flex items-center gap-3 text-left shadow-xs active:scale-[0.98] transition-transform"
                   >
-                    <AnimatedToolIcon categoryId={tool.categoryId} category={tool.category} size="sm" />
+                    <AnimatedToolIcon categoryId={tool.categoryId} category={tool.category} slug={tool.slug} title={tool.title} size="sm" />
                     <div className="min-w-0 flex-1">
                       <div className="text-xs font-bold text-[#111827] truncate">{tool.title}</div>
                       <div className="text-[10px] font-mono text-[#6B7280]">{tool.category}</div>
@@ -751,7 +764,7 @@ export function MobileNativeShell({ initialTool, initialCategory }: MobileNative
                     onClick={() => {
                       setSelectedCategory(cat.id);
                       setCategoryPickerOpen(false);
-                      const firstInCat = ALL_TOOLS.find(t => t.categoryId === cat.id);
+                      const firstInCat = READY_TOOLS.find(t => t.categoryId === cat.id);
                       if (firstInCat) setSelectedTool(firstInCat);
                     }}
                     className={`w-full p-3 rounded-xl border text-xs font-semibold flex items-center justify-between text-left ${
@@ -793,7 +806,7 @@ export function MobileNativeShell({ initialTool, initialCategory }: MobileNative
               <div className="grid grid-cols-3 gap-3">
                 <button
                   onClick={() => {
-                    const ocrTool = ALL_TOOLS.find(t => t.id.includes('ocr') || t.title.toLowerCase().includes('ocr'));
+                    const ocrTool = READY_TOOLS.find(t => t.id.includes('ocr') || t.title.toLowerCase().includes('ocr'));
                     if (ocrTool) setSelectedTool(ocrTool);
                     setQuickDropOpen(false);
                     setActiveTab('tools');

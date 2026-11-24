@@ -296,7 +296,7 @@ export const tweetPreviewerTool = defineTool({
     {
       label: 'Launch Tweet',
       values: {
-        text: 'Banao Buzz is officially live! 560+ client-side developer utilities.',
+        text: 'Banao Buzz is officially live! A growing suite of free, client-side developer utilities.',
         authorName: 'Alex River',
         handle: 'alex_river'
       }
@@ -425,7 +425,7 @@ export const openGraphCheckerTool = defineTool({
       id: 'description',
       label: 'Page Description (og:description)',
       type: 'textarea',
-      defaultValue: 'Over 560+ in-browser utilities for developers, designers, and students. Zero server uploads, zero ads, 100% free.',
+      defaultValue: 'Free in-browser utilities for developers, designers, and students. Zero server uploads, zero ads.',
       required: true
     },
     {

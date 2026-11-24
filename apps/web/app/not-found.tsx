@@ -34,9 +34,9 @@ const SUGGESTED_TOOLS = [
     icon: QrCode
   },
   {
-    title: 'Unit Converter',
-    slug: 'unit-converter',
-    description: 'Convert length, weight, speed, data, temperature, and volume.',
+    title: 'Miles ↔ Kilometers Converter',
+    slug: 'miles-kilometers-converter',
+    description: 'Convert road and running distances between miles and kilometers.',
     category: 'Converter',
     icon: Calculator
   },

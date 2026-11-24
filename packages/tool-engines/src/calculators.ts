@@ -124,11 +124,14 @@ export function calculateSalesTax(amount: number, taxRatePercent: number, isReve
   }
 }
 
+import { formatMoney } from './currency';
+
 export function calculateInvestmentGrowth(
   initialPrincipal: number,
   monthlyContribution: number,
   annualRatePercent: number,
-  years: number
+  years: number,
+  currency: string = 'INR'
 ): {
   finalBalance: number;
   totalContributed: number;
@@ -152,16 +155,17 @@ export function calculateInvestmentGrowth(
     finalBalance: Math.round(balance * 100) / 100,
     totalContributed: Math.round(totalContributed * 100) / 100,
     totalInterestEarned: Math.round(totalInterest * 100) / 100,
-    formattedBalance: `$${Math.round(balance).toLocaleString('en-US')}`,
-    formattedInterest: `$${Math.round(totalInterest).toLocaleString('en-US')}`,
-    formattedPrincipal: `$${Math.round(totalContributed).toLocaleString('en-US')}`
+    formattedBalance: formatMoney(balance, currency, { maximumFractionDigits: 0 }),
+    formattedInterest: formatMoney(totalInterest, currency, { maximumFractionDigits: 0 }),
+    formattedPrincipal: formatMoney(totalContributed, currency, { maximumFractionDigits: 0 })
   };
 }
 
 export function calculateSalary(
   hourlyRate: number,
   hoursPerWeek = 40,
-  weeksPerYear = 52
+  weeksPerYear = 52,
+  currency: string = 'INR'
 ): {
   hourlyRate: number;
   weeklyPay: number;
@@ -183,9 +187,9 @@ export function calculateSalary(
     biweeklyPay: Math.round(biweeklyPay * 100) / 100,
     monthlyPay: Math.round(monthlyPay * 100) / 100,
     annualSalary: Math.round(annualSalary * 100) / 100,
-    formattedAnnual: `$${Math.round(annualSalary).toLocaleString('en-US')}`,
-    formattedMonthly: `$${Math.round(monthlyPay).toLocaleString('en-US')}`,
-    formattedWeekly: `$${Math.round(weeklyPay).toLocaleString('en-US')}`
+    formattedAnnual: formatMoney(annualSalary, currency, { maximumFractionDigits: 0 }),
+    formattedMonthly: formatMoney(monthlyPay, currency, { maximumFractionDigits: 0 }),
+    formattedWeekly: formatMoney(weeklyPay, currency, { maximumFractionDigits: 0 })
   };
 }
 

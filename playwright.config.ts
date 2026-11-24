@@ -1,5 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// Allow the E2E run to use a free port so it never attaches to an unrelated
+// server (e.g. another checkout already listening on 3000).
+const PORT = Number(process.env.PORT || 3000);
+const BASE_URL = process.env.BASE_URL || `http://localhost:${PORT}`;
+
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
@@ -8,7 +13,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: 'html',
   use: {
-    baseURL: 'http://localhost:3000',
+    baseURL: BASE_URL,
     trace: 'on-first-retry',
   },
   projects: [
@@ -18,9 +23,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'pnpm --filter @banao/web start',
-    url: 'http://localhost:3000',
-    reuseExistingServer: !process.env.CI,
+    command: `pnpm --filter @banao/web exec next start -p ${PORT}`,
+    url: BASE_URL,
+    reuseExistingServer: !process.env.CI && !process.env.PORT,
     timeout: 120000,
   },
 });

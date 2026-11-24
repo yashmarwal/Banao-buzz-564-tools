@@ -7,7 +7,7 @@ An open-source, installable Progressive Web App (PWA) hosting **free in-browser 
 ## 1. Core Philosophy & Transparency
 
 - **Runs on your device:** Calculations, text conversions, PDF manipulations, and image processing happen client-side in your browser's local memory. Your files and calculation inputs are never transmitted to external cloud servers.
-- **Honest metrics:** No exaggerated tool counts or phantom frameworks. The launch set features **385 ready tools** (385 fully implemented, thoroughly tested, and ready tools with zero fake stubs) across 6 intuitive categories. Catalog entries that are not yet built are hidden until ready.
+- **Honest metrics:** No exaggerated tool counts or phantom frameworks. The catalog is a curated **164 ready tools** — every one fully implemented, tested against known answers, and running with no fake stubs — organised into 8 demand-led categories. Long-tail tools that nobody searches for were removed rather than padded out; unfinished entries stay hidden.
 - **Guest-first privacy:** You do not need an account. Guest users store favourites, recent tools, theme preferences, and local usage counters strictly on their own device in `localStorage`.
 - **Transparent authentication:** Signing in via Supabase (email magic link or Google OAuth) is completely optional. For signed-in users, Supabase stores strictly: email address, user ID, and an atomic usage counter (`tool_id`, `category_id`, `usage_count`, `last_used_at`). Users can permanently delete their profile and usage data at any time.
 
@@ -76,7 +76,7 @@ http://localhost:3000
 
 ### Verification Pipeline
 ```bash
-# Run all verification suites (Phase 1–6, link integrity, and 100-customer stress audit)
+# Run all unit/contract suites (Phase 1–9, link integrity, and 100-customer stress audit)
 pnpm test
 
 # Run strict TypeScript typechecking
@@ -84,6 +84,10 @@ pnpm typecheck
 
 # Run production Next.js build
 pnpm build
+
+# Run real-browser E2E tests (requires a prior build; installs Chromium once)
+npx playwright install chromium
+pnpm test:e2e
 ```
 
 ---

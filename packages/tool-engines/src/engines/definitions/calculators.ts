@@ -7,6 +7,10 @@ import { defineTool, ToolDefinition, ToolUserError } from '../../core/define-too
 import { calculateMortgage } from '../../calculators';
 import { calculateLoan } from '../calculators';
 import { calculateRoi, calculateCommission, simplifyFraction, calculateGpa } from '../../core/archetypes';
+import { formatMoney } from '../../currency';
+
+const money = (amount: number, currency?: string, min = 0, max = 2) =>
+  formatMoney(amount, currency, { minimumFractionDigits: min, maximumFractionDigits: max });
 
 // 1. Mortgage & Amortization Calculator
 export const mortgageCalculatorTool = defineTool({
@@ -22,7 +26,6 @@ export const mortgageCalculatorTool = defineTool({
       id: 'principal',
       label: 'Home Loan Amount',
       type: 'number',
-      unit: '$',
       defaultValue: 300000,
       min: 1000,
       required: true,
@@ -56,8 +59,8 @@ export const mortgageCalculatorTool = defineTool({
     }
   ],
   examples: [
-    { label: '30-Year Fixed $300k @ 6.5%', values: { principal: 300000, rate: 6.5, years: 30 } },
-    { label: '15-Year Fixed $250k @ 5.8%', values: { principal: 250000, rate: 5.8, years: 15 } }
+    { label: '30-year fixed • 3,00,000 at 6.5%', values: { principal: 300000, rate: 6.5, years: 30 } },
+    { label: '15-year fixed • 2,50,000 at 5.8%', values: { principal: 250000, rate: 5.8, years: 15 } }
   ],
   run(inputs) {
     const principal = Number(inputs.principal);
@@ -80,16 +83,16 @@ export const mortgageCalculatorTool = defineTool({
     };
   },
   present(output) {
-    const formattedPayment = `$${output.monthlyPayment.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    const formattedInterest = `$${output.totalInterest.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    const formattedTotal = `$${output.totalPayment.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const formattedPayment = money(output.monthlyPayment, output.currency, 2, 2);
+    const formattedInterest = money(output.totalInterest, output.currency, 2, 2);
+    const formattedTotal = money(output.totalPayment, output.currency, 2, 2);
 
     return {
       headline: `Your Monthly Payment: ${formattedPayment} / month`,
       subheadline: `Total loan repayment over ${output.years} years: ${formattedTotal}`,
       badge: `${output.rate}% Fixed APR`,
       details: [
-        { label: 'Principal Borrowed', value: `$${output.principal.toLocaleString()}` },
+        { label: 'Principal Borrowed', value: money(output.principal, output.currency, 0, 0) },
         { label: 'Total Interest Paid', value: formattedInterest },
         { label: 'Total Amount Repaid', value: formattedTotal },
         { label: 'Total Payments', value: `${output.years * 12} payments` }
@@ -113,7 +116,6 @@ export const loanPaymentTool = defineTool({
       id: 'principal',
       label: 'Loan Amount',
       type: 'number',
-      unit: '$',
       defaultValue: 25000,
       min: 100,
       required: true,
@@ -162,16 +164,16 @@ export const loanPaymentTool = defineTool({
     };
   },
   present(output) {
-    const formattedPayment = `$${output.monthlyPayment.toFixed(2)}`;
+    const formattedPayment = money(output.monthlyPayment, output.currency, 2, 2);
     return {
       headline: `Monthly EMI: ${formattedPayment}`,
-      subheadline: `Total interest: $${output.totalInterest.toFixed(2)} over ${output.years} years`,
+      subheadline: `Total interest: ${money(output.totalInterest, output.currency, 2, 2)} over ${output.years} years`,
       details: [
-        { label: 'Loan Amount', value: `$${output.principal.toLocaleString()}` },
-        { label: 'Total Interest', value: `$${output.totalInterest.toFixed(2)}` },
-        { label: 'Total Repayment', value: `$${output.totalPayment.toFixed(2)}` }
+        { label: 'Loan Amount', value: money(output.principal, output.currency, 0, 0) },
+        { label: 'Total Interest', value: money(output.totalInterest, output.currency, 2, 2) },
+        { label: 'Total Repayment', value: money(output.totalPayment, output.currency, 2, 2) }
       ],
-      copyText: `Monthly EMI: ${formattedPayment} | Total Interest: $${output.totalInterest.toFixed(2)}`
+      copyText: `Monthly EMI: ${formattedPayment} | Total Interest: ${money(output.totalInterest, output.currency, 2, 2)}`
     };
   }
 });
@@ -190,7 +192,6 @@ export const roiCalculatorTool = defineTool({
       id: 'initialInvestment',
       label: 'Initial Investment',
       type: 'number',
-      unit: '$',
       defaultValue: 10000,
       min: 1,
       required: true,
@@ -200,7 +201,6 @@ export const roiCalculatorTool = defineTool({
       id: 'finalValue',
       label: 'Final Value / Revenue',
       type: 'number',
-      unit: '$',
       defaultValue: 15000,
       min: 0,
       required: true,
@@ -219,8 +219,8 @@ export const roiCalculatorTool = defineTool({
     }
   ],
   examples: [
-    { label: '3-Year Growth ($10k to $15k)', values: { initialInvestment: 10000, finalValue: 15000, years: 3 } },
-    { label: '1-Year Stock Return ($5k to $6.2k)', values: { initialInvestment: 5000, finalValue: 6200, years: 1 } }
+    { label: '3-Year Growth (10,000 → 15,000)', values: { initialInvestment: 10000, finalValue: 15000, years: 3 } },
+    { label: '1-Year Stock Return (5,000 → 6,200)', values: { initialInvestment: 5000, finalValue: 6200, years: 1 } }
   ],
   run(inputs) {
     return calculateRoi(Number(inputs.finalValue), Number(inputs.initialInvestment), Number(inputs.years));
@@ -230,16 +230,16 @@ export const roiCalculatorTool = defineTool({
     const sign = isPositive ? '+' : '';
     return {
       headline: `Total Return: ${sign}${output.totalRoiPercent.toFixed(2)}%`,
-      subheadline: `Net Profit: ${sign}$${output.netProfit.toLocaleString()} | Annualized Yield: ${sign}${output.annualizedRoiPercent.toFixed(2)}%/yr`,
+      subheadline: `Net Profit: ${sign}${money(output.netProfit, output.currency, 0, 0)} | Annualized Yield: ${sign}${output.annualizedRoiPercent.toFixed(2)}%/yr`,
       badge: isPositive ? 'Profitable' : 'Loss',
       details: [
-        { label: 'Net Profit / Loss', value: `${sign}$${output.netProfit.toLocaleString()}` },
+        { label: 'Net Profit / Loss', value: `${sign}${money(output.netProfit, output.currency, 0, 0)}` },
         { label: 'Total ROI', value: `${sign}${output.totalRoiPercent.toFixed(2)}%` },
         { label: 'Annualized Compound Yield', value: `${sign}${output.annualizedRoiPercent.toFixed(2)}%` },
-        { label: 'Initial Capital', value: `$${output.initialInvestment.toLocaleString()}` },
-        { label: 'Final Value', value: `$${output.finalValue.toLocaleString()}` }
+        { label: 'Initial Capital', value: money(output.initialInvestment, output.currency, 0, 0) },
+        { label: 'Final Value', value: money(output.finalValue, output.currency, 0, 0) }
       ],
-      copyText: `Total ROI: ${sign}${output.totalRoiPercent.toFixed(2)}% | Net Profit: ${sign}$${output.netProfit.toLocaleString()} | CAGR: ${sign}${output.annualizedRoiPercent.toFixed(2)}%`
+      copyText: `Total ROI: ${sign}${output.totalRoiPercent.toFixed(2)}% | Net Profit: ${sign}${money(output.netProfit, output.currency, 0, 0)} | CAGR: ${sign}${output.annualizedRoiPercent.toFixed(2)}%`
     };
   }
 });
@@ -258,7 +258,6 @@ export const discountCalculatorTool = defineTool({
       id: 'originalPrice',
       label: 'Original Price',
       type: 'number',
-      unit: '$',
       defaultValue: 100,
       min: 0,
       required: true,
@@ -306,18 +305,18 @@ export const discountCalculatorTool = defineTool({
   },
   present(output) {
     return {
-      headline: `Final Price: $${output.finalPrice.toFixed(2)}`,
-      subheadline: `You save $${output.savings.toFixed(2)} (${output.discountPercent}% off)`,
+      headline: `Final Price: ${money(output.finalPrice, output.currency, 2, 2)}`,
+      subheadline: `You save ${money(output.savings, output.currency, 2, 2)} (${output.discountPercent}% off)`,
       badge: `${output.discountPercent}% OFF`,
-      totalBillFormatted: `$${output.finalPrice.toFixed(2)}`,
+      totalBillFormatted: money(output.finalPrice, output.currency, 2, 2),
       details: [
-        { label: 'Original Price', value: `$${output.originalPrice.toFixed(2)}` },
-        { label: 'Savings', value: `$${output.savings.toFixed(2)}` },
-        { label: 'Discounted Subtotal', value: `$${output.discountedPrice.toFixed(2)}` },
-        { label: 'Sales Tax', value: `$${output.taxAmount.toFixed(2)} (${output.taxPercent}%)` },
-        { label: 'Final Total', value: `$${output.finalPrice.toFixed(2)}` }
+        { label: 'Original Price', value: money(output.originalPrice, output.currency, 2, 2) },
+        { label: 'Savings', value: money(output.savings, output.currency, 2, 2) },
+        { label: 'Discounted Subtotal', value: money(output.discountedPrice, output.currency, 2, 2) },
+        { label: 'Sales Tax', value: `${money(output.taxAmount, output.currency, 2, 2)} (${output.taxPercent}%)` },
+        { label: 'Final Total', value: money(output.finalPrice, output.currency, 2, 2) }
       ],
-      copyText: `Final Price: $${output.finalPrice.toFixed(2)} | Savings: $${output.savings.toFixed(2)}`
+      copyText: `Final Price: ${money(output.finalPrice, output.currency, 2, 2)} | Savings: ${money(output.savings, output.currency, 2, 2)}`
     };
   }
 });
@@ -336,7 +335,6 @@ export const tipCalculatorTool = defineTool({
       id: 'billAmount',
       label: 'Bill Subtotal',
       type: 'number',
-      unit: '$',
       defaultValue: 100,
       min: 0,
       required: true,
@@ -384,18 +382,18 @@ export const tipCalculatorTool = defineTool({
   },
   present(output) {
     return {
-      headline: `Each Person Pays: $${output.perPerson.toFixed(2)}`,
-      subheadline: `Total Bill: $${output.total.toFixed(2)} ($${output.tipAmount.toFixed(2)} tip for ${output.splitCount} person/people)`,
+      headline: `Each Person Pays: ${money(output.perPerson, output.currency, 2, 2)}`,
+      subheadline: `Total Bill: ${money(output.total, output.currency, 2, 2)} (${money(output.tipAmount, output.currency, 2, 2)} tip for ${output.splitCount} person/people)`,
       badge: `${output.tipPct}% Tip`,
-      totalBillFormatted: `$${output.total.toFixed(2)}`,
+      totalBillFormatted: money(output.total, output.currency, 2, 2),
       details: [
-        { label: 'Bill Subtotal', value: `$${output.bill.toFixed(2)}` },
-        { label: 'Total Tip', value: `$${output.tipAmount.toFixed(2)}` },
-        { label: 'Total Bill with Tip', value: `$${output.total.toFixed(2)}` },
-        { label: 'Tip per Person', value: `$${output.tipPerPerson.toFixed(2)}` },
-        { label: 'Total per Person', value: `$${output.perPerson.toFixed(2)}` }
+        { label: 'Bill Subtotal', value: money(output.bill, output.currency, 2, 2) },
+        { label: 'Total Tip', value: money(output.tipAmount, output.currency, 2, 2) },
+        { label: 'Total Bill with Tip', value: money(output.total, output.currency, 2, 2) },
+        { label: 'Tip per Person', value: money(output.tipPerPerson, output.currency, 2, 2) },
+        { label: 'Total per Person', value: money(output.perPerson, output.currency, 2, 2) }
       ],
-      copyText: `Per Person: $${output.perPerson.toFixed(2)} | Total Bill: $${output.total.toFixed(2)} (Tip: $${output.tipAmount.toFixed(2)})`
+      copyText: `Per Person: ${money(output.perPerson, output.currency, 2, 2)} | Total Bill: ${money(output.total, output.currency, 2, 2)} (Tip: ${money(output.tipAmount, output.currency, 2, 2)})`
     };
   }
 });
@@ -562,7 +560,6 @@ export const commissionCalculatorTool = defineTool({
       id: 'salesAmount',
       label: 'Total Sales Revenue',
       type: 'number',
-      unit: '$',
       defaultValue: 50000,
       min: 0,
       required: true,
@@ -583,7 +580,6 @@ export const commissionCalculatorTool = defineTool({
       id: 'baseSalary',
       label: 'Base Salary (Optional)',
       type: 'number',
-      unit: '$',
       defaultValue: 3000,
       min: 0,
       inputMode: 'numeric'
@@ -608,16 +604,16 @@ export const commissionCalculatorTool = defineTool({
   },
   present(output) {
     return {
-      headline: `Total Earnings: $${output.totalEarnings.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-      subheadline: `Commission: $${output.commissionAmount.toFixed(2)} (${output.rate}% on $${output.salesAmount.toLocaleString()}) + Base: $${output.baseSalary.toLocaleString()}`,
+      headline: `Total Earnings: ${money(output.totalEarnings, output.currency, 2, 2)}`,
+      subheadline: `Commission: ${money(output.commissionAmount, output.currency, 2, 2)} (${output.rate}% on ${money(output.salesAmount, output.currency, 0, 0)}) + Base: ${money(output.baseSalary, output.currency, 0, 0)}`,
       badge: `${output.rate}% Commission`,
       details: [
-        { label: 'Commission Earned', value: `$${output.commissionAmount.toFixed(2)}` },
-        { label: 'Base Salary', value: `$${output.baseSalary.toFixed(2)}` },
-        { label: 'Total Payout', value: `$${output.totalEarnings.toFixed(2)}` },
+        { label: 'Commission Earned', value: money(output.commissionAmount, output.currency, 2, 2) },
+        { label: 'Base Salary', value: money(output.baseSalary, output.currency, 2, 2) },
+        { label: 'Total Payout', value: money(output.totalEarnings, output.currency, 2, 2) },
         { label: 'Effective Rate', value: `${output.effectiveRate.toFixed(2)}%` }
       ],
-      copyText: `Total Pay: $${output.totalEarnings.toFixed(2)} (Commission: $${output.commissionAmount.toFixed(2)})`
+      copyText: `Total Pay: ${money(output.totalEarnings, output.currency, 2, 2)} (Commission: ${money(output.commissionAmount, output.currency, 2, 2)})`
     };
   }
 });
@@ -636,7 +632,6 @@ export const salesTaxTool = defineTool({
       id: 'amount',
       label: 'Price Amount',
       type: 'number',
-      unit: '$',
       defaultValue: 100,
       min: 0,
       required: true,
@@ -666,8 +661,8 @@ export const salesTaxTool = defineTool({
     }
   ],
   examples: [
-    { label: '$100 + 8.25% Sales Tax', values: { amount: 100, taxRate: 8.25, mode: 'forward' } },
-    { label: 'Extract Tax from $108.25 Gross', values: { amount: 108.25, taxRate: 8.25, mode: 'reverse' } }
+    { label: '100 + 8.25% Sales Tax', values: { amount: 100, taxRate: 8.25, mode: 'forward' } },
+    { label: 'Extract Tax from 108.25 Gross', values: { amount: 108.25, taxRate: 8.25, mode: 'reverse' } }
   ],
   run(inputs) {
     const amt = Math.max(0, Number(inputs.amount) ?? 0);
@@ -699,18 +694,18 @@ export const salesTaxTool = defineTool({
   present(output) {
     return {
       headline: output.mode.startsWith('Forward')
-        ? `Total with Tax: $${output.grossAmount.toFixed(2)}`
-        : `Pre-tax Net Price: $${output.netAmount.toFixed(2)}`,
-      subheadline: `Sales Tax (${output.taxRate}%): $${output.taxAmount.toFixed(2)}`,
+        ? `Total with Tax: ${money(output.grossAmount, output.currency, 2, 2)}`
+        : `Pre-tax Net Price: ${money(output.netAmount, output.currency, 2, 2)}`,
+      subheadline: `Sales Tax (${output.taxRate}%): ${money(output.taxAmount, output.currency, 2, 2)}`,
       badge: `${output.taxRate}% Tax`,
-      totalBillFormatted: `$${output.grossAmount.toFixed(2)}`,
+      totalBillFormatted: money(output.grossAmount, output.currency, 2, 2),
       details: [
-        { label: 'Pre-Tax Net Price', value: `$${output.netAmount.toFixed(2)}` },
-        { label: 'Sales Tax Amount', value: `$${output.taxAmount.toFixed(2)}` },
-        { label: 'Total Gross Price', value: `$${output.grossAmount.toFixed(2)}` },
+        { label: 'Pre-Tax Net Price', value: money(output.netAmount, output.currency, 2, 2) },
+        { label: 'Sales Tax Amount', value: money(output.taxAmount, output.currency, 2, 2) },
+        { label: 'Total Gross Price', value: money(output.grossAmount, output.currency, 2, 2) },
         { label: 'Tax Rate', value: `${output.taxRate}%` }
       ],
-      copyText: `Subtotal: $${output.netAmount.toFixed(2)} | Tax: $${output.taxAmount.toFixed(2)} | Total: $${output.grossAmount.toFixed(2)}`
+      copyText: `Subtotal: ${money(output.netAmount, output.currency, 2, 2)} | Tax: ${money(output.taxAmount, output.currency, 2, 2)} | Total: ${money(output.grossAmount, output.currency, 2, 2)}`
     };
   }
 });

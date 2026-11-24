@@ -1,6 +1,6 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
-import { READY_TOOLS, getToolBySlug, getToolsByCategory, getUserCategoryForTool } from '@banao/tool-registry';
+import { READY_TOOLS, getToolBySlug, getToolsByCategory, getUserCategoryForTool, isMostSearched } from '@banao/tool-registry';
 import { ToolItem } from '@banao/shared-types';
 import { Metadata } from 'next';
 import Link from 'next/link';
@@ -8,7 +8,7 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { ToolRunner } from '@/components/ToolRunner';
 import { ToolCard } from '@/components/ToolCard';
-import { ShieldCheck, Zap, Globe, Heart, HelpCircle, AlertCircle, ArrowRight } from 'lucide-react';
+import { ShieldCheck, Zap, Globe, HelpCircle, AlertCircle, ArrowRight, Lock, WifiOff } from 'lucide-react';
 import { FavouriteButton } from './FavouriteButton';
 
 interface ToolPageProps {
@@ -69,9 +69,9 @@ function getToolFaqs(tool: ToolItem) {
   return [
     {
       q: `How does the ${tool.title} calculate results?`,
-      a: isCalc 
+      a: isCalc
         ? `The calculator computes results instantly in your browser using verified standard mathematical and financial formulas. Computations occur entirely on your local device.`
-        : isPdf 
+        : isPdf
         ? `All PDF processing is executed locally directly on your device. Your documents are never uploaded to any server.`
         : isImg
         ? `Image compression, transformation, and analysis run directly on your device without remote processing.`
@@ -85,15 +85,15 @@ function getToolFaqs(tool: ToolItem) {
     },
     {
       q: `Can I use this tool offline on mobile?`,
-      a: `Yes! Banao Buzz is an offline-capable Progressive Web App (PWA). Once you visit the tool, your browser caches the logic so you can use it without an active internet connection.`
+      a: `Yes. Banao Buzz is an offline-capable Progressive Web App. Once you visit the tool, your browser caches the logic so you can use it without an active internet connection.`
     },
     {
       q: `Are there any hidden costs, limits, or watermarks?`,
-      a: `No. All utilities on Banao Buzz are 100% free with no sign-up requirements, no subscriptions, no file watermarks, and no artificial daily usage caps.`
+      a: `No. All utilities on Banao Buzz are free with no sign-up requirement, no subscription, no file watermark, and no artificial daily usage cap.`
     },
     {
       q: `How can I report an issue or suggest a feature?`,
-      a: `Click the "Report an Issue" link below. We actively review feedback to keep every utility accurate, simple, and error-free.`
+      a: `Use the "Report an issue" link in the sidebar. We review feedback to keep every utility accurate, simple, and error-free.`
     }
   ];
 }
@@ -121,10 +121,11 @@ export default async function ToolDetailPage({ params }: ToolPageProps) {
 
   const relatedTools = getToolsByCategory(tool.categoryId)
     .filter(t => t.id !== tool.id)
-    .slice(0, 4);
+    .slice(0, 3);
 
   const faqs = getToolFaqs(tool);
   const howItWorks = getHowItWorks(tool);
+  const userCategory = getUserCategoryForTool(tool);
 
   const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://banaobuzz.com').replace(/\/$/, '');
   const canonicalUrl = `${baseUrl}/tool/${tool.slug}`;
@@ -150,8 +151,10 @@ export default async function ToolDetailPage({ params }: ToolPageProps) {
     ]
   };
 
+  const reportHref = `mailto:support@banaobuzz.com?subject=Issue%20Report%3A%20${encodeURIComponent(tool.title)}&body=Tool%20Slug%3A%20${tool.slug}%0A%0ADescription%20of%20issue%3A%0A`;
+
   return (
-    <div className="min-h-screen bg-canvas text-text-primary flex flex-col font-sans selection:bg-accent selection:text-white transition-colors duration-150">
+    <div className="flex min-h-screen flex-col bg-canvas text-text-primary selection:bg-accent selection:text-white">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -159,101 +162,157 @@ export default async function ToolDetailPage({ params }: ToolPageProps) {
 
       <Navbar />
 
-      <main className="flex-1 max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-10">
-        {/* Navigation Breadcrumb + Favourite Action */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <nav className="flex items-center gap-2 text-xs text-text-muted" aria-label="Breadcrumb">
-            <Link href="/" className="hover:text-text-primary transition-colors font-medium">Home</Link>
-            <span>/</span>
-            <Link href={`/?category=${getUserCategoryForTool(tool)}`} className="hover:text-text-primary transition-colors text-text-secondary font-medium">
-              {tool.category}
-            </Link>
-            <span>/</span>
-            <span className="text-text-primary font-bold truncate max-w-[200px] sm:max-w-xs">{tool.title}</span>
-          </nav>
+      <main className="flex-1">
+        <div className="container-page pb-24 pt-6 lg:pb-16 lg:pt-10">
 
-          <FavouriteButton toolId={tool.id} toolTitle={tool.title} />
-        </div>
-
-        {/* User-Friendly Tool Runner Card */}
-        <ToolRunner tool={tool} />
-
-        {/* How It Works Section */}
-        <section className="p-6 sm:p-8 rounded-2xl bg-surface border border-border-subtle shadow-sm space-y-3">
-          <h2 className="text-base sm:text-lg font-bold text-text-primary flex items-center gap-2">
-            <HelpCircle className="w-5 h-5 text-accent" />
-            <span>How It Works</span>
-          </h2>
-          <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
-            {howItWorks}
-          </p>
-          <div className="pt-2 text-xs text-text-muted flex items-center gap-2">
-            <span className="font-bold text-text-primary">Privacy Guarantee:</span>
-            <span>
-              {tool.isOnline 
-                ? 'Online utility: Encrypted in-transit & zero inputs retained.'
-                : 'Runs on your device. Your files and data are not uploaded.'}
-            </span>
-          </div>
-        </section>
-
-        {/* Frequently Asked Questions */}
-        <section className="p-6 sm:p-8 rounded-2xl bg-surface border border-border-subtle shadow-sm space-y-4">
-          <h2 className="text-base sm:text-lg font-bold text-text-primary">
-            Frequently Asked Questions
-          </h2>
-          <div className="space-y-4 divide-y divide-border-subtle">
-            {faqs.map((faq, i) => (
-              <div key={i} className={i === 0 ? '' : 'pt-4'}>
-                <h3 className="text-xs sm:text-sm font-bold text-text-primary mb-1">
-                  {faq.q}
-                </h3>
-                <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
-                  {faq.a}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Related Tools in Same Category */}
-        {relatedTools.length > 0 && (
-          <section className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base sm:text-lg font-bold text-text-primary">
-                Related {tool.category} Tools
-              </h2>
-              <Link 
-                href={`/?category=${getUserCategoryForTool(tool)}`} 
-                className="text-xs text-accent hover:underline font-bold flex items-center gap-1"
+          {/* Breadcrumb */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <nav className="flex min-w-0 items-center gap-2 text-[12px] text-text-muted" aria-label="Breadcrumb">
+              <Link href="/" className="shrink-0 font-medium transition-colors hover:text-text-primary">Tools</Link>
+              <span className="hidden text-border-strong sm:inline">/</span>
+              <Link
+                href={`/?category=${userCategory}`}
+                className="hidden shrink-0 font-medium transition-colors hover:text-text-primary sm:inline"
               >
-                <span>View all</span>
-                <ArrowRight className="w-3 h-3" />
+                {tool.category}
               </Link>
-            </div>
+              <span className="hidden text-border-strong sm:inline">/</span>
+              <span className="truncate font-medium text-text-primary">{tool.title}</span>
+            </nav>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {relatedTools.map(rel => (
-                <ToolCard key={rel.id} tool={rel} />
-              ))}
+            <div className="flex items-center gap-2">
+              {isMostSearched(tool.slug) && (
+                <span className="sticker bg-pop-sun text-[9.5px] uppercase text-pop-ink">
+                  Most searched
+                </span>
+              )}
+              <FavouriteButton toolId={tool.id} toolTitle={tool.title} />
             </div>
-          </section>
-        )}
-
-        {/* Report an Issue & Support Bar */}
-        <div className="pt-4 border-t border-border-subtle flex flex-wrap items-center justify-between gap-4 text-xs text-text-muted">
-          <div className="flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            <span>100% Free &bull; No Sign-Up &bull; No Watermark</span>
           </div>
 
-          <a
-            href={`mailto:support@banaobuzz.com?subject=Issue%20Report%3A%20${encodeURIComponent(tool.title)}&body=Tool%20Slug%3A%20${tool.slug}%0A%0ADescription%20of%20issue%3A%0A`}
-            className="text-accent hover:underline font-semibold inline-flex items-center gap-1"
-          >
-            <AlertCircle className="w-3.5 h-3.5" />
-            <span>Report an issue with this tool</span>
-          </a>
+          <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+
+            <div className="min-w-0 space-y-6">
+              <ToolRunner tool={tool} />
+
+              <details className="toon group rounded-2xl bg-surface p-5 sm:p-6">
+                <summary className="flex cursor-pointer list-none items-center gap-2 font-display text-[15px] font-extrabold text-text-primary [&::-webkit-details-marker]:hidden">
+                  <HelpCircle className="h-4 w-4 text-accent" />
+                  <span className="flex-1">How it works</span>
+                  <span className="text-[11px] font-bold text-text-muted group-open:hidden">Open</span>
+                  <span className="hidden text-[11px] font-bold text-text-muted group-open:inline">Close</span>
+                </summary>
+                <p className="mt-3 text-[13px] leading-relaxed text-text-secondary">
+                  {howItWorks}
+                </p>
+                <div className="mt-4 flex items-start gap-2 rounded-xl border-2 border-border-subtle bg-canvas p-3 text-[12px] text-text-secondary">
+                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  <span>
+                    <strong className="font-bold text-text-primary">Privacy guarantee: </strong>
+                    {tool.isOnline
+                      ? 'Encrypted in transit and no inputs retained.'
+                      : 'Runs on your device. Files and data are not uploaded.'}
+                  </span>
+                </div>
+              </details>
+
+              <section className="toon rounded-2xl bg-surface p-5 sm:p-6">
+                <h2 className="font-display text-[15px] font-extrabold text-text-primary">Frequently asked questions</h2>
+                <div className="mt-2 divide-y-2 divide-border-subtle">
+                  {faqs.map((faq, i) => (
+                    <details key={i} className="py-3 first:pt-0 last:pb-0">
+                      <summary className="flex cursor-pointer list-none items-center gap-2 text-[13px] font-bold text-text-primary [&::-webkit-details-marker]:hidden">
+                        <span className="flex-1">{faq.q}</span>
+                        <span className="text-text-muted">+</span>
+                      </summary>
+                      <p className="mt-1.5 text-[13px] leading-relaxed text-text-secondary">{faq.a}</p>
+                    </details>
+                  ))}
+                </div>
+              </section>
+
+              {relatedTools.length > 0 && (
+                <section>
+                  <div className="mb-3 flex items-center justify-between">
+                    <h2 className="text-[15px] font-semibold text-text-primary">
+                      Related {tool.category.toLowerCase()} tools
+                    </h2>
+                    <Link
+                      href={`/?category=${userCategory}`}
+                      className="inline-flex items-center gap-1 text-[12px] font-semibold text-accent hover:underline"
+                    >
+                      View all <ArrowRight className="h-3 w-3" />
+                    </Link>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {relatedTools.map(rel => (
+                      <ToolCard key={rel.id} tool={rel} />
+                    ))}
+                  </div>
+                </section>
+              )}
+            </div>
+
+            {/* Desktop sidebar */}
+            <aside className="hidden space-y-4 lg:sticky lg:top-24 lg:block">
+              <div className="toon rounded-2xl bg-surface p-5">
+                <p className="eyebrow mb-3">At a glance</p>
+                <dl className="space-y-3 text-[12px]">
+                  <div className="flex items-center justify-between gap-3">
+                    <dt className="text-text-muted">Category</dt>
+                    <dd className="text-right font-medium text-text-primary">{tool.category}</dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <dt className="text-text-muted">Processing</dt>
+                    <dd className="inline-flex items-center gap-1.5 font-medium text-text-primary">
+                      {tool.isOnline ? <Globe className="h-3.5 w-3.5" /> : <Zap className="h-3.5 w-3.5" />}
+                      {tool.isOnline ? 'Online' : 'On device'}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <dt className="text-text-muted">Price</dt>
+                    <dd className="font-medium text-text-primary">Free</dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <dt className="text-text-muted">Offline</dt>
+                    <dd className="font-medium text-text-primary">Yes</dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <dt className="text-text-muted">Sign-up</dt>
+                    <dd className="font-medium text-text-primary">Not required</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div className="toon rounded-2xl bg-[#E4FBF1] p-5">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-pop-ink bg-pop-mint text-pop-ink dark:border-black">
+                  <ShieldCheck className="h-4 w-4" />
+                </span>
+                <p className="mt-3 text-[12px] font-semibold text-text-primary">Private by default</p>
+                <p className="mt-1 text-[12px] leading-relaxed text-text-secondary">
+                  Your inputs stay in browser memory. Nothing is stored on a server.
+                </p>
+                <Link
+                  href="/legal/data-guarantee"
+                  className="mt-3 inline-flex items-center gap-1 text-[12px] font-semibold text-accent hover:underline"
+                >
+                  Privacy guarantee <ArrowRight className="h-3 w-3" />
+                </Link>
+              </div>
+
+              <a
+                href={reportHref}
+                className="flex items-center gap-2 rounded-xl border-2 border-pop-ink bg-surface px-4 py-3 text-[12px] font-bold text-text-secondary shadow-toon-sm transition-transform hover:-translate-y-0.5 dark:border-black"
+              >
+                <AlertCircle className="h-4 w-4" />
+                Report an issue with this tool
+              </a>
+
+              <p className="px-1 text-[11px] leading-relaxed text-text-muted">
+                Free · No watermark · Works on mobile and desktop
+              </p>
+            </aside>
+          </div>
         </div>
       </main>
 

@@ -126,15 +126,15 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
   return (
     <div className="space-y-6">
       {/* 1. Main Headline Card */}
-      <div className="p-6 sm:p-8 rounded-2xl bg-gradient-to-br from-surface to-canvas border border-border-subtle shadow-sm space-y-4">
+      <div className="toon rounded-2xl bg-surface p-5 sm:p-7 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1.5 max-w-xl">
             {view.badge && (
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wide uppercase bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+              <span                 className="sticker bg-pop-mint text-[10px] uppercase text-pop-ink">
                 {typeof view.badge === 'string' ? view.badge : view.badge.label}
               </span>
             )}
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight">
+            <h2 className="font-display text-xl sm:text-2xl font-extrabold text-text-primary tracking-tight">
               {view.headline}
             </h2>
             {view.subheadline && (
@@ -150,7 +150,7 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
               <button
                 type="button"
                 onClick={() => handleCopyText(copyPayload)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface border border-border-subtle hover:border-border-strong text-xs font-semibold text-text-primary shadow-sm transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border-2 border-pop-ink bg-surface text-xs font-extrabold text-text-primary shadow-toon-sm transition-transform hover:-translate-y-0.5 dark:border-black cursor-pointer"
                 title="Copy primary result to clipboard"
               >
                 {copied ? (
@@ -171,7 +171,7 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
               <button
                 type="button"
                 onClick={() => handleDownload(view.download!)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold shadow-sm transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border-2 border-pop-ink bg-accent text-white text-xs font-extrabold shadow-toon-sm transition-transform hover:-translate-y-0.5 dark:border-black cursor-pointer"
                 title={`Download ${view.download.filename}`}
               >
                 {downloadSuccess ? (
@@ -191,7 +191,7 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
         </div>
 
         {/* 2. Key Details Grid */}
-        {view.details && view.details.length > 0 && (
+        {Array.isArray(view.details) && view.details.length > 0 && (
           <div className="pt-4 border-t border-border-subtle">
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
               {view.details.map((detail, idx) => {
@@ -199,7 +199,7 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
                 return (
                   <div
                     key={idx}
-                    className="p-3.5 rounded-xl bg-surface border border-border-subtle space-y-1 shadow-2xs"
+                    className="p-3 rounded-xl border-2 border-border-subtle bg-canvas space-y-1"
                   >
                     <span className="text-[11px] font-semibold tracking-wider text-text-muted uppercase block">
                       {detail.label}
@@ -211,7 +211,7 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
                           style={{ backgroundColor: String(detail.value).trim() }}
                         />
                       )}
-                      <div className="text-sm sm:text-base font-bold text-text-primary truncate">
+                      <div className="text-sm sm:text-base font-extrabold text-text-primary truncate">
                         {detail.value}
                       </div>
                     </div>
@@ -225,9 +225,9 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
 
       {/* 3. Text Result Box with One-Click Copy */}
       {view.textResult && (
-        <div className="p-6 rounded-2xl bg-surface border border-border-subtle shadow-sm space-y-3">
+        <div className="toon rounded-2xl bg-surface p-5 sm:p-6 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-text-primary flex items-center gap-1.5">
+            <span className="text-xs font-extrabold text-text-primary flex items-center gap-1.5">
               <FileText className="w-4 h-4 text-accent" />
               <span>Result Output</span>
             </span>
@@ -243,7 +243,7 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
           </div>
 
           <div className="relative">
-            <pre className="p-4 rounded-xl bg-canvas border border-border-subtle text-xs sm:text-sm font-mono text-text-primary overflow-x-auto whitespace-pre-wrap break-all leading-relaxed max-h-96">
+            <pre className="p-4 rounded-xl border-2 border-border-subtle bg-canvas text-xs sm:text-[13px] font-mono text-text-primary overflow-x-auto whitespace-pre-wrap break-words leading-relaxed max-h-96">
               {view.textResult}
             </pre>
           </div>
@@ -252,9 +252,9 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
 
       {/* 4. Visual Previews (SVG, Image, PDF, Audio) */}
       {view.preview && (
-        <div className="p-6 rounded-2xl bg-surface border border-border-subtle shadow-sm space-y-3">
+        <div className="toon rounded-2xl bg-surface p-5 sm:p-6 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-text-primary flex items-center gap-1.5">
+            <span className="text-xs font-extrabold text-text-primary flex items-center gap-1.5">
               <Eye className="w-4 h-4 text-accent" />
               <span>Visual Preview</span>
             </span>
@@ -270,7 +270,7 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
             )}
           </div>
 
-          <div className="flex items-center justify-center p-4 rounded-xl bg-canvas border border-border-subtle min-h-[160px]">
+          <div className="flex items-center justify-center p-3 sm:p-4 rounded-xl bg-[repeating-conic-gradient(#00000008_0_25%,transparent_0_50%)] bg-[length:20px_20px] border-2 border-border-subtle min-h-[160px] overflow-hidden">
             {view.preview.type === 'svg' && view.preview.svgContent && (
               <div
                 className="max-w-full overflow-hidden flex items-center justify-center"
@@ -283,7 +283,7 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
               <img
                 src={view.preview.dataUrl}
                 alt="Generated Visual Preview"
-                className="max-w-full max-h-80 rounded-xl shadow-sm object-contain"
+                className="max-h-[min(70vh,560px)] w-auto max-w-full rounded-lg border border-border-subtle bg-white object-contain"
               />
             )}
 
@@ -317,8 +317,8 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
       )}
 
       {/* 5. Collapsible Data Table (Amortization, breakdown, etc.) */}
-      {view.table && view.table.rows.length > 0 && (
-        <div className="rounded-2xl bg-surface border border-border-subtle shadow-sm overflow-hidden">
+      {view.table && Array.isArray(view.table.rows) && view.table.rows.length > 0 && (
+        <div className="toon rounded-2xl bg-surface overflow-hidden">
           <div
             onClick={() => setTableExpanded(!tableExpanded)}
             className="p-4 bg-canvas/60 border-b border-border-subtle flex items-center justify-between cursor-pointer select-none hover:bg-canvas transition-colors"

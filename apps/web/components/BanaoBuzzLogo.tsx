@@ -9,147 +9,55 @@ interface BanaoBuzzLogoProps {
   isDark?: boolean;
 }
 
-// 7 rows x 5 cols grid representation for letter 'B'
-// 1 means tile is present, 0 means empty space
-// Exactly 20 tiles per 'B', 40 tiles total for 'BB'
-const B_GRID = [
-  [1, 1, 1, 1, 0], // row 0: top bar (4 tiles)
-  [1, 0, 0, 0, 1], // row 1: stem + upper-right curve (2 tiles)
-  [1, 0, 0, 0, 1], // row 2: stem + upper-right curve (2 tiles)
-  [1, 1, 1, 1, 0], // row 3: middle crossbar (4 tiles)
-  [1, 0, 0, 0, 1], // row 4: stem + lower-right curve (2 tiles)
-  [1, 0, 0, 0, 1], // row 5: stem + lower-right curve (2 tiles)
-  [1, 1, 1, 1, 0], // row 6: bottom bar (4 tiles)
-];
-
+/**
+ * LOGO PLACEHOLDER
+ * ------------------------------------------------------------------
+ * This is an intentional placeholder, not the final brand identity.
+ * Replace the <span data-logo-mark> block below with the real logo
+ * (SVG or image) when it is ready — the surrounding sizing, spacing
+ * and wordmark layout can stay exactly as they are.
+ */
 export function BanaoBuzzLogo({
   size = 'md',
   showText = true,
   className = '',
   isDark = false
 }: BanaoBuzzLogoProps) {
-  const tileSize = size === 'sm' ? 3 : size === 'lg' ? 4.5 : 3.6;
-  const gap = size === 'sm' ? 1.2 : size === 'lg' ? 1.8 : 1.4;
-  const radius = size === 'sm' ? 0.75 : 1;
-  const bWidth = 5 * tileSize + 4 * gap;
-  const bGap = size === 'sm' ? 2.5 : size === 'lg' ? 4 : 3;
-  const totalWidth = bWidth * 2 + bGap;
-  const totalHeight = 7 * tileSize + 6 * gap;
-
-  // The 3 ascending cobalt-blue tiles in the upper-right of the second B:
-  // (row 2, col 4), (row 1, col 4), (row 0, col 3)
-  const isAscendingCobaltTile = (isSecondB: boolean, r: number, c: number) => {
-    if (!isSecondB) return false;
-    return (
-      (r === 2 && c === 4) ||
-      (r === 1 && c === 4) ||
-      (r === 0 && c === 3)
-    );
-  };
-
-  const getCobaltAscendingIndex = (r: number, c: number) => {
-    if (r === 2 && c === 4) return 0;
-    if (r === 1 && c === 4) return 1;
-    if (r === 0 && c === 3) return 2;
-    return -1;
-  };
-
-  // Base tile color
-  const baseColor = isDark ? '#FFFFFF' : '#111827';
-  const cobaltColor = '#0F62FE';
+  const markSize = size === 'sm' ? 28 : size === 'lg' ? 44 : 36;
+  const titleSize = size === 'sm' ? 'text-[13px]' : size === 'lg' ? 'text-xl' : 'text-[15px]';
+  const taglineSize = size === 'sm' ? 'text-[8px]' : 'text-[9px]';
 
   return (
-    <div id="banao-buzz-mark" className={`inline-flex items-center gap-2.5 select-none ${className}`}>
-      {/* 40-Tile Modular BB SVG Emblem */}
-      <svg
-        width={totalWidth}
-        height={totalHeight}
-        viewBox={`0 0 ${totalWidth} ${totalHeight}`}
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className="shrink-0 group cursor-pointer"
+    <div
+      id="banao-buzz-mark"
+      data-logo-placeholder="true"
+      className={`group inline-flex select-none items-center gap-2 ${className}`}
+      title="Logo placeholder"
+    >
+      {/* REPLACE THIS BLOCK WITH THE FINAL LOGO */}
+      <span
+        className="relative flex shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-pop-ink bg-pop-sun text-pop-ink shadow-toon-sm transition-transform duration-200 group-hover:-rotate-3 dark:border-black"
+        style={{ width: markSize, height: markSize }}
+        aria-label="Logo placeholder"
       >
-        {/* First B (20 tiles) */}
-        {B_GRID.map((row, r) =>
-          row.map((val, c) => {
-            if (!val) return null;
-            const x = c * (tileSize + gap);
-            const y = r * (tileSize + gap);
-            return (
-              <rect
-                key={`b1-${r}-${c}`}
-                x={x}
-                y={y}
-                width={tileSize}
-                height={tileSize}
-                rx={radius}
-                fill={baseColor}
-              />
-            );
-          })
-        )}
+        <span className="font-display text-[10px] font-extrabold uppercase tracking-tight">
+          Logo
+        </span>
+        <span
+          className="absolute -right-1.5 -top-1.5 h-3 w-3 rounded-full border-2 border-pop-ink bg-pop-coral dark:border-black"
+          aria-hidden="true"
+        />
+      </span>
 
-        {/* Second B (20 tiles with 3 ascending cobalt tiles) */}
-        {B_GRID.map((row, r) =>
-          row.map((val, c) => {
-            if (!val) return null;
-            const x = bWidth + bGap + c * (tileSize + gap);
-            const y = r * (tileSize + gap);
-            const isCobalt = isAscendingCobaltTile(true, r, c);
-            const cobaltIdx = getCobaltAscendingIndex(r, c);
-
-            if (isCobalt) {
-              return (
-                <rect
-                  key={`b2-cobalt-${r}-${c}`}
-                  x={x}
-                  y={y}
-                  width={tileSize}
-                  height={tileSize}
-                  rx={radius}
-                  fill={cobaltColor}
-                  className="animate-pulse transition-all duration-300 group-hover:fill-[#0043CE]"
-                  style={{ animationDelay: `${cobaltIdx * 250}ms` }}
-                />
-              );
-            }
-
-            return (
-              <rect
-                key={`b2-${r}-${c}`}
-                x={x}
-                y={y}
-                width={tileSize}
-                height={tileSize}
-                rx={radius}
-                fill={baseColor}
-              />
-            );
-          })
-        )}
-      </svg>
-
-      {/* Typography: BANAO BUZZ & BUSINESS & UTILITY SUITE */}
       {showText && (
-        <div className="flex flex-col leading-tight">
-          <div className="flex items-center gap-1.5">
-            <span className={`font-extrabold tracking-tight font-sans ${
-              size === 'sm' ? 'text-xs' : size === 'lg' ? 'text-lg' : 'text-sm'
-            } ${isDark ? 'text-white' : 'text-[#111827]'}`}>
-              BANAO BUZZ
-            </span>
-            <span className={`text-[10px] font-semibold px-1 py-0.5 rounded ${
-              isDark ? 'bg-zinc-800 text-zinc-300' : 'bg-[#EDF5FF] text-[#0F62FE]'
-            }`}>
-              584
-            </span>
-          </div>
-          <span className={`font-mono uppercase tracking-wider text-[9px] ${
-            isDark ? 'text-zinc-400' : 'text-[#6B7280]'
-          }`}>
-            BUSINESS &amp; UTILITY SUITE
+        <span className="hidden flex-col leading-none sm:flex">
+          <span className={`whitespace-nowrap font-display font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-text-primary'} ${titleSize}`}>
+            Banao Buzz
           </span>
-        </div>
+          <span className={`mt-1 hidden font-bold uppercase tracking-[0.16em] sm:block ${isDark ? 'text-white/50' : 'text-text-muted'} ${taglineSize}`}>
+            tools, minus the upload
+          </span>
+        </span>
       )}
     </div>
   );

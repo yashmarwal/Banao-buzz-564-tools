@@ -51,3 +51,12 @@ jobs:
 
       - name: Production Next.js Build
         run: pnpm build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: End-to-End Tests (real browser, offline PWA)
+        run: pnpm test:e2e
+        env:
+          CI: 'true'
+          PORT: '3100'

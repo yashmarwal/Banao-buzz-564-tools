@@ -98,11 +98,21 @@ describe('Phase 4 — Scripted User Flow 2: Image Compressor', () => {
 
 describe('Phase 4 — Scripted User Flow 3: PDF Merger', () => {
   it('merges PDF documents and generates valid PDF header', async () => {
-    const res = await runToolEngine('pdf-merger', {
-      outputFilename: 'combined-user-report.pdf'
-    });
+    const { PDFDocument } = require(path.resolve(rootDir, 'node_modules/.pnpm/pdf-lib@1.17.1/node_modules/pdf-lib/cjs/index.js'));
+    const makePdf = async (label) => {
+      const doc = await PDFDocument.create();
+      const page = doc.addPage([300, 300]);
+      page.drawText(label, { x: 20, y: 260, size: 12 });
+      return doc.save();
+    };
 
-    assert.equal(res.success, true);
+    const res = await runToolEngine(
+      'pdf-merger',
+      { outputFilename: 'combined-user-report.pdf' },
+      { files: [{ name: 'one.pdf', bytes: await makePdf('One') }, { name: 'two.pdf', bytes: await makePdf('Two') }] }
+    );
+
+    assert.equal(res.success, true, `Expected merge to succeed: ${res.error?.message || ''}`);
     assert.ok(res.resultView);
     assert.ok(res.resultView.headline.includes('Merged'));
     assert.ok(res.resultView.dataUrl.startsWith('data:application/pdf;base64,'));
@@ -213,10 +223,10 @@ describe('Phase 4 — Smart Typo-Tolerant Search & Synonyms', () => {
   });
 });
 
-describe('Phase 4 — 6 User Categories Mapping', () => {
-  it('maps every single ready tool to one of the 6 user categories', () => {
+describe('Phase 4 — 8 User Categories Mapping', () => {
+  it('maps every single ready tool to one of the 8 user categories', () => {
     const validCategoryIds = new Set(USER_CATEGORIES.map(c => c.id));
-    assert.equal(validCategoryIds.size, 6);
+    assert.equal(validCategoryIds.size, 8);
 
     for (const tool of READY_TOOLS) {
       const userCat = getUserCategoryForTool(tool);
@@ -227,7 +237,7 @@ describe('Phase 4 — 6 User Categories Mapping', () => {
     }
   });
 
-  it('has non-zero tools in each of the 6 user categories', () => {
+  it('has non-zero tools in each of the 8 user categories', () => {
     for (const cat of USER_CATEGORIES) {
       const toolsInCat = getToolsByUserCategory(cat.id);
       assert.ok(

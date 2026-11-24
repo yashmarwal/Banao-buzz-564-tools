@@ -162,6 +162,16 @@ export function testRegex(pattern: string, flags = 'g', testString = ''): RegexT
 /**
  * Zero-Dependency Markdown to HTML Renderer
  */
+/**
+ * Only allow link targets that cannot execute script. Anything else is rendered as plain text.
+ * Quotes are percent-encoded so the value cannot break out of the href attribute.
+ */
+function safeMarkdownHref(raw: string): string | null {
+  const url = raw.trim();
+  if (!/^(https?:\/\/|mailto:|tel:|\/|#|\.\/|\.\.\/)/i.test(url)) return null;
+  return url.replace(/"/g, '%22').replace(/'/g, '%27').replace(/</g, '%3C').replace(/>/g, '%3E');
+}
+
 export function renderMarkdownToHtml(markdown: string): MarkdownResult {
   const raw = String(markdown || '');
   if (!raw.trim()) {
@@ -214,10 +224,12 @@ export function renderMarkdownToHtml(markdown: string): MarkdownResult {
   text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
   text = text.replace(/\*(.*?)\*/g, '<em>$1</em>');
 
-  // Links [text](url)
+  // Links [text](url) — unsafe schemes (javascript:, data:, vbscript:) render as plain text
   text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => {
+    const href = safeMarkdownHref(String(url));
+    if (!href) return label;
     linkCount++;
-    return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 underline hover:text-blue-700">${label}</a>`;
+    return `<a href="${href}" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 underline hover:text-blue-700">${label}</a>`;
   });
 
   // Horizontal rules (--- or ***)
@@ -258,12 +270,15 @@ export function renderMarkdownToHtml(markdown: string): MarkdownResult {
 /**
  * Complete Commercial Discount, Tax & Tip Calculator
  */
+import { formatMoney } from './currency';
+
 export function calculateDiscountAndTip(
   originalPrice: number,
   discountPercent = 0,
   taxPercent = 0,
   tipPercent = 0,
-  splitCount = 1
+  splitCount = 1,
+  currency = 'INR'
 ): DiscountTipResult {
   const orig = Math.max(0, originalPrice || 0);
   const discPct = Math.min(100, Math.max(0, discountPercent || 0));
@@ -283,7 +298,7 @@ export function calculateDiscountAndTip(
   const savingsPct = orig > 0 ? `${Math.round((discountAmount / orig) * 100)}%` : '0%';
 
   function fmt(val: number) {
-    return `$${val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    return formatMoney(val, currency);
   }
 
   return {

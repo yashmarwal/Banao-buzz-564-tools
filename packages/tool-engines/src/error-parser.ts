@@ -109,7 +109,7 @@ export function getSampleInputsForTool(tool: ToolItem): Record<string, any> {
     return { input: 'Enterprise Privacy & Zero Retention Architecture in 2026' };
   }
   if (slug.includes('word-character') || slug.includes('readability')) {
-    return { input: 'Banao Buzz is an enterprise-grade utility suite providing 560+ high-craft browser tools with zero cloud retention.' };
+    return { input: 'Banao Buzz is a privacy-first utility suite with production-grade browser tools and zero cloud retention.' };
   }
   if (slug.includes('docker-run')) {
     return { input: 'docker run -d -p 8080:80 --name web-gateway --restart always nginx:alpine' };

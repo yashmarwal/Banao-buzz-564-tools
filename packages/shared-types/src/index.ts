@@ -117,7 +117,6 @@ export interface ToolLifecycleState {
   failedAt?: number;
 }
 
-export const TOTAL_TOOLS_COUNT = 584;
 
 // Runtime stubs for Node module loading compatibility
 export const ToolItem = undefined;
