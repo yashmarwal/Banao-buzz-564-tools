@@ -1,0 +1,135 @@
+'use client';
+
+import React, { useState } from 'react';
+import { X, FileText, AlignLeft, Download, Copy, Check, Trash2 } from 'lucide-react';
+import { formatBytes, type ToolLike, type TrayItem } from '@/lib/studio/tray';
+import { saveFile } from '@/lib/tool/saveFile';
+import { SendToMenu } from './SendToMenu';
+
+interface TrayDrawerProps {
+  items: TrayItem[];
+  open: boolean;
+  onClose: () => void;
+  onRemove: (id: string) => void;
+  onClear: () => void;
+  tools: ToolLike[];
+  onSendTo: (item: TrayItem, slug: string) => void;
+}
+
+function TrayRow({ item, tools, onRemove, onSendTo }: { item: TrayItem; tools: ToolLike[]; onRemove: (id: string) => void; onSendTo: (item: TrayItem, slug: string) => void }) {
+  const [copied, setCopied] = useState(false);
+  const isText = item.kind === 'text';
+
+  const download = () =>
+    saveFile(
+      isText
+        ? { filename: `${item.name}.txt`, mimeType: 'text/plain;charset=utf-8;', content: item.text ?? '' }
+        : { filename: item.name, mimeType: item.mimeType, content: item.bytes ?? new Uint8Array(0) }
+    );
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(item.text ?? '');
+    } catch {
+      return; // clipboard blocked: do not claim success
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
+  const buttonClass =
+    'inline-flex h-8 items-center gap-1.5 rounded-lg border-2 border-border-strong bg-surface px-2.5 text-[12px] font-bold text-text-primary hover:border-pop-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+
+  return (
+    <li className="rounded-xl border-2 border-border-strong bg-canvas p-3">
+      <div className="flex items-start gap-2.5">
+        {isText ? (
+          <AlignLeft className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+        ) : (
+          <FileText className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+        )}
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[13px] font-extrabold text-text-primary">{item.name}</p>
+          <p className="truncate text-[11px] font-semibold text-text-muted">
+            {formatBytes(item.size)} · from {item.source}
+          </p>
+          {isText && (
+            <p className="mt-1.5 line-clamp-2 break-words text-[12px] font-semibold leading-snug text-text-secondary">{item.text}</p>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={() => onRemove(item.id)}
+          aria-label={`Remove ${item.name}`}
+          title="Remove from Tray"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-text-muted hover:bg-surface hover:text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          <X className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+        <button type="button" onClick={download} className={buttonClass}>
+          <Download className="h-3.5 w-3.5" aria-hidden="true" />
+          Download
+        </button>
+        {isText && (
+          <button type="button" onClick={copy} className={buttonClass}>
+            {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
+            {copied ? 'Copied' : 'Copy'}
+          </button>
+        )}
+        <SendToMenu items={[item]} tools={tools} onPick={onSendTo} compact={false} />
+      </div>
+    </li>
+  );
+}
+
+/** Results parked for later. Memory only: closing the tab empties it, nothing is uploaded. */
+export function TrayDrawer({ items, open, onClose, onRemove, onClear, tools, onSendTo }: TrayDrawerProps) {
+  if (!open) return null;
+
+  return (
+    <aside id="studio-tray" aria-label="Tray" className="flex w-80 shrink-0 flex-col border-l-2 border-pop-ink bg-surface dark:border-black">
+      <div className="flex items-center gap-2 border-b-2 border-border-subtle px-3 py-2.5">
+        <h2 className="flex-1 font-display text-[16px] font-extrabold text-text-primary">
+          Tray <span className="text-[12px] font-bold text-text-muted">({items.length})</span>
+        </h2>
+        {items.length > 0 && (
+          <button
+            type="button"
+            onClick={onClear}
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2 text-[12px] font-bold text-text-secondary hover:bg-canvas hover:text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+            Clear all
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close Tray"
+          className="flex h-8 w-8 items-center justify-center rounded-lg text-text-secondary hover:bg-canvas hover:text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          <X className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
+
+      {items.length === 0 ? (
+        <div className="flex flex-1 flex-col items-center justify-center gap-1 px-6 text-center">
+          <p className="font-display text-[15px] font-extrabold text-text-primary">Nothing in the Tray yet</p>
+          <p className="text-[12.5px] font-semibold leading-relaxed text-text-muted">
+            Run a tool, then press Send to Tray to keep its result here. From here you can send it into another tool.
+            The Tray is emptied when you close this tab.
+          </p>
+        </div>
+      ) : (
+        <ul className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3">
+          {items.map((item) => (
+            <TrayRow key={item.id} item={item} tools={tools} onRemove={onRemove} onSendTo={onSendTo} />
+          ))}
+        </ul>
+      )}
+    </aside>
+  );
+}

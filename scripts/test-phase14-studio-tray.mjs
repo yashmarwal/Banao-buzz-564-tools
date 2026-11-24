@@ -229,3 +229,35 @@ describe('Phase 14 — Task 3: Send to wiring', () => {
     for (const s of ['trayReducer', 'StudioActionsContext.Provider', 'prefill={', 'targetField(', 'prefillFor(', 'getToolDefinition']) has(shell, s);
   });
 });
+
+describe('Phase 14 — Task 4: Tray drawer', () => {
+  const has = (src, s) => assert.ok(src.includes(s), `expected to find: ${s}`);
+
+  it('formatBytes gives short human sizes', () => {
+    const { formatBytes } = tray;
+    assert.equal(formatBytes(0), '0 B');
+    assert.equal(formatBytes(1), '1 B');
+    assert.equal(formatBytes(1023), '1023 B');
+    assert.equal(formatBytes(1024), '1 KB');
+    assert.equal(formatBytes(1536), '1.5 KB');
+    assert.equal(formatBytes(12 * 1024), '12 KB');
+    assert.equal(formatBytes(5 * 1024 * 1024), '5 MB');
+    assert.equal(formatBytes(1.25 * 1024 * 1024), '1.3 MB');
+  });
+
+  it('TrayDrawer lists items with per-item actions and a helpful empty state', () => {
+    const drawer = read('apps/web/components/studio/TrayDrawer.tsx');
+    for (const s of ['export function TrayDrawer', 'aria-label="Tray"', 'id="studio-tray"', 'Clear all', 'saveFile(',
+      '<SendToMenu', 'aria-label={`Remove ', 'Download', 'Copy', 'Nothing in the Tray yet', 'Send to Tray']) has(drawer, s);
+  });
+
+  it('TabStrip has a Tray toggle with a count and aria-expanded', () => {
+    const tabs = read('apps/web/components/studio/TabStrip.tsx');
+    for (const s of ['trayCount', 'onToggleTray', 'aria-controls="studio-tray"']) has(tabs, s);
+  });
+
+  it('StudioShell renders the drawer and keeps it reachable with no tabs open', () => {
+    const shell = read('apps/web/components/studio/StudioShell.tsx');
+    for (const s of ['<TrayDrawer', 'trayOpen', 'onToggleTray', 'Open Tray']) has(shell, s);
+  });
+});

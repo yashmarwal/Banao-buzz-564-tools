@@ -92,6 +92,14 @@ export function compatibleTools(
   return out.sort((a, b) => a.title.localeCompare(b.title));
 }
 
+/** 1536 -> "1.5 KB". Short sizes for Tray rows. */
+export function formatBytes(n: number): string {
+  if (n < 1024) return `${n} B`;
+  const trim = (x: number) => String(Math.round(x * 10) / 10);
+  if (n < 1024 * 1024) return `${trim(n / 1024)} KB`;
+  return `${trim(n / (1024 * 1024))} MB`;
+}
+
 export function bytesToDataUrl(bytes: Uint8Array, mimeType: string): string {
   let binary = '';
   const chunk = 8192; // String.fromCharCode(...bigArray) overflows the call stack on large files

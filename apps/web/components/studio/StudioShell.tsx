@@ -28,6 +28,7 @@ import {
 } from '@/lib/studio/tray';
 import { Rail } from './Rail';
 import { StudioActionsContext } from './StudioActions';
+import { TrayDrawer } from './TrayDrawer';
 import { PanelActiveContext } from './PanelActive';
 import { TabStrip, tabDomId, panelDomId } from './TabStrip';
 import { StudioToolPanel } from './StudioToolPanel';
@@ -88,7 +89,17 @@ function readRecentTools(): ToolItem[] {
 
 const openPalette = () => window.dispatchEvent(new Event('banao:open-palette'));
 
-function EmptyState({ onOpenTool, onOpenRecipes }: { onOpenTool: (tool: ToolItem) => void; onOpenRecipes: () => void }) {
+function EmptyState({
+  onOpenTool,
+  onOpenRecipes,
+  trayCount,
+  onOpenTray
+}: {
+  onOpenTool: (tool: ToolItem) => void;
+  onOpenRecipes: () => void;
+  trayCount: number;
+  onOpenTray: () => void;
+}) {
   const recents = useMemo(readRecentTools, []);
   const starters = useMemo(
     () => STARTER_SLUGS.map(openableTool).filter((t): t is ToolItem => t !== null),
@@ -154,6 +165,19 @@ function EmptyState({ onOpenTool, onOpenRecipes }: { onOpenTool: (tool: ToolItem
           <Layers className="h-4 w-4" aria-hidden="true" />
           Open Recipes: chain tools into one finished pack
         </button>
+
+        {/* With every tab closed there is no tab strip, so keep parked results reachable from here. */}
+        {trayCount > 0 && (
+          <div>
+            <button
+              type="button"
+              onClick={onOpenTray}
+              className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-border-strong bg-surface px-4 text-[13px] font-extrabold text-text-primary hover:border-pop-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              Open Tray ({trayCount})
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -167,6 +191,7 @@ export function StudioShell({ initialToolSlug, initialCategory }: StudioShellPro
 
   // Tray (memory only) and "Send to": sending opens or focuses the target tool's tab and hands it values to fill in.
   const [trayItems, dispatchTray] = useReducer(trayReducer, [] as TrayItem[]);
+  const [trayOpen, setTrayOpen] = useState(false);
   const [prefills, setPrefills] = useState<Record<string, { token: number; values: Record<string, any> }>>({});
   const prefillCounter = useRef(0);
   const tools = useMemo(studioToolList, []);
@@ -249,7 +274,12 @@ export function StudioShell({ initialToolSlug, initialCategory }: StudioShellPro
       />
       <main className="flex min-h-0 min-w-0 flex-1 flex-col">
         {tabs.length === 0 ? (
-          <EmptyState onOpenTool={openTool} onOpenRecipes={openRecipes} />
+          <EmptyState
+            onOpenTool={openTool}
+            onOpenRecipes={openRecipes}
+            trayCount={trayItems.length}
+            onOpenTray={() => setTrayOpen(true)}
+          />
         ) : (
           <>
             <TabStrip
@@ -259,6 +289,9 @@ export function StudioShell({ initialToolSlug, initialCategory }: StudioShellPro
               onActivate={(id) => dispatch({ type: 'activate', id })}
               onClose={closeTab}
               onNew={openPalette}
+              trayCount={trayItems.length}
+              trayOpen={trayOpen}
+              onToggleTray={() => setTrayOpen((v) => !v)}
             />
             <div className="min-h-0 flex-1">
               {tabs.map((tab) => {
@@ -283,6 +316,15 @@ export function StudioShell({ initialToolSlug, initialCategory }: StudioShellPro
           </>
         )}
       </main>
+      <TrayDrawer
+        items={trayItems}
+        open={trayOpen}
+        onClose={() => setTrayOpen(false)}
+        onRemove={(id) => dispatchTray({ type: 'remove', id })}
+        onClear={() => dispatchTray({ type: 'clear' })}
+        tools={tools}
+        onSendTo={sendTo}
+      />
       </div>
     </div>
     </StudioActionsContext.Provider>

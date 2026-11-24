@@ -15,9 +15,12 @@ interface TabStripProps {
   onActivate: (id: string) => void;
   onClose: (id: string) => void;
   onNew: () => void;
+  trayCount: number;
+  trayOpen: boolean;
+  onToggleTray: () => void;
 }
 
-export function TabStrip({ tabs, activeId, titleFor, onActivate, onClose, onNew }: TabStripProps) {
+export function TabStrip({ tabs, activeId, titleFor, onActivate, onClose, onNew, trayCount, trayOpen, onToggleTray }: TabStripProps) {
   // With many tabs the strip scrolls; keep the selected one visible (e.g. after Alt+digit or ⌘K).
   useEffect(() => {
     const active = tabs.find((t) => t.id === activeId);
@@ -95,6 +98,25 @@ export function TabStrip({ tabs, activeId, titleFor, onActivate, onClose, onNew 
           );
         })}
       </div>
+
+      <button
+        type="button"
+        onClick={onToggleTray}
+        aria-expanded={trayOpen}
+        aria-controls="studio-tray"
+        aria-label={`Tray, ${trayCount} ${trayCount === 1 ? 'item' : 'items'}`}
+        title="Results you have parked to send into other tools"
+        className={`mb-1.5 flex h-10 shrink-0 items-center gap-2 rounded-xl border-2 border-pop-ink px-3 text-[13px] font-extrabold text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-black ${
+          trayOpen ? 'bg-pop-sun text-pop-ink' : 'bg-surface hover:bg-canvas'
+        }`}
+      >
+        Tray
+        {trayCount > 0 && (
+          <span className="min-w-5 rounded-full bg-pop-ink px-1.5 text-center text-[11px] font-extrabold leading-5 text-white">
+            {trayCount}
+          </span>
+        )}
+      </button>
 
       <button
         type="button"
