@@ -23,10 +23,12 @@ interface StudioToolPanelProps {
   active: boolean;
   /** Values sent in from another tool via the Tray. Each new `token` is applied once. */
   prefill?: { token: number; values: Record<string, any> };
+  /** Called once the prefill has been applied, so the host can drop it (frees the bytes; reopening starts empty). */
+  onPrefillApplied?: () => void;
 }
 
 /** One open tool inside the Studio: inputs on the left, result on the right. */
-export function StudioToolPanel({ tool, active, prefill }: StudioToolPanelProps) {
+export function StudioToolPanel({ tool, active, prefill, onPrefillApplied }: StudioToolPanelProps) {
   const session = useToolSession(tool, { shortcut: active });
   const {
     showCurrencyPicker, resultRef, inputs, setInputs, setFieldErrors, output, setOutput,
@@ -44,6 +46,7 @@ export function StudioToolPanel({ tool, active, prefill }: StudioToolPanelProps)
     setOutput(null);
     setErrorDetails(null);
     setFieldErrors({});
+    onPrefillApplied?.();
     // If this effect is torn down and re-run (React's dev double-run, a remount), the session's own
     // initialisation runs again and resets the form, so the prefill must be applied again too.
     return () => {
@@ -61,6 +64,7 @@ export function StudioToolPanel({ tool, active, prefill }: StudioToolPanelProps)
 
   useEffect(() => {
     let cancelled = false;
+    setSendable([]); // never offer the previous result while the new one is being read
     (async () => {
       if (!output || errorDetails) {
         setSendable([]);

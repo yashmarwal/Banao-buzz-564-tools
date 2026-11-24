@@ -103,7 +103,8 @@ export function TabStrip({ tabs, activeId, titleFor, onActivate, onClose, onNew,
         type="button"
         onClick={onToggleTray}
         aria-expanded={trayOpen}
-        aria-controls="studio-tray"
+        aria-controls={trayOpen ? 'studio-tray' : undefined}
+        data-studio-tray-toggle
         aria-label={`Tray, ${trayCount} ${trayCount === 1 ? 'item' : 'items'}`}
         title="Results you have parked to send into other tools"
         className={`mb-1.5 flex h-10 shrink-0 items-center gap-2 rounded-xl border-2 border-pop-ink px-3 text-[13px] font-extrabold text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-black ${

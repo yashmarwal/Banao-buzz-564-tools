@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { X, FileText, AlignLeft, Download, Copy, Check, Trash2 } from 'lucide-react';
 import { formatBytes, type ToolLike, type TrayItem } from '@/lib/studio/tray';
 import { saveFile } from '@/lib/tool/saveFile';
@@ -16,7 +16,7 @@ interface TrayDrawerProps {
   onSendTo: (item: TrayItem, slug: string) => void;
 }
 
-function TrayRow({ item, tools, onRemove, onSendTo }: { item: TrayItem; tools: ToolLike[]; onRemove: (id: string) => void; onSendTo: (item: TrayItem, slug: string) => void }) {
+function TrayRow({ item, tools, onRemove, onSendTo }: { item: TrayItem; tools: ToolLike[]; onRemove: () => void; onSendTo: (item: TrayItem, slug: string) => void }) {
   const [copied, setCopied] = useState(false);
   const isText = item.kind === 'text';
 
@@ -59,7 +59,8 @@ function TrayRow({ item, tools, onRemove, onSendTo }: { item: TrayItem; tools: T
         </div>
         <button
           type="button"
-          onClick={() => onRemove(item.id)}
+          onClick={onRemove}
+          data-tray-remove
           aria-label={`Remove ${item.name}`}
           title="Remove from Tray"
           className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-text-muted hover:bg-surface hover:text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
@@ -87,6 +88,23 @@ function TrayRow({ item, tools, onRemove, onSendTo }: { item: TrayItem; tools: T
 
 /** Results parked for later. Memory only: closing the tab empties it, nothing is uploaded. */
 export function TrayDrawer({ items, open, onClose, onRemove, onClear, tools, onSendTo }: TrayDrawerProps) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+
+  // Removing or clearing deletes the button that had focus; hand focus on so keyboard users are not dropped to the page.
+  const removeAt = (id: string, index: number) => {
+    onRemove(id);
+    requestAnimationFrame(() => {
+      const buttons = listRef.current?.querySelectorAll<HTMLElement>('[data-tray-remove]');
+      const next = buttons && buttons.length > 0 ? buttons[Math.min(index, buttons.length - 1)] : closeRef.current;
+      next?.focus();
+    });
+  };
+  const clearAll = () => {
+    onClear();
+    requestAnimationFrame(() => closeRef.current?.focus());
+  };
+
   if (!open) return null;
 
   return (
@@ -98,7 +116,7 @@ export function TrayDrawer({ items, open, onClose, onRemove, onClear, tools, onS
         {items.length > 0 && (
           <button
             type="button"
-            onClick={onClear}
+            onClick={clearAll}
             className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2 text-[12px] font-bold text-text-secondary hover:bg-canvas hover:text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -106,6 +124,7 @@ export function TrayDrawer({ items, open, onClose, onRemove, onClear, tools, onS
           </button>
         )}
         <button
+          ref={closeRef}
           type="button"
           onClick={onClose}
           aria-label="Close Tray"
@@ -120,13 +139,13 @@ export function TrayDrawer({ items, open, onClose, onRemove, onClear, tools, onS
           <p className="font-display text-[15px] font-extrabold text-text-primary">Nothing in the Tray yet</p>
           <p className="text-[12.5px] font-semibold leading-relaxed text-text-muted">
             Run a tool, then press Send to Tray to keep its result here. From here you can send it into another tool.
-            The Tray is emptied when you close this tab.
+            The Tray is emptied when you reload or close this browser tab.
           </p>
         </div>
       ) : (
-        <ul className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3">
-          {items.map((item) => (
-            <TrayRow key={item.id} item={item} tools={tools} onRemove={onRemove} onSendTo={onSendTo} />
+        <ul ref={listRef} className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3">
+          {items.map((item, index) => (
+            <TrayRow key={item.id} item={item} tools={tools} onRemove={() => removeAt(item.id, index)} onSendTo={onSendTo} />
           ))}
         </ul>
       )}

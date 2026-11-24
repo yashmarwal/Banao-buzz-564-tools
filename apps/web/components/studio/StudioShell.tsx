@@ -208,6 +208,21 @@ export function StudioShell({ initialToolSlug, initialCategory }: StudioShellPro
     },
     [tools]
   );
+  // Once a prefill has been applied it is dropped: reopening that tool later starts empty, and the sent bytes are freed.
+  const dropPrefill = useCallback((tabId: string) => {
+    setPrefills((prev) => {
+      if (!(tabId in prev)) return prev;
+      const next = { ...prev };
+      delete next[tabId];
+      return next;
+    });
+  }, []);
+
+  // Closing the Tray from inside it must not strand keyboard focus on the page body.
+  const closeTray = () => {
+    setTrayOpen(false);
+    requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-studio-tray-toggle]')?.focus());
+  };
   const actions = useMemo(() => ({ addToTray, sendTo, tools }), [addToTray, sendTo, tools]);
 
   useEffect(() => {
@@ -307,7 +322,7 @@ export function StudioShell({ initialToolSlug, initialCategory }: StudioShellPro
                     className="h-full"
                   >
                     <PanelActiveContext.Provider value={active}>
-                      {tab.kind === 'recipes' ? <RecipesPanel /> : tool ? <StudioToolPanel tool={tool} active={active} prefill={prefills[tab.id]} /> : null}
+                      {tab.kind === 'recipes' ? <RecipesPanel /> : tool ? <StudioToolPanel tool={tool} active={active} prefill={prefills[tab.id]} onPrefillApplied={() => dropPrefill(tab.id)} /> : null}
                     </PanelActiveContext.Provider>
                   </div>
                 );
@@ -319,7 +334,7 @@ export function StudioShell({ initialToolSlug, initialCategory }: StudioShellPro
       <TrayDrawer
         items={trayItems}
         open={trayOpen}
-        onClose={() => setTrayOpen(false)}
+        onClose={closeTray}
         onRemove={(id) => dispatchTray({ type: 'remove', id })}
         onClear={() => dispatchTray({ type: 'clear' })}
         tools={tools}

@@ -66,14 +66,22 @@ export interface ToolLike {
   inputs: FieldLike[];
 }
 
+/** Longest text that may go into a single-line box (page range, URL, title). */
+const MAX_SINGLE_LINE_CHARS = 200;
+
 /** The input field an item should be poured into, or null when this tool cannot take it. */
 export function targetField(item: TrayItem, inputs: FieldLike[]): FieldLike | null {
   if (item.kind === 'text') {
-    return (
-      inputs.find((f) => f.type === 'textarea') ??
-      inputs.find((f) => f.type === 'text' || f.type === 'string') ??
-      null
-    );
+    // Free text belongs in a textarea. A multi-line report squeezed into a one-line field (a page range,
+    // a URL) loses its line breaks and breaks that tool, so single-line fields only take short single lines,
+    // and never in a tool whose real input is a file.
+    const textarea = inputs.find((f) => f.type === 'textarea');
+    if (textarea) return textarea;
+
+    const text = item.text ?? '';
+    const fitsOneLine = !text.includes('\n') && text.length <= MAX_SINGLE_LINE_CHARS;
+    if (!fitsOneLine || inputs.some((f) => f.type === 'file')) return null;
+    return inputs.find((f) => f.type === 'text' || f.type === 'string') ?? null;
   }
   return inputs.find((f) => f.type === 'file' && acceptsMime(f.accept, item.mimeType, item.name)) ?? null;
 }
@@ -104,7 +112,7 @@ export function bytesToDataUrl(bytes: Uint8Array, mimeType: string): string {
   let binary = '';
   const chunk = 8192; // String.fromCharCode(...bigArray) overflows the call stack on large files
   for (let i = 0; i < bytes.length; i += chunk) {
-    binary += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + chunk)));
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk) as unknown as number[]);
   }
   return `data:${mimeType || 'application/octet-stream'};base64,${btoa(binary)}`;
 }

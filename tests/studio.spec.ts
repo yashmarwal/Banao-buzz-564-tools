@@ -372,4 +372,72 @@ test.describe('Studio Tray and Send to', () => {
     await expect(page.getByRole('menu')).toHaveCount(0);
     await expect(button).toBeFocused();
   });
+
+  test('Tab closes the Send to… menu instead of leaving it open behind the focus', async ({ page }) => {
+    await runQr(page);
+    await panel(page).getByRole('button', { name: 'Send to…' }).click();
+    await expect(page.getByRole('menu')).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+  });
+
+  test('the Send to… menu is never clipped, even from inside the Tray drawer', async ({ page }) => {
+    await runQr(page);
+    await sendToTray(page).click();
+    await trayToggle(page).click();
+    await trayDrawer(page).getByRole('listitem').filter({ hasText: 'qrcode.svg' }).getByRole('button', { name: 'Send to…' }).click();
+
+    // The old menu was cut off by the drawer's overflow: its first tool names lost their first letters.
+    await expect(page.getByRole('menu')).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('menuitem').first()).toBeInViewport({ ratio: 1 });
+    const box = await page.getByRole('menu').boundingBox();
+    expect(box!.x).toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(1440);
+  });
+
+  test('a sent file is applied once: reopening that tool starts empty', async ({ page }) => {
+    await runQr(page);
+    await panel(page).getByRole('button', { name: 'Send to…' }).click();
+    await page.getByRole('menuitem', { name: /^Image Compressor/ }).click();
+    await expect(panel(page)).toContainText('qrcode.svg');
+
+    await page.getByRole('button', { name: 'Close Image Compressor' }).click();
+    await openFromRail(page, 'image compressor', 'Image Compressor');
+    await expect(panel(page)).not.toContainText('qrcode.svg');
+  });
+
+  test('sending again to an open tool replaces its input with the new value', async ({ page }) => {
+    await freshStudio(page);
+    await openFromRail(page, 'percentage', 'Percentage Calculator');
+    await runActive(page);
+
+    const sendToWordCounter = async () => {
+      await panel(page).getByRole('button', { name: 'Send to…' }).click();
+      await page.getByRole('searchbox', { name: 'Filter tools' }).fill('word');
+      await page.getByRole('menuitem', { name: /^Word & Character Counter/ }).click();
+    };
+    await sendToWordCounter();
+    await expect(panel(page).locator('textarea').first()).toHaveValue(/15% of 200 is 30/);
+
+    await tab(page, 'Percentage Calculator').click();
+    await panel(page).getByLabel(/First Value/i).fill('40');
+    await runActive(page);
+    await expect(panel(page)).toContainText(/40% of 200 is 80/);
+    await sendToWordCounter();
+
+    await expect(page.getByRole('tab')).toHaveCount(2);
+    await expect(panel(page).locator('textarea').first()).toHaveValue(/40% of 200 is 80/);
+  });
+
+  test('keyboard focus is never dropped to the page by the Tray', async ({ page }) => {
+    await runQr(page);
+    await sendToTray(page).click();
+    await trayToggle(page).click();
+
+    await trayDrawer(page).getByRole('button', { name: 'Remove qrcode.svg' }).click();
+    await expect(trayDrawer(page).locator(':focus')).toHaveCount(1); // moved to the next control, not <body>
+
+    await trayDrawer(page).getByRole('button', { name: 'Close Tray' }).click();
+    await expect(trayToggle(page)).toBeFocused();
+  });
 });
