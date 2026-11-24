@@ -19,11 +19,12 @@ import { saveFile } from '@/lib/tool/saveFile';
  * Everything needed to run one tool: form values, result, errors, run/reset/copy/download.
  * One implementation for every surface (tool page, Studio tab, mobile shell).
  */
-export function useToolSession(tool: ToolItem) {
+export function useToolSession(tool: ToolItem, { shortcut = true }: { shortcut?: boolean } = {}) {
   const { recordToolUsage, requireAuth } = useAuth();
   const slug = tool.slug || tool.id;
   const toolDef = getToolDefinition(slug);
   const resultRef = useRef<HTMLDivElement>(null);
+  const executingRef = useRef(false); // blocks a second run while one is in flight (Ctrl+Enter spam)
 
   const [inputs, setInputs] = useState<Record<string, any>>({});
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -88,7 +89,9 @@ export function useToolSession(tool: ToolItem) {
   };
 
   const handleExecute = useCallback(async () => {
+    if (executingRef.current) return;
     if (!requireAuth()) return;
+    executingRef.current = true;
     setExecuting(true);
     setErrorDetails(null);
     setFieldErrors({});
@@ -163,12 +166,15 @@ export function useToolSession(tool: ToolItem) {
       setErrorDetails(errDet);
       setOutput({ error: e.message || 'Execution error' });
     } finally {
+      executingRef.current = false;
       setExecuting(false);
     }
   }, [inputs, tool, slug, recordToolUsage, requireAuth]);
 
-  // Keyboard shortcut: Ctrl/Cmd + Enter to run
+  // Keyboard shortcut: Ctrl/Cmd + Enter to run. Pass { shortcut: false } for background tabs
+  // so one key press never runs every open tool.
   useEffect(() => {
+    if (!shortcut) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         e.preventDefault();
@@ -177,7 +183,7 @@ export function useToolSession(tool: ToolItem) {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleExecute]);
+  }, [handleExecute, shortcut]);
 
   const humanText = () => formatResultViewAsHumanText(output, tool.title);
 

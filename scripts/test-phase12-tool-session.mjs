@@ -33,7 +33,8 @@ describe('Phase 12 — Task 1: pure session helpers', () => {
     const out = resolveDownload({ table: { headers: ['a', 'b'], rows: [['x"y', null], [1, 2]] } }, 'loan', () => 'x');
     assert.equal(out.filename, 'loan-schedule.csv');
     assert.equal(out.mimeType, 'text/csv;charset=utf-8;');
-    assert.equal(out.content, '"a","b"\n"x""y",""\n"1","2"');
+    // UTF-8 BOM first so Excel opens ₹ and other non-ASCII correctly
+    assert.equal(out.content, '﻿"a","b"\n"x""y",""\n"1","2"');
   });
 
   it('resolveDownload ignores an empty table and falls back to text', () => {
@@ -117,6 +118,21 @@ describe('Phase 12 — Task 2: useToolSession hook', () => {
     const done = copy.indexOf('setCopied(true)');
     assert.ok(write > -1 && done > write, 'setCopied(true) must come after writeText');
     assert.match(copy.slice(0, 700), /await navigator\.clipboard|\.then\(|try \{/);
+  });
+
+  it('a second run cannot start while one is in flight (re-entrancy guard)', () => {
+    const body = hook.slice(hook.indexOf('const handleExecute'));
+    const guard = body.indexOf('executingRef.current');
+    assert.ok(guard > -1, 'executingRef guard missing');
+    assert.match(body.slice(guard, guard + 80), /return/);
+    assert.ok(guard < body.indexOf('setExecuting(true)'), 'guard must precede starting a run');
+    assert.match(body, /executingRef\.current = false/, 'guard must be released in finally');
+  });
+
+  it('the keyboard shortcut is opt-out so only the active Studio tab listens', () => {
+    assert.match(hook, /export function useToolSession\(tool: ToolItem,\s*\{\s*shortcut = true/);
+    const effect = hook.slice(hook.indexOf('Ctrl/Cmd + Enter'));
+    assert.match(effect.slice(0, 200), /if \(!shortcut\) return/);
   });
 
   it('downloads revoke their object URLs and use the shared resolver', () => {

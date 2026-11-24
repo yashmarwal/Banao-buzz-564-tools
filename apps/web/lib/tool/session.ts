@@ -80,7 +80,8 @@ export function resolveDownload(output: any, slug: string, humanText: () => stri
       table.headers.map(csvCell).join(','),
       ...table.rows.map((row: unknown[]) => row.map(csvCell).join(','))
     ];
-    return { filename: `${slug}-schedule.csv`, mimeType: 'text/csv;charset=utf-8;', content: lines.join('\n') };
+    // UTF-8 BOM so Excel reads ₹ and other non-ASCII correctly instead of as ANSI.
+    return { filename: `${slug}-schedule.csv`, mimeType: 'text/csv;charset=utf-8;', content: '﻿' + lines.join('\n') };
   }
 
   const text = typeof output === 'object' ? output.textResult || humanText() : String(output);
