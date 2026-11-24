@@ -511,3 +511,8 @@ button:active:not(:disabled),
 @media (prefers-reduced-motion: reduce) {
   .sheet-enter { animation: none; }
 }
+
+/* Dark theme: the accent is a light purple, so text on it must be dark ink (white is only about 2.7:1) */
+.dark .bg-accent,
+.dark .bg-accent:hover { color: var(--pop-ink); }
+.dark .bg-accent .fill-white { fill: var(--pop-ink); }

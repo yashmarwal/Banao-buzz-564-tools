@@ -58,7 +58,7 @@ export function TabStrip({ tabs, activeId, titleFor, onActivate, onClose, onNew,
               role="presentation"
               className={`flex shrink-0 items-center rounded-xl border-2 transition-colors ${
                 active
-                  ? 'border-pop-ink bg-surface text-text-primary shadow-toon-sm dark:border-black'
+                  ? 'border-pop-ink bg-surface text-text-primary shadow-toon-sm dark:border-pop-sun'
                   : 'border-transparent text-text-secondary hover:bg-surface'
               }`}
             >

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { X, FileText, AlignLeft, Download, Copy, Check, Trash2 } from 'lucide-react';
+import { X, FileText, AlignLeft, Download, Copy, Check, Trash2, Send } from 'lucide-react';
 import { formatBytes, type ToolLike, type TrayItem } from '@/lib/studio/tray';
 import { saveFile } from '@/lib/tool/saveFile';
 import { SendToMenu } from './SendToMenu';
@@ -16,7 +16,17 @@ interface TrayDrawerProps {
   onSendTo: (item: TrayItem, slug: string) => void;
 }
 
-function TrayRow({ item, tools, onRemove, onSendTo }: { item: TrayItem; tools: ToolLike[]; onRemove: () => void; onSendTo: (item: TrayItem, slug: string) => void }) {
+/** One parked result with its actions. `large` gives phone-sized touch targets and swaps the popover for `onSendRequest`. */
+export function TrayRow({
+  item, tools, onRemove, onSendTo, onSendRequest, large = false
+}: {
+  item: TrayItem;
+  tools: ToolLike[];
+  onRemove: () => void;
+  onSendTo: (item: TrayItem, slug: string) => void;
+  onSendRequest?: (item: TrayItem) => void;
+  large?: boolean;
+}) {
   const [copied, setCopied] = useState(false);
   const isText = item.kind === 'text';
 
@@ -37,8 +47,7 @@ function TrayRow({ item, tools, onRemove, onSendTo }: { item: TrayItem; tools: T
     setTimeout(() => setCopied(false), 1500);
   };
 
-  const buttonClass =
-    'inline-flex h-8 items-center gap-1.5 rounded-lg border-2 border-border-strong bg-surface px-2.5 text-[12px] font-bold text-text-primary hover:border-pop-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+  const buttonClass = `inline-flex ${large ? 'h-11 px-3 text-[13px]' : 'h-8 px-2.5 text-[12px]'} items-center gap-1.5 rounded-lg border-2 border-border-strong bg-surface font-bold text-text-primary hover:border-pop-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`;
 
   return (
     <li className="rounded-xl border-2 border-border-strong bg-canvas p-3">
@@ -63,7 +72,7 @@ function TrayRow({ item, tools, onRemove, onSendTo }: { item: TrayItem; tools: T
           data-tray-remove
           aria-label={`Remove ${item.name}`}
           title="Remove from Tray"
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-text-muted hover:bg-surface hover:text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+          className={`flex ${large ? 'h-11 w-11' : 'h-7 w-7'} shrink-0 items-center justify-center rounded-lg text-text-muted hover:bg-surface hover:text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent`}
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
@@ -80,9 +89,56 @@ function TrayRow({ item, tools, onRemove, onSendTo }: { item: TrayItem; tools: T
             {copied ? 'Copied' : 'Copy'}
           </button>
         )}
-        <SendToMenu items={[item]} tools={tools} onPick={onSendTo} compact={false} />
+        {onSendRequest ? (
+          <button type="button" onClick={() => onSendRequest(item)} className={buttonClass}>
+            <Send className="h-3.5 w-3.5" aria-hidden="true" />
+            Send to…
+          </button>
+        ) : (
+          <SendToMenu items={[item]} tools={tools} onPick={onSendTo} compact={false} />
+        )}
       </div>
     </li>
+  );
+}
+
+/** The Tray's contents, or its empty state. Shared by the desktop drawer and the phone sheet. */
+export function TrayList({
+  items, tools, onRemove, onSendTo, onSendRequest, large = false, listRef
+}: {
+  items: TrayItem[];
+  tools: ToolLike[];
+  onRemove: (id: string, index: number) => void;
+  onSendTo: (item: TrayItem, slug: string) => void;
+  onSendRequest?: (item: TrayItem) => void;
+  large?: boolean;
+  listRef?: React.Ref<HTMLUListElement>;
+}) {
+  if (items.length === 0) {
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center gap-1 px-6 py-8 text-center">
+        <p className="font-display text-[15px] font-extrabold text-text-primary">Nothing in the Tray yet</p>
+        <p className="text-[12.5px] font-semibold leading-relaxed text-text-muted">
+          Run a tool, then press Send to Tray to keep its result here. From here you can send it into another tool.
+          The Tray is emptied when you reload or close this browser tab.
+        </p>
+      </div>
+    );
+  }
+  return (
+    <ul ref={listRef} className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3">
+      {items.map((item, index) => (
+        <TrayRow
+          key={item.id}
+          item={item}
+          tools={tools}
+          large={large}
+          onRemove={() => onRemove(item.id, index)}
+          onSendTo={onSendTo}
+          onSendRequest={onSendRequest}
+        />
+      ))}
+    </ul>
   );
 }
 
@@ -134,21 +190,7 @@ export function TrayDrawer({ items, open, onClose, onRemove, onClear, tools, onS
         </button>
       </div>
 
-      {items.length === 0 ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-1 px-6 text-center">
-          <p className="font-display text-[15px] font-extrabold text-text-primary">Nothing in the Tray yet</p>
-          <p className="text-[12.5px] font-semibold leading-relaxed text-text-muted">
-            Run a tool, then press Send to Tray to keep its result here. From here you can send it into another tool.
-            The Tray is emptied when you reload or close this browser tab.
-          </p>
-        </div>
-      ) : (
-        <ul ref={listRef} className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3">
-          {items.map((item, index) => (
-            <TrayRow key={item.id} item={item} tools={tools} onRemove={() => removeAt(item.id, index)} onSendTo={onSendTo} />
-          ))}
-        </ul>
-      )}
+      <TrayList items={items} tools={tools} onRemove={removeAt} onSendTo={onSendTo} listRef={listRef} />
     </aside>
   );
 }

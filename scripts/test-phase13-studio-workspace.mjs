@@ -224,9 +224,9 @@ describe('Phase 13 — Task 3: Studio shell skeleton', () => {
     assert.ok(!page.includes('PlaybookStudio'), 'page must not import PlaybookStudio directly');
   });
 
-  it('StudioApp falls back to the mobile shell below 768px until step D', () => {
+  it('StudioApp shows the mobile Studio on phones and the desktop Studio otherwise (step D replaced the old mobile shell)', () => {
     const app = read('apps/web/components/studio/StudioApp.tsx');
-    for (const s of ['768', 'MobileNativeShell', 'StudioShell', 'Suspense']) has(app, s);
+    for (const s of ['MobileStudio', 'StudioShell', 'Suspense', 'shouldUseMobileShell']) has(app, s);
   });
 
   it('RecipesPanel hosts the existing playbooks', () => {
@@ -350,7 +350,10 @@ describe('Phase 13 — Review fixes: wiring', () => {
   const has = (src, s, msg) => assert.ok(src.includes(s), msg || `expected to find: ${s}`);
 
   it('crossing 768px never swaps a desktop Studio for the mobile shell (would wipe open tabs)', () => {
-    has(read('apps/web/components/studio/StudioApp.tsx'), 'prev === true');
+    // The shell is chosen once at mount (prev ?? ...) and there is no resize listener, so resizing or rotating can never swap it.
+    const app = read('apps/web/components/studio/StudioApp.tsx');
+    has(app, 'prev ??');
+    assert.ok(!app.includes("addEventListener('resize'"), 'no resize listener');
   });
 
   it('hidden panels do not react to global keyboard/animation: viewers honour PanelActive', () => {

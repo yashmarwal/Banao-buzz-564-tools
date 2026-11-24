@@ -1,21 +1,17 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Check, Inbox } from 'lucide-react';
 import type { ToolItem } from '@banao/shared-types';
-import { resultToTrayItems, type TrayItem } from '@/lib/studio/tray';
 import { useToolSession } from '@/hooks/useToolSession';
+import { useToolPrefill } from '@/hooks/useToolPrefill';
+import { newId, useSendableItems } from '@/hooks/useSendableItems';
 import { ToolInputPane, getActionButtonLabel } from '@/components/tool/ToolInputPane';
 import { ResultPanel } from '@/components/tool/ResultPanel';
 import { CurrencySelect } from '@/components/CurrencySelect';
 import { FavouriteButton } from '@/app/tool/[slug]/FavouriteButton';
 import { useStudioActions } from './StudioActions';
 import { SendToMenu } from './SendToMenu';
-
-const newId = () =>
-  typeof crypto !== 'undefined' && 'randomUUID' in crypto
-    ? crypto.randomUUID()
-    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 interface StudioToolPanelProps {
   tool: ToolItem;
@@ -27,66 +23,23 @@ interface StudioToolPanelProps {
   onPrefillApplied?: () => void;
 }
 
-/** One open tool inside the Studio: inputs on the left, result on the right. */
+/** One open tool inside the desktop Studio: inputs on the left, result on the right. */
 export function StudioToolPanel({ tool, active, prefill, onPrefillApplied }: StudioToolPanelProps) {
   const session = useToolSession(tool, { shortcut: active });
   const {
-    showCurrencyPicker, resultRef, inputs, setInputs, setFieldErrors, output, setOutput,
+    showCurrencyPicker, resultRef, inputs, setInputs, output, setOutput,
     errorDetails, setErrorDetails, executing, executionTime, copied,
     handleCopy, handleDownload, handleReset
   } = session;
 
-  // A prefill fills the target field(s), keeps the rest of the form, and drops the stale result.
-  // On first mount this runs after the session's own initialisation, so the sent values win.
-  const appliedPrefillToken = useRef<number | null>(null);
-  useEffect(() => {
-    if (!prefill || appliedPrefillToken.current === prefill.token) return;
-    appliedPrefillToken.current = prefill.token;
-    setInputs((prev) => ({ ...prev, ...prefill.values }));
-    setOutput(null);
-    setErrorDetails(null);
-    setFieldErrors({});
-    onPrefillApplied?.();
-    // If this effect is torn down and re-run (React's dev double-run, a remount), the session's own
-    // initialisation runs again and resets the form, so the prefill must be applied again too.
-    return () => {
-      appliedPrefillToken.current = null;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [prefill?.token]);
+  useToolPrefill(session, prefill, onPrefillApplied);
 
   const hasResult = output !== null || errorDetails !== null;
 
-  // What this result can offer the Tray / other tools. A Blob download is read into bytes first.
+  // What this result can offer the Tray / other tools.
   const { addToTray, sendTo, tools } = useStudioActions();
-  const [sendable, setSendable] = useState<TrayItem[]>([]);
+  const sendable = useSendableItems(tool, output, errorDetails);
   const [sentToTray, setSentToTray] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    setSendable([]); // never offer the previous result while the new one is being read
-    (async () => {
-      if (!output || errorDetails) {
-        setSendable([]);
-        return;
-      }
-      let result = output;
-      const content = output?.download?.content;
-      if (typeof Blob !== 'undefined' && content instanceof Blob) {
-        result = { ...output, download: { ...output.download, content: new Uint8Array(await content.arrayBuffer()) } };
-      } else if (content instanceof ArrayBuffer) {
-        result = { ...output, download: { ...output.download, content: new Uint8Array(content) } };
-      }
-      if (!cancelled) {
-        setSendable(resultToTrayItems(result, { toolTitle: tool.title, source: tool.title, now: Date.now(), newId }));
-      }
-    })().catch(() => {
-      if (!cancelled) setSendable([]);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [output, errorDetails, tool.title]);
 
   const sendToTray = () => {
     // fresh ids every time, so pressing it twice never produces two items with the same id

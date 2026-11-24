@@ -20,7 +20,10 @@ import { saveFile } from '@/lib/tool/saveFile';
  * Everything needed to run one tool: form values, result, errors, run/reset/copy/download.
  * One implementation for every surface (tool page, Studio tab, mobile shell).
  */
-export function useToolSession(tool: ToolItem, { shortcut = true }: { shortcut?: boolean } = {}) {
+export function useToolSession(
+  tool: ToolItem,
+  { shortcut = true, scrollToResult = true }: { shortcut?: boolean; scrollToResult?: boolean } = {}
+) {
   const { recordToolUsage, requireAuth } = useAuth();
   const slug = tool.slug || tool.id;
   const toolDef = getToolDefinition(slug);
@@ -103,7 +106,9 @@ export function useToolSession(tool: ToolItem, { shortcut = true }: { shortcut?:
     setErrorDetails(null);
     setFieldErrors({});
 
-    const scrollToResult = () => {
+    // The tool page scrolls the result into view. A host that manages its own scrolling (the phone panel) opts out.
+    const revealResult = () => {
+      if (!scrollToResult) return;
       setTimeout(() => {
         resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }, 60);
@@ -140,7 +145,7 @@ export function useToolSession(tool: ToolItem, { shortcut = true }: { shortcut?:
           setFieldErrors({});
           setExecutionTime(res.durationMs);
           await recordToolUsage(tool.id, tool.categoryId);
-          scrollToResult();
+          revealResult();
         } else {
           setErrorDetails({
             code: 'USER_INPUT_ERROR',
@@ -161,7 +166,7 @@ export function useToolSession(tool: ToolItem, { shortcut = true }: { shortcut?:
           setErrorDetails(null);
           setExecutionTime(res.executionTimeMs || 0);
           await recordToolUsage(tool.id, tool.categoryId);
-          scrollToResult();
+          revealResult();
         } else {
           const errDet = res.errorDetails || parseToolError(res.error, tool, inputs);
           setErrorDetails(errDet);
@@ -176,7 +181,7 @@ export function useToolSession(tool: ToolItem, { shortcut = true }: { shortcut?:
       executingRef.current = false;
       setExecuting(false);
     }
-  }, [inputs, tool, slug, recordToolUsage, requireAuth]);
+  }, [inputs, tool, slug, scrollToResult, recordToolUsage, requireAuth]);
 
   // Keyboard shortcut: Ctrl/Cmd + Enter to run. Pass { shortcut: false } for background tabs
   // so one key press never runs every open tool.

@@ -103,3 +103,176 @@ describe('Phase 15 — Task 2: primitives wiring', () => {
     has(read('apps/web/components/DevAuthBanner.tsx'), 'hidden md:block');
   });
 });
+
+describe('Phase 15 — Task 3: after a run, where to look (real behavior)', async () => {
+  const mv = await importTs('apps/web/lib/studio/mobileView.ts').catch(() => ({}));
+  const { nextViewAfterRun } = mv;
+
+  it('a result shows the Result view', () => {
+    assert.equal(nextViewAfterRun({ hadOutput: true, hadError: false, hasFieldErrors: false }), 'result');
+  });
+
+  it('a mistake in one field keeps you on the inputs, where the message is', () => {
+    assert.equal(nextViewAfterRun({ hadOutput: false, hadError: true, hasFieldErrors: true }), 'input');
+    assert.equal(nextViewAfterRun({ hadOutput: true, hadError: false, hasFieldErrors: true }), 'input');
+  });
+
+  it('any other failure shows the Result view, which explains what to do', () => {
+    assert.equal(nextViewAfterRun({ hadOutput: false, hadError: true, hasFieldErrors: false }), 'result');
+  });
+
+  it('nothing happened, nothing changes', () => {
+    assert.equal(nextViewAfterRun({ hadOutput: false, hadError: false, hasFieldErrors: false }), 'input');
+  });
+});
+
+describe('Phase 15 — Task 3: mobile Studio wiring', () => {
+  const dir = 'apps/web/components/studio/mobile';
+
+  it('all the pieces exist', () => {
+    for (const f of ['MobileStudio', 'MobileToolPanel', 'MobileNav', 'ToolsSheet', 'TabsSheet', 'TraySheet', 'SendSheet', 'MeSheet']) {
+      assert.ok(exists(`${dir}/${f}.tsx`), `${f}.tsx missing`);
+    }
+    for (const f of ['apps/web/hooks/useSendableItems.ts', 'apps/web/lib/studio/mobileView.ts']) assert.ok(exists(f), `${f} missing`);
+  });
+
+  it('MobileStudio is one fixed-height column with inert background while a sheet is open', () => {
+    const src = read(`${dir}/MobileStudio.tsx`);
+    for (const s of ['useStudioWorkspace(', 'StudioActionsContext.Provider', 'h-[100dvh]', 'inert=', 'env(safe-area-inset-top)',
+      '<MobileNav', '<ToolsSheet', '<TabsSheet', '<TraySheet', '<MeSheet', '<StudioEmptyState', 'PanelActiveContext.Provider']) has(src, s);
+  });
+
+  it('MobileToolPanel reuses the shared run logic and components and has no run logic of its own', () => {
+    const src = read(`${dir}/MobileToolPanel.tsx`);
+    for (const s of ['useToolSession(', '<ToolInputPane', 'hideActions', '<ResultPanel', 'nextViewAfterRun', 'useSendableItems(',
+      'role="tablist"', 'aria-selected']) has(src, s);
+    lacks(src, 'runToolEngine(');
+    lacks(src, 'executeTool(');
+  });
+
+  it('the bottom nav has four labelled thumb-sized buttons', () => {
+    const src = read(`${dir}/MobileNav.tsx`);
+    for (const s of ['Tools', 'Tabs', 'Tray', 'Me', 'min-h-[56px]', 'aria-haspopup="dialog"']) has(src, s);
+  });
+
+  it('the sheets cover browse/search, open tabs, the Tray, Send to and account', () => {
+    has(read(`${dir}/ToolsSheet.tsx`), 'searchToolsSmart');
+    has(read(`${dir}/ToolsSheet.tsx`), 'type="search"');
+    has(read(`${dir}/TabsSheet.tsx`), 'aria-label={`Close ');
+    const send = read(`${dir}/SendSheet.tsx`);
+    for (const s of ['Keep in Tray', 'Open in another tool', 'compatibleTools']) has(send, s);
+    for (const s of ['Sign in', 'Sign out', '/legal/privacy']) has(read(`${dir}/MeSheet.tsx`), s);
+    has(read(`${dir}/TraySheet.tsx`), 'TrayList');
+  });
+
+  it('StudioApp picks the shell once, never swaps on resize or rotation, and no longer uses the old mobile shell', () => {
+    const src = read('apps/web/components/studio/StudioApp.tsx');
+    has(src, 'shouldUseMobileShell');
+    has(src, '<MobileStudio');
+    lacks(src, 'MobileNativeShell');
+    lacks(src, "addEventListener('resize'");
+  });
+
+  it('the Send logic is shared, not copied: useSendableItems owns resolving a result into Tray items', () => {
+    const hook = read('apps/web/hooks/useSendableItems.ts');
+    for (const s of ['export function useSendableItems', 'resultToTrayItems', 'arrayBuffer()', 'setSendable([])', 'export const newId']) has(hook, s);
+    const desk = read('apps/web/components/studio/StudioToolPanel.tsx');
+    has(desk, 'useSendableItems(');
+    lacks(desk, 'resultToTrayItems(');
+  });
+
+  it('shared components gained what the phone needs', () => {
+    has(read('apps/web/components/tool/ToolInputPane.tsx'), 'hideActions');
+    const drawer = read('apps/web/components/studio/TrayDrawer.tsx');
+    for (const s of ['export function TrayList', 'onSendRequest']) has(drawer, s);
+  });
+});
+
+describe('Phase 15 — Polish found by using it on a phone', () => {
+  it('a result embedded in a phone card has no desktop top rule or extra padding', () => {
+    has(read('apps/web/components/tool/ResultPanel.tsx'), "hideActions ? '' : 'pt-6 border-t border-border-subtle'");
+  });
+
+  it("Next's dev badge is off, so it can never sit on top of the bottom nav while testing", () => {
+    has(read('apps/web/next.config.js'), 'devIndicators: false');
+  });
+});
+
+describe('Phase 15 — Task 4: theme (real behavior)', async () => {
+  const theme = await importTs('apps/web/lib/theme.ts').catch(() => ({}));
+  const { parseTheme, resolveTheme, THEME_STORAGE_KEY } = theme;
+
+  it('uses the storage key the README promised', () => {
+    assert.equal(THEME_STORAGE_KEY, 'banao_theme_v1');
+  });
+
+  it('parseTheme accepts the three choices and falls back to light for anything else', () => {
+    for (const v of ['light', 'dark', 'system']) assert.equal(parseTheme(v), v);
+    for (const v of [null, undefined, '', 'blue', 'DARK', 42, {}, []]) assert.equal(parseTheme(v), 'light', String(v));
+  });
+
+  it('resolveTheme follows the device only for "system"', () => {
+    assert.equal(resolveTheme('light', true), 'light');
+    assert.equal(resolveTheme('dark', false), 'dark');
+    assert.equal(resolveTheme('system', true), 'dark');
+    assert.equal(resolveTheme('system', false), 'light');
+  });
+});
+
+describe('Phase 15 — Task 4: theme wiring', () => {
+  it('the choice is applied before first paint so there is no flash', () => {
+    const layout = read('apps/web/app/layout.tsx');
+    has(layout, 'banao_theme_v1');
+    has(layout, "classList.add('dark')");
+    has(layout, 'suppressHydrationWarning');
+  });
+
+  it('useTheme saves the choice, toggles the dark class and follows the device in system mode', () => {
+    const hook = read('apps/web/hooks/useTheme.ts');
+    for (const s of ['export function useTheme', 'THEME_STORAGE_KEY', "classList.toggle('dark'", 'prefers-color-scheme: dark', 'theme-color']) has(hook, s);
+  });
+
+  it('the Me sheet has an Appearance choice and the desktop nav has a toggle', () => {
+    const me = read('apps/web/components/studio/mobile/MeSheet.tsx');
+    for (const s of ['Appearance', 'role="radiogroup"', 'Light', 'Dark', 'System', 'useTheme(']) has(me, s);
+    has(read('apps/web/components/Navbar.tsx'), 'ThemeToggle');
+    assert.ok(exists('apps/web/components/ThemeToggle.tsx'));
+  });
+});
+
+describe('Phase 15 — Dark theme and result polish found by looking at it', () => {
+  const css = read('apps/web/app/globals.css');
+  const darkBlock = css.slice(css.indexOf('.dark {'));
+  const token = (name) => {
+    const at = darkBlock.indexOf(`${name}:`);
+    return darkBlock.slice(at + name.length + 1, at + name.length + 12).trim().slice(0, 7);
+  };
+  const luminance = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a, b) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+
+  it('white text on the dark accent would fail contrast; ink text passes, and the CSS uses ink', () => {
+    const accent = token('--brand-cobalt');
+    const ink = token('--pop-ink');
+    assert.match(accent, /^#[0-9A-Fa-f]{6}$/);
+    assert.ok(contrast(accent, '#FFFFFF') < 4.5, 'white on the dark accent is below AA, so it must not be used');
+    assert.ok(contrast(accent, ink) >= 4.5, `ink on the dark accent must pass AA, got ${contrast(accent, ink).toFixed(2)}`);
+    has(css, '.dark .bg-accent');
+  });
+
+  it('the active desktop tab stays visible in dark mode (a black border on near-black is invisible)', () => {
+    has(read('apps/web/components/studio/TabStrip.tsx'), 'dark:border-pop-sun');
+  });
+
+  it('the phone panel does not let the tool page auto-scroll fight its own scroll-to-top', () => {
+    const hook = read('apps/web/hooks/useToolSession.ts');
+    has(hook, 'scrollToResult = true');
+    has(read('apps/web/components/studio/mobile/MobileToolPanel.tsx'), 'scrollToResult: false');
+  });
+});

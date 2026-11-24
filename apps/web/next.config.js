@@ -3,6 +3,8 @@ const isDev = process.env.NODE_ENV === 'development';
 
 const nextConfig = {
   reactStrictMode: true,
+  // The dev badge sits bottom-left and covers the phone Studio's first nav tab while testing.
+  devIndicators: false,
   transpilePackages: [
     'framer-motion',
     'motion-dom',

@@ -38,7 +38,7 @@ export function ResultPanel({
         ref={resultRef}
         tabIndex={-1}
         aria-live="polite"
-        className="space-y-4 pt-6 border-t border-border-subtle focus:outline-none"
+        className={`space-y-4 ${hideActions ? '' : 'pt-6 border-t border-border-subtle'} focus:outline-none`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">

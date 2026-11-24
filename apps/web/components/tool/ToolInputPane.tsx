@@ -25,10 +25,12 @@ export function getActionButtonLabel(tool: ToolItem, executing: boolean): string
 interface ToolInputPaneProps {
   tool: ToolItem;
   session: ToolSession;
+  /** Leave out the Run/Reset buttons so a host (the phone Studio) can show its own larger, always-visible ones. */
+  hideActions?: boolean;
 }
 
 /** The tool's form plus the Run / Reset buttons. Shared by the tool page and Studio tabs. */
-export function ToolInputPane({ tool, session }: ToolInputPaneProps) {
+export function ToolInputPane({ tool, session, hideActions = false }: ToolInputPaneProps) {
   const {
     toolDef, inputs, setInputs, fieldErrors, setFieldErrors,
     isDragOver, setIsDragOver, handleFileDrop, executing, handleExecute, handleReset
@@ -79,6 +81,7 @@ export function ToolInputPane({ tool, session }: ToolInputPaneProps) {
         )}
 
         {/* Action Controls: Primary Action + Reset */}
+        {!hideActions && (
         <div className="space-y-3 pt-2">
           <div className="flex flex-col sm:flex-row items-center gap-3">
             <button
@@ -114,6 +117,7 @@ export function ToolInputPane({ tool, session }: ToolInputPaneProps) {
             </span>
           </div>
         </div>
+        )}
     </div>
   );
 }

@@ -130,7 +130,7 @@ describe('Phase 12 — Task 2: useToolSession hook', () => {
   });
 
   it('the keyboard shortcut is opt-out so only the active Studio tab listens', () => {
-    assert.match(hook, /export function useToolSession\(tool: ToolItem,\s*\{\s*shortcut = true/);
+    assert.match(hook, /export function useToolSession\(\s*tool: ToolItem,\s*\{\s*shortcut = true/);
     const effect = hook.slice(hook.indexOf('Ctrl/Cmd + Enter'));
     assert.match(effect.slice(0, 200), /if \(!shortcut\) return/);
   });

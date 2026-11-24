@@ -187,7 +187,7 @@ describe('Phase 14 — Task 1: turning a result into tray items', () => {
 
 describe('Phase 14 — Task 2: tool panel accepts a prefill', () => {
   it('applies each prefill token exactly once, replacing inputs for the target field and clearing the old result', () => {
-    const panel = read('apps/web/components/studio/StudioToolPanel.tsx');
+    const panel = read('apps/web/components/studio/StudioToolPanel.tsx') + read('apps/web/hooks/useToolPrefill.ts'); // the effect lives in useToolPrefill, shared with the phone panel
     for (const s of ['prefill?: { token: number; values: Record<string, any> }', 'appliedPrefillToken', 'prefill.token',
       'setInputs((prev) => ({ ...prev, ...prefill.values }))', 'setOutput(null)', 'setErrorDetails(null)', 'setFieldErrors({})']) {
       assert.ok(panel.includes(s), `expected to find: ${s}`);
@@ -195,7 +195,7 @@ describe('Phase 14 — Task 2: tool panel accepts a prefill', () => {
   });
 
   it('re-applies after the effect is torn down and re-run (React dev double-run, remounts), so a sent file is never lost', () => {
-    const panel = read('apps/web/components/studio/StudioToolPanel.tsx');
+    const panel = read('apps/web/hooks/useToolPrefill.ts');
     const effect = panel.slice(panel.indexOf('appliedPrefillToken.current === prefill.token'));
     assert.ok(/return \(\) => \{\s*appliedPrefillToken\.current = null;/.test(effect), 'cleanup must forget the applied token');
   });
@@ -225,7 +225,7 @@ describe('Phase 14 — Task 3: Send to wiring', () => {
   });
 
   it('StudioToolPanel offers Send to Tray and Send to… for a successful result, with fresh ids per click', () => {
-    const panel = read('apps/web/components/studio/StudioToolPanel.tsx');
+    const panel = read('apps/web/components/studio/StudioToolPanel.tsx') + read('apps/web/hooks/useSendableItems.ts'); // resolving a result into items lives in useSendableItems
     for (const s of ['useStudioActions', 'resultToTrayItems', 'Send to Tray', '<SendToMenu', 'extraActions=', 'arrayBuffer()']) has(panel, s);
     has(panel, 'id: newId()');
   });
@@ -324,7 +324,7 @@ describe('Phase 14 — Review fixes: wiring', () => {
   });
 
   it('the Send buttons never offer the previous result while a new one is being read', () => {
-    const panel = read('apps/web/components/studio/StudioToolPanel.tsx');
+    const panel = read('apps/web/hooks/useSendableItems.ts');
     const start = panel.indexOf('let cancelled = false;');
     const beforeAsync = panel.slice(start, panel.indexOf('(async () => {', start));
     assert.ok(beforeAsync.includes('setSendable([])'), 'clear the old items synchronously, before the async read starts');

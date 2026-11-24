@@ -10,6 +10,7 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { BanaoBuzzLogo } from '@/components/BanaoBuzzLogo';
 import { CommandPalette } from '@/components/CommandPalette';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { ToolItem } from '@banao/shared-types';
 
 const NAV_LINKS = [
@@ -109,6 +110,10 @@ export function Navbar({ onSelectTool }: NavbarProps = {}) {
                 ⌘K
               </kbd>
             </button>
+
+            <div className="hidden md:block">
+              <ThemeToggle />
+            </div>
 
             {/* Mobile search trigger */}
             <button
