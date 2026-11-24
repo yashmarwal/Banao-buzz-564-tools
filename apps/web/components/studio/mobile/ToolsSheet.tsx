@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Search, ChevronRight, Workflow } from 'lucide-react';
 import {
   ACTIVE_USER_CATEGORIES,
@@ -35,6 +35,9 @@ export function ToolsSheet({
 }: ToolsSheetProps) {
   const [query, setQuery] = useState('');
   const { pinned, recent } = useToolLibrary();
+  useEffect(() => {
+    if (!open) setQuery(''); // reopening starts fresh, not on the last search
+  }, [open]);
   const [openCategories, setOpenCategories] = useState<Set<string>>(() => {
     const initial = new Set<string>(initialCategory ? [initialCategory] : []);
     const current = activeSlug ? READY_TOOLS.find((t) => t.slug === activeSlug) : null;

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X, Mail, Lock, ArrowRight, ShieldCheck, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { devAuthBypass } from '@/lib/env';
@@ -25,6 +25,49 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  // A modal must take focus in, keep it in, close on Escape and give focus back, or keyboard and
+  // screen-reader users are left typing into the page behind it.
+  useEffect(() => {
+    if (!isOpen) return;
+    const opener = document.activeElement as HTMLElement | null;
+    const frame = requestAnimationFrame(() => {
+      const panel = panelRef.current;
+      (panel?.querySelector<HTMLElement>('input, button[type="submit"]') ?? panel)?.focus();
+    });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const items = Array.from(
+        panelRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), select, textarea') ?? []
+      );
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || !panelRef.current?.contains(active))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (active === last || !panelRef.current?.contains(active))) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener('keydown', onKey);
+      if (opener && document.contains(opener)) opener.focus();
+    };
+    // onClose is a fresh function each render; the modal's own lifetime is what matters here
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -90,10 +133,10 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
       aria-modal="true"
       aria-labelledby="auth-modal-title"
     >
-      <div className="toon relative w-full max-w-md rounded-3xl bg-surface p-6 text-text-primary sm:p-7">
+      <div ref={panelRef} tabIndex={-1} className="toon relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-3xl bg-surface p-6 text-text-primary focus:outline-none sm:p-7">
         <button
           onClick={onClose}
-          className="absolute right-4 top-4 rounded-lg p-1.5 text-text-muted transition-colors hover:bg-canvas hover:text-text-primary"
+          className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-canvas hover:text-text-primary"
           aria-label="Close sign-in"
         >
           <X className="h-4 w-4" />

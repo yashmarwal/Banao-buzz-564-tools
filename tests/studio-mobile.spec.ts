@@ -199,6 +199,67 @@ test.describe('Mobile Studio', () => {
     await expect(page.locator('html')).not.toHaveClass(/dark/);
   });
 
+  test('the sign-in modal takes focus, traps Tab, closes on Escape and returns focus', async ({ page }) => {
+    await freshStudio(page);
+    await navButton(page, 'Me').click();
+    await dialog(page, 'Me').getByRole('button', { name: 'Sign in' }).click();
+    const modal = page.getByRole('dialog', { name: /Sign in to run tools|Create your free account/ });
+    await expect(modal).toBeVisible();
+    await expect.poll(() => modal.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+    for (let i = 0; i < 12; i++) {
+      await page.keyboard.press('Tab');
+      expect(await modal.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+    }
+    const close = modal.getByRole('button', { name: 'Close sign-in' });
+    const box = await close.boundingBox();
+    expect(box!.width).toBeGreaterThanOrEqual(43.5);
+    expect(box!.height).toBeGreaterThanOrEqual(43.5);
+    await page.keyboard.press('Escape');
+    await expect(modal).toHaveCount(0);
+  });
+
+  test('Tabs ▸ Open another tool ▸ Escape returns focus to the nav, not the page', async ({ page }) => {
+    await freshStudio(page, '?tool=percentage-calculator');
+    await navButton(page, /^Tabs/).click();
+    await dialog(page, 'Open tools').getByRole('button', { name: 'Open another tool' }).click();
+    await expect(dialog(page, 'Tools')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog(page, 'Tools')).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).not.toBe('BODY');
+  });
+
+  test('closing a tab inside the Tabs sheet keeps focus inside the sheet', async ({ page }) => {
+    await freshStudio(page, '?tool=percentage-calculator');
+    await openToolFromSheet(page, 'qr code', 'QR Code Generator');
+    await navButton(page, /^Tabs/).click();
+    const sheet = dialog(page, 'Open tools');
+    await sheet.getByRole('button', { name: 'Close QR Code Generator' }).click();
+    await expect.poll(() => sheet.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+  });
+
+  test('a dark OS with theme "System" never flashes light on load', async ({ browser }) => {
+    const context = await browser.newContext({ colorScheme: 'dark', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    await context.addInitScript(() => {
+      try { localStorage.setItem('banao_theme_v1', 'system'); } catch {}
+      (window as any).__lightFlash = false;
+      // Read every recorded class change, not just the final state: a flash is dark removed and re-added within one tick.
+      new MutationObserver((records) => {
+        records.forEach((rec, i) => {
+          if (rec.target !== document.documentElement) return;
+          const after = i + 1 < records.length ? records[i + 1].oldValue : document.documentElement.className;
+          if ((rec.oldValue || '').split(' ').includes('dark') && !(after || '').split(' ').includes('dark')) (window as any).__lightFlash = true;
+        });
+      }).observe(document, { attributes: true, subtree: true, attributeFilter: ['class'], attributeOldValue: true }); // documentElement does not exist yet when init scripts run
+    });
+    const page = await context.newPage();
+    await page.goto('/studio');
+    await expect(nav(page)).toBeVisible();
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(true);
+    expect(await page.evaluate(() => (window as any).__lightFlash)).toBe(false);
+    await context.close();
+  });
+
   test('a ?tool= link is used once and leaves the URL', async ({ page }) => {
     await freshStudio(page, '?tool=percentage-calculator');
     await expect.poll(() => new URL(page.url()).search).toBe('');

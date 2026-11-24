@@ -284,3 +284,39 @@ describe('Phase 15 — Dark theme and result polish found by looking at it', () 
     has(read('apps/web/components/studio/mobile/MobileToolPanel.tsx'), 'scrollToResult: false');
   });
 });
+
+describe('Phase 15 — review fixes', () => {
+  const has = (src, s) => assert.ok(src.includes(s), `expected to find: ${s}`);
+
+  it('the theme hook starts from the real OS setting so "System" never flashes light', () => {
+    const src = read('apps/web/hooks/useTheme.ts');
+    assert.match(src, /useState\(\(\) => typeof window !== 'undefined' && window\.matchMedia\(DARK_QUERY\)\.matches\)/);
+    assert.ok(!/useState\(false\)/.test(src), 'systemDark must not start at false');
+  });
+
+  it('the sign-in modal manages focus: in, trapped, Escape, back; close target is 44px', () => {
+    const src = read('apps/web/components/AuthModal.tsx');
+    for (const s of ["e.key === 'Escape'", "e.key !== 'Tab'", 'h-11 w-11', 'opener.focus()', 'requestAnimationFrame']) has(src, s);
+  });
+
+  it('sheets hand focus over to each other and rescue focus that falls to the page', () => {
+    const src = read('apps/web/components/ui/BottomSheet.tsx');
+    for (const s of ['handoffOpener', 'new MutationObserver', 'panel.focus()']) has(src, s);
+  });
+
+  it('closing a tab never pulls focus out of an open sheet', () => {
+    has(read('apps/web/hooks/useStudioWorkspace.ts'), '[role="dialog"][aria-modal="true"]');
+  });
+
+  it('the shortcut is off while a sheet is open; the Tools sheet forgets its search; iOS no-zoom covers touch screens of any width', () => {
+    has(read('apps/web/components/studio/mobile/MobileStudio.tsx'), 'active={active && sheet === null}');
+    has(read('apps/web/components/studio/mobile/ToolsSheet.tsx'), "if (!open) setQuery('')");
+    has(read('apps/web/app/globals.css'), '@media (max-width: 768px), (pointer: coarse)');
+    has(read('apps/web/app/layout.tsx'), "interactiveWidget: 'resizes-content'");
+  });
+
+  it('the missing-file message no longer points at an upload box that is on another phone view', () => {
+    const src = read('apps/web/hooks/useToolSession.ts');
+    assert.ok(!src.includes('upload area above'));
+  });
+});

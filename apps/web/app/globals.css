@@ -210,7 +210,7 @@ textarea,
 }
 
 /* Prevent iOS Safari auto-zoom on input focus while maintaining accessibility */
-@media (max-width: 768px) {
+@media (max-width: 768px), (pointer: coarse) {
 
   input,
   select,

@@ -86,7 +86,10 @@ export function useStudioWorkspace(initialToolSlug?: string | null) {
   // Closing a tab removes the focused element; hand focus to the newly selected tab so keyboard users aren't dropped.
   const closeTab = useCallback((id: string) => {
     dispatch({ type: 'close', id });
-    requestAnimationFrame(() => document.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus());
+    requestAnimationFrame(() => {
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return; // a sheet is open: it keeps focus
+      document.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus();
+    });
   }, []);
 
   const activeTab = tabs.find((t) => t.id === activeId);

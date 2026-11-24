@@ -18,7 +18,8 @@ function readStored(): ThemePreference {
 /** The person's theme choice. Saved, applied to <html>, and kept in sync across every place that shows it. */
 export function useTheme() {
   const [pref, setPrefState] = useState<ThemePreference>(readStored);
-  const [systemDark, setSystemDark] = useState(false);
+  // Start from the real OS setting: starting at false would strip the dark class the pre-paint script set (a flash).
+  const [systemDark, setSystemDark] = useState(() => typeof window !== 'undefined' && window.matchMedia(DARK_QUERY).matches);
 
   useEffect(() => {
     const mq = window.matchMedia(DARK_QUERY);

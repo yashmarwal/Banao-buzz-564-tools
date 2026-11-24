@@ -4,6 +4,10 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { shouldDismissSheet } from '@/lib/ui/sheet';
 
+// When one sheet hands off to another (Tabs -> Tools) the opener is momentarily unreachable. The next sheet
+// inherits it so closing the last sheet still returns focus to the button the person started from.
+let handoffOpener: HTMLElement | null = null;
+
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -35,7 +39,8 @@ export function BottomSheet({ open, onClose, title, children, initialFocus = 'fi
   // Focus in on open, back to the opener on close.
   useEffect(() => {
     if (!open) return;
-    previouslyFocused.current = document.activeElement as HTMLElement | null;
+    const active = document.activeElement as HTMLElement | null;
+    previouslyFocused.current = active && active !== document.body ? active : handoffOpener;
     const panel = panelRef.current;
     requestAnimationFrame(() => {
       if (!panel) return;
@@ -43,9 +48,27 @@ export function BottomSheet({ open, onClose, title, children, initialFocus = 'fi
       (inBody ?? panel).focus();
     });
     return () => {
+      handoffOpener = previouslyFocused.current;
+      setTimeout(() => {
+        handoffOpener = null;
+      }, 0);
       previouslyFocused.current?.focus?.();
     };
   }, [open, initialFocus]);
+
+  // If focus falls to the page while the sheet is open (the focused row was removed, a button became disabled),
+  // bring it back to the sheet so keyboard and screen-reader users are never left outside it.
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!open || !panel) return;
+    const rescue = new MutationObserver(() => {
+      if (document.activeElement !== document.body && document.activeElement !== null) return;
+      const dialogs = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+      if (dialogs[dialogs.length - 1] === panel) panel.focus();
+    });
+    rescue.observe(panel, { childList: true, subtree: true });
+    return () => rescue.disconnect();
+  }, [open]);
 
   // Escape must work even when focus has dropped to the page (a focused button that just became disabled,
   // a tap on plain text). Only the topmost sheet answers, so a Send sheet over the Tray closes alone.

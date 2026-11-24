@@ -25,7 +25,8 @@ export const viewport: Viewport = {
   themeColor: '#FFF6E8',
   width: 'device-width',
   initialScale: 1,
-  viewportFit: 'cover'
+  viewportFit: 'cover',
+  interactiveWidget: 'resizes-content' // Android: the on-screen keyboard shrinks the page, so the action bar stays above it
 };
 
 export default function RootLayout({

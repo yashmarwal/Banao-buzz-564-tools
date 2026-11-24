@@ -128,7 +128,7 @@ export function useToolSession(
             category: 'missing_input',
             title: 'Add a file to continue',
             message: 'This tool works on your document. Choose or drop a file in the upload box first.',
-            suggestion: 'Tap the upload area above and pick a file from your device.'
+            suggestion: 'Choose a file in the upload box, then run the tool again.'
           });
           setOutput({ error: 'A file is required before this tool can run.' });
           setExecuting(false);

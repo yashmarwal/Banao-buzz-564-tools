@@ -102,7 +102,7 @@ export function MobileStudio({ initialToolSlug, initialCategory }: MobileStudioP
                       {tab.kind === 'recipes' ? (
                         <RecipesPanel />
                       ) : tool ? (
-                        <MobileToolPanel tool={tool} active={active} prefill={prefills[tab.id]} onPrefillApplied={() => dropPrefill(tab.id)} />
+                        <MobileToolPanel tool={tool} active={active && sheet === null} prefill={prefills[tab.id]} onPrefillApplied={() => dropPrefill(tab.id)} />
                       ) : null}
                     </PanelActiveContext.Provider>
                   </div>
