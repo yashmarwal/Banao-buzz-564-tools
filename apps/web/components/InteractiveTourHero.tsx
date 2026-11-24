@@ -79,7 +79,7 @@ export function InteractiveTourHero() {
         {/* Action CTAs */}
         <div className="flex flex-wrap items-center gap-3 pt-2">
           <Link
-            href="/dashboard"
+            href="/studio"
             className="px-6 py-3 rounded-md bg-[#0F62FE] hover:bg-[#0353E9] text-white font-semibold text-xs transition-colors flex items-center gap-2 shadow-sm"
           >
             <span>Explore All Tools</span>
@@ -309,7 +309,7 @@ export function InteractiveTourHero() {
             {/* Bottom Execution Bar */}
             <div className="pt-4 mt-2 border-t border-[#E2E5EB] flex items-center justify-between">
               <Link
-                href="/dashboard"
+                href="/studio"
                 className="text-xs font-semibold text-[#0F62FE] hover:underline flex items-center gap-1"
               >
                 <span>Open utility</span>

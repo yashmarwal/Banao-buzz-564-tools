@@ -16,7 +16,6 @@ const NAV_LINKS = [
   { href: '/', label: 'All Tools', match: (p: string) => p === '/' },
   { href: '/studio', label: 'Studio', match: (p: string) => p.startsWith('/studio') },
   { href: '/#categories', label: 'Categories', match: () => false },
-  { href: '/dashboard', label: 'Workspace', match: (p: string) => p.startsWith('/dashboard') },
   { href: '/legal/data-guarantee', label: 'Privacy', match: (p: string) => p.startsWith('/legal') }
 ];
 
@@ -135,7 +134,7 @@ export function Navbar({ onSelectTool }: NavbarProps = {}) {
             {user ? (
               <div className="flex items-center gap-1">
                 <Link
-                  href="/dashboard"
+                  href="/studio"
                   className="hidden h-9 items-center gap-1.5 rounded-lg border border-border-subtle bg-surface px-3 text-[13px] font-medium text-text-primary transition-colors hover:border-border-strong sm:flex"
                 >
                   <LayoutDashboard className="h-3.5 w-3.5 text-text-muted" />

@@ -13,7 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1.0
     },
     {
-      url: `${baseUrl}/dashboard`,
+      url: `${baseUrl}/studio`,
       lastModified: now,
       changeFrequency: 'weekly',
       priority: 0.8

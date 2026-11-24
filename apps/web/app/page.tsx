@@ -1008,9 +1008,9 @@ export default function HomePage() {
             <Heart className={`h-5 w-5 ${activeTab === 'saved' ? 'fill-accent' : ''}`} />
             <span className="text-[10px] font-extrabold">Saved</span>
           </button>
-          <Link href="/dashboard" className="flex flex-col items-center gap-1 py-3 text-text-secondary">
+          <Link href="/studio" className="flex flex-col items-center gap-1 py-3 text-text-secondary">
             <LayoutDashboard className="h-5 w-5" />
-            <span className="text-[10px] font-extrabold">Workspace</span>
+            <span className="text-[10px] font-extrabold">Studio</span>
           </Link>
         </div>
       </nav>

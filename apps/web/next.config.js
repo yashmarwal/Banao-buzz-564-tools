@@ -37,6 +37,11 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: '/dashboard',
+        destination: '/studio',
+        permanent: true,
+      },
+      {
         source: '/calculator/miles-to-km',
         destination: '/tool/miles-kilometers-converter',
         permanent: true,

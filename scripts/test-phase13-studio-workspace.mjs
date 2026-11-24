@@ -260,3 +260,49 @@ describe('Phase 13 — Task 4: Rail', () => {
     has(shell, 'activeSlug=');
   });
 });
+
+describe('Phase 13 — Task 5: cutover to /studio', () => {
+  const walk = (dir) =>
+    fs.readdirSync(path.resolve(rootDir, dir), { withFileTypes: true }).flatMap((e) => {
+      const rel = `${dir}/${e.name}`;
+      if (e.isDirectory()) return e.name === 'node_modules' || e.name === '.next' ? [] : walk(rel);
+      return /[.](ts|tsx)$/.test(e.name) ? [rel] : [];
+    });
+
+  it('nothing links to /dashboard any more', () => {
+    for (const file of [...walk('apps/web/app'), ...walk('apps/web/components')]) {
+      const src = read(file);
+      assert.ok(!src.includes('href="/dashboard"'), `${file} still links to /dashboard`);
+    }
+  });
+
+  it('the nav has Studio and no separate Workspace link', () => {
+    const nav = read('apps/web/components/Navbar.tsx');
+    assert.ok(!nav.includes("label: 'Workspace'"), 'Workspace link should be gone');
+    assert.ok(nav.includes("label: 'Studio'"));
+  });
+
+  it('/dashboard permanently redirects to /studio', () => {
+    const cfg = read('apps/web/next.config.js');
+    const i = cfg.indexOf("source: '/dashboard'");
+    assert.ok(i > -1, 'redirect source missing');
+    const block = cfg.slice(i, i + 160);
+    assert.ok(block.includes("destination: '/studio'"));
+    assert.ok(block.includes('permanent: true'));
+  });
+
+  it('the sitemap lists /studio and not /dashboard', () => {
+    const map = read('apps/web/app/sitemap.ts');
+    assert.ok(map.includes('/studio'));
+    assert.ok(!map.includes('/dashboard'));
+  });
+
+  it('the replaced desktop surfaces are deleted', () => {
+    assert.ok(!exists('apps/web/app/dashboard/page.tsx'), 'dashboard page should be deleted');
+    assert.ok(!exists('apps/web/components/surfaces/desktop/DesktopWorkstation.tsx'), 'DesktopWorkstation should be deleted');
+  });
+
+  it('the dev banner never blocks clicks', () => {
+    assert.ok(read('apps/web/components/DevAuthBanner.tsx').includes('pointer-events-none'));
+  });
+});

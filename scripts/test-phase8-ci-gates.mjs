@@ -87,7 +87,7 @@ describe('Gate 4: Route, Link & Manifest 404 Prevention', () => {
     assert.ok(Array.isArray(manifest.shortcuts));
     for (const shortcut of manifest.shortcuts) {
       assert.ok(shortcut.url, 'Shortcut must have url');
-      assert.ok(shortcut.url === '/' || shortcut.url === '/dashboard' || shortcut.url.startsWith('/tool/'));
+      assert.ok(shortcut.url === '/' || shortcut.url === '/studio' || shortcut.url.startsWith('/tool/'));
     }
   });
 
