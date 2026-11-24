@@ -106,11 +106,11 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
         <button
           type="button"
           onClick={handleExecute}
-          disabled={executing}
+          disabled={executing || Boolean(inputs.__reading)}
           className="flex flex-1 items-center justify-center gap-2 rounded-xl border-2 border-pop-ink bg-accent px-4 py-3 font-display text-sm font-extrabold text-white shadow-toon-sm transition-colors hover:bg-accent-hover disabled:opacity-50 dark:border-black"
         >
           <Play className="w-4 h-4 fill-white" />
-          <span>{getActionButtonLabel(tool, executing)}</span>
+          <span>{inputs.__reading ? 'Reading file…' : getActionButtonLabel(tool, executing)}</span>
         </button>
       </div>
     </div>

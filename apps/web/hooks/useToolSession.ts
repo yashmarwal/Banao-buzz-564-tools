@@ -96,6 +96,7 @@ export function useToolSession(tool: ToolItem, { shortcut = true }: { shortcut?:
 
   const handleExecute = useCallback(async () => {
     if (executingRef.current) return;
+    if (inputs.__reading) return; // a chosen file is still being read
     if (!requireAuth()) return;
     executingRef.current = true;
     setExecuting(true);

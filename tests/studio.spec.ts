@@ -257,3 +257,119 @@ test.describe('Studio workspace', () => {
     expect(await search.evaluate((el) => (el as HTMLInputElement).selectionStart)).toBe(2);
   });
 });
+
+test.describe('Studio Tray and Send to', () => {
+  const panel = (page: Page) => page.getByRole('tabpanel');
+  const trayToggle = (page: Page) => page.getByRole('button', { name: /^Tray, / });
+  const trayDrawer = (page: Page) => page.getByRole('complementary', { name: 'Tray' });
+  const sendToTray = (page: Page) => panel(page).getByRole('button', { name: /Sen(d|t) to Tray/ });
+
+  /** QR Code Generator is a real file producer: it returns qrcode.svg plus its text. */
+  async function runQr(page: Page) {
+    await freshStudio(page, '?tool=qr-code-generator');
+    await expect(tab(page, 'QR Code Generator')).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('Control+Enter');
+    await expect(sendToTray(page)).toBeVisible();
+  }
+
+  test('a result can be parked in the Tray, and the Tray is not saved across reloads', async ({ page }) => {
+    await runQr(page);
+    await sendToTray(page).click();
+    await expect(trayToggle(page)).toHaveAccessibleName('Tray, 2 items'); // the SVG file and its text
+    await trayToggle(page).click();
+    await expect(trayDrawer(page)).toContainText('qrcode.svg');
+    await expect(trayDrawer(page)).toContainText('QR Code Generator result');
+
+    await page.reload();
+    await expect(trayToggle(page)).toHaveAccessibleName('Tray, 0 items');
+    await trayToggle(page).click();
+    await expect(trayDrawer(page).getByText('Nothing in the Tray yet')).toBeVisible();
+  });
+
+  test('Send to… pours a text result into another tool and leaves the first tab untouched', async ({ page }) => {
+    await freshStudio(page);
+    await openFromRail(page, 'percentage', 'Percentage Calculator');
+    await runActive(page);
+    await expect(panel(page)).toContainText(PERCENT_RESULT);
+
+    await panel(page).getByRole('button', { name: 'Send to…' }).click();
+    await page.getByRole('searchbox', { name: 'Filter tools' }).fill('word');
+    await page.getByRole('menuitem', { name: /^Word & Character Counter/ }).click();
+
+    await expect(tab(page, 'Word & Character Counter')).toHaveAttribute('aria-selected', 'true');
+    await expect(panel(page).locator('textarea').first()).toHaveValue(PERCENT_RESULT);
+
+    await tab(page, 'Percentage Calculator').click();
+    await expect(panel(page)).toContainText(PERCENT_RESULT);
+  });
+
+  test('a file result chains straight into another tool, which can really use it', async ({ page }) => {
+    await runQr(page);
+    await panel(page).getByRole('button', { name: 'Send to…' }).click();
+    await page.getByRole('menuitem', { name: /^Image Compressor/ }).click();
+
+    await expect(tab(page, 'Image Compressor')).toHaveAttribute('aria-selected', 'true');
+    await expect(panel(page)).toContainText('qrcode.svg'); // arrived as an uploaded file
+    await page.keyboard.press('Control+Enter');
+    await expect(panel(page)).toContainText(/Reduced by|Saved/, { timeout: 15000 }); // the engine processed the sent bytes
+    await expect(panel(page)).not.toContainText('Add a file to continue');
+  });
+
+  test('the same chain works from a Tray row', async ({ page }) => {
+    await runQr(page);
+    await sendToTray(page).click();
+    await trayToggle(page).click();
+    const row = trayDrawer(page).getByRole('listitem').filter({ hasText: 'qrcode.svg' });
+    await row.getByRole('button', { name: 'Send to…' }).click();
+    await page.getByRole('menuitem', { name: /^Image Compressor/ }).click();
+    await expect(tab(page, 'Image Compressor')).toHaveAttribute('aria-selected', 'true');
+    await expect(panel(page)).toContainText('qrcode.svg');
+  });
+
+  test('items can be removed one by one or all at once', async ({ page }) => {
+    await runQr(page);
+    await sendToTray(page).click();
+    await trayToggle(page).click();
+
+    await trayDrawer(page).getByRole('button', { name: 'Remove qrcode.svg' }).click();
+    await expect(trayToggle(page)).toHaveAccessibleName('Tray, 1 item');
+    await trayDrawer(page).getByRole('button', { name: 'Clear all' }).click();
+    await expect(trayDrawer(page).getByText('Nothing in the Tray yet')).toBeVisible();
+  });
+
+  test('the Tray keeps the 12 newest items', async ({ page }) => {
+    await runQr(page);
+    for (let i = 0; i < 7; i++) await sendToTray(page).click(); // 7 x 2 items = 14 > 12
+    await expect(trayToggle(page)).toHaveAccessibleName('Tray, 12 items');
+    await trayToggle(page).click();
+    await expect(trayDrawer(page).getByRole('listitem')).toHaveCount(12);
+  });
+
+  test('sending to a tool that is already open fills it and selects it, without a duplicate tab', async ({ page }) => {
+    await freshStudio(page);
+    await openFromRail(page, 'percentage', 'Percentage Calculator');
+    await runActive(page);
+
+    const sendToWordCounter = async () => {
+      await panel(page).getByRole('button', { name: 'Send to…' }).click();
+      await page.getByRole('searchbox', { name: 'Filter tools' }).fill('word');
+      await page.getByRole('menuitem', { name: /^Word & Character Counter/ }).click();
+    };
+    await sendToWordCounter();
+    await tab(page, 'Percentage Calculator').click();
+    await sendToWordCounter();
+
+    await expect(page.getByRole('tab')).toHaveCount(2);
+    await expect(tab(page, 'Word & Character Counter')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('the Send to… menu works from the keyboard: Escape closes it and returns focus', async ({ page }) => {
+    await runQr(page);
+    const button = panel(page).getByRole('button', { name: 'Send to…' });
+    await button.click();
+    await expect(page.getByRole('menu')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(button).toBeFocused();
+  });
+});
