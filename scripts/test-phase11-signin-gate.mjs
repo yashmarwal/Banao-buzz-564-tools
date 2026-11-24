@@ -132,6 +132,8 @@ describe('Phase 11 — Task 4: copy tells the truth about required free sign-in'
     'apps/web/app/legal/privacy/page.tsx',
     'apps/web/app/legal/terms/page.tsx',
     'apps/web/app/legal/cookies/page.tsx',
+    'apps/web/components/Footer.tsx',
+    'apps/web/components/InteractiveTourHero.tsx',
     'README.md'
   ];
   const banned = [
@@ -144,7 +146,12 @@ describe('Phase 11 — Task 4: copy tells the truth about required free sign-in'
     /Guest \(Anonymous\) Users/i,
     /for guest users/i,
     /Guest-first/i,
-    /completely optional/i
+    /completely optional/i,
+    /No account needed/i,
+    /no account wall/i,
+    /No accounts, no queues/i,
+    /No signups/i,
+    /<dt[^>]*>Sign-up<\/dt>[\s\S]{0,120}Not required/
   ];
 
   for (const file of files) {

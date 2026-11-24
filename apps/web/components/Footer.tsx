@@ -44,7 +44,7 @@ export function Footer() {
                 <WifiOff className="h-3.5 w-3.5 text-emerald-400" /> Works offline
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" /> No account needed
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" /> Free account, free forever
               </span>
             </div>
           </div>

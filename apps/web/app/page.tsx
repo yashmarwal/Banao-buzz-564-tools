@@ -504,7 +504,7 @@ export default function HomePage() {
               {[
                 { icon: Lock, label: 'Zero uploads' },
                 { icon: WifiOff, label: 'Works offline' },
-                { icon: ShieldCheck, label: 'No account needed' },
+                { icon: ShieldCheck, label: 'Free account, free forever' },
                 { icon: Check, label: 'No watermarks' }
               ].map(item => (
                 <span key={item.label} className="inline-flex items-center gap-2">
@@ -851,7 +851,7 @@ export default function HomePage() {
             <motion.div {...reveal()}>
               <p className="eyebrow">How it works</p>
               <h2 className="mt-1.5 text-2xl font-semibold tracking-tight sm:text-3xl">
-                Three steps. No accounts, no queues.
+                Three steps. No queues, no fees.
               </h2>
               <p className="mt-3 max-w-sm text-[13px] leading-relaxed text-text-secondary">
                 Pick a tool, enter your data, and copy the result. Everything that can run in a
@@ -901,7 +901,7 @@ export default function HomePage() {
               </h2>
               <p className="mt-2 text-[13px] font-medium leading-relaxed text-white/85 sm:text-sm">
                 Tell us the workflow. We add focused, private utilities based on real requests —
-                no bloat, no account wall.
+                no bloat, no fees.
               </p>
             </div>
             <button

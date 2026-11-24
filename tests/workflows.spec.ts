@@ -4,7 +4,7 @@ import path from 'path';
 // Match only the tool's primary action button. A loose /Convert|Calculate|Run/
 // also matches the favourite button's aria-label ("Save X Converter to favourites")
 // and silently favourites the tool instead of running it.
-const RUN_ACTION = /^(Convert|Calculate|Generate|Format|Run Tool)$/;
+const RUN_ACTION = /^(Convert|Calculate|Generate|Format|Merge|Split|Compress|Run Tool)$/;
 
 test.describe('11 Critical User Workflows (Verified in Real Browser)', () => {
 

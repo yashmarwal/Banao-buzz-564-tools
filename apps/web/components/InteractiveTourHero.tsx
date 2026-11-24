@@ -73,7 +73,7 @@ export function InteractiveTourHero() {
         </h1>
 
         <p className="text-sm sm:text-base text-[#4B5563] leading-relaxed max-w-xl">
-          No signups, no watermarks, no technical jargon. Type or paste your data, and get an immediate, readable answer computed directly in your device RAM.
+          Free account, no watermarks, no technical jargon. Type or paste your data, and get an immediate, readable answer computed directly in your device RAM.
         </p>
 
         {/* Action CTAs */}

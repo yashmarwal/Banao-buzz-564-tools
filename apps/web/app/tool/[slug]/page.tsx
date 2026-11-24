@@ -278,8 +278,8 @@ export default async function ToolDetailPage({ params }: ToolPageProps) {
                     <dd className="font-medium text-text-primary">Yes</dd>
                   </div>
                   <div className="flex items-center justify-between gap-3">
-                    <dt className="text-text-muted">Sign-up</dt>
-                    <dd className="font-medium text-text-primary">Not required</dd>
+                    <dt className="text-text-muted">Account</dt>
+                    <dd className="font-medium text-text-primary">Free, to run tools</dd>
                   </div>
                 </dl>
               </div>
