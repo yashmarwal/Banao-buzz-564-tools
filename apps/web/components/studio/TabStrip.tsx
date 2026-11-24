@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { X, Plus } from 'lucide-react';
 import type { StudioTab } from '@/lib/studio/workspace';
 
@@ -18,7 +18,18 @@ interface TabStripProps {
 }
 
 export function TabStrip({ tabs, activeId, titleFor, onActivate, onClose, onNew }: TabStripProps) {
+  // With many tabs the strip scrolls; keep the selected one visible (e.g. after Alt+digit or ⌘K).
+  useEffect(() => {
+    const active = tabs.find((t) => t.id === activeId);
+    if (active) document.getElementById(tabDomId(active))?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [activeId, tabs]);
+
   const onKeyDown = (e: React.KeyboardEvent, index: number) => {
+    if (e.key === 'Delete') {
+      e.preventDefault();
+      onClose(tabs[index].id);
+      return;
+    }
     let next = -1;
     if (e.key === 'ArrowRight') next = (index + 1) % tabs.length;
     else if (e.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
@@ -57,6 +68,9 @@ export function TabStrip({ tabs, activeId, titleFor, onActivate, onClose, onNew 
                 tabIndex={active ? 0 : -1}
                 onClick={() => onActivate(tab.id)}
                 onKeyDown={(e) => onKeyDown(e, index)}
+                onMouseDown={(e) => {
+                  if (e.button === 1) e.preventDefault(); // stop the browser's middle-click autoscroll
+                }}
                 onAuxClick={(e) => {
                   if (e.button === 1) {
                     e.preventDefault();
@@ -70,7 +84,8 @@ export function TabStrip({ tabs, activeId, titleFor, onActivate, onClose, onNew 
               <button
                 type="button"
                 aria-label={`Close ${title}`}
-                title={`Close ${title}`}
+                title={`Close ${title} (Delete)`}
+                tabIndex={-1}
                 onClick={() => onClose(tab.id)}
                 className="mr-1 flex h-7 w-7 items-center justify-center rounded-lg text-text-muted hover:bg-canvas hover:text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
               >

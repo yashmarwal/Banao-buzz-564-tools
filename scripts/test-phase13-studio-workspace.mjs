@@ -190,7 +190,7 @@ describe('Phase 13 — Task 3: Studio shell skeleton', () => {
   it('StudioShell wires the reducer, persistence and accessible hidden panels', () => {
     const shell = read('apps/web/components/studio/StudioShell.tsx');
     for (const s of ['workspaceReducer', 'restoreWorkspace', 'serializeWorkspace', 'STUDIO_STORAGE_KEY',
-      'role="tabpanel"', 'aria-labelledby', 'hidden={', '<Navbar onSelectTool=', 'KeyW', 'Digit', 'banao:open-palette']) {
+      'role="tabpanel"', 'aria-labelledby', 'hidden={', '<Navbar onSelectTool=', 'banao:open-palette']) {
       has(shell, s);
     }
   });
@@ -304,5 +304,102 @@ describe('Phase 13 — Task 5: cutover to /studio', () => {
 
   it('the dev banner never blocks clicks', () => {
     assert.ok(read('apps/web/components/DevAuthBanner.tsx').includes('pointer-events-none'));
+  });
+});
+
+describe('Phase 13 — Review fixes: keyboard shortcut rules (real behavior)', async () => {
+  const keys = await import(pathToFileURL(path.resolve(rootDir, 'apps/web/lib/studio/shortcuts.ts')).href).catch(() => ({}));
+  const { studioShortcut, isEditableElement } = keys;
+  const ev = (over = {}) => ({ altKey: true, ctrlKey: false, metaKey: false, repeat: false, isComposing: false, code: 'Digit1', ...over });
+  const free = { editable: false, dialogOpen: false };
+
+  it('Alt+1..8 jump to a tab and Alt+W closes the active one', () => {
+    assert.deepEqual(studioShortcut(ev({ code: 'Digit1' }), free), { type: 'jump', index: 0 });
+    assert.deepEqual(studioShortcut(ev({ code: 'Digit8' }), free), { type: 'jump', index: 7 });
+    assert.deepEqual(studioShortcut(ev({ code: 'KeyW' }), free), { type: 'close' });
+  });
+
+  it('other keys do nothing', () => {
+    for (const code of ['Digit0', 'Digit9', 'KeyQ', 'Enter']) assert.equal(studioShortcut(ev({ code }), free), null, code);
+  });
+
+  it('never fires without Alt, or with Ctrl/Cmd (AltGr, browser shortcuts)', () => {
+    assert.equal(studioShortcut(ev({ altKey: false }), free), null);
+    assert.equal(studioShortcut(ev({ ctrlKey: true }), free), null);
+    assert.equal(studioShortcut(ev({ metaKey: true }), free), null);
+  });
+
+  it('never steals typing: ignored in editable fields, while composing, on key repeat, or with a dialog open', () => {
+    assert.equal(studioShortcut(ev(), { editable: true, dialogOpen: false }), null);
+    assert.equal(studioShortcut(ev({ isComposing: true }), free), null);
+    assert.equal(studioShortcut(ev({ repeat: true }), free), null);
+    assert.equal(studioShortcut(ev(), { editable: false, dialogOpen: true }), null);
+  });
+
+  it('isEditableElement recognises inputs, textareas, selects and contenteditable', () => {
+    assert.equal(isEditableElement({ tagName: 'INPUT' }), true);
+    assert.equal(isEditableElement({ tagName: 'TEXTAREA' }), true);
+    assert.equal(isEditableElement({ tagName: 'SELECT' }), true);
+    assert.equal(isEditableElement({ tagName: 'DIV', isContentEditable: true }), true);
+    assert.equal(isEditableElement({ tagName: 'DIV' }), false);
+    assert.equal(isEditableElement({ tagName: 'BUTTON' }), false);
+    assert.equal(isEditableElement(null), false);
+  });
+});
+
+describe('Phase 13 — Review fixes: wiring', () => {
+  const has = (src, s, msg) => assert.ok(src.includes(s), msg || `expected to find: ${s}`);
+
+  it('crossing 768px never swaps a desktop Studio for the mobile shell (would wipe open tabs)', () => {
+    has(read('apps/web/components/studio/StudioApp.tsx'), 'prev === true');
+  });
+
+  it('hidden panels do not react to global keyboard/animation: viewers honour PanelActive', () => {
+    const ctx = read('apps/web/components/studio/PanelActive.tsx');
+    has(ctx, 'PanelActiveContext');
+    has(ctx, 'usePanelActive');
+    const viewers = read('apps/web/components/surfaces/LiveHardwareViewers.tsx');
+    assert.ok((viewers.match(/usePanelActive\(\)/g) || []).length >= 3, '2048, keyboard tester and refresh-rate viewers must check it');
+    has(read('apps/web/components/studio/StudioShell.tsx'), 'PanelActiveContext.Provider');
+  });
+
+  it('StudioShell uses the shared shortcut rules, stable tool objects and tidy URL/focus handling', () => {
+    const shell = read('apps/web/components/studio/StudioShell.tsx');
+    for (const s of ['studioShortcut(', 'isEditableElement(', 'toolCache', 'history.replaceState', 'aria-selected="true"']) has(shell, s);
+  });
+
+  it('TabStrip: close buttons are not extra tab stops, Delete closes, middle-click does not autoscroll, active tab scrolls into view', () => {
+    const tabs = read('apps/web/components/studio/TabStrip.tsx');
+    for (const s of ['tabIndex={-1}', "'Delete'", 'scrollIntoView', 'onMouseDown']) has(tabs, s);
+  });
+
+  it('a ?category= deep link opens the rail expanded so the category is visible', () => {
+    has(read('apps/web/components/studio/Rail.tsx'), 'if (initialCategory) return false');
+  });
+
+  it('the pre-hydration screen carries crawlable Studio copy, not just a spinner', () => {
+    const app = read('apps/web/components/studio/StudioApp.tsx');
+    has(app, '<h1');
+    has(app, 'Buzz Studio');
+  });
+
+  it('the tool panel shows the privacy line once', () => {
+    assert.ok(!read('apps/web/components/studio/StudioToolPanel.tsx').includes('Runs on your device'));
+  });
+
+  it('no script still probes the deleted /dashboard route', () => {
+    const f = 'scripts/check-dashboard-chunks.mjs';
+    assert.ok(!exists(f) || !read(f).includes('/dashboard'));
+  });
+});
+
+describe('Phase 13 — Service worker never reloads a first-time visitor', () => {
+  it('reloads on controllerchange only when a controller already existed (a real update)', () => {
+    const src = read('apps/web/components/ServiceWorkerUpdateBanner.tsx');
+    const handler = src.slice(src.indexOf("addEventListener('controllerchange'"));
+    assert.ok(src.includes('hadController'), 'must remember whether a worker already controlled the page');
+    const guard = handler.indexOf('hadController');
+    const reload = handler.indexOf('window.location.reload()');
+    assert.ok(guard > -1 && reload > -1 && guard < reload, 'hadController check must precede the reload');
   });
 });

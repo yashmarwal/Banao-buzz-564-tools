@@ -39,6 +39,7 @@ const toolsFromSlugs = (slugs: string[]) =>
 
 export function Rail({ activeSlug, recipesActive, initialCategory, onOpenTool, onOpenRecipes }: RailProps) {
   const [collapsed, setCollapsed] = useState<boolean>(() => {
+    if (initialCategory) return false; // a ?category= link must show the category it opens
     try {
       const saved = window.localStorage.getItem(RAIL_COLLAPSED_KEY);
       if (saved === '1' || saved === '0') return saved === '1';

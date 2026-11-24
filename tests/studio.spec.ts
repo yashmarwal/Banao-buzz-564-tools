@@ -52,7 +52,8 @@ test.describe('Studio workspace', () => {
     await page.goto('/studio');
     await page.evaluate(() => localStorage.clear());
     await page.goto('/dashboard?tool=percentage-calculator');
-    await expect(page).toHaveURL(/\/studio\?tool=percentage-calculator/);
+    await expect(page).toHaveURL(/\/studio/);
+    // the tool opened, so ?tool= survived the redirect (the Studio then removes it from the URL on purpose)
     await expect(tab(page, 'Percentage Calculator')).toHaveAttribute('aria-selected', 'true');
   });
 
@@ -108,11 +109,17 @@ test.describe('Studio workspace', () => {
     await freshStudio(page);
     await openFromRail(page, 'percentage', 'Percentage Calculator');
     await openFromRail(page, 'loan payment', 'Loan Payment Calculator');
+    // Look at the result section only: the tool's title also contains "payment", so the whole panel proves nothing.
+    const result = page.getByRole('region', { name: 'Loan Payment Calculator result' });
+    await expect(result).toContainText('Your result will appear here');
     await page.keyboard.press('Control+Enter');
-    await expect(page.getByRole('tabpanel')).toContainText(/monthly|payment/i);
+    await expect(result).not.toContainText('Your result will appear here');
 
+    // exactly one tool ran, exactly once (poll: the engine and the usage counter are async)
+    await expect
+      .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('banao_usage_v1') || '[]').length))
+      .toBe(1);
     const usage = await page.evaluate(() => JSON.parse(localStorage.getItem('banao_usage_v1') || '[]'));
-    expect(usage).toHaveLength(1);
     expect(usage[0].usageCount).toBe(1);
 
     // the Percentage tab never ran: switching back shows no result yet
@@ -163,6 +170,8 @@ test.describe('Studio workspace', () => {
     await openFromRail(page, 'percentage', 'Percentage Calculator');
     await openFromRail(page, 'qr code', 'QR Code Generator');
 
+    // shortcuts never fire from inside a text field, so press them from a tab (focus is in the rail search now)
+    await tab(page, 'QR Code Generator').focus();
     await page.keyboard.press('Alt+1');
     await expect(tab(page, 'Percentage Calculator')).toHaveAttribute('aria-selected', 'true');
 
@@ -179,5 +188,72 @@ test.describe('Studio workspace', () => {
     await freshStudio(page);
     await rail(page).getByPlaceholder('Search tools').fill('zzzzqqq');
     await expect(rail(page).getByText(/No tool matches/)).toBeVisible();
+  });
+
+  test('typed inputs survive switching tabs', async ({ page }) => {
+    await freshStudio(page);
+    await openFromRail(page, 'percentage', 'Percentage Calculator');
+    await page.getByRole('tabpanel').getByLabel(/First Value/i).fill('77');
+    await openFromRail(page, 'qr code', 'QR Code Generator');
+    await tab(page, 'Percentage Calculator').click();
+    await expect(page.getByRole('tabpanel').getByLabel(/First Value/i)).toHaveValue('77');
+  });
+
+  test('narrowing the window never discards open tabs or typed work', async ({ page }) => {
+    await freshStudio(page);
+    await openFromRail(page, 'percentage', 'Percentage Calculator');
+    await page.getByRole('tabpanel').getByLabel(/First Value/i).fill('77');
+
+    await page.setViewportSize({ width: 600, height: 900 }); // e.g. snapping the window to half a laptop screen
+    await expect(tab(page, 'Percentage Calculator')).toBeVisible();
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(page.getByRole('tabpanel').getByLabel(/First Value/i)).toHaveValue('77');
+  });
+
+  test('a ?tool= link is used once: it leaves the URL and a closed tab stays closed after reload', async ({ page }) => {
+    await freshStudio(page, '?tool=percentage-calculator');
+    await expect(tab(page, 'Percentage Calculator')).toBeVisible();
+    await expect(page).not.toHaveURL(/tool=/);
+
+    await page.getByRole('button', { name: 'Close Percentage Calculator' }).click();
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Nothing open yet' })).toBeVisible();
+  });
+
+  test('Alt shortcuts never steal typing from a field', async ({ page }) => {
+    await freshStudio(page);
+    await openFromRail(page, 'percentage', 'Percentage Calculator');
+    await openFromRail(page, 'qr code', 'QR Code Generator');
+
+    await rail(page).getByPlaceholder('Search tools').focus();
+    await page.keyboard.press('Alt+1');
+    await page.keyboard.press('Alt+w');
+    await expect(page.getByRole('tab')).toHaveCount(2);
+    await expect(tab(page, 'QR Code Generator')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('the rail lists Recent and Pinned tools', async ({ page }) => {
+    await freshStudio(page);
+    await openFromRail(page, 'percentage', 'Percentage Calculator');
+    await expect(rail(page).getByRole('heading', { name: 'Recent' })).toBeVisible();
+
+    await page.getByRole('button', { name: /Save .* to favourites/i }).first().click();
+    await expect(rail(page).getByRole('heading', { name: 'Pinned' })).toBeVisible();
+  });
+
+  test('a hidden 2048 tab does not swallow the arrow keys used in other tabs', async ({ page }) => {
+    await freshStudio(page);
+    await openFromRail(page, '2048', '2048 Offline Puzzle Game');
+    await page.keyboard.press('Control+Enter');
+    await expect(page.getByRole('region', { name: '2048 Offline Puzzle Game result' })).not.toContainText('Your result will appear here');
+
+    await openFromRail(page, 'qr code', 'QR Code Generator'); // the game tab is now hidden but still mounted
+    const search = rail(page).getByPlaceholder('Search tools');
+    await search.focus();
+    await page.keyboard.type('abc');
+    await page.keyboard.press('ArrowLeft');
+    // if the hidden game captured ArrowLeft the caret would still be at the end (3)
+    expect(await search.evaluate((el) => (el as HTMLInputElement).selectionStart)).toBe(2);
   });
 });

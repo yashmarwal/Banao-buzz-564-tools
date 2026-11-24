@@ -35,13 +35,15 @@ export function ServiceWorkerUpdateBanner() {
       });
     }).catch(() => {});
 
-    // Listen for controller changes (reload when new worker takes over)
+    // Reload when a NEW worker takes over an already-controlled page (the user pressed "Update Now").
+    // On a first visit there is no controller yet: the first worker installing and claiming the page also
+    // fires `controllerchange`, and reloading then would wipe whatever the visitor just typed or ran.
+    const hadController = Boolean(navigator.serviceWorker.controller);
     let refreshing = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!refreshing) {
-        refreshing = true;
-        window.location.reload();
-      }
+      if (!hadController || refreshing) return;
+      refreshing = true;
+      window.location.reload();
     });
   }, []);
 

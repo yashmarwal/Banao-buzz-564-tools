@@ -17,7 +17,9 @@ import {
   type StudioTab,
   type WorkspaceState
 } from '@/lib/studio/workspace';
+import { isEditableElement, studioShortcut } from '@/lib/studio/shortcuts';
 import { Rail } from './Rail';
+import { PanelActiveContext } from './PanelActive';
 import { TabStrip, tabDomId, panelDomId } from './TabStrip';
 import { StudioToolPanel } from './StudioToolPanel';
 import { RecipesPanel } from './RecipesPanel';
@@ -30,9 +32,15 @@ interface StudioShellProps {
 /** Tools worth showing first to someone with nothing open. Missing slugs are skipped. */
 const STARTER_SLUGS = ['pdf-merger', 'pdf-compressor', 'image-compressor', 'percentage-calculator', 'qr-code-generator'];
 
+// The registry hands back a fresh object for a couple of tools on every lookup. A new object makes
+// useToolSession think the tool changed and reset its inputs, so keep one stable object per slug.
+const toolCache = new Map<string, ToolItem | null>();
 const openableTool = (slug: string): ToolItem | null => {
-  const tool = getToolBySlug(slug);
-  return tool && tool.status !== 'hidden' ? tool : null;
+  if (!toolCache.has(slug)) {
+    const tool = getToolBySlug(slug);
+    toolCache.set(slug, tool && tool.status !== 'hidden' ? tool : null);
+  }
+  return toolCache.get(slug) ?? null;
 };
 
 function initialWorkspace(initialToolSlug?: string | null): WorkspaceState {
@@ -145,17 +153,35 @@ export function StudioShell({ initialToolSlug, initialCategory }: StudioShellPro
     }
   }, [state]);
 
-  // Alt+1…8 jump to a tab, Alt+W closes the active one (Ctrl/Cmd+W and +T belong to the browser).
+  // Closing a tab removes the focused element; hand focus to the newly selected tab so keyboard users aren't dropped.
+  const closeTab = (id: string) => {
+    dispatch({ type: 'close', id });
+    requestAnimationFrame(() => document.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus());
+  };
+
+  // A ?tool= deep link is used once. Drop it so a reload never re-opens a tab the user already closed.
+  useEffect(() => {
+    if (!initialToolSlug) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete('tool');
+    window.history.replaceState(window.history.state, '', url);
+  }, [initialToolSlug]);
+
+  // Alt+1…8 jump to a tab, Alt+W closes the active one. lib/studio/shortcuts.ts decides when they may
+  // fire (never while typing, composing, repeating or with a dialog open).
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (!e.altKey || e.ctrlKey || e.metaKey) return;
-      const digit = /^Digit([1-8])$/.exec(e.code);
-      if (digit) {
+      const action = studioShortcut(e, {
+        editable: isEditableElement(e.target as HTMLElement | null),
+        dialogOpen: Boolean(document.querySelector('[role="dialog"], [aria-modal="true"]'))
+      });
+      if (!action) return;
+      if (action.type === 'jump') {
         e.preventDefault();
-        dispatch({ type: 'jump', index: Number(digit[1]) - 1 });
-      } else if (e.code === 'KeyW' && activeId) {
+        dispatch({ type: 'jump', index: action.index });
+      } else if (activeId) {
         e.preventDefault();
-        dispatch({ type: 'close', id: activeId });
+        closeTab(activeId);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -190,7 +216,7 @@ export function StudioShell({ initialToolSlug, initialCategory }: StudioShellPro
               activeId={activeId}
               titleFor={titleFor}
               onActivate={(id) => dispatch({ type: 'activate', id })}
-              onClose={(id) => dispatch({ type: 'close', id })}
+              onClose={closeTab}
               onNew={openPalette}
             />
             <div className="min-h-0 flex-1">
@@ -206,7 +232,9 @@ export function StudioShell({ initialToolSlug, initialCategory }: StudioShellPro
                     hidden={!active}
                     className="h-full"
                   >
-                    {tab.kind === 'recipes' ? <RecipesPanel /> : tool ? <StudioToolPanel tool={tool} active={active} /> : null}
+                    <PanelActiveContext.Provider value={active}>
+                      {tab.kind === 'recipes' ? <RecipesPanel /> : tool ? <StudioToolPanel tool={tool} active={active} /> : null}
+                    </PanelActiveContext.Provider>
                   </div>
                 );
               })}

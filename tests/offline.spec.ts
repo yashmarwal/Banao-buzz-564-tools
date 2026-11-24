@@ -44,6 +44,18 @@ test.describe('PWA Offline Functionality & Tool Execution', () => {
     await context.setOffline(false);
   });
 
+  test('first visit: installing the service worker never reloads the page under the user', async ({ page }) => {
+    await page.goto('/tool/percentage-calculator');
+    // A reload would destroy this marker (and, for a real visitor, whatever they typed or ran).
+    await page.evaluate(() => { (window as unknown as { __stillHere: boolean }).__stillHere = true; });
+
+    await page.evaluate(() => navigator.serviceWorker.ready); // worker registered and active
+    await page.waitForTimeout(2500); // long enough for it to claim the page, which is what used to trigger the reload
+
+    const stillHere = await page.evaluate(() => (window as unknown as { __stillHere?: boolean }).__stillHere === true);
+    expect(stillHere).toBe(true);
+  });
+
   test('Manifest and PWA Icons are reachable and valid', async ({ request }) => {
     // Check manifest
     const manifestRes = await request.get('/manifest.json');

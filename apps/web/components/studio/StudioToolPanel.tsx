@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { ShieldCheck, Globe } from 'lucide-react';
 import type { ToolItem } from '@banao/shared-types';
 import { useToolSession } from '@/hooks/useToolSession';
 import { ToolInputPane, getActionButtonLabel } from '@/components/tool/ToolInputPane';
@@ -37,17 +36,6 @@ export function StudioToolPanel({ tool, active }: StudioToolPanelProps) {
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           {showCurrencyPicker && <CurrencySelect />}
-          <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-border-strong bg-canvas px-2.5 py-1.5 text-[11px] font-bold text-text-secondary">
-            {tool.isOnline ? (
-              <>
-                <Globe className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" /> Encrypted in transit
-              </>
-            ) : (
-              <>
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" /> Runs on your device
-              </>
-            )}
-          </span>
           <FavouriteButton toolId={tool.id} toolTitle={tool.title} />
         </div>
       </header>

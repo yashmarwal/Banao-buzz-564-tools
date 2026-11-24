@@ -1,12 +1,14 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { usePanelActive } from '@/components/studio/PanelActive';
 import { Play, RotateCcw, Activity, Monitor, Keyboard, Mic, Square, Download, Check, Sparkles } from 'lucide-react';
 
 // ============================================================
 // 1. 2048 INTERACTIVE GAME VIEWER
 // ============================================================
 export function Game2048Viewer({ initialData }: { initialData?: any }) {
+  const panelActive = usePanelActive();
   const [grid, setGrid] = useState<number[][]>(() => {
     if (initialData?.grid && Array.isArray(initialData.grid)) {
       return initialData.grid;
@@ -130,6 +132,7 @@ export function Game2048Viewer({ initialData }: { initialData?: any }) {
   };
 
   useEffect(() => {
+    if (!panelActive) return; // a hidden Studio tab must not swallow arrow keys
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'ArrowUp') { e.preventDefault(); move('up'); }
       else if (e.key === 'ArrowDown') { e.preventDefault(); move('down'); }
@@ -138,7 +141,7 @@ export function Game2048Viewer({ initialData }: { initialData?: any }) {
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [grid, score]);
+  }, [grid, score, panelActive]);
 
   const getTileStyle = (val: number): { bg: string; text: string } => {
     switch (val) {
@@ -328,11 +331,13 @@ export function MousePollingRateViewer() {
 // 3. DISPLAY REFRESH RATE & VSYNC TESTER
 // ============================================================
 export function DisplayRefreshRateViewer() {
+  const panelActive = usePanelActive();
   const [fps, setFps] = useState<number>(0);
   const [detectedHz, setDetectedHz] = useState<number>(60);
   const [frameCount, setFrameCount] = useState<number>(0);
 
   useEffect(() => {
+    if (!panelActive) return; // no animation loop while the tab is hidden
     let animId: number;
     let lastTime = performance.now();
     let frames = 0;
@@ -365,7 +370,7 @@ export function DisplayRefreshRateViewer() {
 
     animId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(animId);
-  }, []);
+  }, [panelActive]);
 
   return (
     <div className="p-6 rounded-2xl bg-surface border border-border-subtle shadow-sm space-y-4">
@@ -406,12 +411,14 @@ export function DisplayRefreshRateViewer() {
 // 4. KEYBOARD N-KEY ROLLOVER TESTER
 // ============================================================
 export function KeyboardRolloverViewer() {
+  const panelActive = usePanelActive();
   const [activeKeys, setActiveKeys] = useState<string[]>([]);
   const [peakRollover, setPeakRollover] = useState<number>(0);
   const [history, setHistory] = useState<string[]>([]);
   const pressedRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
+    if (!panelActive) return; // do not record typing from other tabs
     const handleKeyDown = (e: KeyboardEvent) => {
       pressedRef.current.add(e.code || e.key);
       const arr = Array.from(pressedRef.current);
@@ -431,7 +438,7 @@ export function KeyboardRolloverViewer() {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
     };
-  }, []);
+  }, [panelActive]);
 
   return (
     <div className="p-6 rounded-2xl bg-surface border border-border-subtle shadow-sm space-y-4">
