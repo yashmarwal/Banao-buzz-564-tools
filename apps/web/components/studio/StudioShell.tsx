@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useEffect, useMemo, useReducer } from 'react';
+import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Search, Layers } from 'lucide-react';
-import { getToolBySlug } from '@banao/tool-registry';
+import { READY_TOOLS, getToolBySlug } from '@banao/tool-registry';
+import { getToolDefinition } from '@banao/tool-engines';
 import type { ToolItem } from '@banao/shared-types';
 import { Navbar } from '@/components/Navbar';
 import { getToolGlyph } from '@/components/ToolGlyph';
@@ -18,7 +19,15 @@ import {
   type WorkspaceState
 } from '@/lib/studio/workspace';
 import { isEditableElement, studioShortcut } from '@/lib/studio/shortcuts';
+import {
+  prefillFor,
+  targetField,
+  trayReducer,
+  type ToolLike,
+  type TrayItem
+} from '@/lib/studio/tray';
 import { Rail } from './Rail';
+import { StudioActionsContext } from './StudioActions';
 import { PanelActiveContext } from './PanelActive';
 import { TabStrip, tabDomId, panelDomId } from './TabStrip';
 import { StudioToolPanel } from './StudioToolPanel';
@@ -42,6 +51,17 @@ const openableTool = (slug: string): ToolItem | null => {
   }
   return toolCache.get(slug) ?? null;
 };
+
+// Every tool that has a form definition, used to work out where a Tray item can be sent.
+let toolListCache: ToolLike[] | null = null;
+function studioToolList(): ToolLike[] {
+  if (!toolListCache) {
+    toolListCache = READY_TOOLS
+      .map((t) => ({ slug: t.slug, title: t.title, inputs: getToolDefinition(t.slug)?.inputs ?? [] }))
+      .filter((t) => t.inputs.length > 0);
+  }
+  return toolListCache;
+}
 
 function initialWorkspace(initialToolSlug?: string | null): WorkspaceState {
   let state = EMPTY_WORKSPACE;
@@ -145,6 +165,26 @@ export function StudioShell({ initialToolSlug, initialCategory }: StudioShellPro
   const [state, dispatch] = useReducer(workspaceReducer, initialToolSlug, initialWorkspace);
   const { tabs, activeId } = state;
 
+  // Tray (memory only) and "Send to": sending opens or focuses the target tool's tab and hands it values to fill in.
+  const [trayItems, dispatchTray] = useReducer(trayReducer, [] as TrayItem[]);
+  const [prefills, setPrefills] = useState<Record<string, { token: number; values: Record<string, any> }>>({});
+  const prefillCounter = useRef(0);
+  const tools = useMemo(studioToolList, []);
+
+  const addToTray = useCallback((items: TrayItem[]) => dispatchTray({ type: 'add', items }), []);
+  const sendTo = useCallback(
+    (item: TrayItem, slug: string) => {
+      const target = tools.find((t) => t.slug === slug);
+      const field = target ? targetField(item, target.inputs) : null;
+      if (!target || !field) return;
+      const token = ++prefillCounter.current;
+      setPrefills((prev) => ({ ...prev, [toolTab(slug).id]: { token, values: prefillFor(item, field) } }));
+      dispatch({ type: 'open', tab: toolTab(slug) });
+    },
+    [tools]
+  );
+  const actions = useMemo(() => ({ addToTray, sendTo, tools }), [addToTray, sendTo, tools]);
+
   useEffect(() => {
     try {
       window.localStorage.setItem(STUDIO_STORAGE_KEY, serializeWorkspace(state));
@@ -195,6 +235,7 @@ export function StudioShell({ initialToolSlug, initialCategory }: StudioShellPro
   const titleFor = (tab: StudioTab) => (tab.kind === 'recipes' ? 'Recipes' : openableTool(tab.slug || '')?.title ?? tab.slug ?? 'Tool');
 
   return (
+    <StudioActionsContext.Provider value={actions}>
     <div className="flex h-[100dvh] flex-col overflow-hidden bg-canvas text-text-primary">
       <Navbar onSelectTool={openTool} />
 
@@ -233,7 +274,7 @@ export function StudioShell({ initialToolSlug, initialCategory }: StudioShellPro
                     className="h-full"
                   >
                     <PanelActiveContext.Provider value={active}>
-                      {tab.kind === 'recipes' ? <RecipesPanel /> : tool ? <StudioToolPanel tool={tool} active={active} /> : null}
+                      {tab.kind === 'recipes' ? <RecipesPanel /> : tool ? <StudioToolPanel tool={tool} active={active} prefill={prefills[tab.id]} /> : null}
                     </PanelActiveContext.Provider>
                   </div>
                 );
@@ -244,5 +285,6 @@ export function StudioShell({ initialToolSlug, initialCategory }: StudioShellPro
       </main>
       </div>
     </div>
+    </StudioActionsContext.Provider>
   );
 }

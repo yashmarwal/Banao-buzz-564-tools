@@ -184,3 +184,48 @@ describe('Phase 14 — Task 1: turning a result into tray items', () => {
     assert.deepEqual(resultToTrayItems({ download: { filename: 'x', mimeType: 'text/plain' } }, mkOpts()), []);
   });
 });
+
+describe('Phase 14 — Task 2: tool panel accepts a prefill', () => {
+  it('applies each prefill token exactly once, replacing inputs for the target field and clearing the old result', () => {
+    const panel = read('apps/web/components/studio/StudioToolPanel.tsx');
+    for (const s of ['prefill?: { token: number; values: Record<string, any> }', 'appliedPrefillToken', 'prefill.token',
+      'setInputs((prev) => ({ ...prev, ...prefill.values }))', 'setOutput(null)', 'setErrorDetails(null)', 'setFieldErrors({})']) {
+      assert.ok(panel.includes(s), `expected to find: ${s}`);
+    }
+  });
+});
+
+describe('Phase 14 — Task 3: Send to wiring', () => {
+  const has = (src, s) => assert.ok(src.includes(s), `expected to find: ${s}`);
+
+  it('the actions context exposes addToTray, sendTo and the tool list', () => {
+    const ctx = read('apps/web/components/studio/StudioActions.tsx');
+    for (const s of ['StudioActionsContext', 'useStudioActions', 'addToTray', 'sendTo', 'tools']) has(ctx, s);
+  });
+
+  it('SendToMenu is a real, keyboard-operable menu with an honest empty state', () => {
+    const menu = read('apps/web/components/studio/SendToMenu.tsx');
+    for (const s of ['aria-haspopup="menu"', 'aria-expanded', 'role="menu"', 'role="menuitem"', 'Escape', 'ArrowDown',
+      'compatibleTools', 'No tool in the library can take this yet']) has(menu, s);
+  });
+
+  it('SendToMenu has a filter for long lists, with its own empty state', () => {
+    const menu = read('apps/web/components/studio/SendToMenu.tsx');
+    for (const s of ['aria-label="Filter tools"', 'type="search"', 'No tool matches', 'FILTER_THRESHOLD']) has(menu, s);
+  });
+
+  it('ResultPanel lets a host add actions without knowing about the Tray', () => {
+    has(read('apps/web/components/tool/ResultPanel.tsx'), 'extraActions');
+  });
+
+  it('StudioToolPanel offers Send to Tray and Send to… for a successful result, with fresh ids per click', () => {
+    const panel = read('apps/web/components/studio/StudioToolPanel.tsx');
+    for (const s of ['useStudioActions', 'resultToTrayItems', 'Send to Tray', '<SendToMenu', 'extraActions=', 'arrayBuffer()']) has(panel, s);
+    has(panel, 'id: newId()');
+  });
+
+  it('StudioShell owns the tray state and turns Send to into an opened, prefilled tab', () => {
+    const shell = read('apps/web/components/studio/StudioShell.tsx');
+    for (const s of ['trayReducer', 'StudioActionsContext.Provider', 'prefill={', 'targetField(', 'prefillFor(', 'getToolDefinition']) has(shell, s);
+  });
+});

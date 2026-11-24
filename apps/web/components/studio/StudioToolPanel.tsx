@@ -1,29 +1,110 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Check, Inbox } from 'lucide-react';
 import type { ToolItem } from '@banao/shared-types';
+import { resultToTrayItems, type TrayItem } from '@/lib/studio/tray';
 import { useToolSession } from '@/hooks/useToolSession';
 import { ToolInputPane, getActionButtonLabel } from '@/components/tool/ToolInputPane';
 import { ResultPanel } from '@/components/tool/ResultPanel';
 import { CurrencySelect } from '@/components/CurrencySelect';
 import { FavouriteButton } from '@/app/tool/[slug]/FavouriteButton';
+import { useStudioActions } from './StudioActions';
+import { SendToMenu } from './SendToMenu';
+
+const newId = () =>
+  typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 interface StudioToolPanelProps {
   tool: ToolItem;
   /** Only the visible tab owns the Ctrl+Enter shortcut. */
   active: boolean;
+  /** Values sent in from another tool via the Tray. Each new `token` is applied once. */
+  prefill?: { token: number; values: Record<string, any> };
 }
 
 /** One open tool inside the Studio: inputs on the left, result on the right. */
-export function StudioToolPanel({ tool, active }: StudioToolPanelProps) {
+export function StudioToolPanel({ tool, active, prefill }: StudioToolPanelProps) {
   const session = useToolSession(tool, { shortcut: active });
   const {
-    showCurrencyPicker, resultRef, inputs, setInputs, output, setOutput,
+    showCurrencyPicker, resultRef, inputs, setInputs, setFieldErrors, output, setOutput,
     errorDetails, setErrorDetails, executing, executionTime, copied,
     handleCopy, handleDownload, handleReset
   } = session;
 
+  // A prefill fills the target field(s), keeps the rest of the form, and drops the stale result.
+  // On first mount this runs after the session's own initialisation, so the sent values win.
+  const appliedPrefillToken = useRef<number | null>(null);
+  useEffect(() => {
+    if (!prefill || appliedPrefillToken.current === prefill.token) return;
+    appliedPrefillToken.current = prefill.token;
+    setInputs((prev) => ({ ...prev, ...prefill.values }));
+    setOutput(null);
+    setErrorDetails(null);
+    setFieldErrors({});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefill?.token]);
+
   const hasResult = output !== null || errorDetails !== null;
+
+  // What this result can offer the Tray / other tools. A Blob download is read into bytes first.
+  const { addToTray, sendTo, tools } = useStudioActions();
+  const [sendable, setSendable] = useState<TrayItem[]>([]);
+  const [sentToTray, setSentToTray] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      if (!output || errorDetails) {
+        setSendable([]);
+        return;
+      }
+      let result = output;
+      const content = output?.download?.content;
+      if (typeof Blob !== 'undefined' && content instanceof Blob) {
+        result = { ...output, download: { ...output.download, content: new Uint8Array(await content.arrayBuffer()) } };
+      } else if (content instanceof ArrayBuffer) {
+        result = { ...output, download: { ...output.download, content: new Uint8Array(content) } };
+      }
+      if (!cancelled) {
+        setSendable(resultToTrayItems(result, { toolTitle: tool.title, source: tool.title, now: Date.now(), newId }));
+      }
+    })().catch(() => {
+      if (!cancelled) setSendable([]);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [output, errorDetails, tool.title]);
+
+  const sendToTray = () => {
+    // fresh ids every time, so pressing it twice never produces two items with the same id
+    addToTray(sendable.map((item) => ({ ...item, id: newId(), createdAt: Date.now() })));
+    setSentToTray(true);
+    setTimeout(() => setSentToTray(false), 2000);
+  };
+
+  const extraActions =
+    sendable.length > 0 ? (
+      <>
+        <button
+          type="button"
+          onClick={sendToTray}
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg border-2 border-pop-ink bg-surface px-3 text-[12px] font-bold text-text-primary shadow-toon-sm transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-black"
+        >
+          {sentToTray ? <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" /> : <Inbox className="h-3.5 w-3.5" aria-hidden="true" />}
+          <span>{sentToTray ? 'Sent to Tray' : 'Send to Tray'}</span>
+        </button>
+        <SendToMenu
+          items={sendable}
+          tools={tools}
+          excludeSlug={tool.slug}
+          onPick={(item, slug) => sendTo({ ...item, id: newId() }, slug)}
+        />
+      </>
+    ) : undefined;
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -58,6 +139,7 @@ export function StudioToolPanel({ tool, active }: StudioToolPanelProps) {
               onCopy={handleCopy}
               onDownload={handleDownload}
               onReset={handleReset}
+              extraActions={extraActions}
               onLoadSample={(sample) => {
                 setInputs((prev) => ({ ...prev, ...sample }));
                 setErrorDetails(null);

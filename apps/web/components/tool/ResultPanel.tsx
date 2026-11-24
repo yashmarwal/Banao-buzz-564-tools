@@ -20,12 +20,14 @@ interface ResultPanelProps {
   onDownload: () => void;
   onReset: () => void;
   onLoadSample: (sample: Record<string, any>) => void;
+  /** Extra buttons a host surface adds beside Copy/Download (e.g. the Studio's Send to). */
+  extraActions?: React.ReactNode;
 }
 
 /** The result card shared by every surface: headline/table/preview, errors, Copy and Download. */
 export function ResultPanel({
   tool, inputs, output, errorDetails, executionTime, copied, resultRef,
-  onCopy, onDownload, onReset, onLoadSample
+  onCopy, onDownload, onReset, onLoadSample, extraActions
 }: ResultPanelProps) {
   if (output === null && errorDetails === null) return null;
 
@@ -36,7 +38,7 @@ export function ResultPanel({
         aria-live="polite"
         className="space-y-4 pt-6 border-t border-border-subtle focus:outline-none"
       >
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <h3 className="text-sm font-bold text-text-primary">
               Result
@@ -49,7 +51,7 @@ export function ResultPanel({
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={onCopy}
               className="inline-flex h-9 items-center gap-1.5 rounded-lg border-2 border-pop-ink bg-surface px-3 text-[12px] font-bold text-text-primary shadow-toon-sm transition-transform hover:-translate-y-0.5 dark:border-black"
@@ -65,6 +67,7 @@ export function ResultPanel({
               <Download className="w-3.5 h-3.5" />
               <span>Download</span>
             </button>
+            {extraActions}
           </div>
         </div>
 
