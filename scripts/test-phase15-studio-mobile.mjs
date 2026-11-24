@@ -84,6 +84,14 @@ describe('Phase 15 — Task 2: sheet and device rules (real behavior)', async ()
 });
 
 describe('Phase 15 — Task 2: primitives wiring', () => {
+  it('Escape still closes a sheet when focus has dropped to the page, and only the topmost sheet answers', () => {
+    const src = read('apps/web/components/ui/BottomSheet.tsx');
+    has(src, "document.addEventListener('keydown'");
+    has(src, "document.removeEventListener('keydown'");
+    has(src, '[role="dialog"][aria-modal="true"]'); // topmost check keeps Send-over-Tray closing one at a time
+    assert.match(src, /dialogs\[dialogs\.length - 1\] !== panel\) return/);
+  });
+
   it('BottomSheet is an accessible modal dialog with drag, Escape, focus handling and reduced motion', () => {
     const src = read('apps/web/components/ui/BottomSheet.tsx');
     for (const s of ['export function BottomSheet', 'role="dialog"', 'aria-modal="true"', 'aria-labelledby', 'Escape',

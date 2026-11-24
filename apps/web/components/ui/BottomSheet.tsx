@@ -47,6 +47,24 @@ export function BottomSheet({ open, onClose, title, children, initialFocus = 'fi
     };
   }, [open, initialFocus]);
 
+  // Escape must work even when focus has dropped to the page (a focused button that just became disabled,
+  // a tap on plain text). Only the topmost sheet answers, so a Send sheet over the Tray closes alone.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  useEffect(() => {
+    if (!open) return;
+    const onDocKey = (e: KeyboardEvent) => {
+      const panel = panelRef.current;
+      if (e.key !== 'Escape' || !panel || panel.contains(e.target as Node)) return; // the sheet's own handler has it
+      const dialogs = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+      if (dialogs[dialogs.length - 1] !== panel) return;
+      e.preventDefault();
+      onCloseRef.current();
+    };
+    document.addEventListener('keydown', onDocKey);
+    return () => document.removeEventListener('keydown', onDocKey);
+  }, [open]);
+
   // Lift above the on-screen keyboard: the visual viewport shrinks while the layout viewport does not.
   useEffect(() => {
     if (!open) return;

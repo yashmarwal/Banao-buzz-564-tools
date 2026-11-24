@@ -150,7 +150,7 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
               <button
                 type="button"
                 onClick={() => handleCopyText(copyPayload)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border-2 border-pop-ink bg-surface text-xs font-extrabold text-text-primary shadow-toon-sm transition-transform hover:-translate-y-0.5 dark:border-black cursor-pointer"
+                className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl border-2 border-pop-ink bg-surface text-xs font-extrabold text-text-primary shadow-toon-sm transition-transform hover:-translate-y-0.5 dark:border-black cursor-pointer"
                 title="Copy primary result to clipboard"
               >
                 {copied ? (
@@ -171,7 +171,7 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
               <button
                 type="button"
                 onClick={() => handleDownload(view.download!)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border-2 border-pop-ink bg-accent text-white text-xs font-extrabold shadow-toon-sm transition-transform hover:-translate-y-0.5 dark:border-black cursor-pointer"
+                className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl border-2 border-pop-ink bg-accent text-white text-xs font-extrabold shadow-toon-sm transition-transform hover:-translate-y-0.5 dark:border-black cursor-pointer"
                 title={`Download ${view.download.filename}`}
               >
                 {downloadSuccess ? (
@@ -235,7 +235,7 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
             <button
               type="button"
               onClick={() => handleCopyText(view.textResult!)}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-1 px-2 text-xs font-semibold text-accent hover:underline cursor-pointer"
             >
               {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied ? 'Copied!' : 'Copy to Clipboard'}</span>
