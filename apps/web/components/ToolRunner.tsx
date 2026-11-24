@@ -3,7 +3,6 @@
 import React from 'react';
 import { Play, ShieldCheck, Globe, Zap, RotateCcw } from 'lucide-react';
 import { ToolItem } from '@banao/shared-types';
-import { toolUsesCurrency } from '@banao/tool-engines';
 import { useToolSession } from '@/hooks/useToolSession';
 import { ToolInputPane, getActionButtonLabel } from './tool/ToolInputPane';
 import { ResultPanel } from './tool/ResultPanel';
@@ -13,21 +12,13 @@ interface ToolRunnerProps {
   tool: ToolItem;
 }
 
-
-
 export function ToolRunner({ tool }: ToolRunnerProps) {
   const session = useToolSession(tool);
   const {
-    toolDef, resultRef, inputs, setInputs, output, setOutput,
+    showCurrencyPicker, resultRef, inputs, setInputs, output, setOutput,
     errorDetails, setErrorDetails, executing, executionTime, copied,
     handleExecute, handleCopy, handleReset, handleDownload
   } = session;
-
-  // The currency picker belongs to money tools only, and only when the tool does
-  // not already ask for a currency inside its own form.
-  const showCurrencyPicker =
-    toolUsesCurrency(tool.slug || tool.id) &&
-    !toolDef?.inputs?.some((field) => field.id === 'currency');
 
   return (
     <div className="w-full space-y-5">

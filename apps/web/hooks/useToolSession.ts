@@ -8,7 +8,8 @@ import {
   getSampleInputsForTool,
   getToolDefinition,
   runToolEngine,
-  formatResultViewAsHumanText
+  formatResultViewAsHumanText,
+  toolUsesCurrency
 } from '@banao/tool-engines';
 import { useAuth } from '@/context/AuthContext';
 import { CURRENCY_EVENT, getPreferredCurrency } from '@/components/CurrencySelect';
@@ -23,6 +24,10 @@ export function useToolSession(tool: ToolItem, { shortcut = true }: { shortcut?:
   const { recordToolUsage, requireAuth } = useAuth();
   const slug = tool.slug || tool.id;
   const toolDef = getToolDefinition(slug);
+  // The currency picker belongs to money tools only, and only when the tool does
+  // not already ask for a currency inside its own form.
+  const showCurrencyPicker =
+    toolUsesCurrency(slug) && !toolDef?.inputs?.some((field) => field.id === 'currency');
   const resultRef = useRef<HTMLDivElement>(null);
   const executingRef = useRef(false); // blocks a second run while one is in flight (Ctrl+Enter spam)
 
@@ -213,6 +218,7 @@ export function useToolSession(tool: ToolItem, { shortcut = true }: { shortcut?:
 
   return {
     toolDef,
+    showCurrencyPicker,
     resultRef,
     inputs, setInputs,
     fieldErrors, setFieldErrors,

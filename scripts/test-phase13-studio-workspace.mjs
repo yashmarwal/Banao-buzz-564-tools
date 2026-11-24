@@ -177,3 +177,60 @@ describe('Phase 13 — Task 2: ToolInputPane', () => {
     assert.match(runner, /getActionButtonLabel/);
   });
 });
+
+describe('Phase 13 — Task 3: Studio shell skeleton', () => {
+  const has = (src, s, msg) => assert.ok(src.includes(s), msg || `expected to find: ${s}`);
+
+  it('all shell files exist', () => {
+    for (const f of ['StudioShell', 'TabStrip', 'StudioToolPanel', 'RecipesPanel', 'StudioApp']) {
+      assert.ok(exists(`apps/web/components/studio/${f}.tsx`), `${f}.tsx missing`);
+    }
+  });
+
+  it('StudioShell wires the reducer, persistence and accessible hidden panels', () => {
+    const shell = read('apps/web/components/studio/StudioShell.tsx');
+    for (const s of ['workspaceReducer', 'restoreWorkspace', 'serializeWorkspace', 'STUDIO_STORAGE_KEY',
+      'role="tabpanel"', 'aria-labelledby', 'hidden={', '<Navbar onSelectTool=', 'KeyW', 'Digit', 'banao:open-palette']) {
+      has(shell, s);
+    }
+  });
+
+  it('StudioShell never shows a blank screen: it has an empty state with a next action', () => {
+    const shell = read('apps/web/components/studio/StudioShell.tsx');
+    has(shell, 'tabs.length === 0');
+    has(shell, 'Open Recipes');
+  });
+
+  it('StudioToolPanel gives only the active tab the Ctrl+Enter shortcut', () => {
+    has(read('apps/web/components/studio/StudioToolPanel.tsx'), 'useToolSession(tool, { shortcut: active })');
+  });
+
+  it('TabStrip is a real tablist with keyboard navigation and labelled close buttons', () => {
+    const tabs = read('apps/web/components/studio/TabStrip.tsx');
+    for (const s of ['role="tablist"', 'role="tab"', 'aria-selected', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'aria-label={`Close ']) {
+      has(tabs, s);
+    }
+  });
+
+  it('Navbar forwards onSelectTool to the palette and can be opened by event', () => {
+    const nav = read('apps/web/components/Navbar.tsx');
+    has(nav, 'onSelectTool');
+    has(nav, 'banao:open-palette');
+  });
+
+  it('the /studio page renders StudioApp and keeps its metadata', () => {
+    const page = read('apps/web/app/studio/page.tsx');
+    has(page, '<StudioApp');
+    has(page, 'export const metadata');
+    assert.ok(!page.includes('PlaybookStudio'), 'page must not import PlaybookStudio directly');
+  });
+
+  it('StudioApp falls back to the mobile shell below 768px until step D', () => {
+    const app = read('apps/web/components/studio/StudioApp.tsx');
+    for (const s of ['768', 'MobileNativeShell', 'StudioShell', 'Suspense']) has(app, s);
+  });
+
+  it('RecipesPanel hosts the existing playbooks', () => {
+    has(read('apps/web/components/studio/RecipesPanel.tsx'), 'PlaybookStudio');
+  });
+});

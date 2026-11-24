@@ -1,0 +1,207 @@
+'use client';
+
+import React, { useEffect, useMemo, useReducer } from 'react';
+import { Search, Layers } from 'lucide-react';
+import { getToolBySlug } from '@banao/tool-registry';
+import type { ToolItem } from '@banao/shared-types';
+import { Navbar } from '@/components/Navbar';
+import { getToolGlyph } from '@/components/ToolGlyph';
+import {
+  EMPTY_WORKSPACE,
+  RECIPES_TAB,
+  STUDIO_STORAGE_KEY,
+  restoreWorkspace,
+  serializeWorkspace,
+  toolTab,
+  workspaceReducer,
+  type StudioTab,
+  type WorkspaceState
+} from '@/lib/studio/workspace';
+import { TabStrip, tabDomId, panelDomId } from './TabStrip';
+import { StudioToolPanel } from './StudioToolPanel';
+import { RecipesPanel } from './RecipesPanel';
+
+interface StudioShellProps {
+  initialToolSlug?: string | null;
+  initialCategory?: string | null;
+}
+
+/** Tools worth showing first to someone with nothing open. Missing slugs are skipped. */
+const STARTER_SLUGS = ['pdf-merger', 'pdf-compressor', 'image-compressor', 'percentage-calculator', 'qr-code-generator'];
+
+const openableTool = (slug: string): ToolItem | null => {
+  const tool = getToolBySlug(slug);
+  return tool && tool.status !== 'hidden' ? tool : null;
+};
+
+function initialWorkspace(initialToolSlug?: string | null): WorkspaceState {
+  let state = EMPTY_WORKSPACE;
+  try {
+    state = restoreWorkspace(window.localStorage.getItem(STUDIO_STORAGE_KEY), (slug) => openableTool(slug) !== null);
+  } catch {
+    // storage blocked: start empty
+  }
+  if (initialToolSlug && openableTool(initialToolSlug)) {
+    state = workspaceReducer(state, { type: 'open', tab: toolTab(initialToolSlug) });
+  }
+  return state;
+}
+
+function readRecentTools(): ToolItem[] {
+  try {
+    const slugs: unknown = JSON.parse(window.localStorage.getItem('banao_recents_v1') || '[]');
+    if (!Array.isArray(slugs)) return [];
+    return slugs.map((s) => (typeof s === 'string' ? openableTool(s) : null)).filter((t): t is ToolItem => t !== null).slice(0, 6);
+  } catch {
+    return [];
+  }
+}
+
+const openPalette = () => window.dispatchEvent(new Event('banao:open-palette'));
+
+function EmptyState({ onOpenTool, onOpenRecipes }: { onOpenTool: (tool: ToolItem) => void; onOpenRecipes: () => void }) {
+  const recents = useMemo(readRecentTools, []);
+  const starters = useMemo(
+    () => STARTER_SLUGS.map(openableTool).filter((t): t is ToolItem => t !== null),
+    []
+  );
+
+  const ToolButton = ({ tool }: { tool: ToolItem }) => {
+    const Glyph = getToolGlyph(tool);
+    return (
+      <button
+        type="button"
+        onClick={() => onOpenTool(tool)}
+        className="flex min-h-11 items-center gap-2.5 rounded-xl border-2 border-border-strong bg-surface px-3 text-left text-[13px] font-bold text-text-primary hover:border-pop-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        <Glyph className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+        <span className="truncate">{tool.title}</span>
+      </button>
+    );
+  };
+
+  return (
+    <div className="flex h-full items-center justify-center overflow-y-auto p-6">
+      <div className="w-full max-w-xl text-center">
+        <h1 className="font-display text-[30px] font-extrabold leading-tight tracking-tight text-text-primary">
+          Nothing open yet
+        </h1>
+        <p className="mt-2 text-[14px] font-semibold text-text-secondary">
+          Open a tool to start. Keep several open as tabs and switch without losing your work.
+        </p>
+
+        <button
+          type="button"
+          onClick={openPalette}
+          className="toon-sm toon-press mx-auto mt-5 flex min-h-12 w-full max-w-md items-center gap-3 rounded-xl bg-surface px-4 text-left text-[14px] font-bold text-text-muted"
+        >
+          <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="flex-1">Search tools</span>
+          <kbd className="rounded-md border-2 border-border-strong px-1.5 py-0.5 text-[11px] font-extrabold text-text-secondary">Ctrl K</kbd>
+        </button>
+
+        {recents.length > 0 && (
+          <section className="mt-7 text-left" aria-label="Recent tools">
+            <h2 className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-text-muted">Pick up where you left off</h2>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {recents.map((tool) => <ToolButton key={tool.id} tool={tool} />)}
+            </div>
+          </section>
+        )}
+
+        <section className="mt-7 text-left" aria-label="Popular tools">
+          <h2 className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-text-muted">Popular starting points</h2>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {starters.map((tool) => <ToolButton key={tool.id} tool={tool} />)}
+          </div>
+        </section>
+
+        <button
+          type="button"
+          onClick={onOpenRecipes}
+          className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-pop-ink bg-pop-sun px-4 text-[13px] font-extrabold text-pop-ink hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <Layers className="h-4 w-4" aria-hidden="true" />
+          Open Recipes: chain tools into one finished pack
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function StudioShell({ initialToolSlug }: StudioShellProps) {
+  // This component only ever renders in the browser (StudioApp waits for mount), so reading
+  // localStorage in the lazy initializer cannot cause a hydration mismatch.
+  const [state, dispatch] = useReducer(workspaceReducer, initialToolSlug, initialWorkspace);
+  const { tabs, activeId } = state;
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STUDIO_STORAGE_KEY, serializeWorkspace(state));
+    } catch {
+      // storage full/blocked: tabs just won't survive a reload
+    }
+  }, [state]);
+
+  // Alt+1…8 jump to a tab, Alt+W closes the active one (Ctrl/Cmd+W and +T belong to the browser).
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey) return;
+      const digit = /^Digit([1-8])$/.exec(e.code);
+      if (digit) {
+        e.preventDefault();
+        dispatch({ type: 'jump', index: Number(digit[1]) - 1 });
+      } else if (e.code === 'KeyW' && activeId) {
+        e.preventDefault();
+        dispatch({ type: 'close', id: activeId });
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeId]);
+
+  const openTool = (tool: ToolItem) => dispatch({ type: 'open', tab: toolTab(tool.slug) });
+  const openRecipes = () => dispatch({ type: 'open', tab: RECIPES_TAB });
+  const titleFor = (tab: StudioTab) => (tab.kind === 'recipes' ? 'Recipes' : openableTool(tab.slug || '')?.title ?? tab.slug ?? 'Tool');
+
+  return (
+    <div className="flex h-[100dvh] flex-col overflow-hidden bg-canvas text-text-primary">
+      <Navbar onSelectTool={openTool} />
+
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col">
+        {tabs.length === 0 ? (
+          <EmptyState onOpenTool={openTool} onOpenRecipes={openRecipes} />
+        ) : (
+          <>
+            <TabStrip
+              tabs={tabs}
+              activeId={activeId}
+              titleFor={titleFor}
+              onActivate={(id) => dispatch({ type: 'activate', id })}
+              onClose={(id) => dispatch({ type: 'close', id })}
+              onNew={openPalette}
+            />
+            <div className="min-h-0 flex-1">
+              {tabs.map((tab) => {
+                const active = tab.id === activeId;
+                const tool = tab.kind === 'tool' ? openableTool(tab.slug || '') : null;
+                return (
+                  <div
+                    key={tab.id}
+                    role="tabpanel"
+                    id={panelDomId(tab)}
+                    aria-labelledby={tabDomId(tab)}
+                    hidden={!active}
+                    className="h-full"
+                  >
+                    {tab.kind === 'recipes' ? <RecipesPanel /> : tool ? <StudioToolPanel tool={tool} active={active} /> : null}
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </main>
+    </div>
+  );
+}

@@ -20,7 +20,12 @@ const NAV_LINKS = [
   { href: '/legal/data-guarantee', label: 'Privacy', match: (p: string) => p.startsWith('/legal') }
 ];
 
-export function Navbar() {
+interface NavbarProps {
+  /** Override what picking a tool in ⌘K does (Studio opens a tab instead of navigating). */
+  onSelectTool?: (tool: ToolItem) => void;
+}
+
+export function Navbar({ onSelectTool }: NavbarProps = {}) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, signOut, openAuthModal } = useAuth();
@@ -34,8 +39,14 @@ export function Navbar() {
         setIsCommandPaletteOpen(true);
       }
     };
+    // Other surfaces (e.g. the Studio "+" tab button) open the palette through this event.
+    const openFromEvent = () => setIsCommandPaletteOpen(true);
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('banao:open-palette', openFromEvent);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('banao:open-palette', openFromEvent);
+    };
   }, []);
 
   useEffect(() => {
@@ -194,7 +205,7 @@ export function Navbar() {
       <CommandPalette
         isOpen={isCommandPaletteOpen}
         onClose={() => setIsCommandPaletteOpen(false)}
-        onSelectTool={(tool: ToolItem) => router.push(`/tool/${tool.slug}`)}
+        onSelectTool={onSelectTool ?? ((tool: ToolItem) => router.push(`/tool/${tool.slug}`))}
       />
     </>
   );
