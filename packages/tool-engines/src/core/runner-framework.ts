@@ -12,6 +12,8 @@ import {
   type RunContext,
   type FieldSpec
 } from './define-tool';
+import { sanitizeHtml, sanitizeSvg } from '../sanitize';
+import { normalizeCurrency } from '../currency';
 
 export type {
   ToolDefinition,
@@ -95,6 +97,12 @@ export function validateToolInputs(
     }
   }
 
+  // Global currency preference (chosen in the header) applies to every tool,
+  // even those without an explicit currency field.
+  if (!fields.some((f: FieldSpec) => f.id === 'currency') && rawInputs.currency !== undefined) {
+    values.currency = normalizeCurrency(rawInputs.currency);
+  }
+
   // Custom tool-level validation if defined
   if (tool.validate) {
     const res = tool.validate(values);
@@ -161,7 +169,38 @@ export async function runToolEngine(
 
   try {
     const output = await tool.run(validation.values, ctx);
+
+    // Give presenters the resolved currency without every engine repeating it.
+    if (output && typeof output === 'object' && !Array.isArray(output)) {
+      if (output.currency === undefined) {
+        output.currency = normalizeCurrency(validation.values.currency);
+      }
+    }
+
     const resultView = typeof tool.present === 'function' ? tool.present(output) : output;
+
+    // Defense in depth: anything the React layer injects as raw markup is cleaned
+    // here, so a single engine that forgets to escape user input cannot become XSS.
+    if (resultView && typeof resultView === 'object') {
+      const view = resultView as any;
+      if (view.preview && typeof view.preview === 'object') {
+        if (typeof view.preview.svgContent === 'string') {
+          view.preview.svgContent = sanitizeSvg(view.preview.svgContent);
+        }
+        if (typeof view.preview.htmlContent === 'string') {
+          view.preview.htmlContent = sanitizeHtml(view.preview.htmlContent);
+        }
+      }
+      if (view.customData && typeof view.customData === 'object') {
+        for (const key of ['html', 'htmlSignature', 'svg', 'svgContent', 'htmlContent']) {
+          if (typeof view.customData[key] === 'string') {
+            view.customData[key] = key.toLowerCase().includes('svg')
+              ? sanitizeSvg(view.customData[key])
+              : sanitizeHtml(view.customData[key]);
+          }
+        }
+      }
+    }
     const durationMs = Math.round(performance.now() - startTime);
     return {
       success: true,

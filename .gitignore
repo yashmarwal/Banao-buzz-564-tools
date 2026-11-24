@@ -24,6 +24,9 @@ yarn-error.log*
 pnpm-debug.log*
 coverage/
 .turbo/
+test-results/
+playwright-report/
+blob-report/
 
 # OS files
 .DS_Store

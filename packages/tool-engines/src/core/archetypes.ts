@@ -4,8 +4,10 @@
  * of common calculations, unit conversions, and text transformations.
  */
 
+import { formatMoney } from '../currency';
+
 // 1. ROI & Financial
-export function calculateRoi(gain: number, cost: number, years = 1) {
+export function calculateRoi(gain: number, cost: number, years = 1, currency = 'INR') {
   const g = Number(gain) || 0;
   const c = Number(cost) || 1;
   const y = Math.max(0.01, Number(years) || 1);
@@ -21,14 +23,14 @@ export function calculateRoi(gain: number, cost: number, years = 1) {
     totalRoiPercent: Math.round(totalRoiPct * 100) / 100,
     annualizedRoiPercent: Math.round(annualizedRoiPct * 100) / 100,
     investmentYears: y,
-    formattedProfit: `$${Math.round(netProfit).toLocaleString('en-US')}`,
+    formattedProfit: formatMoney(netProfit, currency, { maximumFractionDigits: 0 }),
     formattedRoi: `${(Math.round(totalRoiPct * 100) / 100).toFixed(2)}%`,
     formattedAnnualized: `${(Math.round(annualizedRoiPct * 100) / 100).toFixed(2)}% / year`
   };
 }
 
 // 2. Sales Commission
-export function calculateCommission(salesAmount: number, ratePercent: number, baseSalary = 0) {
+export function calculateCommission(salesAmount: number, ratePercent: number, baseSalary = 0, currency = 'INR') {
   const sales = Math.max(0, Number(salesAmount) || 0);
   const rate = Math.max(0, Number(ratePercent) || 0);
   const base = Math.max(0, Number(baseSalary) || 0);
@@ -41,8 +43,8 @@ export function calculateCommission(salesAmount: number, ratePercent: number, ba
     baseSalary: base,
     commissionEarned: Math.round(commission * 100) / 100,
     totalPayout: Math.round(totalPayout * 100) / 100,
-    formattedCommission: `$${(Math.round(commission * 100) / 100).toLocaleString('en-US')}`,
-    formattedPayout: `$${(Math.round(totalPayout * 100) / 100).toLocaleString('en-US')}`
+    formattedCommission: formatMoney(commission, currency),
+    formattedPayout: formatMoney(totalPayout, currency)
   };
 }
 

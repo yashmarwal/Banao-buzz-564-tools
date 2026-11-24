@@ -27,9 +27,7 @@ export const pdfMergerTool = defineTool({
       help: 'Select 2 or more PDF files to merge into a single document'
     }
   ],
-  examples: [
-    { label: 'Sample PDF Document', values: { files: [] } }
-  ],
+  examples: [],
   async run(inputs, ctx) {
     const anyInputs = inputs as any;
     let buffers: Uint8Array[] = [];
@@ -53,11 +51,23 @@ export const pdfMergerTool = defineTool({
       buffers = [bytes];
     }
 
+    // The upload context is the canonical source for files; fall back to it when
+    // the field value has not been mirrored into inputs yet.
+    if (buffers.length === 0 && Array.isArray(ctx?.files) && ctx.files.length > 0) {
+      buffers = ctx.files
+        .map((f: any) => (f?.bytes instanceof Uint8Array ? f.bytes : f?.data instanceof Uint8Array ? f.data : null))
+        .filter((b: Uint8Array | null): b is Uint8Array => Boolean(b && b.length > 0));
+    }
+
     ctx?.onProgress?.(25, 'Reading PDF pages in local RAM...');
 
-    // If no files uploaded, generate a valid multi-page PDF sample
     if (buffers.length === 0) {
-      buffers = [new Uint8Array(0), new Uint8Array(0)];
+      throw new ToolUserError(
+        'Add at least one PDF',
+        'Choose one or more PDF files to merge. Nothing is uploaded anywhere.',
+        'Tap the upload box above and select your PDF files.',
+        'files'
+      );
     }
 
     ctx?.onProgress?.(70, 'Merging documents...');
@@ -75,7 +85,7 @@ export const pdfMergerTool = defineTool({
     return {
       mergedBytes,
       dataUrl,
-      fileCount: Math.max(2, buffers.length),
+      fileCount: buffers.length,
       byteSize: mergedBytes.byteLength
     };
   },

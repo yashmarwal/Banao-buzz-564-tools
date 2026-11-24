@@ -10,6 +10,15 @@ const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
 
 function checkRateLimit(ip: string): boolean {
   const now = Date.now();
+
+  // Bound memory: drop expired buckets once the map grows, so spoofed IPs cannot
+  // leak memory for the lifetime of the server process.
+  if (rateLimitMap.size > 5000) {
+    for (const [key, value] of rateLimitMap) {
+      if (value.resetAt <= now) rateLimitMap.delete(key);
+    }
+  }
+
   const entry = rateLimitMap.get(ip);
   if (!entry || entry.resetAt <= now) {
     rateLimitMap.set(ip, { count: 1, resetAt: now + 60000 });
@@ -29,7 +38,13 @@ export async function POST(req: NextRequest) {
   if (!checkRateLimit(ip)) {
     return NextResponse.json(
       { error: 'Too Many Requests', message: 'Rate limit exceeded. Maximum 60 sync requests per minute.' },
-      { status: 429 }
+      {
+        status: 429,
+        headers: {
+          'Retry-After': '60',
+          'Cache-Control': 'no-store'
+        }
+      }
     );
   }
 

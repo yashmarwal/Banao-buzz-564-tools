@@ -5,8 +5,8 @@ import { ClientErrorBoundary } from '@/components/ClientErrorBoundary';
 import { ServiceWorkerUpdateBanner } from '@/components/ServiceWorkerUpdateBanner';
 
 export const metadata: Metadata = {
-  title: 'Banao Buzz — 100% Free & Private In-Browser Tools',
-  description: 'Fast, private utilities that run on your device. Merge PDFs, compress images, calculate loans, convert units, and generate documents with zero server uploads.',
+  title: 'Banao Buzz — Private Business & Utility Tools',
+  description: 'A focused suite of free business and everyday utilities that run in your browser. Merge PDFs, compress images, calculate loans, convert units, and generate documents with zero uploads.',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
@@ -20,10 +20,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#F8FAFC' },
-    { media: '(prefers-color-scheme: dark)', color: '#0B0F19' }
-  ],
+  themeColor: '#FFF6E8',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover'
@@ -35,27 +32,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en">
       <head>
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-        {/* Instant Theme Initializer: Reads stored theme or prefers-color-scheme without flash */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              try {
-                var stored = localStorage.getItem('banao_theme_v1');
-                var systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                if (stored === 'dark' || (!stored && systemDark)) {
-                  document.documentElement.classList.add('dark');
-                } else {
-                  document.documentElement.classList.remove('dark');
-                }
-              } catch(e) {}
-            `
-          }}
-        />
       </head>
-      <body className="min-h-screen bg-canvas text-primary flex flex-col antialiased selection:bg-accent selection:text-white transition-colors duration-150">
+              <body className="min-h-screen bg-canvas text-text-primary flex flex-col antialiased selection:bg-accent selection:text-white transition-colors duration-150">
         <ClientErrorBoundary>
           <AuthProvider>
             {children}

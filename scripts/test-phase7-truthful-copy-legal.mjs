@@ -5,7 +5,7 @@
  * 2. "Online" badge strictly applied to network tools; "Device" to local tools
  * 3. Absence of overblown claims ("Local WASM", "Three.js WebGL", "Tesseract") in user copy
  * 4. Privacy policy accurately discloses guest localStorage vs authenticated Supabase storage
- * 5. Cookie disclosure lists exact localStorage keys used: banao_usage_v1, banao_theme_v1, etc.
+ * 5. Cookie disclosure lists exact localStorage keys used: banao_usage_v1, banao_currency_v1, etc.
  * 6. Third-party network requests (Supabase, Google OAuth, Currency API) fully disclosed
  * 7. Document templates (NDA, Privacy builder) explicitly marked as not legal advice
  */
@@ -50,8 +50,12 @@ describe('Phase 7 — Computed Counts & Dynamic Badges Truthfulness', () => {
     // Online badge logic
     assert.match(cardCode, /tool\.isOnline\s*\?/, 'Must conditionally check tool.isOnline');
     assert.match(cardCode, /Online/);
-    assert.match(cardCode, /Device/);
-    assert.match(cardCode, /tool\.isOnline\s*\?\s*'Online API • Encrypted'\s*:\s*'Runs on your device • Private'/);
+    assert.match(cardCode, /On device/);
+    // Both labels must sit inside the isOnline ternary, with Online first and Device as the fallback.
+    assert.match(
+      cardCode,
+      /tool\.isOnline\s*\?\s*\([\s\S]*?Online[\s\S]*?\)\s*:\s*\([\s\S]*?On device/
+    );
   });
 });
 
@@ -84,7 +88,7 @@ describe('Phase 7 — Legal Pages Behavioral Alignment', () => {
     assert.ok(cookieCode.includes('banao_usage_v1'), 'Must disclose banao_usage_v1 key');
     assert.ok(cookieCode.includes('banao_favourites_v1'), 'Must disclose banao_favourites_v1 key');
     assert.ok(cookieCode.includes('banao_recents_v1'), 'Must disclose banao_recents_v1 key');
-    assert.ok(cookieCode.includes('banao_theme_v1'), 'Must disclose banao_theme_v1 key');
+    assert.ok(cookieCode.includes('banao_currency_v1'), 'Must disclose banao_currency_v1 key');
     assert.ok(cookieCode.includes('banao_supabase_auth_token'), 'Must disclose banao_supabase_auth_token key');
 
     // Third-party disclosures

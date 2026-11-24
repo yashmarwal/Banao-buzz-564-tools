@@ -3,7 +3,8 @@
  * 
  * Verifies the 5 Mandatory CI Gates:
  * 1. Every ready tool has an exact registered engine (Zero missing engines).
- * 2. Every registered engine has an exact registry entry in ALL_TOOLS (Zero phantom engines).
+ * 2. The catalog is curated: archived engines stay in the library but are never
+ *    reachable as a published tool, and registry slugs stay unique.
  * 3. The count shown on the site matches READY_TOOLS.length (Zero hardcoded numbers).
  * 4. Zero 404s across all routes, links, and manifest shortcuts.
  * 5. Banned pattern grep gate:
@@ -26,11 +27,11 @@ const rootDir = path.resolve(path.dirname(__filename), '..');
 const require = createRequire(import.meta.url);
 const jiti = require(path.resolve(rootDir, 'node_modules/.pnpm/jiti@1.21.7/node_modules/jiti'))(__filename);
 
-const { READY_TOOLS, ALL_TOOLS, TOOL_CATEGORIES, USER_CATEGORIES } = jiti(path.resolve(rootDir, 'packages/tool-registry/src/index.ts'));
+const { READY_TOOLS, ALL_TOOLS, TOOL_CATEGORIES, USER_CATEGORIES, getToolBySlug } = jiti(path.resolve(rootDir, 'packages/tool-registry/src/index.ts'));
 const { ENGINES, getToolDefinition } = jiti(path.resolve(rootDir, 'packages/tool-engines/src/core/runner-framework.ts'));
 jiti(path.resolve(rootDir, 'packages/tool-engines/src/engines/definitions/index.ts'));
 
-describe('Gate 1 & 2: Bidirectional 1:1 Registry-Engine Alignment', () => {
+describe('Gate 1 & 2: Registry-Engine Alignment', () => {
   it('Every ready tool has a registered engine definition (Zero missing engines)', () => {
     assert.ok(READY_TOOLS.length > 0, 'READY_TOOLS must not be empty');
     const missing = READY_TOOLS.filter(t => !ENGINES[t.slug] && !ENGINES[t.id]);
@@ -41,14 +42,22 @@ describe('Gate 1 & 2: Bidirectional 1:1 Registry-Engine Alignment', () => {
     );
   });
 
-  it('Every registered engine corresponds to a valid registry entry in ALL_TOOLS (Zero phantom engines)', () => {
+  it('Archived engines are never reachable as published tools and slugs stay unique', () => {
     const uniqueDefs = Array.from(new Set(Object.values(ENGINES)));
-    const phantoms = uniqueDefs.filter(d => !ALL_TOOLS.some(t => t.slug === d.slug || t.id === d.id));
+    const archived = uniqueDefs.filter(d => !ALL_TOOLS.some(t => t.slug === d.slug || t.id === d.id));
+
+    // The engine library intentionally contains retired utilities. They must not
+    // leak back into the product through getToolBySlug or a stale special case.
+    const reachable = archived.filter(d => getToolBySlug(d.slug || d.id));
     assert.deepEqual(
-      phantoms.map(d => d.slug || d.id),
+      reachable.map(d => d.slug || d.id),
       [],
-      `Found phantom registered engines not present in ALL_TOOLS: ${phantoms.map(d => d.slug || d.id).join(', ')}`
+      `Archived engines are still reachable by URL: ${reachable.map(d => d.slug || d.id).join(', ')}`
     );
+
+    const slugs = ALL_TOOLS.map(t => t.slug);
+    const duplicates = slugs.filter((slug, index) => slugs.indexOf(slug) !== index);
+    assert.deepEqual(duplicates, [], `Duplicate catalog slugs: ${duplicates.join(', ')}`);
   });
 });
 

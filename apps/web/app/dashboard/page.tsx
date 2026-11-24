@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, Suspense, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { ALL_TOOLS, READY_TOOLS, getToolsByCategory } from '@banao/tool-registry';
+import { ALL_TOOLS, READY_TOOLS, getToolsByCategory, getUserCategoryForTool } from '@banao/tool-registry';
 import { DesktopWorkstation } from '@/components/surfaces/desktop/DesktopWorkstation';
 import { MobileNativeShell } from '@/components/surfaces/mobile/MobileNativeShell';
 
@@ -31,6 +31,8 @@ function DashboardContent() {
       if (catTools.length > 0) return catTools[0];
       const allCatTools = getToolsByCategory(categoryParam, true);
       if (allCatTools.length > 0) return allCatTools[0];
+      const userCatTool = READY_TOOLS.find(t => getUserCategoryForTool(t) === categoryParam);
+      if (userCatTool) return userCatTool;
     }
     return READY_TOOLS[0] || ALL_TOOLS[0];
   }, [toolParam, categoryParam]);

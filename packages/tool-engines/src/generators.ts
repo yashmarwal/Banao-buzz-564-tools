@@ -54,17 +54,19 @@ export function generateInvoice(params: {
   buyer?: any;
   items?: any[];
 }): InvoiceData {
-  const currency = params.currency || 'USD';
+  const currency = params.currency || 'INR';
   const symbols: Record<string, string> = {
     USD: '$',
     EUR: '€',
     GBP: '£',
     INR: '₹',
     CAD: 'CA$',
+    AED: 'AED',
+    SGD: 'S$',
     AUD: 'A$',
     JPY: '¥'
   };
-  const currencySymbol = symbols[currency] || '$';
+  const currencySymbol = symbols[currency] || '₹';
 
   const defaultItems: InvoiceItem[] = [
     { description: 'Enterprise Software Architecture Consulting', quantity: 40, rate: 125, taxPercent: 18 },

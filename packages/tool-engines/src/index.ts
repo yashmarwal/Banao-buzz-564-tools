@@ -11,6 +11,7 @@ export * from './engines/writing-legal';
 export * from './engines/micro-apps';
 export * from './engines/interactive-games';
 export * from './sanitize';
+export * from './currency';
 export * from './runner';
 export * from './error-parser';
 

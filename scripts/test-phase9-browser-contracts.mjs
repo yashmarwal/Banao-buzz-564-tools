@@ -4,7 +4,7 @@
  *
  * Gate A: Zero Raw JSON Leaked to Normal Users in outputs, copy, or textResults.
  * Gate B: 100% File / PDF / Image tools have an explicit type: 'file' input field.
- * Gate C: Zero Blank ResultView renders across all 385 ready tools.
+ * Gate C: Zero Blank ResultView renders across the curated ready catalog.
  * Gate D: Uploaded File Buffer Consumption (4-page PDF buffer accurately reflected).
  * Gate E: Homepage Popular (12) & New (8) slugs integrity + 100% resolution in READY_TOOLS.
  */
@@ -30,7 +30,7 @@ jiti(path.resolve(rootDir, 'packages/tool-engines/src/engines/definitions/index.
 
 describe('Phase 9 Production Remediation Contracts (Gates A - E)', () => {
   it('Gate A: Zero Raw JSON Leaked to Normal Users across all non-JSON tools', async () => {
-    assert.ok(READY_TOOLS.length >= 385, `Expected >= 385 ready tools, got ${READY_TOOLS.length}`);
+    assert.ok(READY_TOOLS.length >= 150, `Expected a curated catalog of >= 150 ready tools, got ${READY_TOOLS.length}`);
 
     for (const tool of READY_TOOLS) {
       const isJsonTool = tool.slug.includes('json') || tool.slug.includes('manifest') || tool.slug.includes('schema') || tool.slug.includes('minifier') || tool.slug.includes('beautifier');
@@ -38,13 +38,29 @@ describe('Phase 9 Production Remediation Contracts (Gates A - E)', () => {
       const sample = def?.examples?.[0]?.values || {};
       const res = await runToolEngine(tool.slug, sample);
 
+      // Tools that need an upload may refuse to run without one. That refusal
+      // must be an explicit, human-readable error — never fabricated output.
+      if (!res.success) {
+        assert.ok(FILE_REQUIRED_SLUGS.has(tool.slug) || def?.needs?.includes('file'),
+          `Tool ${tool.slug} failed without a file even though it is not a file tool: ${res.error}`);
+        assert.ok(res.error?.message || typeof res.error === 'string', `Tool ${tool.slug} must explain why it did not run`);
+        continue;
+      }
+
       assert.ok(res.success, `Tool ${tool.slug} must succeed with sample inputs: ${res.error}`);
       const rv = res.resultView;
       assert.ok(rv, `Tool ${tool.slug} must return a resultView`);
 
       if (!isJsonTool) {
-        if (typeof rv.headline === 'string') {
-          assert.ok(!rv.headline.startsWith('{') && !rv.headline.startsWith('['),
+        if (typeof rv.headline === 'string' && /^\s*[\{\[]/.test(rv.headline)) {
+          let leakedJson = false;
+          try {
+            const parsed = JSON.parse(rv.headline);
+            leakedJson = parsed !== null && typeof parsed === 'object';
+          } catch {
+            // Not valid JSON (e.g. a generated password starting with "{") — not a leak.
+          }
+          assert.ok(!leakedJson,
             `Tool ${tool.slug} headline must not be raw JSON: ${rv.headline}`);
         }
 
@@ -75,12 +91,19 @@ describe('Phase 9 Production Remediation Contracts (Gates A - E)', () => {
     }
   });
 
-  it('Gate C: Zero Blank ResultView output cards across all 385 ready tools', async () => {
+  it('Gate C: Zero Blank ResultView output cards across every ready tool', async () => {
     for (const tool of READY_TOOLS) {
       const def = getToolDefinition(tool.slug || tool.id);
       const sample = def?.examples?.[0]?.values || {};
       const res = await runToolEngine(tool.slug, sample);
       const rv = res.resultView;
+
+      // File tools legitimately refuse to run until a file is chosen.
+      if (!res.success) {
+        assert.ok(FILE_REQUIRED_SLUGS.has(tool.slug) || def?.needs?.includes('file'),
+          `Tool ${tool.slug} failed without a file even though it is not a file tool: ${res.error}`);
+        continue;
+      }
 
       const hasBody = (Array.isArray(rv?.details) && rv.details.length > 0) ||
         Boolean(rv?.textResult) ||

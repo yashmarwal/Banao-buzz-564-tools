@@ -299,7 +299,6 @@ import {
   linkedinFrameTool,
   avifToJpgPngConverterTool,
   heicToJpgPngConverterTool,
-  tesseractOcrTool
 } from './image-canvas-tools';
 
 import {
@@ -374,7 +373,6 @@ import {
   pdfToPowerPointTool,
   pdfToJpgConverterTool,
   pdfToPngConverterTool,
-  searchableOcrPdfTool
 } from './pdf-file-tools';
 
 import {
@@ -670,7 +668,6 @@ export const CORE_TOOL_DEFINITIONS: ToolDefinition[] = [
   linkedinFrameTool,
   avifToJpgPngConverterTool,
   heicToJpgPngConverterTool,
-  tesseractOcrTool,
   pinyinToneConverterTool,
   syllableCounterTool,
   anagramSolverTool,
@@ -724,7 +721,6 @@ export const CORE_TOOL_DEFINITIONS: ToolDefinition[] = [
   pdfToPowerPointTool,
   pdfToJpgConverterTool,
   pdfToPngConverterTool,
-  searchableOcrPdfTool,
   pdfSplitterTool,
   pdfRotatePagesTool,
   pdfDeletePagesTool,
@@ -843,7 +839,6 @@ registerTool(pdfImageExtractorTool, ['pdf-image-extractor']);
 registerTool(pdfToPowerPointTool, ['pdf-to-powerpoint-converter', 'pdf-to-pptx']);
 registerTool(pdfToJpgConverterTool, ['pdf-to-jpg-converter', 'pdf-to-jpeg']);
 registerTool(pdfToPngConverterTool, ['pdf-to-png-converter']);
-registerTool(searchableOcrPdfTool, ['searchable-ocr-pdf-generator', 'pdf-ocr']);
 registerTool(imageCropperTool, ['image-cropper', 'crop-image']);
 registerTool(imageFlipperRotatorTool, ['image-flipper-rotator', 'rotate-image', 'flip-image']);
 registerTool(imageColorPickerTool, ['image-color-picker', 'eyedropper-color-picker']);
@@ -857,7 +852,6 @@ registerTool(gpsPhotoStamperTool, ['gps-photo-stamper', 'geotag-photo']);
 registerTool(linkedinFrameTool, ['linkedin-profile-frame-editor', 'linkedin-photo-frame']);
 registerTool(avifToJpgPngConverterTool, ['avif-to-jpg-png-converter', 'avif-converter']);
 registerTool(heicToJpgPngConverterTool, ['heic-to-jpg-png-converter', 'heic-converter']);
-registerTool(tesseractOcrTool, ['tesseract-image-to-text-ocr', 'image-ocr', 'image-to-text']);
 registerTool(exoticTranslatorsTool, ['braille-morse-leetspeak-wingdings-translators', 'morse-code-translator']);
 registerTool(binaryTextTranslatorTool, ['binary-text-translator', 'binary-to-text']);
 registerTool(quickTextFormatterTool, ['quick-text-formatter', 'text-cleaner']);
@@ -1085,7 +1079,6 @@ gpsPhotoStamperTool,
 linkedinFrameTool,
 avifToJpgPngConverterTool,
 heicToJpgPngConverterTool,
-tesseractOcrTool,
 pinyinToneConverterTool,
 syllableCounterTool,
 anagramSolverTool,
@@ -1139,7 +1132,6 @@ pdfImageExtractorTool,
 pdfToPowerPointTool,
 pdfToJpgConverterTool,
 pdfToPngConverterTool,
-searchableOcrPdfTool,
 pdfSplitterTool,
 pdfRotatePagesTool,
 pdfDeletePagesTool,

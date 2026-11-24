@@ -8,7 +8,7 @@
  * 5. Clean update lifecycle with SKIP_WAITING support
  */
 
-const SW_VERSION = 'banao-v1.0.0';
+const SW_VERSION = 'banao-v1.0.1';
 
 const CACHES = {
   shell: `banao-shell-${SW_VERSION}`,
@@ -18,8 +18,6 @@ const CACHES = {
 };
 
 const PRECACHE_ASSETS = [
-  '/',
-  '/offline',
   '/manifest.json',
   '/icon.svg',
   '/icon-192.png',
@@ -29,18 +27,51 @@ const PRECACHE_ASSETS = [
   '/icon-monochrome.svg',
   '/screenshot-desktop.png',
   '/screenshot-mobile.png',
-  '/og-image.png',
+  '/og-image.png'
+];
+
+// Routes precached with their own JS/CSS chunks, so they hydrate and run offline
+// (caching only the HTML leaves the page's client bundle missing and it errors).
+const PRECACHE_ROUTES = [
+  '/',
+  '/offline',
   '/tool/mortgage-amortization-calculator',
-  '/tool/unit-converter',
+  '/tool/miles-kilometers-converter',
   '/tool/qr-code-generator',
   '/tool/percentage-calculator'
 ];
 
-// Install: Precache app shell and offline pages
+async function precacheRoute(route) {
+  try {
+    const response = await fetch(route, { cache: 'reload' });
+    if (!response || !response.ok) {
+      throw new Error(`HTTP ${response ? response.status : 'no response'}`);
+    }
+
+    const html = await response.clone().text();
+    const shellCache = await caches.open(CACHES.shell);
+    await shellCache.put(route, response);
+
+    // Every script/style this prerendered page needs, including shared layout chunks.
+    const assetUrls = new Set();
+    for (const match of html.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+)"/g)) {
+      assetUrls.add(match[1]);
+    }
+
+    const staticCache = await caches.open(CACHES.static);
+    await Promise.all(
+      [...assetUrls].map((url) => staticCache.add(url).catch(() => {}))
+    );
+  } catch (err) {
+    console.warn(`[SW] Route precache failed for ${route}:`, err);
+  }
+}
+
+// Install: Precache app shell, offline pages, and the chunks they need
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHES.shell).then(async (cache) => {
-      // Precache all assets; don't fail entire install if an individual non-critical page fails
+    (async () => {
+      const cache = await caches.open(CACHES.shell);
       await Promise.all(
         PRECACHE_ASSETS.map((url) =>
           cache.add(url).catch((err) => {
@@ -48,7 +79,8 @@ self.addEventListener('install', (event) => {
           })
         )
       );
-    })
+      await Promise.all(PRECACHE_ROUTES.map(precacheRoute));
+    })()
   );
   // Do not automatically skipWaiting if user has active session; wait for user confirmation or banner trigger
 });

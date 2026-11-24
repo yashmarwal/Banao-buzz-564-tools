@@ -312,14 +312,16 @@ export function InteractiveToolInputs({
           <div>
             <label className="block text-[11px] font-semibold text-[#111827] dark:text-zinc-200 mb-1">Currency</label>
             <select
-              value={inputs.currency || 'USD'}
+              value={inputs.currency || 'INR'}
               onChange={(e) => setInputs({ ...inputs, currency: e.target.value })}
               className="w-full p-2 rounded-md bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-mono"
             >
+              <option value="INR">INR (₹)</option>
               <option value="USD">USD ($)</option>
               <option value="EUR">EUR (€)</option>
               <option value="GBP">GBP (£)</option>
-              <option value="INR">INR (₹)</option>
+              <option value="AED">AED (د.إ)</option>
+              <option value="SGD">SGD (S$)</option>
             </select>
           </div>
           <div>

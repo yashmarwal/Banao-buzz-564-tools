@@ -15,9 +15,9 @@ const CACHED_OFFLINE_TOOLS = [
     icon: Calculator
   },
   {
-    title: 'Unit Converter',
-    slug: 'unit-converter',
-    description: 'Convert length, weight, temperature, data, speed, and volume without internet.',
+    title: 'Miles ↔ Kilometers Converter',
+    slug: 'miles-kilometers-converter',
+    description: 'Convert road and running distances between miles and kilometers offline.',
     icon: RefreshCw
   },
   {

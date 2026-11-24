@@ -17,17 +17,18 @@ test.describe('PWA Offline Functionality & Tool Execution', () => {
     await context.setOffline(true);
 
     // 3. Perform interactive calculation while completely offline
-    const loanAmountInput = page.locator('input[id="loanAmount"], input[name="loanAmount"], input[placeholder*="300000"], input[type="number"]').first();
+    const loanAmountInput = page.locator('input[id="principal"], input[name="principal"]').first();
     await loanAmountInput.fill('300000');
 
-    const interestRateInput = page.locator('input[id="interestRate"], input[name="interestRate"], input[placeholder*="6.5"]').first();
+    const interestRateInput = page.locator('input[id="rate"], input[name="rate"]').first();
     await interestRateInput.fill('6.5');
 
-    const termInput = page.locator('input[id="loanTermYears"], input[name="loanTermYears"], input[placeholder*="30"]').first();
+    const termInput = page.locator('input[id="years"], input[name="years"]').first();
     await termInput.fill('30');
 
-    // Click calculate
-    const calculateBtn = page.getByRole('button', { name: /Calculate|Run/i }).first();
+    // Click calculate (exact label: a loose /Calculate|Run/ also matches the
+    // favourite button's aria-label and never runs the tool).
+    const calculateBtn = page.getByRole('button', { name: /^(Convert|Calculate|Generate|Format|Run Tool)$/ }).first();
     await calculateBtn.click();
 
     // Verify calculation succeeds offline ($1,896.20 monthly payment)

@@ -3,73 +3,32 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Search, Download, User, LogOut, LayoutDashboard, Menu, X, Sun, Moon, Laptop, Heart } from 'lucide-react';
+import {
+  Search, Download, LogOut, LayoutDashboard, Menu, X,
+  ArrowUpRight
+} from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { AuthModal } from '@/components/AuthModal';
 import { BanaoBuzzLogo } from '@/components/BanaoBuzzLogo';
 import { CommandPalette } from '@/components/CommandPalette';
 import { ToolItem } from '@banao/shared-types';
 
+const NAV_LINKS = [
+  { href: '/', label: 'All Tools', match: (p: string) => p === '/' },
+  { href: '/studio', label: 'Studio', match: (p: string) => p.startsWith('/studio') || p.startsWith('/together') },
+  { href: '/#categories', label: 'Categories', match: () => false },
+  { href: '/dashboard', label: 'Workspace', match: (p: string) => p.startsWith('/dashboard') },
+  { href: '/legal/data-guarantee', label: 'Privacy', match: (p: string) => p.startsWith('/legal') }
+];
+
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, signOut, signInWithDemo, loading } = useAuth();
+  const { user, signOut } = useAuth();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
-  const [theme, setTheme] = useState<'light' | 'dark' | 'system'>('system');
-  const [favoritesCount, setFavoritesCount] = useState(0);
-
-  // Sync theme with localStorage and system preference
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem('banao_theme_v1') as 'light' | 'dark' | 'system' | null;
-      if (stored) {
-        setTheme(stored);
-        applyTheme(stored);
-      } else {
-        setTheme('system');
-        applyTheme('system');
-      }
-
-      // Read favourites count
-      const favsRaw = localStorage.getItem('banao_favourites_v1');
-      if (favsRaw) {
-        const favs = JSON.parse(favsRaw);
-        if (Array.isArray(favs)) {
-          setFavoritesCount(favs.length);
-        }
-      }
-    } catch { }
-  }, []);
-
-  const applyTheme = (nextTheme: 'light' | 'dark' | 'system') => {
-    const isDark =
-      nextTheme === 'dark' ||
-      (nextTheme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-
-    if (isDark) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  };
-
-  const cycleTheme = () => {
-    let next: 'light' | 'dark' | 'system' = 'light';
-    if (theme === 'system') next = 'light';
-    else if (theme === 'light') next = 'dark';
-    else next = 'system';
-
-    setTheme(next);
-    try {
-      localStorage.setItem('banao_theme_v1', next);
-    } catch { }
-    applyTheme(next);
-  };
-
-  // Global Cmd/Ctrl+K keyboard shortcut listener
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -81,7 +40,6 @@ export function Navbar() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // PWA install prompt handler
   useEffect(() => {
     const handleBeforeInstall = (e: any) => {
       e.preventDefault();
@@ -93,7 +51,7 @@ export function Navbar() {
 
   const handleInstallClick = async () => {
     if (!deferredPrompt) {
-      alert('To install Banao Buzz as an offline app, tap the Share or Install icon in your browser menu and select "Add to Home Screen".');
+      alert('To install Banao Buzz as an offline app, open your browser menu and choose "Install app" or "Add to Home Screen".');
       return;
     }
     deferredPrompt.prompt();
@@ -103,151 +61,134 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full border-b border-border-subtle bg-surface/90 backdrop-blur-md transition-colors duration-150">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          {/* Brand Logo */}
-          <Link href="/" className="flex items-center group gap-2" aria-label="Banao Buzz Home">
+      <header className="sticky top-0 z-40 w-full border-b-2 border-pop-ink bg-canvas dark:border-black">
+        <div className="container-page flex h-[64px] items-center gap-2">
+
+          <Link href="/" className="flex items-center rounded-xl focus-ring" aria-label="Banao Buzz home">
             <BanaoBuzzLogo size="md" showText={true} />
           </Link>
 
-          {/* Clean User Navigation */}
-          <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-text-secondary">
-            <Link
-              href="/"
-              className={`transition-colors ${pathname === '/' ? 'text-accent font-bold' : 'hover:text-text-primary'}`}
-            >
-              All Tools
-            </Link>
-            <Link
-              href="/#categories"
-              className="hover:text-text-primary transition-colors"
-            >
-              Categories
-            </Link>
-            <Link
-              href="/legal/data-guarantee"
-              className={`transition-colors ${pathname.startsWith('/legal') ? 'text-accent font-bold' : 'hover:text-text-primary'}`}
-            >
-              Privacy & Offline Guarantee
-            </Link>
+          {/* Desktop primary navigation */}
+          <nav className="ml-8 hidden items-center gap-1.5 lg:flex" aria-label="Primary">
+            {NAV_LINKS.map((link) => {
+              const active = link.match(pathname);
+              return (
+                <Link
+                  key={link.label}
+                  href={link.href}
+                  className={`rounded-full px-3.5 py-2 text-[13px] font-bold transition-colors ${
+                    active
+                      ? 'border-2 border-pop-ink bg-pop-sun text-pop-ink shadow-toon-sm dark:border-black'
+                      : 'text-text-secondary hover:bg-surface hover:text-text-primary'
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
           </nav>
 
-          {/* Search Bar & Actions */}
-          <div className="flex items-center gap-2.5">
-            {/* Quick Search Button */}
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+            {/* Desktop search trigger */}
             <button
               onClick={() => setIsCommandPaletteOpen(true)}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border-subtle bg-canvas hover:bg-surface hover:border-border-strong text-xs text-text-secondary transition-all cursor-pointer shadow-sm"
+              className="hidden h-10 w-[240px] items-center gap-2 rounded-xl border-2 border-pop-ink bg-surface px-3 text-[13px] font-semibold text-text-muted shadow-toon-sm transition-transform hover:-translate-y-0.5 dark:border-black md:flex"
               aria-label="Search tools"
             >
-              <Search className="w-3.5 h-3.5 text-text-muted" />
-              <span className="hidden sm:inline">Search tools...</span>
-              <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono rounded bg-surface border border-border-subtle text-text-muted">
+              <Search className="h-4 w-4 text-accent" />
+              <span className="flex-1 text-left">Search tools</span>
+              <kbd className="rounded border-2 border-pop-ink bg-pop-sun px-1.5 py-0.5 font-mono text-[10px] font-bold text-pop-ink dark:border-black">
                 ⌘K
               </kbd>
             </button>
 
-            {/* Light / Dark / System Theme Switcher */}
+            {/* Mobile search trigger */}
             <button
-              onClick={cycleTheme}
-              className="p-2 rounded-lg border border-border-subtle bg-surface hover:bg-canvas text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
-              title={`Current theme: ${theme}. Click to change.`}
-              aria-label="Toggle color theme"
+              onClick={() => setIsCommandPaletteOpen(true)}
+              className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-pop-ink bg-surface text-text-primary shadow-toon-sm dark:border-black md:hidden"
+              aria-label="Search tools"
             >
-              {theme === 'light' ? (
-                <Sun className="w-4 h-4 text-amber-500" />
-              ) : theme === 'dark' ? (
-                <Moon className="w-4 h-4 text-blue-400" />
-              ) : (
-                <Laptop className="w-4 h-4 text-text-muted" />
-              )}
+              <Search className="h-4 w-4" />
             </button>
 
-            {/* Install PWA Button */}
+
             <button
               onClick={handleInstallClick}
-              className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border-subtle hover:border-border-strong bg-surface text-xs font-semibold text-text-primary transition-colors shadow-sm"
-              title="Install offline web app"
+              className="hidden h-9 items-center gap-1.5 rounded-lg border border-border-subtle bg-surface px-3 text-[13px] font-medium text-text-secondary transition-colors hover:text-text-primary xl:flex"
+              title="Install offline app"
             >
-              <Download className="w-3.5 h-3.5 text-text-muted" />
-              <span>Install App</span>
+              <Download className="h-3.5 w-3.5" />
+              <span>Install</span>
             </button>
 
-            {/* Optional Account / Sync (Non-blocking) */}
-            {loading ? (
-              <div className="w-20 h-7 rounded-lg bg-surface border border-border-subtle animate-pulse" aria-hidden="true" />
-            ) : user ? (
-              <div className="flex items-center gap-2">
+            <span className="mx-1 hidden h-5 w-px bg-border-subtle sm:block" aria-hidden="true" />
+
+            {user ? (
+              <div className="flex items-center gap-1">
                 <Link
                   href="/dashboard"
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent/10 border border-accent/20 text-xs font-semibold text-accent transition-colors"
+                  className="hidden h-9 items-center gap-1.5 rounded-lg border border-border-subtle bg-surface px-3 text-[13px] font-medium text-text-primary transition-colors hover:border-border-strong sm:flex"
                 >
-                  <LayoutDashboard className="w-3.5 h-3.5" />
-                  <span className="max-w-[100px] truncate">{user.displayName || 'Account'}</span>
+                  <LayoutDashboard className="h-3.5 w-3.5 text-text-muted" />
+                  <span className="max-w-[110px] truncate">{user.displayName || 'Workspace'}</span>
                 </Link>
                 <button
                   onClick={() => signOut()}
-                  className="p-1.5 rounded-lg text-text-muted hover:text-red-500 hover:bg-canvas transition-colors"
-                  title="Sign Out"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-canvas hover:text-red-500"
+                  title="Sign out"
                   aria-label="Sign out"
                 >
-                  <LogOut className="w-4 h-4" />
+                  <LogOut className="h-4 w-4" />
                 </button>
               </div>
             ) : (
               <button
                 onClick={() => setIsAuthModalOpen(true)}
-                className="px-3.5 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-xs font-semibold text-white transition-colors shadow-sm"
+                className="toon-press flex h-10 items-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-pop-ink bg-accent px-3 text-[13px] font-extrabold text-white shadow-toon-sm hover:bg-accent-hover dark:border-black sm:px-4"
               >
-                Sign In
+                <span>Sign in</span>
+                <ArrowUpRight className="hidden h-3.5 w-3.5 sm:block" />
               </button>
             )}
 
-            {/* Mobile Hamburger Menu Button */}
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 text-text-secondary hover:text-text-primary rounded-lg"
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-pop-ink bg-surface text-text-primary shadow-toon-sm dark:border-black lg:hidden"
               aria-label="Toggle navigation menu"
+              aria-expanded={mobileMenuOpen}
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Navigation Dropdown */}
+        {/* Mobile sheet */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-b border-border-subtle bg-surface px-4 py-4 space-y-3 animate-in slide-in-from-top-2 duration-150">
-            <Link
-              href="/"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block text-sm font-semibold text-text-primary py-1"
-            >
-              All Tools
-            </Link>
-            <Link
-              href="/#categories"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block text-sm font-semibold text-text-primary py-1"
-            >
-              Categories
-            </Link>
-            <Link
-              href="/legal/data-guarantee"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block text-sm font-semibold text-text-primary py-1"
-            >
-              Privacy & Offline Guarantee
-            </Link>
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                handleInstallClick();
-              }}
-              className="w-full text-left text-sm text-accent font-semibold py-1 flex items-center gap-2"
-            >
-              <Download className="w-4 h-4" />
-              <span>Install as Offline App</span>
-            </button>
+          <div className="border-t-2 border-pop-ink bg-canvas dark:border-black lg:hidden">
+            <div className="container-page py-4">
+              <div className="grid grid-cols-2 gap-2">
+                {NAV_LINKS.map((link) => (
+                  <Link
+                    key={link.label}
+                    href={link.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="rounded-xl border-2 border-pop-ink bg-surface px-3 py-3 text-sm font-bold text-text-primary shadow-toon-sm dark:border-black"
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  handleInstallClick();
+                }}
+                className="mt-2 flex w-full items-center gap-2 rounded-lg border border-dashed border-border-strong px-3 py-2.5 text-sm font-medium text-text-secondary"
+              >
+                <Download className="h-4 w-4" />
+                Install as offline app
+              </button>
+            </div>
           </div>
         )}
       </header>

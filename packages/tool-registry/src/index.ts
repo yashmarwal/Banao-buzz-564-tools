@@ -1,30 +1,31 @@
 import type { ToolItem, ToolCategory } from '@banao/shared-types';
 import { ALL_TOOLS } from './tools-data';
 import { TOOL_CATEGORIES, USER_CATEGORIES, getUserCategoryForTool, UserCategoryId, UserCategory } from './categories';
+import { MOST_SEARCHED_SLUGS, ESSENTIAL_SLUGS } from './popularity';
 
 export * from './categories';
 export * from './tools-data';
 export * from './search';
+export * from './popularity';
 
 export const TOOL_REGISTRY: ToolItem[] = ALL_TOOLS;
 export { ALL_TOOLS, TOOL_CATEGORIES };
 
-// Filter to only verified real tools (Zero fake fallbacks)
+/** Every catalog entry is shipped only after its engine passes the audit suite. */
 export const READY_TOOLS: ToolItem[] = ALL_TOOLS.filter(t => t.status !== 'hidden');
-export const TOTAL_TOOLS_COUNT = 584;
+export const TOTAL_TOOLS_COUNT = READY_TOOLS.length;
 export const TOTAL_READY_TOOLS_COUNT = READY_TOOLS.length;
 export const TOTAL_CATEGORIES_COUNT = TOOL_CATEGORIES.length;
 
-// Honest category counts reflecting real verified tools
 export const ACTIVE_CATEGORIES: ToolCategory[] = TOOL_CATEGORIES.map(cat => ({
   ...cat,
   toolCount: READY_TOOLS.filter(t => t.categoryId === cat.id).length
-}));
+})).filter(cat => cat.toolCount > 0);
 
 export const ACTIVE_USER_CATEGORIES = USER_CATEGORIES.map(cat => ({
   ...cat,
   toolCount: READY_TOOLS.filter(t => getUserCategoryForTool(t) === cat.id).length
-}));
+})).filter(cat => cat.toolCount > 0);
 
 const toolsBySlugMap = new Map<string, ToolItem>();
 const toolsByCategoryMap = new Map<string, ToolItem[]>();
@@ -62,10 +63,10 @@ export function getToolBySlug(slug: string): ToolItem | undefined {
       status: 'ready',
       title: 'Markdown to HTML Instant Preview',
       name: 'Markdown to HTML Instant Preview',
-      description: 'Convert Markdown to HTML with live preview, word count, heading analysis, and code highlighting.',
+      description: 'Convert Markdown to HTML with live preview, word count and heading analysis.',
       part: 1,
-      category: 'Text & Lists',
-      categoryId: 'text-lists',
+      category: 'Text & Writing',
+      categoryId: 'text',
       tags: ['markdown', 'html', 'preview', 'editor'],
       isOnline: false,
       engineType: 'converter',
@@ -86,8 +87,8 @@ export function getToolBySlug(slug: string): ToolItem | undefined {
       name: 'Storage & Bandwidth Unit Converter',
       description: 'Convert file sizes and storage units across Bytes, KB, MB, GB, TB, and PB in both binary (1024) and decimal (1000) standards.',
       part: 1,
-      category: 'Calculators & Units',
-      categoryId: 'calculators-units',
+      category: 'Converters & Units',
+      categoryId: 'converter',
       tags: ['storage', 'bandwidth', 'converter', 'bytes', 'megabytes'],
       isOnline: false,
       engineType: 'converter',
@@ -111,7 +112,7 @@ export function getToolsByCategory(categoryId: string, includeHidden = false): T
 export function searchTools(query: string, categoryId?: string, includeHidden = false): ToolItem[] {
   const q = query.trim().toLowerCase();
   const pool = includeHidden ? ALL_TOOLS : READY_TOOLS;
-  let baseList = categoryId && categoryId !== 'all' 
+  let baseList = categoryId && categoryId !== 'all'
     ? (getToolsByCategory(categoryId, includeHidden))
     : pool;
 
@@ -127,20 +128,25 @@ export function searchTools(query: string, categoryId?: string, includeHidden = 
   });
 }
 
-export function getFeaturedTools(): ToolItem[] {
-  const featuredSlugs = [
-    'json-formatter-validator-tree-viewer',
-    'image-compressor',
-    'mortgage-amortization-calculator',
-    'svg-path-optimizer-minifier',
-    'base64-text-file-encoder-decoder',
-    'word-character-counter',
-    'sql-query-formatter-multi-dialect',
-    'strong-password-generator',
-    'color-palette-generator-analogous-complementary',
-    'live-camera-qr-barcode-scanner',
-    'markdown-table-generator-formatter',
-    'interactive-metronome-with-tap-tempo'
-  ];
-  return featuredSlugs.map(slug => toolsBySlugMap.get(slug)).filter(Boolean) as ToolItem[];
+function resolveSlugs(slugs: string[]): ToolItem[] {
+  return slugs.map(slug => toolsBySlugMap.get(slug)).filter(Boolean) as ToolItem[];
 }
+
+/** Ordered by public search demand — see popularity.ts. */
+export function getMostSearchedTools(limit = 12): ToolItem[] {
+  return resolveSlugs(MOST_SEARCHED_SLUGS).slice(0, limit);
+}
+
+export function getEssentialTools(limit = 12): ToolItem[] {
+  return resolveSlugs(ESSENTIAL_SLUGS).slice(0, limit);
+}
+
+export function isMostSearched(slug: string): boolean {
+  return MOST_SEARCHED_SLUGS.includes(slug);
+}
+
+export function getFeaturedTools(): ToolItem[] {
+  return resolveSlugs(MOST_SEARCHED_SLUGS.slice(0, 8));
+}
+
+export type { UserCategoryId, UserCategory };

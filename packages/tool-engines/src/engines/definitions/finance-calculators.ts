@@ -5,6 +5,7 @@
  */
 
 import { defineTool, ToolDefinition, ToolUserError } from '../../core/define-tool';
+import { normalizeCurrency, currencyMeta, formatMoney, CURRENCY_OPTIONS } from '../../currency';
 
 function formatLocaleNumber(num: number, locale = 'en-US', maxDecimals = 2): string {
   if (isNaN(num)) return '0';
@@ -14,7 +15,7 @@ function formatLocaleNumber(num: number, locale = 'en-US', maxDecimals = 2): str
   });
 }
 
-function formatCurrency(amount: number, currency = 'USD', locale = 'en-US'): string {
+function formatCurrency(amount: number, currency = 'INR', locale = 'en-IN'): string {
   try {
     return new Intl.NumberFormat(locale, {
       style: 'currency',
@@ -157,7 +158,7 @@ export const investmentCompoundCalculatorTool = defineTool({
       id: 'principal',
       label: 'Initial Investment',
       type: 'number',
-      unit: '$',
+      unit: '₹',
       defaultValue: 10000,
       min: 0,
       required: true,
@@ -167,7 +168,7 @@ export const investmentCompoundCalculatorTool = defineTool({
       id: 'annualContribution',
       label: 'Monthly Contribution',
       type: 'number',
-      unit: '$/mo',
+      unit: '₹/mo',
       defaultValue: 500,
       min: 0,
       required: true,
@@ -199,26 +200,21 @@ export const investmentCompoundCalculatorTool = defineTool({
       id: 'currency',
       label: 'Currency & Locale',
       type: 'select',
-      defaultValue: 'USD',
-      options: [
-        { label: 'USD ($) - US Dollar', value: 'USD' },
-        { label: 'INR (₹) - Indian Rupee (Lakh/Crore)', value: 'INR' },
-        { label: 'EUR (€) - Euro', value: 'EUR' },
-        { label: 'GBP (£) - British Pound', value: 'GBP' }
-      ]
+      defaultValue: 'INR',
+      options: CURRENCY_OPTIONS
     }
   ],
   examples: [
-    { label: '$10k lump sum at 8% for 10 years (no additions)', values: { principal: 10000, annualContribution: 0, interestRate: 8, years: 10, currency: 'USD' } },
-    { label: '$10k + $500/mo at 8% for 20 years', values: { principal: 10000, annualContribution: 500, interestRate: 8, years: 20, currency: 'USD' } }
+    { label: '₹10k lump sum at 8% for 10 years (no additions)', values: { principal: 10000, annualContribution: 0, interestRate: 8, years: 10, currency: 'INR' } },
+    { label: '₹10k + ₹500/mo at 8% for 20 years', values: { principal: 10000, annualContribution: 500, interestRate: 8, years: 20, currency: 'INR' } }
   ],
   run(inputs) {
     const P = Math.max(0, Number(inputs.principal ?? 10000));
     const monthlyPMT = Math.max(0, Number(inputs.annualContribution ?? 500));
     const annualRate = Math.max(0, Number(inputs.interestRate ?? 8)) / 100;
     const years = Math.max(1, Math.min(60, Number(inputs.years ?? 10)));
-    const currency = String(inputs.currency || 'USD');
-    const locale = currency === 'INR' ? 'en-IN' : 'en-US';
+    const currency = normalizeCurrency(inputs.currency);
+    const locale = currencyMeta(currency).locale;
 
     const rMonthly = annualRate / 12;
     const totalMonths = years * 12;
@@ -315,7 +311,7 @@ export const retirementSavingsProjectorTool = defineTool({
       id: 'currentSavings',
       label: 'Current Retirement Savings',
       type: 'number',
-      unit: '$',
+      unit: '₹',
       defaultValue: 25000,
       min: 0,
       required: true
@@ -324,7 +320,7 @@ export const retirementSavingsProjectorTool = defineTool({
       id: 'monthlySavings',
       label: 'Monthly Savings Amount',
       type: 'number',
-      unit: '$/mo',
+      unit: '₹/mo',
       defaultValue: 800,
       min: 0,
       required: true
@@ -341,7 +337,7 @@ export const retirementSavingsProjectorTool = defineTool({
     }
   ],
   examples: [
-    { label: 'Age 30 to 60 with $800/mo at 7%', values: { currentAge: 30, retirementAge: 60, currentSavings: 25000, monthlySavings: 800, returnRate: 7 } }
+    { label: 'Age 30 to 60 with 800/mo at 7% return', values: { currentAge: 30, retirementAge: 60, currentSavings: 25000, monthlySavings: 800, returnRate: 7 } }
   ],
   run(inputs) {
     const curAge = Number(inputs.currentAge ?? 30);
@@ -376,9 +372,9 @@ export const retirementSavingsProjectorTool = defineTool({
     };
   },
   present(output) {
-    const nestEgg = formatCurrency(output.nestEgg, 'USD');
-    const annualSafe = formatCurrency(output.safeAnnualWithdrawal, 'USD');
-    const monthlySafe = formatCurrency(output.safeMonthlyIncome, 'USD');
+    const nestEgg = formatCurrency(output.nestEgg, output.currency);
+    const annualSafe = formatCurrency(output.safeAnnualWithdrawal, output.currency);
+    const monthlySafe = formatCurrency(output.safeMonthlyIncome, output.currency);
 
     return {
       headline: `Estimated Nest Egg: ${nestEgg}`,
@@ -386,8 +382,8 @@ export const retirementSavingsProjectorTool = defineTool({
       badge: 'Retirement Projection',
       details: [
         { label: 'Years Until Retirement', value: `${output.years} years` },
-        { label: 'Total Contributions', value: formatCurrency(output.totalDeposited, 'USD') },
-        { label: 'Investment Growth', value: formatCurrency(output.growthFromInterest, 'USD') },
+        { label: 'Total Contributions', value: formatCurrency(output.totalDeposited, output.currency) },
+        { label: 'Investment Growth', value: formatCurrency(output.growthFromInterest, output.currency) },
         { label: 'Safe Annual Withdrawal (4% Rule)', value: `${annualSafe} / year` },
         { label: 'Safe Monthly Spending', value: `${monthlySafe} / month` }
       ],
@@ -440,26 +436,21 @@ export const salaryConverterTool = defineTool({
       id: 'currency',
       label: 'Currency',
       type: 'select',
-      defaultValue: 'USD',
-      options: [
-        { label: 'USD ($)', value: 'USD' },
-        { label: 'INR (₹)', value: 'INR' },
-        { label: 'EUR (€)', value: 'EUR' },
-        { label: 'GBP (£)', value: 'GBP' }
-      ]
+      defaultValue: 'INR',
+      options: CURRENCY_OPTIONS
     }
   ],
   examples: [
-    { label: '$35/hour for 40 hrs/wk', values: { amount: 35, period: 'hourly', hoursPerWeek: 40, currency: 'USD' } },
-    { label: '$75,000/year annual', values: { amount: 75000, period: 'annual', hoursPerWeek: 40, currency: 'USD' } },
+    { label: '₹350/hour for 40 hrs/wk', values: { amount: 350, period: 'hourly', hoursPerWeek: 40, currency: 'INR' } },
+    { label: '₹12,00,000/year annual', values: { amount: 1200000, period: 'annual', hoursPerWeek: 40, currency: 'INR' } },
     { label: '₹12,00,000/year (12 LPA)', values: { amount: 1200000, period: 'annual', hoursPerWeek: 40, currency: 'INR' } }
   ],
   run(inputs) {
     const amt = Math.max(0, Number(inputs.amount ?? 35));
     const period = String(inputs.period || 'hourly');
     const hrs = Math.max(1, Math.min(168, Number(inputs.hoursPerWeek ?? 40)));
-    const currency = String(inputs.currency || 'USD');
-    const locale = currency === 'INR' ? 'en-IN' : 'en-US';
+    const currency = normalizeCurrency(inputs.currency);
+    const locale = currencyMeta(currency).locale;
 
     let annual = 0;
     if (period === 'hourly') {
@@ -522,7 +513,7 @@ export const paycheckTaxEstimatorTool = defineTool({
       id: 'grossSalary',
       label: 'Gross Annual Salary',
       type: 'number',
-      unit: '$',
+      unit: '₹',
       defaultValue: 65000,
       min: 0,
       required: true
@@ -543,7 +534,7 @@ export const paycheckTaxEstimatorTool = defineTool({
       id: 'preTaxDeductions',
       label: 'Annual Pre-Tax Deductions (401k / Health)',
       type: 'number',
-      unit: '$',
+      unit: '₹',
       defaultValue: 3000,
       min: 0
     }
@@ -595,8 +586,8 @@ export const paycheckTaxEstimatorTool = defineTool({
     };
   },
   present(output) {
-    const netFormatted = formatCurrency(output.paycheckNet, 'USD');
-    const grossFormatted = formatCurrency(output.paycheckGross, 'USD');
+    const netFormatted = formatCurrency(output.paycheckNet, output.currency);
+    const grossFormatted = formatCurrency(output.paycheckGross, output.currency);
 
     return {
       headline: `Take-Home Paycheck: ${netFormatted}`,
@@ -605,10 +596,10 @@ export const paycheckTaxEstimatorTool = defineTool({
       details: [
         { label: 'Paycheck Net Pay', value: netFormatted },
         { label: 'Paycheck Gross Pay', value: grossFormatted },
-        { label: 'Federal Income Tax (Est.)', value: formatCurrency(output.federalTax, 'USD') + ' / yr' },
-        { label: 'Social Security (6.2%)', value: formatCurrency(output.socialSecurity, 'USD') + ' / yr' },
-        { label: 'Medicare (1.45%)', value: formatCurrency(output.medicare, 'USD') + ' / yr' },
-        { label: 'Annual Net Take-Home', value: formatCurrency(output.annualNetPay, 'USD') + ' / yr' }
+        { label: 'Federal Income Tax (Est.)', value: formatCurrency(output.federalTax, output.currency) + ' / yr' },
+        { label: 'Social Security (6.2%)', value: formatCurrency(output.socialSecurity, output.currency) + ' / yr' },
+        { label: 'Medicare (1.45%)', value: formatCurrency(output.medicare, output.currency) + ' / yr' },
+        { label: 'Annual Net Take-Home', value: formatCurrency(output.annualNetPay, output.currency) + ' / yr' }
       ],
       copyText: `Estimated Paycheck Take-Home: ${netFormatted} (Gross: ${grossFormatted})`
     };
@@ -629,7 +620,7 @@ export const profitMarginMarkupCalculatorTool = defineTool({
       id: 'cost',
       label: 'Cost Price (Cost of Goods Sold)',
       type: 'number',
-      unit: '$',
+      unit: '₹',
       defaultValue: 40,
       min: 0,
       required: true,
@@ -639,7 +630,7 @@ export const profitMarginMarkupCalculatorTool = defineTool({
       id: 'revenue',
       label: 'Selling Price (Revenue)',
       type: 'number',
-      unit: '$',
+      unit: '₹',
       defaultValue: 100,
       min: 0,
       required: true,
@@ -670,7 +661,7 @@ export const profitMarginMarkupCalculatorTool = defineTool({
     };
   },
   present(output) {
-    const profitFormatted = formatCurrency(output.grossProfit, 'USD');
+    const profitFormatted = formatCurrency(output.grossProfit, output.currency);
 
     return {
       headline: `Profit Margin: ${output.marginPercent}%`,
@@ -680,8 +671,8 @@ export const profitMarginMarkupCalculatorTool = defineTool({
         { label: 'Gross Profit', value: profitFormatted },
         { label: 'Profit Margin', value: `${output.marginPercent}%` },
         { label: 'Markup Percentage', value: `${output.markupPercent}%` },
-        { label: 'Cost Price', value: formatCurrency(output.cost, 'USD') },
-        { label: 'Revenue / Selling Price', value: formatCurrency(output.revenue, 'USD') }
+        { label: 'Cost Price', value: formatCurrency(output.cost, output.currency) },
+        { label: 'Revenue / Selling Price', value: formatCurrency(output.revenue, output.currency) }
       ],
       copyText: `Profit Margin: ${output.marginPercent}% (Gross Profit: ${profitFormatted}, Markup: ${output.markupPercent}%)`
     };

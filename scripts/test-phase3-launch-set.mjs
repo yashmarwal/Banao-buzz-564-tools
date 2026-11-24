@@ -191,7 +191,7 @@ describe('Phase 3 Launch Set: Wave 1 Professional Documents & Timers', () => {
       items: 'Consulting, 1, 1000'
     });
     assert.equal(res.success, true);
-    assert.ok(res.resultView.headline.includes('1180'));
+    assert.ok(res.resultView.headline.includes('1,180.00'), `Expected ₹1,180.00 total, got ${res.resultView.headline}`);
     assert.ok(res.resultView.download.content.startsWith('data:application/pdf;base64,'));
   });
 

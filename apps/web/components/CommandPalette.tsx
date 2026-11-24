@@ -2,9 +2,10 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { Search, X, CornerDownLeft, Sparkles, FileText, Image as ImageIcon, Calculator, ArrowLeftRight, Briefcase, Smile, Zap } from 'lucide-react';
+import { Search, X, CornerDownLeft, Sparkles, FileText, Image as ImageIcon, Calculator, ArrowLeftRight, Briefcase, Terminal, Type, Zap } from 'lucide-react';
 import { READY_TOOLS, searchToolsSmart, getUserCategoryForTool, UserCategoryId, SearchMatchResult } from '@banao/tool-registry';
 import { ToolItem } from '@banao/shared-types';
+import { getToolGlyph } from './ToolGlyph';
 
 interface CommandPaletteProps {
   isOpen: boolean;
@@ -15,19 +16,34 @@ interface CommandPaletteProps {
 const CATEGORY_ICONS: Record<UserCategoryId, React.ComponentType<{ className?: string }>> = {
   pdf: FileText,
   image: ImageIcon,
-  converter: ArrowLeftRight,
+  text: Type,
+  developer: Terminal,
   calculator: Calculator,
-  professional: Briefcase,
-  fun: Smile
+  converter: ArrowLeftRight,
+  business: Briefcase,
+  everyday: Sparkles
 };
 
 const CATEGORY_COLORS: Record<UserCategoryId, { bg: string; text: string; border: string }> = {
   pdf: { bg: 'bg-red-50 dark:bg-red-950/40', text: 'text-red-700 dark:text-red-300', border: 'border-red-200 dark:border-red-800/50' },
   image: { bg: 'bg-blue-50 dark:bg-blue-950/40', text: 'text-blue-700 dark:text-blue-300', border: 'border-blue-200 dark:border-blue-800/50' },
-  converter: { bg: 'bg-emerald-50 dark:bg-emerald-950/40', text: 'text-emerald-700 dark:text-emerald-300', border: 'border-emerald-200 dark:border-emerald-800/50' },
+  text: { bg: 'bg-emerald-50 dark:bg-emerald-950/40', text: 'text-emerald-700 dark:text-emerald-300', border: 'border-emerald-200 dark:border-emerald-800/50' },
+  developer: { bg: 'bg-indigo-50 dark:bg-indigo-950/40', text: 'text-indigo-700 dark:text-indigo-300', border: 'border-indigo-200 dark:border-indigo-800/50' },
   calculator: { bg: 'bg-amber-50 dark:bg-amber-950/40', text: 'text-amber-700 dark:text-amber-300', border: 'border-amber-200 dark:border-amber-800/50' },
-  professional: { bg: 'bg-purple-50 dark:bg-purple-950/40', text: 'text-purple-700 dark:text-purple-300', border: 'border-purple-200 dark:border-purple-800/50' },
-  fun: { bg: 'bg-pink-50 dark:bg-pink-950/40', text: 'text-pink-700 dark:text-pink-300', border: 'border-pink-200 dark:border-pink-800/50' }
+  converter: { bg: 'bg-teal-50 dark:bg-teal-950/40', text: 'text-teal-700 dark:text-teal-300', border: 'border-teal-200 dark:border-teal-800/50' },
+  business: { bg: 'bg-purple-50 dark:bg-purple-950/40', text: 'text-purple-700 dark:text-purple-300', border: 'border-purple-200 dark:border-purple-800/50' },
+  everyday: { bg: 'bg-rose-50 dark:bg-rose-950/40', text: 'text-rose-700 dark:text-rose-300', border: 'border-rose-200 dark:border-rose-800/50' }
+};
+
+const CATEGORY_LABELS: Record<UserCategoryId, string> = {
+  pdf: 'PDF',
+  image: 'Image',
+  text: 'Text',
+  developer: 'Developer',
+  calculator: 'Calculator',
+  converter: 'Converter',
+  business: 'Business',
+  everyday: 'Everyday'
 };
 
 export function CommandPalette({ isOpen, onClose, onSelectTool }: CommandPaletteProps) {
@@ -138,7 +154,7 @@ export function CommandPalette({ isOpen, onClose, onSelectTool }: CommandPalette
             searchResults.map((item, idx) => {
               const { tool, userCategory } = item;
               const isSelected = idx === selectedIndex;
-              const Icon = CATEGORY_ICONS[userCategory] || Zap;
+              const Icon = getToolGlyph(tool);
               const badgeTheme = CATEGORY_COLORS[userCategory] || { bg: 'bg-gray-100', text: 'text-gray-800', border: 'border-gray-300' };
 
               return (
@@ -164,7 +180,7 @@ export function CommandPalette({ isOpen, onClose, onSelectTool }: CommandPalette
                           {tool.title}
                         </span>
                         <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${badgeTheme.bg} ${badgeTheme.text} ${badgeTheme.border}`}>
-                          {userCategory}
+                          {CATEGORY_LABELS[userCategory] || userCategory}
                         </span>
                       </div>
                       <div className="text-xs text-text-muted truncate mt-0.5">

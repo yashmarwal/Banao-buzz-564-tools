@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Check, X, ShieldCheck, Zap, HardDrive, EyeOff, WifiOff } from 'lucide-react';
+import { TOTAL_READY_TOOLS_COUNT } from '@banao/tool-registry';
 
 export function EnterpriseComparisonMatrix() {
   const comparisons = [
@@ -65,7 +66,7 @@ export function EnterpriseComparisonMatrix() {
                   Enterprise Capability
                 </th>
                 <th className="py-4 px-6 font-bold text-[#0F62FE] font-mono uppercase text-[11px] tracking-wider w-1/3 bg-[#EDF5FF]/60 border-x border-[#E2E5EB]">
-                  Banao Buzz Suite (584 Tools)
+                  Banao Buzz Suite ({TOTAL_READY_TOOLS_COUNT} Tools)
                 </th>
                 <th className="py-4 px-6 font-bold text-[#6B7280] font-mono uppercase text-[11px] tracking-wider w-1/3">
                   Typical Cloud Tools (iLove*, Small*, Convert*)

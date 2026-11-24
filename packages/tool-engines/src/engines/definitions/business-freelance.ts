@@ -3,6 +3,10 @@
  */
 
 import { defineTool, ToolUserError } from '../../core/define-tool';
+import { formatMoney, currencySymbol } from '../../currency';
+
+const money = (amount: number, currency?: string, min = 0, max = 2) =>
+  formatMoney(amount, currency, { minimumFractionDigits: min, maximumFractionDigits: max });
 
 // 1. Freelance Hourly Rate Calculator
 export const freelanceHourlyRateTool = defineTool({
@@ -14,9 +18,9 @@ export const freelanceHourlyRateTool = defineTool({
   categoryId: 'business-finance-freelance-productivity',
   status: 'ready',
   inputs: [
-    { id: 'targetNetIncome', label: 'Desired Take-Home Annual Salary', type: 'number', defaultValue: 85000, min: 10000, unit: '$', required: true },
+    { id: 'targetNetIncome', label: 'Desired Take-Home Annual Salary', type: 'number', defaultValue: 85000, min: 10000, unit: '₹', required: true },
     { id: 'taxRatePercent', label: 'Estimated Taxes (Income + Self-Employment %)', type: 'number', defaultValue: 28, min: 0, max: 60, unit: '%' },
-    { id: 'annualOverhead', label: 'Annual Business Expenses (Software, Gear, Legal)', type: 'number', defaultValue: 7500, min: 0, unit: '$' },
+    { id: 'annualOverhead', label: 'Annual Business Expenses (Software, Gear, Legal)', type: 'number', defaultValue: 7500, min: 0, unit: '₹' },
     { id: 'vacationWeeks', label: 'Vacation / Sick / Holiday Weeks per Year', type: 'number', defaultValue: 4, min: 0, max: 20, unit: 'wks' },
     { id: 'billableHoursPerWeek', label: 'Billable Client Hours per Week', type: 'number', defaultValue: 25, min: 5, max: 60, unit: 'hrs' }
   ],
@@ -52,16 +56,16 @@ export const freelanceHourlyRateTool = defineTool({
   },
   present(output) {
     return {
-      headline: `$${output.hourlyRate} / hour ($${output.dayRate} / day)`,
-      subheadline: `Gross Revenue Needed: $${output.grossNeeded.toLocaleString()} across ${output.annualBillableHours} billable hours/year`,
-      badge: `$${output.hourlyRate}/hr`,
+      headline: `${money(output.hourlyRate, output.currency, 0, 0)} / hour (${money(output.dayRate, output.currency, 0, 0)} / day)`,
+      subheadline: `Gross Revenue Needed: ${money(output.grossNeeded, output.currency, 0, 0)} across ${output.annualBillableHours} billable hours/year`,
+      badge: `${money(output.hourlyRate, output.currency, 0, 0)}/hr`,
       details: [
-        { label: 'Minimum Hourly Rate', value: `$${output.hourlyRate} / hr` },
-        { label: 'Standard Day Rate (8 hrs)', value: `$${output.dayRate} / day` },
-        { label: 'Required Annual Gross', value: `$${output.grossNeeded.toLocaleString()}` },
+        { label: 'Minimum Hourly Rate', value: `${money(output.hourlyRate, output.currency, 0, 0)} / hr` },
+        { label: 'Standard Day Rate (8 hrs)', value: `${money(output.dayRate, output.currency, 0, 0)} / day` },
+        { label: 'Required Annual Gross', value: money(output.grossNeeded, output.currency, 0, 0) },
         { label: 'Annual Billable Hours', value: `${output.annualBillableHours} hours (${output.workingWeeks} working weeks)` }
       ],
-      copyText: `Freelance Rate: $${output.hourlyRate}/hr ($${output.dayRate}/day) to hit income goal`
+      copyText: `Freelance Rate: ${money(output.hourlyRate, output.currency, 0, 0)}/hr (${money(output.dayRate, output.currency, 0, 0)}/day) to hit income goal`
     };
   }
 });
@@ -76,9 +80,9 @@ export const breakEvenPointTool = defineTool({
   categoryId: 'business-finance-freelance-productivity',
   status: 'ready',
   inputs: [
-    { id: 'fixedCosts', label: 'Monthly Fixed Costs (Rent, Salaries, Software)', type: 'number', defaultValue: 12000, min: 0, unit: '$', required: true },
-    { id: 'salePrice', label: 'Sale Price per Unit', type: 'number', defaultValue: 150, min: 1, unit: '$', required: true },
-    { id: 'variableCost', label: 'Variable Cost per Unit (COGS, Hosting, Shipping)', type: 'number', defaultValue: 30, min: 0, unit: '$', required: true }
+    { id: 'fixedCosts', label: 'Monthly Fixed Costs (Rent, Salaries, Software)', type: 'number', defaultValue: 12000, min: 0, unit: '₹', required: true },
+    { id: 'salePrice', label: 'Sale Price per Unit', type: 'number', defaultValue: 150, min: 1, unit: '₹', required: true },
+    { id: 'variableCost', label: 'Variable Cost per Unit (COGS, Hosting, Shipping)', type: 'number', defaultValue: 30, min: 0, unit: '₹', required: true }
   ],
   examples: [
     { label: '$12k monthly fixed costs, $150 price, $30 COGS', values: { fixedCosts: 12000, salePrice: 150, variableCost: 30 } }
@@ -106,16 +110,16 @@ export const breakEvenPointTool = defineTool({
   },
   present(output) {
     return {
-      headline: `${output.breakEvenUnits} Units ($${output.breakEvenRevenue.toLocaleString()} Revenue)`,
-      subheadline: `Contribution Margin: $${output.contributionMargin}/unit (${output.marginRatio}% margin)`,
+      headline: `${output.breakEvenUnits} Units (${money(output.breakEvenRevenue, output.currency, 0, 0)} Revenue)`,
+      subheadline: `Contribution Margin: ${money(output.contributionMargin, output.currency, 2, 2)}/unit (${output.marginRatio}% margin)`,
       badge: `${output.breakEvenUnits} Units`,
       details: [
         { label: 'Break-Even Volume', value: `${output.breakEvenUnits} units / month` },
-        { label: 'Break-Even Revenue', value: `$${output.breakEvenRevenue.toLocaleString()} / month` },
-        { label: 'Unit Contribution Margin', value: `$${output.contributionMargin}` },
+        { label: 'Break-Even Revenue', value: `${money(output.breakEvenRevenue, output.currency, 0, 0)} / month` },
+        { label: 'Unit Contribution Margin', value: money(output.contributionMargin, output.currency, 2, 2) },
         { label: 'Contribution Margin Ratio', value: `${output.marginRatio}%` }
       ],
-      copyText: `Break-even: ${output.breakEvenUnits} units ($${output.breakEvenRevenue.toLocaleString()} revenue)`
+      copyText: `Break-even: ${output.breakEvenUnits} units (${money(output.breakEvenRevenue, output.currency, 0, 0)} revenue)`
     };
   }
 });
@@ -130,9 +134,9 @@ export const saasMetricsSimulatorTool = defineTool({
   categoryId: 'business-finance-freelance-productivity',
   status: 'ready',
   inputs: [
-    { id: 'arpu', label: 'Average Monthly Revenue per User (ARPU)', type: 'number', defaultValue: 49, min: 1, unit: '$', required: true },
+    { id: 'arpu', label: 'Average Monthly Revenue per User (ARPU)', type: 'number', defaultValue: 49, min: 1, unit: '₹', required: true },
     { id: 'churnRate', label: 'Monthly Customer Churn Rate (%)', type: 'number', defaultValue: 3.5, min: 0.1, max: 50, unit: '%', required: true },
-    { id: 'cac', label: 'Customer Acquisition Cost (CAC)', type: 'number', defaultValue: 250, min: 1, unit: '$' }
+    { id: 'cac', label: 'Customer Acquisition Cost (CAC)', type: 'number', defaultValue: 250, min: 1, unit: '₹' }
   ],
   examples: [
     { label: '$49/mo plan with 3.5% churn, $250 CAC', values: { arpu: 49, churnRate: 3.5, cac: 250 } }
@@ -157,16 +161,16 @@ export const saasMetricsSimulatorTool = defineTool({
   },
   present(output) {
     return {
-      headline: `LTV: $${output.ltv.toLocaleString()} (LTV:CAC = ${output.ltvCacRatio}x)`,
+      headline: `LTV: ${money(output.ltv, output.currency, 0, 0)} (LTV:CAC = ${output.ltvCacRatio}x)`,
       subheadline: `Average Customer Lifetime: ${output.lifetimeMonths} months • CAC Payback: ${output.paybackMonths} months`,
       badge: `${output.ltvCacRatio}x LTV:CAC`,
       details: [
-        { label: 'Customer Lifetime Value (LTV)', value: `$${output.ltv.toLocaleString()}` },
+        { label: 'Customer Lifetime Value (LTV)', value: money(output.ltv, output.currency, 0, 0) },
         { label: 'LTV to CAC Ratio', value: `${output.ltvCacRatio}x (Healthy is > 3x)` },
         { label: 'Average Retention Lifetime', value: `${output.lifetimeMonths} months` },
         { label: 'CAC Payback Period', value: `${output.paybackMonths} months` }
       ],
-      copyText: `LTV: $${output.ltv}, LTV:CAC: ${output.ltvCacRatio}x, Lifetime: ${output.lifetimeMonths} mo`
+      copyText: `LTV: ${money(output.ltv, output.currency, 0, 0)}, LTV:CAC: ${output.ltvCacRatio}x, Lifetime: ${output.lifetimeMonths} mo`
     };
   }
 });
@@ -191,7 +195,7 @@ export const gstVatBulkCalculatorTool = defineTool({
         { label: 'Remove Tax (Gross Amount → Net Base Amount)', value: 'remove_tax' }
       ]
     },
-    { id: 'amount', label: 'Input Amount', type: 'number', defaultValue: 10000, min: 0, unit: '₹ / $', required: true },
+    { id: 'amount', label: 'Input Amount', type: 'number', defaultValue: 10000, min: 0, unit: '₹', required: true },
     {
       id: 'taxRate',
       label: 'GST / VAT Rate (%)',
@@ -250,20 +254,20 @@ export const gstVatBulkCalculatorTool = defineTool({
   },
   present(output) {
     const taxDetail = output.isInter
-      ? `IGST (${output.rate}%): ₹${output.igst}`
-      : `CGST (${output.rate/2}%): ₹${output.cgst} + SGST (${output.rate/2}%): ₹${output.sgst}`;
+      ? `IGST (${output.rate}%): ${money(output.igst, output.currency)}`
+      : `CGST (${output.rate/2}%): ${money(output.cgst, output.currency)} + SGST (${output.rate/2}%): ${money(output.sgst, output.currency)}`;
 
     return {
-      headline: `Total Gross: ₹${output.gross.toLocaleString()}`,
-      subheadline: `Net Base: ₹${output.net.toLocaleString()} • Tax: ₹${output.tax.toLocaleString()} (${output.rate}%)`,
+      headline: `Total Gross: ${money(output.gross, output.currency)}`,
+      subheadline: `Net Base: ${money(output.net, output.currency)} • Tax: ${money(output.tax, output.currency)} (${output.rate}%)`,
       badge: `${output.rate}% GST`,
       details: [
-        { label: 'Net Amount', value: `₹${output.net.toLocaleString()}` },
-        { label: 'Total Tax', value: `₹${output.tax.toLocaleString()}` },
-        { label: 'Gross Invoice Total', value: `₹${output.gross.toLocaleString()}` },
+        { label: 'Net Amount', value: money(output.net, output.currency) },
+        { label: 'Total Tax', value: money(output.tax, output.currency) },
+        { label: 'Gross Invoice Total', value: money(output.gross, output.currency) },
         { label: 'Tax Breakdown', value: taxDetail }
       ],
-      copyText: `Gross: ₹${output.gross}, Net: ₹${output.net}, Tax (${output.rate}%): ₹${output.tax} (${taxDetail})`
+      copyText: `Gross: ${money(output.gross, output.currency)}, Net: ${money(output.net, output.currency)}, Tax (${output.rate}%): ${money(output.tax, output.currency)} (${taxDetail})`
     };
   }
 });
@@ -278,9 +282,9 @@ export const emergencyFundRunwayTool = defineTool({
   categoryId: 'business-finance-freelance-productivity',
   status: 'ready',
   inputs: [
-    { id: 'cashSavings', label: 'Current Liquid Cash Savings / Bank Balance', type: 'number', defaultValue: 30000, min: 0, unit: '$', required: true },
-    { id: 'monthlyExpenses', label: 'Monthly Essential Expenses / Burn Rate', type: 'number', defaultValue: 4500, min: 100, unit: '$', required: true },
-    { id: 'monthlyIncome', label: 'Monthly Side / Passive Income (if any)', type: 'number', defaultValue: 500, min: 0, unit: '$' }
+    { id: 'cashSavings', label: 'Current Liquid Cash Savings / Bank Balance', type: 'number', defaultValue: 30000, min: 0, unit: '₹', required: true },
+    { id: 'monthlyExpenses', label: 'Monthly Essential Expenses / Burn Rate', type: 'number', defaultValue: 4500, min: 100, unit: '₹', required: true },
+    { id: 'monthlyIncome', label: 'Monthly Side / Passive Income (if any)', type: 'number', defaultValue: 500, min: 0, unit: '₹' }
   ],
   examples: [
     { label: '$30,000 cash with $4,500 expenses', values: { cashSavings: 30000, monthlyExpenses: 4500, monthlyIncome: 500 } }
@@ -302,14 +306,14 @@ export const emergencyFundRunwayTool = defineTool({
   present(output) {
     return {
       headline: `${output.runwayMonths} Months of Financial Runway`,
-      subheadline: `At a net monthly burn rate of $${output.netBurn.toLocaleString()}/month`,
+      subheadline: `At a net monthly burn rate of ${money(output.netBurn, output.currency, 0, 0)}/month`,
       badge: `${output.runwayMonths} mo`,
       details: [
-        { label: 'Total Liquid Savings', value: `$${output.cash.toLocaleString()}` },
-        { label: 'Net Monthly Burn Rate', value: `$${output.netBurn.toLocaleString()} / month` },
+        { label: 'Total Liquid Savings', value: money(output.cash, output.currency, 0, 0) },
+        { label: 'Net Monthly Burn Rate', value: `${money(output.netBurn, output.currency, 0, 0)} / month` },
         { label: 'Runway Duration', value: `${output.runwayMonths} months` }
       ],
-      copyText: `Runway: ${output.runwayMonths} months (Cash: $${output.cash}, Burn: $${output.netBurn}/mo)`
+      copyText: `Runway: ${output.runwayMonths} months (Cash: ${money(output.cash, output.currency, 0, 0)}, Burn: ${money(output.netBurn, output.currency, 0, 0)}/mo)`
     };
   }
 });
@@ -370,10 +374,11 @@ export const groupExpenseSplitterTool = defineTool({
     const creditors = people.filter(p => balances[p] > 0.01).map(p => ({ name: p, amt: balances[p] }));
 
     const settlements: string[] = [];
+    const symbol = currencySymbol(inputs.currency);
     let i = 0, j = 0;
     while (i < debtors.length && j < creditors.length) {
       const settleAmt = Math.min(debtors[i].amt, creditors[j].amt);
-      settlements.push(`${debtors[i].name} pays ${creditors[j].name} $${settleAmt.toFixed(2)}`);
+      settlements.push(`${debtors[i].name} pays ${creditors[j].name} ${symbol}${settleAmt.toFixed(2)}`);
       debtors[i].amt -= settleAmt;
       creditors[j].amt -= settleAmt;
       if (debtors[i].amt < 0.01) i++;
@@ -388,12 +393,12 @@ export const groupExpenseSplitterTool = defineTool({
   },
   present(output) {
     return {
-      headline: `Total Spent: $${output.total} ($${output.perPerson} / person)`,
+      headline: `Total Spent: ${money(output.total, output.currency, 2, 2)} (${money(output.perPerson, output.currency, 2, 2)} / person)`,
       subheadline: output.settlementsText.replace(/\n/g, ' • '),
-      badge: `$${output.perPerson}/person`,
+      badge: `${money(output.perPerson, output.currency, 2, 2)}/person`,
       details: [
-        { label: 'Total Group Cost', value: `$${output.total}` },
-        { label: 'Fair Share per Person', value: `$${output.perPerson}` },
+        { label: 'Total Group Cost', value: money(output.total, output.currency, 2, 2) },
+        { label: 'Fair Share per Person', value: money(output.perPerson, output.currency, 2, 2) },
         { label: 'Settlement Actions', value: output.settlementsText.replace(/\n/g, '; ') }
       ],
       copyText: output.settlementsText
@@ -411,9 +416,9 @@ export const unitPriceComparatorTool = defineTool({
   categoryId: 'business-finance-freelance-productivity',
   status: 'ready',
   inputs: [
-    { id: 'priceA', label: 'Item A Price', type: 'number', defaultValue: 4.99, unit: '$', required: true },
+    { id: 'priceA', label: 'Item A Price', type: 'number', defaultValue: 4.99, unit: '₹', required: true },
     { id: 'sizeA', label: 'Item A Size / Quantity', type: 'number', defaultValue: 16, unit: 'oz', required: true },
-    { id: 'priceB', label: 'Item B Price', type: 'number', defaultValue: 8.49, unit: '$', required: true },
+    { id: 'priceB', label: 'Item B Price', type: 'number', defaultValue: 8.49, unit: '₹', required: true },
     { id: 'sizeB', label: 'Item B Size / Quantity', type: 'number', defaultValue: 32, unit: 'oz', required: true }
   ],
   examples: [
@@ -441,14 +446,14 @@ export const unitPriceComparatorTool = defineTool({
   present(output) {
     return {
       headline: `${output.better} is ${output.diffPercent}% Cheaper!`,
-      subheadline: `Item A: $${output.unitA}/unit vs Item B: $${output.unitB}/unit`,
+      subheadline: `Item A: ${money(output.unitA, output.currency, 2, 2)}/unit vs Item B: ${money(output.unitB, output.currency, 2, 2)}/unit`,
       badge: `${output.better} Wins`,
       details: [
-        { label: 'Item A Unit Price', value: `$${output.unitA} / unit` },
-        { label: 'Item B Unit Price', value: `$${output.unitB} / unit` },
+        { label: 'Item A Unit Price', value: `${money(output.unitA, output.currency, 2, 2)} / unit` },
+        { label: 'Item B Unit Price', value: `${money(output.unitB, output.currency, 2, 2)} / unit` },
         { label: 'Savings Margin', value: `${output.diffPercent}% cheaper` }
       ],
-      copyText: `${output.better} is cheaper ($${output.unitA}/unit vs $${output.unitB}/unit)`
+      copyText: `${output.better} is cheaper (${money(output.unitA, output.currency, 2, 2)}/unit vs ${money(output.unitB, output.currency, 2, 2)}/unit)`
     };
   }
 });

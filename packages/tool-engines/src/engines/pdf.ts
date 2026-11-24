@@ -75,23 +75,32 @@ export async function createPdfDocument(title: string, subtitle: string, bodyTex
 
 export async function mergePdfBuffers(buffers: Uint8Array[]): Promise<Uint8Array> {
   const mergedPdf = await PDFDocument.create();
+  let failed = 0;
+  let merged = 0;
 
   for (const buffer of buffers) {
     if (!buffer || buffer.length === 0) continue;
     try {
-      const srcDoc = await PDFDocument.load(buffer);
+      const srcDoc = await PDFDocument.load(buffer, { ignoreEncryption: false });
       const copiedPages = await mergedPdf.copyPages(srcDoc, srcDoc.getPageIndices());
       copiedPages.forEach(p => mergedPdf.addPage(p));
+      merged += 1;
     } catch {
-      // If mock or invalid buffer, generate a placeholder page
-      const dummy = mergedPdf.addPage([595.28, 841.89]);
-      dummy.drawText('Merged PDF Document Page', { x: 50, y: 750, size: 14 });
+      // Never substitute a placeholder page: a wrong page in a legal or
+      // financial document is worse than a clear error.
+      failed += 1;
     }
   }
 
-  if (mergedPdf.getPageCount() === 0) {
-    const dummy = mergedPdf.addPage([595.28, 841.89]);
-    dummy.drawText('Merged PDF Document', { x: 50, y: 750, size: 16 });
+  if (failed > 0) {
+    throw new Error(
+      `${failed} file${failed === 1 ? '' : 's'} could not be read as a PDF. ` +
+      'Remove password protection or re-select a valid .pdf file, then try again.'
+    );
+  }
+
+  if (merged === 0 || mergedPdf.getPageCount() === 0) {
+    throw new Error('No readable pages were found in the selected PDF files.');
   }
 
   return await mergedPdf.save();

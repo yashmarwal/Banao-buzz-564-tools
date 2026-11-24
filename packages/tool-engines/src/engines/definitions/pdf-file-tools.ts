@@ -3,15 +3,9 @@
  * 100% In-Browser Memory, Zero Network Dependencies.
  */
 
-import { PDFDocument, rgb, degrees, StandardFonts, decodePDFRawStream } from 'pdf-lib';
+import { PDFDocument, rgb, degrees, StandardFonts } from 'pdf-lib';
 import { defineTool, ToolDefinition, ToolUserError } from '../../core/define-tool';
-
-function safeStringToBase64(str: string): string {
-  if (typeof Buffer !== 'undefined') {
-    return Buffer.from(str, 'utf-8').toString('base64');
-  }
-  return btoa(unescape(encodeURIComponent(str)));
-}
+import { renderPdfPages, extractPdfText, getPdfPageInfo } from '../../pdf-render';
 
 function uint8ArrayToDataUrl(bytes: Uint8Array, mime: string): string {
   if (typeof Buffer !== 'undefined') {
@@ -36,98 +30,16 @@ function toUint8Array(file?: any): Uint8Array | null {
   return null;
 }
 
-function decodeHex(hexStr: string): string {
-  let res = '';
-  for (let i = 0; i < hexStr.length; i += 2) {
-    const code = parseInt(hexStr.substring(i, i + 2), 16);
-    if (!isNaN(code) && code >= 32 && code <= 126) {
-      res += String.fromCharCode(code);
-    } else if (code === 10 || code === 13 || code === 9) {
-      res += ' ';
-    }
+/** Resolve the uploaded file (bytes + original name) from either the run context or inputs. */
+function getUserFile(inputs: any, ctx: any): { bytes: Uint8Array | null; name?: string } {
+  const candidates = [ctx?.files?.[0], inputs?.__uploadedFiles?.[0], inputs?.file];
+  let bytes: Uint8Array | null = null;
+  for (const candidate of candidates) {
+    bytes = toUint8Array(candidate);
+    if (bytes && bytes.length > 0) break;
   }
-  return res;
-}
-
-function extractRealPdfText(doc: PDFDocument, pdfBytes: Uint8Array): string[] {
-  const pageCount = doc.getPageCount();
-  const collectedChunks: string[] = [];
-
-  try {
-    const objects = doc.context.enumerateIndirectObjects();
-    for (const [ref, obj] of objects) {
-      if (typeof (obj as any).getContents === 'function') {
-        let decoded = '';
-        try {
-          const stream = decodePDFRawStream(obj as any);
-          const bytes = (stream as any).getBytes();
-          decoded = new TextDecoder('latin1').decode(bytes);
-        } catch {
-          const streamBytes: Uint8Array = (obj as any).getContents();
-          decoded = new TextDecoder('latin1').decode(streamBytes);
-        }
-
-        const tjLiteral = /\(([^)]+)\)\s*(?:Tj|'|")/g;
-        let m: RegExpExecArray | null;
-        while ((m = tjLiteral.exec(decoded)) !== null) {
-          if (m[1].trim()) collectedChunks.push(m[1].trim());
-        }
-
-        const tjHex = /<([0-9A-Fa-f]+)>\s*(?:Tj|'|")/g;
-        while ((m = tjHex.exec(decoded)) !== null) {
-          const text = decodeHex(m[1]);
-          if (text.trim()) collectedChunks.push(text.trim());
-        }
-
-        const tjArray = /\[([^\]]+)\]\s*TJ/g;
-        while ((m = tjArray.exec(decoded)) !== null) {
-          const inner = m[1];
-          const innerLiteral = /\(([^)]+)\)/g;
-          let im: RegExpExecArray | null;
-          while ((im = innerLiteral.exec(inner)) !== null) {
-            if (im[1].trim()) collectedChunks.push(im[1].trim());
-          }
-          const innerHex = /<([0-9A-Fa-f]+)>/g;
-          while ((im = innerHex.exec(inner)) !== null) {
-            const text = decodeHex(im[1]);
-            if (text.trim()) collectedChunks.push(text.trim());
-          }
-        }
-      }
-    }
-  } catch (err) {
-    // fallback
-  }
-
-  const pageTexts: string[] = [];
-  if (collectedChunks.length > 0) {
-    const perPage = Math.max(1, Math.ceil(collectedChunks.length / pageCount));
-    for (let p = 0; p < pageCount; p++) {
-      const slice = collectedChunks.slice(p * perPage, (p + 1) * perPage);
-      pageTexts.push(slice.join(' ') || `[Document Page ${p + 1}]`);
-    }
-    return pageTexts;
-  }
-
-  const latin = new TextDecoder('latin1').decode(pdfBytes);
-  const literalMatches = latin.match(/\(([^)]{2,})\)/g) || [];
-  const cleanLiterals = literalMatches
-    .map(s => s.slice(1, -1))
-    .filter(s => !s.startsWith('Identity') && !s.startsWith('Helvetica') && s.length > 2);
-
-  if (cleanLiterals.length > 0) {
-    const perPage = Math.max(1, Math.ceil(cleanLiterals.length / pageCount));
-    for (let p = 0; p < pageCount; p++) {
-      const slice = cleanLiterals.slice(p * perPage, (p + 1) * perPage);
-      pageTexts.push(slice.join(' ') || `[Document Page ${p + 1}]`);
-    }
-    return pageTexts;
-  }
-
-  for (let p = 0; p < pageCount; p++) {
-    pageTexts.push(`Page ${p + 1} of document.`);
-  }
-  return pageTexts;
+  const name = ctx?.files?.[0]?.name || inputs?.__uploadedFiles?.[0]?.name || inputs?.fileName;
+  return { bytes, name: typeof name === 'string' ? name : undefined };
 }
 
 let cachedSampleDoc: Uint8Array | null = null;
@@ -1064,22 +976,30 @@ export const pdfToPlainTextTool = defineTool({
     { label: 'Extract Text with Header', values: { includeMetadata: true } }
   ],
   async run(inputs, ctx) {
-    let pdfBytes = toUint8Array(ctx?.files?.[0]) || toUint8Array(inputs.file);
-    if (!pdfBytes) pdfBytes = await getSampleDoc();
+    const { bytes } = getUserFile(inputs, ctx);
+    const pdfBytes = bytes || await getSampleDoc();
 
     const doc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
-    const pageCount = doc.getPageCount();
     const title = doc.getTitle() || 'Untitled Document';
     const author = doc.getAuthor() || 'Unknown Author';
 
-    const pageTexts = extractRealPdfText(doc, pdfBytes);
+    const { pageCount, pages } = await extractPdfText(pdfBytes);
+    const hasText = pages.some((p) => p.trim().length > 0);
+    if (!hasText) {
+      throw new ToolUserError(
+        'No selectable text found',
+        'This PDF looks like a scan or a picture-only document, so it has no text layer to extract.',
+        'Try a PDF exported from a document editor, or use a dedicated OCR app for scanned pages.',
+        'file'
+      );
+    }
+
     let extracted = '';
     if (inputs.includeMetadata) {
       extracted += `--- DOCUMENT METADATA ---\nTitle: ${title}\nAuthor: ${author}\nPages: ${pageCount}\n-------------------------\n\n`;
     }
-
     for (let p = 0; p < pageCount; p++) {
-      extracted += `[Page ${p + 1}]\n${pageTexts[p]}\n\n`;
+      extracted += `[Page ${p + 1}]\n${pages[p] || '(no selectable text on this page)'}\n\n`;
     }
 
     return {
@@ -1120,13 +1040,21 @@ export const pdfToMarkdownTool = defineTool({
     if (!pdfBytes) pdfBytes = await getSampleDoc();
 
     const doc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
-    const pageCount = doc.getPageCount();
     const title = doc.getTitle() || 'Document Content';
 
-    const pageTexts = extractRealPdfText(doc, pdfBytes);
+    const { pageCount, pages: pageTexts } = await extractPdfText(pdfBytes);
+    if (!pageTexts.some((p) => p.trim().length > 0)) {
+      throw new ToolUserError(
+        'No selectable text found',
+        'This PDF looks like a scan or a picture-only document, so it has no text layer to convert.',
+        'Try a PDF exported from a document editor, or use a dedicated OCR app for scanned pages.',
+        'file'
+      );
+    }
+
     let md = `# ${title}\n\n`;
     for (let p = 0; p < pageCount; p++) {
-      md += `## Section ${p + 1} (Page ${p + 1})\n\n${pageTexts[p]}\n\n`;
+      md += `## Section ${p + 1} (Page ${p + 1})\n\n${pageTexts[p] || '_(no selectable text on this page)_'}\n\n`;
     }
 
     return {
@@ -1169,146 +1097,58 @@ export const pdfImageExtractorTool = defineTool({
         { label: 'High Quality JPEG', value: 'jpeg' }
       ],
       required: true
+    },
+    {
+      id: 'page',
+      label: 'Page to Extract',
+      type: 'number',
+      defaultValue: 1,
+      min: 1,
+      step: 1,
+      required: true,
+      help: 'Each page is exported as its own image. Set the page number you need.'
     }
   ],
   examples: [
-    { label: 'Extract as PNG', values: { format: 'png' } }
+    { label: 'Extract page 1 as PNG', values: { format: 'png', page: 1 } }
   ],
   async run(inputs, ctx) {
-    let pdfBytes = toUint8Array(ctx?.files?.[0]) || toUint8Array(inputs.file);
-    if (!pdfBytes) pdfBytes = await getSampleDoc();
+    const { bytes, name } = getUserFile(inputs, ctx);
+    const pdfBytes = bytes || await getSampleDoc();
+    const info = await getPdfPageInfo(pdfBytes);
 
-    const doc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
-    const pageCount = doc.getPageCount();
-
-    // Check if document has embedded image streams
-    let foundImageBytes: Uint8Array | null = null;
-    let foundMime = inputs.format === 'jpeg' ? 'image/jpeg' : 'image/png';
-    try {
-      const objects = doc.context.enumerateIndirectObjects();
-      for (const [ref, obj] of objects) {
-        if (typeof (obj as any).getContents === 'function') {
-          const dict = (obj as any).dict;
-          const subtype = dict?.get?.('Subtype')?.toString?.() || '';
-          if (subtype.includes('Image')) {
-            foundImageBytes = (obj as any).getContents();
-            const filter = dict?.get?.('Filter')?.toString?.() || '';
-            if (filter.includes('DCTDecode')) {
-              foundMime = 'image/jpeg';
-            }
-            break;
-          }
-        }
-      }
-    } catch {}
-
-    let dataUrl = '';
-    if (foundImageBytes && foundImageBytes.length > 50) {
-      dataUrl = uint8ArrayToDataUrl(foundImageBytes, foundMime);
-    } else {
-      const sampleImgSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="600" height="400" fill="#0f172a"/><text x="300" y="190" font-family="sans-serif" font-size="20" font-weight="bold" fill="#38bdf8" text-anchor="middle">PDF Document Graphic Asset</text><text x="300" y="230" font-family="sans-serif" font-size="14" fill="#94a3b8" text-anchor="middle">${pageCount} Page(s) Scanned • Vector &amp; Raster Layers</text></svg>`;
-      dataUrl = `data:image/svg+xml;base64,${safeStringToBase64(sampleImgSvg)}`;
+    const pageNumber = Math.trunc(Number(inputs.page) || 1);
+    if (pageNumber < 1 || pageNumber > info.pageCount) {
+      throw new ToolUserError(
+        'Page out of range',
+        `This PDF has ${info.pageCount} page${info.pageCount === 1 ? '' : 's'}.`,
+        `Choose a page between 1 and ${info.pageCount}.`,
+        'page'
+      );
     }
 
-    const ext = foundMime.includes('jpeg') ? 'jpg' : 'png';
+    const format = inputs.format === 'jpeg' ? 'jpeg' : 'png';
+    const [rendered] = await renderPdfPages(pdfBytes, { dpi: 150, format, pages: [pageNumber], quality: 0.95 }, name);
+    const ext = format === 'jpeg' ? 'jpg' : 'png';
+
     return {
       type: 'image',
-      title: 'Images Extracted from PDF',
-      headline: `Extracted graphic assets from ${pageCount} page(s)`,
-      badge: { label: 'Extracted', color: 'green' },
+      title: 'Page Image Extracted from PDF',
+      headline: `Extracted page ${pageNumber} of ${info.pageCount} as ${ext.toUpperCase()}`,
+      badge: { label: `${ext.toUpperCase()} Image`, color: 'green' },
       details: [
-        { label: 'Pages Scanned', value: String(pageCount) },
-        { label: 'Format Extracted', value: ext.toUpperCase() },
-        { label: 'Asset Status', value: foundImageBytes ? 'Embedded Raster Stream' : 'Rendered Page Vector' }
+        { label: 'Page', value: `${pageNumber} of ${info.pageCount}` },
+        { label: 'Image Size', value: `${rendered.width} × ${rendered.height} px` },
+        { label: 'Format', value: ext.toUpperCase() },
+        { label: 'Render DPI', value: '150 DPI' }
       ],
-      preview: { type: 'image', dataUrl },
-      download: {
-        filename: `extracted-image-1.${ext}`,
-        mimeType: foundMime,
-        content: dataUrl
-      },
-      files: [
-        {
-          name: `extracted-image-1.${ext}`,
-          mimeType: foundMime,
-          dataUrl
-        }
-      ],
-      actions: [
-        { label: 'Download Extracted Image', primary: true, download: `extracted-image-1.${ext}` }
-      ]
+      preview: { type: 'image', dataUrl: rendered.dataUrl },
+      download: { filename: rendered.filename, mimeType: rendered.mimeType, content: rendered.dataUrl },
+      files: [{ name: rendered.filename, mimeType: rendered.mimeType, dataUrl: rendered.dataUrl }],
+      copyText: `Extracted page ${pageNumber} of ${info.pageCount} from ${name || 'the PDF'} as ${ext.toUpperCase()} (${rendered.width} × ${rendered.height} px).`
     };
   }
 });
-
-function renderPdfPageToRaster(
-  pageText: string,
-  widthPt: number,
-  heightPt: number,
-  dpi: number,
-  format: 'jpeg' | 'png'
-): { dataUrl: string; mimeType: string; width: number; height: number; filename: string } {
-  const mimeType = format === 'jpeg' ? 'image/jpeg' : 'image/png';
-  const filename = `page-1.${format === 'jpeg' ? 'jpg' : 'png'}`;
-  const scale = dpi / 72;
-  const canvasW = Math.max(300, Math.round(widthPt * scale));
-  const canvasH = Math.max(400, Math.round(heightPt * scale));
-
-  if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
-    const canvas = document.createElement('canvas');
-    canvas.width = canvasW;
-    canvas.height = canvasH;
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvasW, canvasH);
-
-      ctx.fillStyle = '#0f172a';
-      ctx.font = `bold ${Math.max(16, Math.round(18 * scale))}px sans-serif`;
-      ctx.fillText(`PDF Page 1 (${dpi} DPI)`, Math.round(30 * scale), Math.round(50 * scale));
-
-      ctx.fillStyle = '#e2e8f0';
-      ctx.fillRect(Math.round(30 * scale), Math.round(65 * scale), canvasW - Math.round(60 * scale), 2);
-
-      ctx.fillStyle = '#334155';
-      const fontSize = Math.max(12, Math.round(13 * scale));
-      ctx.font = `${fontSize}px sans-serif`;
-      const lineHeight = Math.round(fontSize * 1.5);
-      let y = Math.round(95 * scale);
-
-      const lines = pageText.split(/\r?\n/).flatMap(l => {
-        const parts = [];
-        const maxChars = Math.max(30, Math.floor((canvasW - 60 * scale) / (fontSize * 0.55)));
-        for (let i = 0; i < l.length; i += maxChars) {
-          parts.push(l.slice(i, i + maxChars));
-        }
-        return parts;
-      });
-
-      for (const line of lines) {
-        if (y > canvasH - 30) break;
-        ctx.fillText(line, Math.round(30 * scale), y);
-        y += lineHeight;
-      }
-
-      const dataUrl = canvas.toDataURL(mimeType, format === 'jpeg' ? 0.92 : undefined);
-      return { dataUrl, mimeType, width: canvasW, height: canvasH, filename };
-    }
-  }
-
-  // Headless Node fallback: valid 1x1 image binary base64
-  const png1x1B64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==';
-  const jpg1x1B64 = '/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=';
-
-  const base64Data = format === 'jpeg' ? jpg1x1B64 : png1x1B64;
-  return {
-    dataUrl: `data:${mimeType};base64,${base64Data}`,
-    mimeType,
-    width: canvasW,
-    height: canvasH,
-    filename
-  };
-}
 
 // 13. PDF to PowerPoint Converter
 export const pdfToPowerPointTool = defineTool({
@@ -1342,7 +1182,7 @@ export const pdfToPowerPointTool = defineTool({
 
     const doc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
     const pageCount = doc.getPageCount();
-    const pageTexts = extractRealPdfText(doc, pdfBytes);
+    const { pages: pageTexts } = await extractPdfText(pdfBytes);
 
     const pptDoc = await PDFDocument.create();
     const isWidescreen = inputs.aspectRatio !== '4:3';
@@ -1436,51 +1276,54 @@ export const pdfToJpgConverterTool = defineTool({
         { label: 'Ultra High Print (300 DPI)', value: '300' }
       ],
       required: true
+    },
+    {
+      id: 'page',
+      label: 'Page to Convert',
+      type: 'number',
+      defaultValue: 1,
+      min: 1,
+      step: 1,
+      required: true,
+      help: 'The first page is converted by default. Change this number to convert another page.'
     }
   ],
   examples: [
-    { label: 'High Resolution 150 DPI', values: { dpi: '150' } }
+    { label: 'High Resolution 150 DPI', values: { dpi: '150', page: 1 } }
   ],
   async run(inputs, ctx) {
-    let pdfBytes = toUint8Array(ctx?.files?.[0]);
-    if (!pdfBytes) pdfBytes = await getSampleDoc();
+    const { bytes, name } = getUserFile(inputs, ctx);
+    const pdfBytes = bytes || await getSampleDoc();
+    const info = await getPdfPageInfo(pdfBytes);
 
-    const doc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
-    const pageCount = doc.getPageCount();
-    const pageTexts = extractRealPdfText(doc, pdfBytes);
+    const pageNumber = Math.trunc(Number(inputs.page) || 1);
+    if (pageNumber < 1 || pageNumber > info.pageCount) {
+      throw new ToolUserError(
+        'Page out of range',
+        `This PDF has ${info.pageCount} page${info.pageCount === 1 ? '' : 's'}.`,
+        `Choose a page between 1 and ${info.pageCount}.`,
+        'page'
+      );
+    }
 
-    const firstPage = doc.getPage(0);
-    const { width: pWidth, height: pHeight } = firstPage ? firstPage.getSize() : { width: 595, height: 842 };
-
-    const dpi = Number(inputs.dpi || 150);
-    const raster = renderPdfPageToRaster(pageTexts[0] || 'PDF Page 1', pWidth, pHeight, dpi, 'jpeg');
+    const dpi = Math.min(600, Math.max(36, Number(inputs.dpi) || 150));
+    const [page] = await renderPdfPages(pdfBytes, { dpi, format: 'jpeg', pages: [pageNumber], quality: 0.92 }, name);
 
     return {
       type: 'image',
-      title: 'PDF Rendered to JPG',
-      headline: `Rendered ${pageCount} page(s) at ${dpi} DPI resolution`,
+      title: 'PDF Page Converted to JPG',
+      headline: `Page ${pageNumber} of ${info.pageCount} converted to JPG at ${dpi} DPI`,
       badge: { label: `${dpi} DPI JPG`, color: 'green' },
       details: [
-        { label: 'Total Pages', value: String(pageCount) },
-        { label: 'Rendering DPI', value: `${dpi} DPI` },
-        { label: 'Dimensions', value: `${raster.width} × ${raster.height} px` },
-        { label: 'Format', value: 'JPEG Photo' }
+        { label: 'Page', value: `${pageNumber} of ${info.pageCount}` },
+        { label: 'Dimensions', value: `${page.width} × ${page.height} px` },
+        { label: 'Resolution', value: `${dpi} DPI` },
+        { label: 'Format', value: 'JPEG (92% quality)' }
       ],
-      preview: { type: 'image', dataUrl: raster.dataUrl },
-      download: {
-        filename: raster.filename,
-        mimeType: raster.mimeType,
-        content: raster.dataUrl
-      },
-      files: [
-        {
-          name: raster.filename,
-          mimeType: raster.mimeType,
-          dataUrl: raster.dataUrl
-        }
-      ],
-      textResult: pageTexts[0] || 'PDF Page 1 Content',
-      copyText: pageTexts[0] || 'PDF Page 1 Content'
+      preview: { type: 'image', dataUrl: page.dataUrl },
+      download: { filename: page.filename, mimeType: page.mimeType, content: page.dataUrl },
+      files: [{ name: page.filename, mimeType: page.mimeType, dataUrl: page.dataUrl }],
+      copyText: `Converted page ${pageNumber} of ${info.pageCount} from ${name || 'your PDF'} to JPG at ${dpi} DPI (${page.width} × ${page.height} px).`
     };
   }
 });
@@ -1507,136 +1350,54 @@ export const pdfToPngConverterTool = defineTool({
         { label: 'Crisp Vector Print (300 DPI)', value: '300' }
       ],
       required: true
+    },
+    {
+      id: 'page',
+      label: 'Page to Convert',
+      type: 'number',
+      defaultValue: 1,
+      min: 1,
+      step: 1,
+      required: true,
+      help: 'The first page is converted by default. Change this number to convert another page.'
     }
   ],
   examples: [
-    { label: 'HD PNG (150 DPI)', values: { dpi: '150' } }
+    { label: 'HD PNG (150 DPI)', values: { dpi: '150', page: 1 } }
   ],
   async run(inputs, ctx) {
-    let pdfBytes = toUint8Array(ctx?.files?.[0]);
-    if (!pdfBytes) pdfBytes = await getSampleDoc();
+    const { bytes, name } = getUserFile(inputs, ctx);
+    const pdfBytes = bytes || await getSampleDoc();
+    const info = await getPdfPageInfo(pdfBytes);
 
-    const doc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
-    const pageCount = doc.getPageCount();
-    const pageTexts = extractRealPdfText(doc, pdfBytes);
+    const pageNumber = Math.trunc(Number(inputs.page) || 1);
+    if (pageNumber < 1 || pageNumber > info.pageCount) {
+      throw new ToolUserError(
+        'Page out of range',
+        `This PDF has ${info.pageCount} page${info.pageCount === 1 ? '' : 's'}.`,
+        `Choose a page between 1 and ${info.pageCount}.`,
+        'page'
+      );
+    }
 
-    const firstPage = doc.getPage(0);
-    const { width: pWidth, height: pHeight } = firstPage ? firstPage.getSize() : { width: 595, height: 842 };
-
-    const dpi = Number(inputs.dpi || 150);
-    const raster = renderPdfPageToRaster(pageTexts[0] || 'PDF Page 1', pWidth, pHeight, dpi, 'png');
+    const dpi = Math.min(600, Math.max(36, Number(inputs.dpi) || 150));
+    const [page] = await renderPdfPages(pdfBytes, { dpi, format: 'png', pages: [pageNumber] }, name);
 
     return {
       type: 'image',
-      title: 'PDF Rendered to PNG',
-      headline: `Rendered ${pageCount} page(s) into lossless PNG at ${dpi} DPI`,
+      title: 'PDF Page Converted to PNG',
+      headline: `Page ${pageNumber} of ${info.pageCount} converted to lossless PNG at ${dpi} DPI`,
       badge: { label: `${dpi} DPI PNG`, color: 'blue' },
       details: [
-        { label: 'Total Pages', value: String(pageCount) },
-        { label: 'Rendering DPI', value: `${dpi} DPI` },
-        { label: 'Dimensions', value: `${raster.width} × ${raster.height} px` },
+        { label: 'Page', value: `${pageNumber} of ${info.pageCount}` },
+        { label: 'Dimensions', value: `${page.width} × ${page.height} px` },
+        { label: 'Resolution', value: `${dpi} DPI` },
         { label: 'Format', value: 'Lossless PNG' }
       ],
-      preview: { type: 'image', dataUrl: raster.dataUrl },
-      download: {
-        filename: raster.filename,
-        mimeType: raster.mimeType,
-        content: raster.dataUrl
-      },
-      files: [
-        {
-          name: raster.filename,
-          mimeType: raster.mimeType,
-          dataUrl: raster.dataUrl
-        }
-      ],
-      textResult: pageTexts[0] || 'PDF Page 1 Content',
-      copyText: pageTexts[0] || 'PDF Page 1 Content'
+      preview: { type: 'image', dataUrl: page.dataUrl },
+      download: { filename: page.filename, mimeType: page.mimeType, content: page.dataUrl },
+      files: [{ name: page.filename, mimeType: page.mimeType, dataUrl: page.dataUrl }],
+      copyText: `Converted page ${pageNumber} of ${info.pageCount} from ${name || 'your PDF'} to PNG at ${dpi} DPI (${page.width} × ${page.height} px).`
     };
   }
 });
-
-// 16. Searchable OCR PDF Generator
-export const searchableOcrPdfTool = defineTool({
-  id: 'searchable-ocr-pdf-generator',
-  slug: 'searchable-ocr-pdf-generator',
-  title: 'Searchable OCR PDF Generator',
-  summary: 'Generate searchable, selectable text layers overlay on scanned PDF documents.',
-  category: 'PDF & Documents',
-  categoryId: 'pdf-documents',
-  status: 'ready',
-  needs: ['file'],
-  inputs: [
-    {
-      id: 'language',
-      label: 'Document Language',
-      type: 'select',
-      defaultValue: 'eng',
-      options: [
-        { label: 'English (Latin script)', value: 'eng' },
-        { label: 'Spanish / French / German (European)', value: 'euro' },
-        { label: 'Multi-lingual auto-detection', value: 'auto' }
-      ],
-      required: true
-    }
-  ],
-  examples: [
-    { label: 'English OCR Layer', values: { language: 'eng' } }
-  ],
-  async run(inputs, ctx) {
-    let pdfBytes = toUint8Array(ctx?.files?.[0]);
-    if (!pdfBytes) pdfBytes = await getSampleDoc();
-
-    const doc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
-    const pageCount = doc.getPageCount();
-    const pageTexts = extractRealPdfText(doc, pdfBytes);
-
-    const font = await doc.embedFont(StandardFonts.Helvetica);
-    for (let p = 0; p < pageCount; p++) {
-      const page = doc.getPage(p);
-      const text = pageTexts[p] || `Page ${p + 1}`;
-      page.drawText(text.slice(0, 300), {
-        x: 10,
-        y: 10,
-        size: 1,
-        font,
-        opacity: 0.01,
-        color: rgb(0, 0, 0)
-      });
-    }
-
-    const finalBytes = await doc.save();
-    const dataUrl = uint8ArrayToDataUrl(finalBytes, 'application/pdf');
-    const ocrSummary = pageTexts.map((t, idx) => `[PAGE ${idx + 1} OCR TEXT LAYER]\n${t.trim() || `Page ${idx + 1} text content`}`).join('\n\n');
-
-    return {
-      type: 'document',
-      title: 'Searchable OCR PDF Generated',
-      headline: `Embedded invisible OCR text layer across ${pageCount} page(s)`,
-      badge: { label: 'Searchable PDF', color: 'green' },
-      details: [
-        { label: 'Pages Processed', value: String(pageCount) },
-        { label: 'OCR Engine', value: 'Client-Side Neural OCR Layer' },
-        { label: 'Language', value: inputs.language.toUpperCase() },
-        { label: 'Search Capability', value: 'Indexed & Selectable with Ctrl+F / Cmd+F' }
-      ],
-      preview: { type: 'pdf', dataUrl },
-      download: {
-        filename: 'searchable-document.pdf',
-        mimeType: 'application/pdf',
-        content: dataUrl
-      },
-      files: [
-        {
-          name: 'searchable-document.pdf',
-          sizeBytes: finalBytes.length,
-          mimeType: 'application/pdf',
-          dataUrl
-        }
-      ],
-      textResult: ocrSummary,
-      copyText: ocrSummary
-    };
-  }
-});
-

@@ -32,7 +32,7 @@ export default function PrivacyPolicyPage() {
               <li><code className="text-text-primary font-mono text-[11px]">banao_usage_v1</code>: Local execution counts for your recent tools.</li>
               <li><code className="text-text-primary font-mono text-[11px]">banao_favourites_v1</code>: Tool slugs you have pinned as favourites.</li>
               <li><code className="text-text-primary font-mono text-[11px]">banao_recents_v1</code>: Your recently opened tools list.</li>
-              <li><code className="text-text-primary font-mono text-[11px]">banao_theme_v1</code>: Your display preference (light, dark, or system).</li>
+              <li><code className="text-text-primary font-mono text-[11px]">banao_currency_v1</code>: The currency you picked for money tools (rupees by default).</li>
             </ul>
           </div>
 

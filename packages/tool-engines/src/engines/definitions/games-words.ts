@@ -392,12 +392,13 @@ export const currencyConverterTool = defineTool({
     const toStr = `${output.toSymbol}${output.convertedAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     return {
       headline: `${fromStr} ${output.fromCode} = ${toStr} ${output.toCode}`,
-      subheadline: `1 ${output.fromCode} = ${output.exchangeRate} ${output.toCode}`,
+      subheadline: `1 ${output.fromCode} = ${output.exchangeRate} ${output.toCode} · reference rate`,
       badge: `${output.fromCode} → ${output.toCode}`,
       details: [
         { label: 'Original Amount', value: `${output.fromSymbol}${output.amount.toLocaleString()} ${output.fromCode}` },
         { label: 'Converted Total', value: `${output.toSymbol}${output.convertedAmount.toLocaleString()} ${output.toCode}` },
-        { label: 'Conversion Rate', value: `1 ${output.fromCode} = ${output.exchangeRate} ${output.toCode}` }
+        { label: 'Conversion Rate', value: `1 ${output.fromCode} = ${output.exchangeRate} ${output.toCode}` },
+        { label: 'Rate Source', value: 'Static reference rate — not a live market quote' }
       ],
       copyText: `${fromStr} ${output.fromCode} = ${toStr} ${output.toCode}`
     };

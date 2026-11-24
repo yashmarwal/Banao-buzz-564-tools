@@ -178,7 +178,7 @@ export async function executeTool(tool: ToolItem, inputs: Record<string, any> = 
 
     // 10. Markdown Viewer Contract: { html, wordCount, charCount, headingCount, paragraphCount, linkCount }
     else if (slug.includes('markdown') || slug.includes('md-to-html')) {
-      const md = inputStr || '# Banao Buzz Suite\n\n- 584 Free Tools\n- Zero Server Retention\n- 100% Client RAM';
+      const md = inputStr || '# Banao Buzz Suite\n\n- Free, private tools\n- Zero Server Retention\n- 100% Client RAM';
       data = rootTextExt.renderMarkdownToHtml(md);
     }
 
@@ -619,6 +619,7 @@ export async function executeTool(tool: ToolItem, inputs: Record<string, any> = 
     } else if (typeof data === 'object' && data !== null) {
       if (typeof data.svg === 'string') data.svg = sanitizeSvg(data.svg);
       if (typeof data.html === 'string') data.html = sanitizeHtml(data.html);
+      if (typeof data.htmlSignature === 'string') data.htmlSignature = sanitizeHtml(data.htmlSignature);
       if (typeof data.redactedText === 'string') data.redactedText = sanitizeHtml(data.redactedText);
     }
 

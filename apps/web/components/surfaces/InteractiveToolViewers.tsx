@@ -7,6 +7,7 @@ import {
   Code, Eye, Calendar, DollarSign, Users, Database, Layers, CheckCircle2, AlertCircle,
   Bell, Volume2, Plus, Minus, Repeat
 } from 'lucide-react';
+import { TOTAL_READY_TOOLS_COUNT } from '@banao/tool-registry';
 import { 
   YouTubeThumbnailResult, 
   ColorPaletteResult, 
@@ -1338,10 +1339,10 @@ export function CountdownTimerViewer({ data }: { data: CountdownTimerData | any 
         : `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
       document.title = `(${timeStr}) Countdown Timer — Banao Buzz`;
     } else {
-      document.title = 'Banao Buzz — 584 Free Enterprise Browser Tools & Utilities';
+      document.title = `Banao Buzz — ${TOTAL_READY_TOOLS_COUNT} Free Enterprise Browser Tools & Utilities`;
     }
     return () => {
-      document.title = 'Banao Buzz — 584 Free Enterprise Browser Tools & Utilities';
+      document.title = `Banao Buzz — ${TOTAL_READY_TOOLS_COUNT} Free Enterprise Browser Tools & Utilities`;
     };
   }, [isRunning, secondsLeft]);
 

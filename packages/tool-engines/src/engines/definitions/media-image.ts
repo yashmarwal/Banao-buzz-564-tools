@@ -48,10 +48,32 @@ export const imageCompressorTool = defineTool({
     const mime = String(inputs.format || 'image/jpeg');
 
     const file = ctx?.files?.[0] || inputs.file;
-    let originalBytes = 1024 * 350; // Default 350KB sample if running in test environment
-    if (file && (file.bytes || file.size)) {
-      originalBytes = file.size || file.bytes?.byteLength || originalBytes;
+    const hasFile = Boolean(
+      file && (
+        typeof file === 'string'
+          ? file.length > 0
+          : (file.bytes?.byteLength || file.size)
+      )
+    );
+
+    // Never invent byte counts: without a real upload, tell the user what to do.
+    if (!hasFile) {
+      return {
+        noFile: true,
+        originalSizeBytes: 0,
+        compressedSizeBytes: 0,
+        savedBytes: 0,
+        savedPercent: 0,
+        qualityPercent: Math.round(quality * 100),
+        format: mime === 'image/webp' ? 'WebP' : 'JPEG',
+        preview: undefined,
+        download: undefined
+      };
     }
+
+    const originalBytes = typeof file === 'string'
+      ? Math.floor(((file.split(',')[1] || '').length * 3) / 4)
+      : Number(file.size || file.bytes?.byteLength || 0);
 
     const processed = await processImageInBrowser(
       file,
@@ -63,13 +85,15 @@ export const imageCompressorTool = defineTool({
       { mime, quality }
     );
 
-    const compressedBytes = processed.byteLength || Math.round(originalBytes * (quality * 0.75 + 0.15));
+    const compressedBytes = processed.byteLength || originalBytes;
     const savedBytes = Math.max(0, originalBytes - compressedBytes);
-    const savedPercent = Math.round((savedBytes / originalBytes) * 100);
+    // A zero-byte source has no meaningful percentage; never show NaN%.
+    const savedPercent = originalBytes > 0 ? Math.round((savedBytes / originalBytes) * 100) : 0;
     const ext = mime === 'image/webp' ? 'webp' : 'jpg';
     const filename = `compressed-image.${ext}`;
 
     return {
+      noFile: false,
       originalSizeBytes: originalBytes,
       compressedSizeBytes: compressedBytes,
       savedBytes,
@@ -85,6 +109,19 @@ export const imageCompressorTool = defineTool({
     };
   },
   present(output) {
+    if (output.noFile || !output.originalSizeBytes) {
+      return {
+        headline: 'Upload an image to compress it',
+        subheadline: `Your image stays on this device. Selected output: ${output.format} at ${output.qualityPercent}% quality.`,
+        details: [
+          { label: 'Output Format', value: output.format },
+          { label: 'Compression Quality', value: `${output.qualityPercent}%` },
+          { label: 'Processing', value: '100% On Device' }
+        ],
+        copyText: `Image compressor ready: ${output.format} at ${output.qualityPercent}% quality. Upload an image to see real byte savings.`
+      };
+    }
+
     const origKb = (output.originalSizeBytes / 1024).toFixed(1);
     const compKb = (output.compressedSizeBytes / 1024).toFixed(1);
     const savedKb = (output.savedBytes / 1024).toFixed(1);

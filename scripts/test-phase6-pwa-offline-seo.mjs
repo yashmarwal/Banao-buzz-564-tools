@@ -51,7 +51,7 @@ describe('Phase 6 — Service Worker & Offline Caching Architecture', () => {
     assert.ok(swCode.includes("'/icon-192.png'"), 'Must precache /icon-192.png');
     assert.ok(swCode.includes("'/icon-512.png'"), 'Must precache /icon-512.png');
     assert.ok(swCode.includes("'/tool/mortgage-amortization-calculator'"), 'Must precache mortgage calculator');
-    assert.ok(swCode.includes("'/tool/unit-converter'"), 'Must precache unit converter');
+    assert.ok(swCode.includes("'/tool/miles-kilometers-converter'"), 'Must precache unit converter');
   });
 
   it('sw.js implements Cache-First for static JS/CSS chunks and Network-First for HTML navigations', () => {
@@ -88,7 +88,7 @@ describe('Phase 6 — Offline Tool Execution Guarantee', () => {
 
     assert.strictEqual(res.success, true);
     assert.ok(res.resultView);
-    assert.ok(res.resultView.headline.includes('$1,896.20'));
+    assert.ok(res.resultView.headline.includes('₹1,896.20'));
     assert.strictEqual(res.rawOutput.monthlyPayment, 1896.2);
     assert.ok(res.rawOutput.totalInterest > 380000);
     assert.ok(res.rawOutput.totalPayment > 680000);

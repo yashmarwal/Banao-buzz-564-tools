@@ -45,7 +45,7 @@ describe('Phase 1 — Core Framework Exit Gate', () => {
     assert.equal(result.success, true);
     if (!result.success) return;
 
-    assert.ok(result.resultView.headline.includes('$1,896.20'), `Expected $1,896.20 monthly payment in headline, got "${result.resultView.headline}"`);
+    assert.ok(result.resultView.headline.includes('₹1,896.20'), `Expected ₹1,896.20 monthly payment (INR default) in headline, got "${result.resultView.headline}"`);
     assert.ok(result.resultView.details && result.resultView.details.length >= 3, 'Expected at least 3 detail cards');
     assert.ok(result.resultView.badge.includes('6.5%'), 'Expected APR badge');
     assert.ok(result.resultView.copyText.includes('1,896.20'), 'Expected copyText payload');
@@ -69,16 +69,30 @@ describe('Phase 1 — Core Framework Exit Gate', () => {
     assert.equal(result.resultView.copyText, 'hello-world-modern-web-application');
   });
 
-  it('3. File Archetype: PDF Merger runs end-to-end in client RAM', async () => {
+  it('3. File Archetype: PDF Merger merges real buffers and rejects empty input', async () => {
     const slug = 'pdf-merger';
     const def = getToolDefinition(slug);
     assert.ok(def, `ToolDefinition must be registered for "${slug}"`);
 
-    const result = await runToolEngine(slug, {
-      files: []
-    });
+    // Empty input must fail loudly, never invent a placeholder PDF page.
+    const empty = await runToolEngine(slug, { files: [] });
+    assert.equal(empty.success, false, 'PDF merger must not fabricate output with no files');
 
-    assert.equal(result.success, true);
+    const { PDFDocument } = require(path.resolve(rootDir, 'packages/tool-engines/node_modules/pdf-lib'));
+    const makePdf = async (label) => {
+      const doc = await PDFDocument.create();
+      const page = doc.addPage([300, 300]);
+      page.drawText(label, { x: 20, y: 260, size: 12 });
+      return doc.save();
+    };
+
+    const result = await runToolEngine(
+      slug,
+      {},
+      { files: [{ name: 'a.pdf', bytes: await makePdf('A') }, { name: 'b.pdf', bytes: await makePdf('B') }] }
+    );
+
+    assert.equal(result.success, true, `Expected merge to succeed: ${result.error?.message || ''}`);
     if (!result.success) return;
 
     assert.ok(result.resultView.headline.includes('Merged PDF Document Ready'), 'Expected merged PDF headline');

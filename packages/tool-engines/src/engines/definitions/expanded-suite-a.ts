@@ -4,6 +4,11 @@
  */
 
 import { defineTool, ToolUserError } from '../../core/define-tool';
+import { formatMoney } from '../../currency';
+
+const money = (amount: number, currency?: string, min = 0, max = 2) =>
+  formatMoney(amount, currency, { minimumFractionDigits: min, maximumFractionDigits: max });
+
 
 // -------------------------------------------------------------
 // WEB DESIGN, CSS & ACCESSIBILITY
@@ -560,27 +565,27 @@ export const freelanceQuoteBuilderTool = defineTool({
     return { client, proj, total, items: parsed };
   },
   present(output) {
-    const rows = output.items.map((i: any) => [i.item, `$${i.cost.toLocaleString()}`]);
+    const rows = output.items.map((i: any) => [i.item, `${money(i.cost, output.currency, 0, 0)}`]);
     const quoteDoc = [
       `FREELANCE PROJECT QUOTE / PROPOSAL`,
       `Client: ${output.client}`,
       `Project: ${output.proj}`,
-      `Total Estimated Cost: $${output.total.toLocaleString()}`,
+      `Total Estimated Cost: ${money(output.total, output.currency, 0, 0)}`,
       ``,
       `SCOPE OF WORK & DELIVERABLES:`,
-      ...output.items.map((i: any) => `• ${i.item}: $${i.cost.toLocaleString()}`),
+      ...output.items.map((i: any) => `• ${i.item}: ${money(i.cost, output.currency, 0, 0)}`),
       ``,
       `Payment Terms: Due within 14 days of invoice. Deliverables transferred upon settlement.`
     ].join('\n');
 
     return {
-      headline: `Total Quote: $${output.total.toLocaleString()} for ${output.client}`,
+      headline: `Total Quote: ${money(output.total, output.currency, 0, 0)} for ${output.client}`,
       subheadline: `Project: ${output.proj} (${output.items.length} deliverables)`,
-      badge: `$${output.total.toLocaleString()}`,
+      badge: `${money(output.total, output.currency, 0, 0)}`,
       details: [
         { label: 'Client', value: output.client },
         { label: 'Project', value: output.proj },
-        { label: 'Estimated Total', value: `$${output.total.toLocaleString()}` }
+        { label: 'Estimated Total', value: `${money(output.total, output.currency, 0, 0)}` }
       ],
       table: {
         headers: ['Deliverable Item', 'Estimated Cost'],
@@ -603,7 +608,7 @@ export const purchaseOrderGeneratorTool = defineTool({
   inputs: [
     { id: 'poNumber', label: 'PO Number', type: 'text', defaultValue: 'PO-2026-089', required: true },
     { id: 'vendor', label: 'Vendor Name', type: 'text', defaultValue: 'Acme Hardware Supplies', required: true },
-    { id: 'amount', label: 'Total Amount', type: 'number', defaultValue: 14250, min: 1, unit: '$', required: true }
+    { id: 'amount', label: 'Total Amount', type: 'number', defaultValue: 14250, min: 1, unit: '₹', required: true }
   ],
   examples: [{ label: 'Standard PO-2026-089', values: { poNumber: 'PO-2026-089', vendor: 'Acme Supplies', amount: 14250 } }],
   run(inputs) {
@@ -614,11 +619,11 @@ export const purchaseOrderGeneratorTool = defineTool({
   },
   present(output) {
     return {
-      headline: `${output.po}: $${output.amt.toLocaleString()}`,
+      headline: `${output.po}: ${money(output.amt, output.currency, 0, 0)}`,
       subheadline: `Vendor: ${output.vendor}`,
       badge: output.po,
-      details: [{ label: 'PO Number', value: output.po }, { label: 'Vendor', value: output.vendor }, { label: 'Total PO Amount', value: `$${output.amt}` }],
-      copyText: `${output.po} to ${output.vendor}: $${output.amt}`
+      details: [{ label: 'PO Number', value: output.po }, { label: 'Vendor', value: output.vendor }, { label: 'Total PO Amount', value: `${money(output.amt, output.currency)}` }],
+      copyText: `${output.po} to ${output.vendor}: ${money(output.amt, output.currency)}`
     };
   }
 });
@@ -632,7 +637,7 @@ export const billableTimesheetTool = defineTool({
   categoryId: 'business-finance-freelance-productivity',
   status: 'ready',
   inputs: [
-    { id: 'hourlyRate', label: 'Hourly Rate', type: 'number', defaultValue: 75, min: 1, unit: '$', required: true },
+    { id: 'hourlyRate', label: 'Hourly Rate', type: 'number', defaultValue: 75, min: 1, unit: '₹', required: true },
     { id: 'hours', label: 'Daily Hours (Mon-Fri comma separated)', type: 'text', defaultValue: '8, 8.5, 7.5, 8, 9', required: true }
   ],
   examples: [{ label: 'Weekly timesheet @ $75/hr', values: { hourlyRate: 75, hours: '8, 8, 8, 8, 8' } }],
@@ -645,11 +650,11 @@ export const billableTimesheetTool = defineTool({
   },
   present(output) {
     return {
-      headline: `${output.totalHours} Hours Worked ($${output.grossPay.toLocaleString()})`,
-      subheadline: `Rate: $${output.rate}/hour`,
+      headline: `${output.totalHours} Hours Worked (${money(output.grossPay, output.currency, 0, 0)})`,
+      subheadline: `Rate: ${money(output.rate, output.currency)}/hour`,
       badge: `${output.totalHours} hrs`,
-      details: [{ label: 'Total Hours', value: `${output.totalHours} hrs` }, { label: 'Gross Pay', value: `$${output.grossPay}` }],
-      copyText: `Timesheet: ${output.totalHours} hrs @ $${output.rate}/hr = $${output.grossPay}`
+      details: [{ label: 'Total Hours', value: `${output.totalHours} hrs` }, { label: 'Gross Pay', value: `${money(output.grossPay, output.currency)}` }],
+      copyText: `Timesheet: ${output.totalHours} hrs @ ${money(output.rate, output.currency)}/hr = ${money(output.grossPay, output.currency)}`
     };
   }
 });
@@ -713,11 +718,11 @@ export const subscriptionCostAuditorTool = defineTool({
   },
   present(output) {
     return {
-      headline: `$${output.monthly}/mo ($${output.annual.toLocaleString()}/year)`,
+      headline: `${money(output.monthly, output.currency)}/mo (${money(output.annual, output.currency, 0, 0)}/year)`,
       subheadline: `${output.count} recurring subscriptions audited`,
-      badge: `$${output.monthly}/mo`,
-      details: [{ label: 'Monthly Spend', value: `$${output.monthly}` }, { label: 'Annualized Cost', value: `$${output.annual}` }],
-      copyText: `Subscriptions: $${output.monthly}/mo ($${output.annual}/yr across ${output.count} tools)`
+      badge: `${money(output.monthly, output.currency)}/mo`,
+      details: [{ label: 'Monthly Spend', value: `${money(output.monthly, output.currency)}` }, { label: 'Annualized Cost', value: `${money(output.annual, output.currency)}` }],
+      copyText: `Subscriptions: ${money(output.monthly, output.currency)}/mo (${money(output.annual, output.currency)}/yr across ${output.count} tools)`
     };
   }
 });
@@ -1190,11 +1195,11 @@ export const cashDrawerCounterTool = defineTool({
   },
   present(output) {
     return {
-      headline: `Total Cash: $${output.total.toLocaleString()}`,
-      subheadline: `$100s: $${output.b100} • $50s: $${output.b50} • $20s: $${output.b20}`,
-      badge: `$${output.total}`,
-      details: [{ label: 'Total Cash Drawer', value: `$${output.total.toLocaleString()}` }],
-      copyText: `Cash drawer total: $${output.total}`
+      headline: `Total Cash: ${money(output.total, output.currency, 0, 0)}`,
+      subheadline: `$100s: ${money(output.b100, output.currency)} • $50s: ${money(output.b50, output.currency)} • $20s: ${money(output.b20, output.currency)}`,
+      badge: `${money(output.total, output.currency)}`,
+      details: [{ label: 'Total Cash Drawer', value: `${money(output.total, output.currency, 0, 0)}` }],
+      copyText: `Cash drawer total: ${money(output.total, output.currency)}`
     };
   }
 });
