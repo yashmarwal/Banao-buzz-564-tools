@@ -193,6 +193,12 @@ describe('Phase 14 — Task 2: tool panel accepts a prefill', () => {
       assert.ok(panel.includes(s), `expected to find: ${s}`);
     }
   });
+
+  it('re-applies after the effect is torn down and re-run (React dev double-run, remounts), so a sent file is never lost', () => {
+    const panel = read('apps/web/components/studio/StudioToolPanel.tsx');
+    const effect = panel.slice(panel.indexOf('appliedPrefillToken.current === prefill.token'));
+    assert.ok(/return \(\) => \{\s*appliedPrefillToken\.current = null;/.test(effect), 'cleanup must forget the applied token');
+  });
 });
 
 describe('Phase 14 — Task 3: Send to wiring', () => {

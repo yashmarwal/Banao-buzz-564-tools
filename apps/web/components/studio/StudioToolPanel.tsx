@@ -44,6 +44,11 @@ export function StudioToolPanel({ tool, active, prefill }: StudioToolPanelProps)
     setOutput(null);
     setErrorDetails(null);
     setFieldErrors({});
+    // If this effect is torn down and re-run (React's dev double-run, a remount), the session's own
+    // initialisation runs again and resets the form, so the prefill must be applied again too.
+    return () => {
+      appliedPrefillToken.current = null;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prefill?.token]);
 
