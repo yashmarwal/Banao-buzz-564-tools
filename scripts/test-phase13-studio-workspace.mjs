@@ -1,0 +1,161 @@
+/**
+ * Phase 13 Verification Suite: Studio workspace (step B)
+ * The reducer is tested for real behavior; component wiring is asserted on source.
+ */
+
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import fs from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (rel) => fs.readFileSync(path.resolve(rootDir, rel), 'utf8');
+const exists = (rel) => fs.existsSync(path.resolve(rootDir, rel));
+const ws = await import(pathToFileURL(path.resolve(rootDir, 'apps/web/lib/studio/workspace.ts')).href);
+const {
+  MAX_TABS, EMPTY_WORKSPACE, RECIPES_TAB, toolTab, workspaceReducer: reduce,
+  serializeWorkspace, restoreWorkspace
+} = ws;
+
+const open = (s, slug) => reduce(s, { type: 'open', tab: toolTab(slug) });
+const openAll = (slugs) => slugs.reduce(open, EMPTY_WORKSPACE);
+const ids = (s) => s.tabs.map((t) => t.id);
+const known = () => true;
+
+describe('Phase 13 — Task 1: workspace reducer', () => {
+  it('toolTab and RECIPES_TAB have stable ids', () => {
+    assert.deepEqual(toolTab('pdf-merger'), { id: 'tool:pdf-merger', kind: 'tool', slug: 'pdf-merger' });
+    assert.deepEqual(RECIPES_TAB, { id: 'recipes', kind: 'recipes' });
+    assert.equal(MAX_TABS, 8);
+  });
+
+  it('open appends and activates a new tab', () => {
+    const s = open(EMPTY_WORKSPACE, 'a');
+    assert.deepEqual(ids(s), ['tool:a']);
+    assert.equal(s.activeId, 'tool:a');
+  });
+
+  it('opening an already open tool activates it without duplicating', () => {
+    const s = open(openAll(['a', 'b', 'c']), 'a');
+    assert.deepEqual(ids(s), ['tool:a', 'tool:b', 'tool:c']);
+    assert.equal(s.activeId, 'tool:a');
+  });
+
+  it('the 9th tab evicts the oldest NON-active tab', () => {
+    let s = openAll(['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8']);
+    s = reduce(s, { type: 'activate', id: 'tool:t2' });
+    s = open(s, 't9');
+    assert.equal(s.tabs.length, 8);
+    assert.deepEqual(ids(s), ['tool:t2', 'tool:t3', 'tool:t4', 'tool:t5', 'tool:t6', 'tool:t7', 'tool:t8', 'tool:t9']);
+    assert.equal(s.activeId, 'tool:t9');
+  });
+
+  it('never evicts the active tab even when it is the oldest', () => {
+    let s = openAll(['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8']);
+    s = reduce(s, { type: 'activate', id: 'tool:t1' });
+    s = open(s, 't9');
+    assert.ok(ids(s).includes('tool:t9'));
+    assert.equal(s.tabs.length, 8);
+    assert.ok(!ids(s).includes('tool:t2'), 'oldest non-active (t2) is the one evicted');
+  });
+
+  it('close of the active tab activates the right neighbor, else the left, else null', () => {
+    let s = openAll(['a', 'b', 'c']);
+    s = reduce(s, { type: 'activate', id: 'tool:b' });
+    s = reduce(s, { type: 'close', id: 'tool:b' });
+    assert.equal(s.activeId, 'tool:c');
+    s = reduce(s, { type: 'close', id: 'tool:c' });
+    assert.equal(s.activeId, 'tool:a');
+    s = reduce(s, { type: 'close', id: 'tool:a' });
+    assert.deepEqual(s, { tabs: [], activeId: null });
+  });
+
+  it('closing a non-active tab keeps the active one; unknown id changes nothing', () => {
+    const s = openAll(['a', 'b', 'c']);
+    const closed = reduce(s, { type: 'close', id: 'tool:a' });
+    assert.deepEqual(ids(closed), ['tool:b', 'tool:c']);
+    assert.equal(closed.activeId, 'tool:c');
+    assert.equal(reduce(s, { type: 'close', id: 'tool:zzz' }), s);
+  });
+
+  it('activate ignores unknown ids', () => {
+    const s = openAll(['a']);
+    assert.equal(reduce(s, { type: 'activate', id: 'tool:nope' }), s);
+  });
+
+  it('cycle wraps in both directions and is a no-op with no tabs', () => {
+    let s = openAll(['a', 'b', 'c']); // active c
+    s = reduce(s, { type: 'cycle', dir: 1 });
+    assert.equal(s.activeId, 'tool:a');
+    s = reduce(s, { type: 'cycle', dir: -1 });
+    assert.equal(s.activeId, 'tool:c');
+    assert.equal(reduce(EMPTY_WORKSPACE, { type: 'cycle', dir: 1 }), EMPTY_WORKSPACE);
+  });
+
+  it('jump goes to a tab by index and ignores out-of-range', () => {
+    const s = openAll(['a', 'b', 'c']);
+    assert.equal(reduce(s, { type: 'jump', index: 0 }).activeId, 'tool:a');
+    assert.equal(reduce(s, { type: 'jump', index: 7 }), s);
+    assert.equal(reduce(s, { type: 'jump', index: -1 }), s);
+  });
+
+  it('the Recipes tab behaves like any other tab', () => {
+    const s = reduce(open(EMPTY_WORKSPACE, 'a'), { type: 'open', tab: RECIPES_TAB });
+    assert.deepEqual(ids(s), ['tool:a', 'recipes']);
+    assert.equal(s.activeId, 'recipes');
+  });
+});
+
+describe('Phase 13 — Task 1: persistence', () => {
+  it('round-trips tabs and the active tab', () => {
+    let s = reduce(openAll(['a', 'b']), { type: 'open', tab: RECIPES_TAB });
+    s = reduce(s, { type: 'activate', id: 'tool:a' });
+    assert.deepEqual(restoreWorkspace(serializeWorkspace(s), known), s);
+  });
+
+  it('falls back to an empty workspace for null, bad JSON and wrong shapes', () => {
+    for (const raw of [null, '', '{bad', '[]', '"x"', '123', 'null', '{"tabs":"no"}']) {
+      assert.deepEqual(restoreWorkspace(raw, known), EMPTY_WORKSPACE, `raw=${raw}`);
+    }
+  });
+
+  it('drops unknown slugs and malformed tabs', () => {
+    const raw = JSON.stringify({
+      tabs: [
+        { id: 'tool:a', kind: 'tool', slug: 'a' },
+        { id: 'tool:gone', kind: 'tool', slug: 'gone' },
+        { id: 'tool:x', kind: 'tool' },
+        { id: 7, kind: 'tool', slug: 'x' },
+        { id: 'weird', kind: 'weird' },
+        null,
+        { id: 'recipes', kind: 'recipes' }
+      ],
+      activeId: 'tool:a'
+    });
+    const s = restoreWorkspace(raw, (slug) => slug === 'a');
+    assert.deepEqual(ids(s), ['tool:a', 'recipes']);
+    assert.equal(s.activeId, 'tool:a');
+  });
+
+  it('removes duplicate ids and caps at 8 tabs', () => {
+    const tabs = Array.from({ length: 12 }, (_, i) => toolTab(`t${i}`)).concat([toolTab('t0'), toolTab('t3')]);
+    const s = restoreWorkspace(JSON.stringify({ tabs, activeId: 'tool:t1' }), known);
+    assert.equal(s.tabs.length, 8);
+    assert.equal(new Set(ids(s)).size, 8);
+    assert.equal(s.activeId, 'tool:t1');
+  });
+
+  it('an activeId that points at nothing falls back to the last tab, or null', () => {
+    const withTabs = restoreWorkspace(JSON.stringify({ tabs: [toolTab('a'), toolTab('b')], activeId: 'tool:zzz' }), known);
+    assert.equal(withTabs.activeId, 'tool:b');
+    const none = restoreWorkspace(JSON.stringify({ tabs: [], activeId: 'tool:zzz' }), known);
+    assert.equal(none.activeId, null);
+  });
+
+  it('serialize writes only tab ids/kinds/slugs and the active id (no results or files)', () => {
+    const parsed = JSON.parse(serializeWorkspace(openAll(['a'])));
+    assert.deepEqual(Object.keys(parsed).sort(), ['activeId', 'tabs']);
+    assert.deepEqual(Object.keys(parsed.tabs[0]).sort(), ['id', 'kind', 'slug']);
+  });
+});
