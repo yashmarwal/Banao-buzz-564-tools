@@ -231,7 +231,7 @@ describe('Phase 14 — Task 3: Send to wiring', () => {
   });
 
   it('StudioShell owns the tray state and turns Send to into an opened, prefilled tab', () => {
-    const shell = read('apps/web/components/studio/StudioShell.tsx');
+    const shell = read('apps/web/components/studio/StudioShell.tsx') + read('apps/web/hooks/useStudioWorkspace.ts') + read('apps/web/lib/studio/registry.ts'); // tray state lives in useStudioWorkspace since step D
     for (const s of ['trayReducer', 'StudioActionsContext.Provider', 'prefill={', 'targetField(', 'prefillFor(', 'getToolDefinition']) has(shell, s);
   });
 });
@@ -263,7 +263,8 @@ describe('Phase 14 — Task 4: Tray drawer', () => {
   });
 
   it('StudioShell renders the drawer and keeps it reachable with no tabs open', () => {
-    const shell = read('apps/web/components/studio/StudioShell.tsx');
+    // "Open Tray" is in the empty state, which moved to its own component in step D
+    const shell = read('apps/web/components/studio/StudioShell.tsx') + read('apps/web/components/studio/StudioEmptyState.tsx');
     for (const s of ['<TrayDrawer', 'trayOpen', 'onToggleTray', 'Open Tray']) has(shell, s);
   });
 });
@@ -294,9 +295,8 @@ describe('Phase 14 — Review fixes: wiring', () => {
 
   it('a prefill is consumed once applied, so reopening a tool starts empty and the bytes are released', () => {
     has(read('apps/web/components/studio/StudioToolPanel.tsx'), 'onPrefillApplied');
-    const shell = read('apps/web/components/studio/StudioShell.tsx');
-    has(shell, 'onPrefillApplied=');
-    has(shell, 'setPrefills((prev) =>');
+    has(read('apps/web/components/studio/StudioShell.tsx'), 'onPrefillApplied=');
+    has(read('apps/web/hooks/useStudioWorkspace.ts'), 'setPrefills((prev) =>');
   });
 
   it('the Send to… popover is positioned against the viewport so no scrolling container can clip it', () => {

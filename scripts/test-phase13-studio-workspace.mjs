@@ -188,7 +188,7 @@ describe('Phase 13 — Task 3: Studio shell skeleton', () => {
   });
 
   it('StudioShell wires the reducer, persistence and accessible hidden panels', () => {
-    const shell = read('apps/web/components/studio/StudioShell.tsx');
+    const shell = read('apps/web/components/studio/StudioShell.tsx') + read('apps/web/hooks/useStudioWorkspace.ts'); // state moved to useStudioWorkspace in step D
     for (const s of ['workspaceReducer', 'restoreWorkspace', 'serializeWorkspace', 'STUDIO_STORAGE_KEY',
       'role="tabpanel"', 'aria-labelledby', 'hidden={', '<Navbar onSelectTool=', 'banao:open-palette']) {
       has(shell, s);
@@ -196,9 +196,8 @@ describe('Phase 13 — Task 3: Studio shell skeleton', () => {
   });
 
   it('StudioShell never shows a blank screen: it has an empty state with a next action', () => {
-    const shell = read('apps/web/components/studio/StudioShell.tsx');
-    has(shell, 'tabs.length === 0');
-    has(shell, 'Open Recipes');
+    has(read('apps/web/components/studio/StudioShell.tsx'), 'tabs.length === 0');
+    has(read('apps/web/components/studio/StudioEmptyState.tsx'), 'Open Recipes');
   });
 
   it('StudioToolPanel gives only the active tab the Ctrl+Enter shortcut', () => {
@@ -239,7 +238,7 @@ describe('Phase 13 — Task 4: Rail', () => {
   const has = (src, s) => assert.ok(src.includes(s), `expected to find: ${s}`);
 
   it('Rail offers search, pinned, recent and category accordions with real state attributes', () => {
-    const rail = read('apps/web/components/studio/Rail.tsx');
+    const rail = read('apps/web/components/studio/Rail.tsx') + read('apps/web/hooks/useToolLibrary.ts');
     for (const s of ['export function Rail', 'searchToolsSmart', 'ACTIVE_USER_CATEGORIES', 'getToolsByUserCategory',
       'banao_favourites_v1', 'banao_recents_v1', 'aria-expanded', 'aria-current', 'No tool matches', 'Pinned', 'Recent']) {
       has(rail, s);
@@ -247,7 +246,7 @@ describe('Phase 13 — Task 4: Rail', () => {
   });
 
   it('Rail refreshes when favourites or recents change', () => {
-    const rail = read('apps/web/components/studio/Rail.tsx');
+    const rail = read('apps/web/components/studio/Rail.tsx') + read('apps/web/hooks/useToolLibrary.ts');
     has(rail, 'banao-favourites-changed');
     has(rail, 'banao-recents-changed');
     has(read('apps/web/app/tool/[slug]/FavouriteButton.tsx'), 'banao-favourites-changed');
@@ -364,7 +363,7 @@ describe('Phase 13 — Review fixes: wiring', () => {
   });
 
   it('StudioShell uses the shared shortcut rules, stable tool objects and tidy URL/focus handling', () => {
-    const shell = read('apps/web/components/studio/StudioShell.tsx');
+    const shell = read('apps/web/components/studio/StudioShell.tsx') + read('apps/web/hooks/useStudioWorkspace.ts') + read('apps/web/lib/studio/registry.ts');
     for (const s of ['studioShortcut(', 'isEditableElement(', 'toolCache', 'history.replaceState', 'aria-selected="true"']) has(shell, s);
   });
 

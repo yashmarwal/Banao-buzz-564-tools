@@ -13,7 +13,7 @@ export function DevAuthBanner() {
   return (
     <div
       role="status"
-      className="pointer-events-none fixed bottom-1.5 left-1/2 z-40 -translate-x-1/2 rounded-full border border-pop-ink/40 bg-pop-sun/90 px-3 py-0.5 text-[10px] font-bold text-pop-ink"
+      className="pointer-events-none fixed hidden md:block bottom-1.5 left-1/2 z-40 -translate-x-1/2 rounded-full border border-pop-ink/40 bg-pop-sun/90 px-3 py-0.5 text-[10px] font-bold text-pop-ink"
     >
       Dev mode: sign-in not configured — tools run without login
     </div>

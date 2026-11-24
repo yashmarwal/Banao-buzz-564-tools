@@ -22,12 +22,14 @@ interface ResultPanelProps {
   onLoadSample: (sample: Record<string, any>) => void;
   /** Extra buttons a host surface adds beside Copy/Download (e.g. the Studio's Send to). */
   extraActions?: React.ReactNode;
+  /** Hide Copy/Download/extra buttons from the header so a host (the phone Studio) can show larger ones. */
+  hideActions?: boolean;
 }
 
 /** The result card shared by every surface: headline/table/preview, errors, Copy and Download. */
 export function ResultPanel({
   tool, inputs, output, errorDetails, executionTime, copied, resultRef,
-  onCopy, onDownload, onReset, onLoadSample, extraActions
+  onCopy, onDownload, onReset, onLoadSample, extraActions, hideActions = false
 }: ResultPanelProps) {
   if (output === null && errorDetails === null) return null;
 
@@ -51,6 +53,7 @@ export function ResultPanel({
             )}
           </div>
 
+          {!hideActions && (
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={onCopy}
@@ -69,6 +72,7 @@ export function ResultPanel({
             </button>
             {extraActions}
           </div>
+          )}
         </div>
 
         {errorDetails ? (

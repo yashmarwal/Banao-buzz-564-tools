@@ -11,6 +11,7 @@ import {
 } from '@banao/tool-registry';
 import type { ToolItem } from '@banao/shared-types';
 import { getToolGlyph } from '@/components/ToolGlyph';
+import { useToolLibrary } from '@/hooks/useToolLibrary';
 
 const RAIL_COLLAPSED_KEY = 'banao_studio_rail_v1';
 
@@ -21,21 +22,6 @@ interface RailProps {
   onOpenTool: (tool: ToolItem) => void;
   onOpenRecipes: () => void;
 }
-
-function readList(key: string): string[] {
-  try {
-    const parsed: unknown = JSON.parse(window.localStorage.getItem(key) || '[]');
-    return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === 'string') : [];
-  } catch {
-    return [];
-  }
-}
-
-/** Pinned tools are stored by tool id (the tool page's heart button), recents by slug. */
-const toolsFromIds = (ids: string[]) =>
-  ids.map((id) => READY_TOOLS.find((t) => t.id === id)).filter((t): t is ToolItem => Boolean(t));
-const toolsFromSlugs = (slugs: string[]) =>
-  slugs.map((s) => READY_TOOLS.find((t) => t.slug === s)).filter((t): t is ToolItem => Boolean(t));
 
 export function Rail({ activeSlug, recipesActive, initialCategory, onOpenTool, onOpenRecipes }: RailProps) {
   const [collapsed, setCollapsed] = useState<boolean>(() => {
@@ -49,22 +35,8 @@ export function Rail({ activeSlug, recipesActive, initialCategory, onOpenTool, o
     return window.innerWidth < 1100; // small desktop: start with the compact rail
   });
   const [query, setQuery] = useState('');
-  const [pinned, setPinned] = useState<ToolItem[]>([]);
-  const [recent, setRecent] = useState<ToolItem[]>([]);
+  const { pinned, recent } = useToolLibrary();
   const [openCategories, setOpenCategories] = useState<Set<string>>(() => new Set(initialCategory ? [initialCategory] : []));
-
-  useEffect(() => {
-    const refreshPinned = () => setPinned(toolsFromIds(readList('banao_favourites_v1')));
-    const refreshRecent = () => setRecent(toolsFromSlugs(readList('banao_recents_v1')).slice(0, 6));
-    refreshPinned();
-    refreshRecent();
-    window.addEventListener('banao-favourites-changed', refreshPinned);
-    window.addEventListener('banao-recents-changed', refreshRecent);
-    return () => {
-      window.removeEventListener('banao-favourites-changed', refreshPinned);
-      window.removeEventListener('banao-recents-changed', refreshRecent);
-    };
-  }, []);
 
   // Keep the active tool's category open so it is easy to find its neighbours.
   useEffect(() => {

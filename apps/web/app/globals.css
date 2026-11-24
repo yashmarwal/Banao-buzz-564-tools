@@ -501,3 +501,13 @@ button:active:not(:disabled),
 
 /* Thin, quiet scrollbars for the horizontal shelves */
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Bottom sheets (mobile Studio): slide up on open; no motion for people who ask for less */
+@keyframes sheet-up {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.sheet-enter { animation: sheet-up 180ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .sheet-enter { animation: none; }
+}
