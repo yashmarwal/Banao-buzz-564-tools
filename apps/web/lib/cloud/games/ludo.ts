@@ -38,7 +38,7 @@ export interface LudoState {
   out: boolean[];
   winner: number | null;
   reason: string | null;
-  last: { seat: number; kind: 'roll' | 'move' | 'pass'; v: number; token: number | null; captured: number } | null;
+  last: { seat: number; kind: 'roll' | 'move' | 'pass'; v: number; token: number | null; captured: number; reason?: 'three_sixes' | 'no_move' } | null;
 }
 
 const nextSeat = (out: boolean[], from: number): number => {
@@ -58,8 +58,8 @@ export function legalTokens(tokens: number[], v: number): number[] {
   return legal;
 }
 
-function passTurn(state: LudoState, seat: number, v: number): LudoState {
-  return { ...state, phase: 'roll', roll: null, sixes: 0, turn: nextSeat(state.out, seat), last: { seat, kind: 'pass', v, token: null, captured: 0 } };
+function passTurn(state: LudoState, seat: number, v: number, reason: 'three_sixes' | 'no_move'): LudoState {
+  return { ...state, phase: 'roll', roll: null, sixes: 0, turn: nextSeat(state.out, seat), last: { seat, kind: 'pass', v, token: null, captured: 0, reason } };
 }
 
 function moveToken(state: LudoState, seat: number, token: number, v: number): LudoState {
@@ -119,9 +119,9 @@ export const ludo: Engine<LudoState> = {
       const v = entry.payload?.v;
       if (!isInt(v, 1, 6)) return null;
       const sixes = v === 6 ? state.sixes + 1 : 0;
-      if (sixes === 3) return passTurn(state, seat, v);
+      if (sixes === 3) return passTurn(state, seat, v, 'three_sixes');
       const legal = legalTokens(state.tokens[seat], v);
-      if (legal.length === 0) return passTurn(state, seat, v);
+      if (legal.length === 0) return passTurn(state, seat, v, 'no_move');
       const rolled: LudoState = { ...state, sixes, last: { seat, kind: 'roll', v, token: null, captured: 0 } };
       if (legal.length === 1) return moveToken(rolled, seat, legal[0], v);
       return { ...rolled, phase: 'move', roll: v };

@@ -3,6 +3,7 @@ import { tictactoe } from './tictactoe';
 import { snakes } from './snakes';
 import { ludo } from './ludo';
 import { chess } from './chess';
+import { colourOf } from './ludo';
 
 export const ENGINES: Record<GameId, Engine<any>> = { tictactoe, snakes, ludo, chess };
 
@@ -43,3 +44,6 @@ export const gameInfo = (id: GameId): GameInfo => GAMES.find((g) => g.id === id)
 /** Seat colours, kept the same in every game. */
 export const SEAT_COLOURS = ['#E5484D', '#3B82F6', '#22A06B', '#E8A800'] as const;
 export const SEAT_COLOUR_NAMES = ['Red', 'Blue', 'Green', 'Yellow'] as const;
+
+/** The colour a seat plays in: the same in every game, except Ludo, where two players sit opposite each other. */
+export const seatColour = (game: GameId, players: number, seat: number): string => SEAT_COLOURS[game === 'ludo' ? colourOf(players, seat) : seat];

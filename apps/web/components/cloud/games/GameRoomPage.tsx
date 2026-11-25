@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { Crown, LogIn, Play, Trash2, Users } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { gameInfo, ENGINES, SEAT_COLOURS } from '@/lib/cloud/games/registry';
+import { gameInfo, ENGINES, SEAT_COLOURS, seatColour } from '@/lib/cloud/games/registry';
 import { rooms, type RoomView } from '@/lib/cloud/games/api';
 import { CLOUD_LIMITS as L } from '@/lib/cloud/limits';
 import { CloudError, toCloudError } from '@/lib/cloud/errors';
@@ -197,7 +197,7 @@ function Playing({ g, room }: { g: ReturnType<typeof useGameRoom>; room: RoomVie
           const active = !outcome.done && turnSeat === p.seat;
           return (
             <li key={p.seat} aria-current={active ? 'true' : undefined} className={`flex min-h-[40px] items-center gap-2 rounded-full border-2 px-3 py-1 text-[13px] font-bold ${active ? 'border-pop-ink bg-[#FFF3C4] text-pop-ink' : 'border-border-strong bg-canvas'}`}>
-              <span className="h-3 w-3 rounded-full border-2 border-pop-ink dark:border-black" style={{ background: SEAT_COLOURS[p.seat] }} aria-hidden="true" />
+              <span className="h-3 w-3 rounded-full border-2 border-pop-ink dark:border-black" style={{ background: seatColour(room.game, room.players.length, p.seat) }} aria-hidden="true" />
               {p.name}{p.seat === seat ? ' (you)' : ''}
               {room.game === 'tictactoe' ? <span className="text-text-muted">· {p.seat === 0 ? 'X' : 'O'}</span> : null}
               {room.game === 'chess' ? <span className="text-text-muted">· {p.seat === 0 ? 'White' : 'Black'}</span> : null}

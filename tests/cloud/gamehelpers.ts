@@ -21,9 +21,9 @@ export async function joinGame(page: Page, code: string, name: string) {
 }
 
 /** Everyone in a room, started: returns the people in seat order. */
-export async function startedRoom(browser: Browser, title: string, count = 2): Promise<{ code: string; people: Person[] }> {
+export async function startedRoom(browser: Browser, title: string, count = 2, viewport?: { width: number; height: number }): Promise<{ code: string; people: Person[] }> {
   const people: Person[] = [];
-  for (let i = 0; i < count; i++) people.push(await person(browser, i === 0 ? 'host' : `guest${i}`));
+  for (let i = 0; i < count; i++) people.push(await person(browser, i === 0 ? 'host' : `guest${i}`, viewport ? { viewport } : {}));
   const code = await hostGame(people[0].page, title, 'Host', count > 2 ? count : undefined);
   for (let i = 1; i < count; i++) await joinGame(people[i].page, code, `Guest ${i}`);
   await expect(people[0].page.getByRole('button', { name: 'Start the game' })).toBeEnabled();
