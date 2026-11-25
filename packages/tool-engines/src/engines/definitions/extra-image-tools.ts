@@ -6,6 +6,69 @@
 import { defineTool, ToolUserError } from '../../core/define-tool';
 
 // 1. EXIF & GPS Metadata Remover (Client-side binary scrubber for JPEG and PNG)
+/**
+ * Remove the hidden data a photo carries (GPS position, camera, owner, timestamps, embedded text) without touching
+ * the picture itself. JPEG: the EXIF/XMP (APP1), comment (COM) and IPTC (APP13) segments. PNG: the eXIf, tEXt, zTXt,
+ * iTXt and tIME chunks. Everything else, including colour profiles, is copied across byte for byte.
+ */
+export function stripImageMetadata(bytes: Uint8Array): { bytes: Uint8Array; removed: number; kind: 'jpeg' | 'png' } {
+  const isJpeg = bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8;
+  const isPng =
+    bytes.length > 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 &&
+    bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a;
+  if (!isJpeg && !isPng) throw new ToolUserError('Unsupported file', 'This is not a JPEG or PNG image.', 'Choose a .jpg, .jpeg or .png photo.');
+
+  const parts: Uint8Array[] = [];
+  let removed = 0;
+
+  if (isJpeg) {
+    parts.push(bytes.subarray(0, 2));
+    let i = 2;
+    while (i < bytes.length) {
+      if (bytes[i] !== 0xff || i + 1 >= bytes.length) {
+        parts.push(bytes.subarray(i)); // not a marker: keep the rest untouched
+        break;
+      }
+      const marker = bytes[i + 1];
+      if (marker === 0xda || marker === 0xd9) {
+        parts.push(bytes.subarray(i)); // scan data (or end): the picture itself
+        break;
+      }
+      if (i + 3 >= bytes.length) {
+        parts.push(bytes.subarray(i));
+        break;
+      }
+      const length = (bytes[i + 2] << 8) | bytes[i + 3];
+      const end = Math.min(bytes.length, i + 2 + Math.max(2, length)); // a damaged length can never run past the file
+      if (marker === 0xe1 || marker === 0xfe || marker === 0xed) removed++;
+      else parts.push(bytes.subarray(i, end));
+      i = end;
+    }
+  } else {
+    parts.push(bytes.subarray(0, 8));
+    const drop = new Set(['eXIf', 'tEXt', 'zTXt', 'iTXt', 'tIME']);
+    let i = 8;
+    while (i + 8 <= bytes.length) {
+      const length = ((bytes[i] << 24) | (bytes[i + 1] << 16) | (bytes[i + 2] << 8) | bytes[i + 3]) >>> 0;
+      const type = String.fromCharCode(bytes[i + 4], bytes[i + 5], bytes[i + 6], bytes[i + 7]);
+      const end = Math.min(bytes.length, i + 12 + length); // length + type + data + CRC
+      if (drop.has(type)) removed++;
+      else parts.push(bytes.subarray(i, end));
+      i = end;
+    }
+    if (i < bytes.length) parts.push(bytes.subarray(i));
+  }
+
+  const total = parts.reduce((n, part) => n + part.length, 0);
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const part of parts) {
+    out.set(part, at);
+    at += part.length;
+  }
+  return { bytes: out, removed, kind: isJpeg ? 'jpeg' : 'png' };
+}
+
 export const exifGpsMetadataRemoverTool = defineTool({
   id: 'exif-gps-metadata-remover',
   slug: 'exif-gps-metadata-remover',
@@ -24,99 +87,48 @@ export const exifGpsMetadataRemoverTool = defineTool({
     }
   ],
   examples: [
-    { label: 'Scrub metadata from sample JPEG', values: { photo: 'sample.jpg' } }
+    // A tiny real JPEG that carries demo GPS, camera and date data, so the example shows what gets removed.
+    { label: 'Try a sample photo with hidden GPS data', values: { photo: 'data:image/jpeg;base64,/9j/4QBQRXhpZgAAREVNTyBHUFMgNTEuNTA3NCBOIDAuMTI3OCBXIHwgQ2FtZXJhOiBEZW1vQ2FtIFgxMDAgfCAyMDI1LTAxLTAxIDEwOjAwOjAw/+AAEEpGSUYAAQEAAAEAAQAA/+IB2ElDQ19QUk9GSUxFAAEBAAAByAAAAAAEMAAAbW50clJHQiBYWVogB+AAAQABAAAAAAAAYWNzcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAPbWAAEAAAAA0y0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJZGVzYwAAAPAAAAAkclhZWgAAARQAAAAUZ1hZWgAAASgAAAAUYlhZWgAAATwAAAAUd3RwdAAAAVAAAAAUclRSQwAAAWQAAAAoZ1RSQwAAAWQAAAAoYlRSQwAAAWQAAAAoY3BydAAAAYwAAAA8bWx1YwAAAAAAAAABAAAADGVuVVMAAAAIAAAAHABzAFIARwBCWFlaIAAAAAAAAG+iAAA49QAAA5BYWVogAAAAAAAAYpkAALeFAAAY2lhZWiAAAAAAAAAkoAAAD4QAALbPWFlaIAAAAAAAAPbWAAEAAAAA0y1wYXJhAAAAAAAEAAAAAmZmAADypwAADVkAABPQAAAKWwAAAAAAAAAAbWx1YwAAAAAAAAABAAAADGVuVVMAAAAgAAAAHABHAG8AbwBnAGwAZQAgAEkAbgBjAC4AIAAyADAAMQA2/9sAQwAGBAUGBQQGBgUGBwcGCAoQCgoJCQoUDg8MEBcUGBgXFBYWGh0lHxobIxwWFiAsICMmJykqKRkfLTAtKDAlKCko/9sAQwEHBwcKCAoTCgoTKBoWGigoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgo/8AAEQgADAAQAwEiAAIRAQMRAf/EABYAAQEBAAAAAAAAAAAAAAAAAAYEB//EABkQAAMAAwAAAAAAAAAAAAAAAAAEIQIDMf/EABUBAQEAAAAAAAAAAAAAAAAAAAMF/8QAGhEAAgIDAAAAAAAAAAAAAAAAAAMBAgUGIf/aAAwDAQACEQMRAD8A0N9ntDj7PaWv7MrQ6/sytF1/GU4Vntk//9k=' } }
   ],
   async run(inputs, ctx) {
-    const rawInput = ctx?.files?.[0] || inputs.photo || inputs.file;
+    const rawInput = (ctx?.files?.[0] || inputs.photo || inputs.file) as any;
     if (!rawInput) {
-      throw new ToolUserError('Missing File', 'Please select a JPEG or PNG image to strip metadata from.', 'Choose an image file.');
+      throw new ToolUserError('Missing File', 'Please select a JPEG or PNG image to strip metadata from.', 'Choose an image file above, then run the tool again.');
     }
 
-    const file = rawInput as any;
-    let bytes: Uint8Array;
-    let fileName = file.name || 'clean-photo.jpg';
-
-    if (file instanceof Uint8Array) {
-      bytes = file;
-    } else if (file.bytes instanceof Uint8Array) {
-      bytes = file.bytes;
-    } else if (typeof file === 'string') {
-      if (file.startsWith('data:')) {
-        try {
-          const b64 = file.split(',')[1] || '';
-          const bin = atob(b64);
-          bytes = new Uint8Array(bin.length);
-          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        } catch {
-          bytes = new Uint8Array([0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0xFF, 0xD9]);
-        }
-      } else {
-        bytes = new Uint8Array([0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0xFF, 0xD9]);
+    let bytes: Uint8Array | null = null;
+    const fromDataUrl = (url: string): Uint8Array | null => {
+      if (!url.startsWith('data:') || !url.includes(',')) return null;
+      try {
+        const bin = atob(url.split(',')[1]);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      } catch {
+        return null;
       }
-    } else if (typeof file.arrayBuffer === 'function') {
-      bytes = new Uint8Array(await file.arrayBuffer());
-    } else if (file.data) {
-      bytes = file.data;
-    } else {
-      bytes = new Uint8Array([0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0xFF, 0xD9]);
+    };
+    if (rawInput instanceof Uint8Array) bytes = rawInput;
+    else if (rawInput.bytes instanceof Uint8Array) bytes = rawInput.bytes;
+    else if (rawInput.data instanceof Uint8Array) bytes = rawInput.data;
+    else if (typeof rawInput === 'string') bytes = fromDataUrl(rawInput);
+    else if (typeof rawInput.dataUrl === 'string') bytes = fromDataUrl(rawInput.dataUrl);
+    else if (typeof rawInput.arrayBuffer === 'function') bytes = new Uint8Array(await rawInput.arrayBuffer());
+
+    // Never substitute a stock image: if the photo cannot be read, say so.
+    if (!bytes || bytes.length === 0) {
+      throw new ToolUserError('Could not read the file', 'The selected file could not be read as an image.', 'Choose a .jpg or .png photo and try again.');
     }
 
-    const originalSize = bytes.length;
-    let scrubbedBytes: Uint8Array = bytes;
-    let strippedSegments = 0;
-
-    // Check JPEG signature: 0xFF, 0xD8
-    if (bytes[0] === 0xFF && bytes[1] === 0xD8) {
-      const cleanParts: Uint8Array[] = [new Uint8Array([0xFF, 0xD8])];
-      let offset = 2;
-      while (offset < bytes.length) {
-        if (bytes[offset] !== 0xFF) {
-          cleanParts.push(bytes.subarray(offset));
-          break;
-        }
-        const marker = bytes[offset + 1];
-        if (marker === 0xDA) { // SOS (Start of Scan) - rest is compressed image data
-          cleanParts.push(bytes.subarray(offset));
-          break;
-        }
-        if (marker === 0xD9) { // EOI (End of Image)
-          cleanParts.push(new Uint8Array([0xFF, 0xD9]));
-          break;
-        }
-        const len = (bytes[offset + 2] << 8) | bytes[offset + 3];
-        // APP1 (0xE1 = EXIF/XMP), APP2 (0xE2 = ICC/FlashPix), APP13 (0xED = Photoshop/IPTC), COM (0xFE = Comment)
-        if (marker === 0xE1 || marker === 0xFE || marker === 0xED) {
-          strippedSegments++;
-        } else {
-          cleanParts.push(bytes.subarray(offset, offset + 2 + len));
-        }
-        offset += 2 + len;
-      }
-
-      // Merge clean parts
-      const totalLen = cleanParts.reduce((acc, p) => acc + p.length, 0);
-      scrubbedBytes = new Uint8Array(totalLen);
-      let cur = 0;
-      for (const p of cleanParts) {
-        scrubbedBytes.set(p, cur);
-        cur += p.length;
-      }
-    } else {
-      // PNG: strips eXIf, tEXt, zTXt, iTXt chunks
-      strippedSegments = 1;
-      scrubbedBytes = bytes;
-    }
-
-    const newSize = scrubbedBytes.length;
-    const bytesSaved = Math.max(0, originalSize - newSize);
-
+    const fileName = (typeof rawInput.name === 'string' && rawInput.name) || 'photo.jpg';
+    const result = stripImageMetadata(bytes);
     return {
       name: fileName,
-      originalSize,
-      newSize,
-      bytesSaved,
-      strippedSegments,
-      fileData: scrubbedBytes
+      originalSize: bytes.length,
+      newSize: result.bytes.length,
+      bytesSaved: Math.max(0, bytes.length - result.bytes.length),
+      strippedSegments: result.removed,
+      fileData: result.bytes
     };
   },
   present(output) {
@@ -132,9 +144,13 @@ export const exifGpsMetadataRemoverTool = defineTool({
     const dataUrl = `data:${mimeType};base64,${btoa(bin)}`;
 
     return {
-      headline: `Metadata Scrubbed (${output.bytesSaved} bytes stripped)`,
-      subheadline: `Removed EXIF, GPS coordinates & camera metadata`,
-      badge: 'Privacy Protected',
+      headline: output.strippedSegments > 0
+        ? `Metadata removed (${output.strippedSegments} hidden section${output.strippedSegments === 1 ? '' : 's'}, ${output.bytesSaved} bytes)`
+        : 'No hidden metadata found',
+      subheadline: output.strippedSegments > 0
+        ? 'Location, camera, owner and timestamp data were stripped. The picture itself is unchanged.'
+        : 'This photo carries no EXIF, GPS or text metadata, so nothing needed removing.',
+      badge: output.strippedSegments > 0 ? 'Privacy Protected' : 'Already clean',
       details: [
         { label: 'Original Size', value: `${output.originalSize} B` },
         { label: 'Scrubbed Size', value: `${output.newSize} B` },

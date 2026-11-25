@@ -199,3 +199,86 @@ describe('Phase 16 — Images to PDF is safe with odd files', () => {
     assert.match(JSON.stringify(res.error || res), /Add at least one image/);
   });
 });
+
+const { stripImageMetadata } = jiti(path.resolve(rootDir, 'packages/tool-engines/src/engines/definitions/extra-image-tools.ts'));
+const ascii = (t) => Array.from(Buffer.from(t, 'latin1'));
+const u16 = (n) => [(n >> 8) & 255, n & 255];
+const u32 = (n) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+const contains = (bytes, text) => Buffer.from(bytes).includes(Buffer.from(text, 'latin1'));
+
+describe('Phase 16 — EXIF/GPS remover really removes metadata, for JPEG and PNG', () => {
+  const appSegment = (marker, payload) => [0xff, marker, ...u16(payload.length + 2), ...payload];
+  const jpeg = new Uint8Array([
+    0xff, 0xd8,
+    ...appSegment(0xe0, ascii('JFIF      ')),
+    ...appSegment(0xe1, ascii('Exif  GPSLatitude=51.5074N SECRETCAMERA')),
+    ...appSegment(0xfe, ascii('comment with SECRETOWNER')),
+    ...appSegment(0xed, ascii('Photoshop 3.0 SECRETIPTC')),
+    ...appSegment(0xdb, [0x00, ...Array(64).fill(8)]),
+    0xff, 0xc0, 0x00, 0x0b, 0x08, 0x00, 0x01, 0x00, 0x01, 0x01, 0x01, 0x11, 0x00,
+    0xff, 0xda, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3f, 0x00, 0x7f, 0xff, 0xd9
+  ]);
+
+  it('JPEG: GPS, camera, comment and IPTC segments are gone; the picture data is untouched', () => {
+    assert.ok(contains(jpeg, 'GPSLatitude') && contains(jpeg, 'SECRETOWNER') && contains(jpeg, 'SECRETIPTC'), 'the test image starts with metadata');
+    const out = stripImageMetadata(jpeg);
+    assert.equal(out.kind, 'jpeg');
+    assert.equal(out.removed, 3);
+    for (const secret of ['GPSLatitude', 'SECRETCAMERA', 'SECRETOWNER', 'SECRETIPTC', 'Exif']) assert.ok(!contains(out.bytes, secret), secret);
+    assert.ok(contains(out.bytes, 'JFIF'), 'the JFIF header stays');
+    assert.deepEqual(Array.from(out.bytes.subarray(0, 2)), [0xff, 0xd8]);
+    assert.ok(Buffer.from(out.bytes).includes(Buffer.from([0xff, 0xda, 0x00, 0x08])), 'the scan data is kept');
+    assert.ok(out.bytes.length < jpeg.length);
+  });
+
+  const chunk = (type, data) => [...u32(data.length), ...ascii(type), ...data, 0, 0, 0, 0]; // CRC is copied, not recomputed
+  const png = new Uint8Array([
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+    ...chunk('IHDR', [0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 0, 0, 0]),
+    ...chunk('tEXt', ascii('Author SECRETAUTHOR')),
+    ...chunk('eXIf', ascii('II* GPSLongitude=0.1278W')),
+    ...chunk('iTXt', ascii('XML:com.adobe.xmp     SECRETXMP')),
+    ...chunk('tIME', [7, 232, 1, 2, 3, 4, 5]),
+    ...chunk('IDAT', [0x78, 0x9c, 0x63, 0x60, 0x00, 0x00, 0x00, 0x04, 0x00, 0x01]),
+    ...chunk('IEND', [])
+  ]);
+
+  it('PNG: text, EXIF, XMP and timestamp chunks are removed (it used to return the file unchanged)', () => {
+    assert.ok(contains(png, 'SECRETAUTHOR') && contains(png, 'GPSLongitude') && contains(png, 'SECRETXMP'));
+    const out = stripImageMetadata(png);
+    assert.equal(out.kind, 'png');
+    assert.equal(out.removed, 4);
+    for (const secret of ['SECRETAUTHOR', 'GPSLongitude', 'SECRETXMP', 'tEXt', 'eXIf', 'iTXt', 'tIME']) assert.ok(!contains(out.bytes, secret), secret);
+    for (const keep of ['IHDR', 'IDAT', 'IEND']) assert.ok(contains(out.bytes, keep), keep);
+    assert.ok(out.bytes.length < png.length);
+  });
+
+  it('a clean file is returned as it is and reported as having nothing to remove', () => {
+    const clean = stripImageMetadata(stripImageMetadata(png).bytes);
+    assert.equal(clean.removed, 0);
+  });
+
+  it('a damaged length never loops or reads past the end', () => {
+    const broken = new Uint8Array([0xff, 0xd8, 0xff, 0xe1, 0xff, 0xff, 0x00, 0x01]);
+    assert.doesNotThrow(() => stripImageMetadata(broken));
+    assert.throws(() => stripImageMetadata(new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8])), /JPEG or PNG/);
+  });
+
+  it('never invents a photo: unreadable input is an error, not a stock image', async () => {
+    const res = await runToolEngine('exif-gps-metadata-remover', { photo: 'not-a-real-file' });
+    assert.equal(res.success, false);
+  });
+});
+
+describe('Phase 16 — the EXIF remover example shows a real removal', () => {
+  it('its sample photo carries demo GPS data that the tool then removes', async () => {
+    const { getToolDefinition } = jiti(path.resolve(rootDir, 'packages/tool-engines/src/index.ts'));
+    const example = getToolDefinition('exif-gps-metadata-remover').examples[0].values.photo;
+    const before = Buffer.from(example.split(',')[1], 'base64');
+    assert.ok(contains(before, 'DEMO GPS') && contains(before, 'DemoCam'), 'the sample really contains hidden data');
+    const view = await run('exif-gps-metadata-remover', { photo: example });
+    assert.match(view.headline, /Metadata removed/);
+    assert.ok(!contains(view.download.content, 'DEMO GPS') && !contains(view.download.content, 'DemoCam'));
+    assert.equal(view.download.content[0], 0xff);
+  });
+});

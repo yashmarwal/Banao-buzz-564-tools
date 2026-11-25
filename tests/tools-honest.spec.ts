@@ -77,7 +77,7 @@ async function stripBrightness(page: Page, jpeg: Buffer, fromPct: number, toPct:
   return page.evaluate(
     async ([b64, from, to]) => {
       const img = new Image();
-      img.src = `data:image/jpeg;base64,${b64}`;
+      img.src = `data:image/${b64.startsWith('iVBOR') ? 'png' : 'jpeg'};base64,${b64}`;
       await img.decode();
       const c = document.createElement('canvas');
       c.width = img.naturalWidth;
@@ -166,6 +166,44 @@ test.describe('Image tools', () => {
     const out = await runAndDownload(page);
     expect(out.length).toBeLessThanOrEqual(fs.statSync(fixture('sample.jpg')).size);
     await expect(page.getByText(/Already as small as it can get/i).first()).toBeVisible();
+  });
+});
+
+test.describe('Privacy tools', () => {
+  const NUL = String.fromCharCode(0);
+  const u32 = (n: number) => Buffer.from([(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]);
+
+  test('the EXIF remover strips GPS and camera data from a JPEG', async ({ page }) => {
+    await openTool(page, 'exif-gps-metadata-remover');
+    const jpeg = await makeImage(page, 'image/jpeg');
+    const payload = Buffer.from(`Exif${NUL}${NUL}GPSLatitude=51.5074N SECRETCAMERA`, 'latin1');
+    const segment = Buffer.concat([Buffer.from([0xff, 0xe1, (payload.length + 2) >> 8, (payload.length + 2) & 255]), payload]);
+    const withExif = Buffer.concat([jpeg.subarray(0, 2), segment, jpeg.subarray(2)]);
+    expect(withExif.includes('SECRETCAMERA')).toBe(true);
+
+    await page.locator('input[type="file"]').first().setInputFiles({ name: 'trip.jpg', mimeType: 'image/jpeg', buffer: withExif });
+    const out = await runAndDownload(page);
+    expect(out.includes('SECRETCAMERA')).toBe(false);
+    expect(out.includes('GPSLatitude')).toBe(false);
+    expect(out[0]).toBe(0xff);
+    expect(out.length).toBeLessThan(withExif.length);
+    // still a picture: the browser can decode it
+    expect(await stripBrightness(page, out, 0, 1)).toBeGreaterThan(0);
+  });
+
+  test('the EXIF remover strips text chunks from a PNG (it used to return the file unchanged)', async ({ page }) => {
+    await openTool(page, 'exif-gps-metadata-remover');
+    const png = await makeImage(page, 'image/png');
+    const data = Buffer.from(`Author${NUL}SECRETAUTHOR`, 'latin1');
+    const chunk = Buffer.concat([u32(data.length), Buffer.from('tEXt', 'latin1'), data, Buffer.alloc(4)]);
+    const withText = Buffer.concat([png.subarray(0, 33), chunk, png.subarray(33)]); // right after the 25-byte IHDR chunk
+    expect(withText.includes('SECRETAUTHOR')).toBe(true);
+
+    await page.locator('input[type="file"]').first().setInputFiles({ name: 'shot.png', mimeType: 'image/png', buffer: withText });
+    const out = await runAndDownload(page);
+    expect(out.includes('SECRETAUTHOR')).toBe(false);
+    expect(out.includes('tEXt')).toBe(false);
+    expect(out.subarray(1, 4).toString('latin1')).toBe('PNG');
   });
 });
 
