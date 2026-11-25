@@ -71,6 +71,17 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
+  // Every time the dialog opens it starts on "Sign in" with nothing typed, not wherever it was left last time
+  // (someone who signed out and comes back should not be shown the create-account form).
+  useEffect(() => {
+    if (!isOpen) return;
+    setMode('signin');
+    setError(null);
+    setMessage(null);
+    setPassword('');
+    setNewPassword('');
+  }, [isOpen]);
+
   if (!mounted) return null;
 
   const switchMode = (next: Mode) => {

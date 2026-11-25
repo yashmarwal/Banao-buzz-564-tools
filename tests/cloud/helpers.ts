@@ -1,5 +1,5 @@
 import { expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
-import { installShim, newUser, signInAs, type TestUser } from './shim';
+import { newUser, signInAs, type TestUser } from './backend';
 
 export interface Person { user: TestUser; context: BrowserContext; page: Page }
 
@@ -7,7 +7,6 @@ export interface Person { user: TestUser; context: BrowserContext; page: Page }
 export async function person(browser: Browser, label: string, options: { signedIn?: boolean; viewport?: { width: number; height: number } } = {}): Promise<Person> {
   const user = await newUser(label);
   const context = await browser.newContext(options.viewport ? { viewport: options.viewport } : {});
-  await installShim(context);
   if (options.signedIn !== false) await signInAs(context, user);
   const page = await context.newPage();
   return { user, context, page };

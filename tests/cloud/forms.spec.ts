@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import { buildForm, person } from './helpers';
-import { sql } from './shim';
+import { sql } from './backend';
 
 /**
  * Forms, end to end in a real browser, with different signed-in people in different windows, against the real

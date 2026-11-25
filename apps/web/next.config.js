@@ -1,5 +1,11 @@
 /** @type {import('next').NextConfig} */
 const isDev = process.env.NODE_ENV === 'development';
+// When the app is built to use the local stand-in for Supabase (scripts/cloud-dev-server.mjs), allow talking to it.
+// A normal build points at https and gets no extra.
+const localBackend = (() => {
+  const m = /^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?(?=\/|$)/.exec(process.env.NEXT_PUBLIC_SUPABASE_URL || '');
+  return m ? ` ${m[0]}` : '';
+})();
 
 const nextConfig = {
   // The online-feature browser tests build a separate copy (NEXT_DIST_DIR=.next-cloud) so the normal build is left alone.
@@ -123,7 +129,7 @@ const nextConfig = {
           { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
           {
             key: 'Content-Security-Policy',
-                          value: `default-src 'self'; script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; worker-src 'self' blob:; child-src 'self' blob:; connect-src 'self' https: wss:; frame-ancestors 'none'; object-src 'none'; base-uri 'self';`,
+                          value: `default-src 'self'; script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; worker-src 'self' blob:; child-src 'self' blob:; connect-src 'self' https: wss:${localBackend}; frame-ancestors 'none'; object-src 'none'; base-uri 'self';`,
           },
         ],
       },

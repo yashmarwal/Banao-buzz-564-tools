@@ -26,10 +26,13 @@ function parseEnv(): AppEnvConfig {
     console.warn('[Env] NEXT_PUBLIC_SUPABASE_URL provided without a valid NEXT_PUBLIC_SUPABASE_ANON_KEY. Falling back to guest mode.');
   }
 
+  // https anywhere; plain http only for this very computer (the local backend, scripts/cloud-dev-server.mjs).
+  const isSecureUrl = rawUrl.startsWith('https://') || /^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?(\/|$)/.test(rawUrl);
+
   const isConfigured = Boolean(
     !isPlaceholderUrl &&
     !isPlaceholderKey &&
-    rawUrl.startsWith('https://') &&
+    isSecureUrl &&
     rawKey.length > 20
   );
 

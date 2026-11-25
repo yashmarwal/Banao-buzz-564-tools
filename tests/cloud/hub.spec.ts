@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { buildForm, person } from './helpers';
-import { sql } from './shim';
+import { sql } from './backend';
 
 test.describe('Share & Play hub', () => {
   test('lists what is available and links to it', async ({ browser }) => {

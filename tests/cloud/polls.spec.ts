@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { person } from './helpers';
-import { sql } from './shim';
+import { sql } from './backend';
 
 /** Polls, end to end, with different signed-in people in different windows, against the real database rules. */
 async function buildPoll(page: Page, question: string, options: string[]): Promise<string> {
