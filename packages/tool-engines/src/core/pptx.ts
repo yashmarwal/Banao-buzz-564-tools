@@ -144,7 +144,9 @@ const THEME = `${XML}<a:theme xmlns:a="${NS_A}" name="Banao Buzz"><a:themeElemen
 function placeholderShapes(width: number): string {
   const inner = width - MARGIN * 2;
   return shapeXml(2, 'Title Placeholder', '<p:ph type="title"/>', MARGIN, 274320, inner, 914400, '<a:p><a:endParaRPr lang="en-US"/></a:p>')
-    + shapeXml(3, 'Content Placeholder', '<p:ph idx="1"/>', MARGIN, 1371600, inner, HEIGHT - 1371600 - MARGIN, '<a:p><a:endParaRPr lang="en-US"/></a:p>');
+    // On the master the body placeholder must be typed "body": PowerPoint refuses the whole file otherwise
+    // (python-pptx and LibreOffice accept it, so only opening in PowerPoint itself shows the problem).
+    + shapeXml(3, 'Text Placeholder', '<p:ph type="body" idx="1"/>', MARGIN, 1371600, inner, HEIGHT - 1371600 - MARGIN, '<a:p><a:endParaRPr lang="en-US"/></a:p>');
 }
 
 const MASTER_TEXT = '<p:txStyles><p:titleStyle><a:lvl1pPr algn="l"><a:defRPr sz="3200" b="1"><a:solidFill><a:schemeClr val="tx1"/></a:solidFill><a:latin typeface="+mj-lt"/></a:defRPr></a:lvl1pPr></p:titleStyle>'

@@ -529,3 +529,21 @@ describe('Phase 20 — nothing is pre-marked on a picture', () => {
     assert.ok(!Array.isArray(start.regions) || start.regions.length === 0);
   });
 });
+
+describe('Phase 20 — the PowerPoint file is one real PowerPoint accepts', () => {
+  const { createPptx } = core('pptx');
+  const text = (z, name) => new TextDecoder().decode(z[name].data);
+  const z = readZip(createPptx([{ title: 'T', paragraphs: ['x'] }], { widescreen: true }));
+
+  it("the slide master's body placeholder is typed \"body\" (PowerPoint rejects the file without it; other readers do not notice)", () => {
+    const master = text(z, 'ppt/slideMasters/slideMaster1.xml');
+    assert.ok(master.includes('<p:ph type="title"/>'));
+    assert.ok(master.includes('<p:ph type="body" idx="1"/>'));
+    assert.ok(!master.includes('<p:ph idx="1"/>'), 'an untyped placeholder on the master');
+  });
+
+  it('slides and the layout reach the master placeholders by title and by index', () => {
+    assert.ok(text(z, 'ppt/slideLayouts/slideLayout1.xml').includes('<p:ph idx="1"/>'));
+    assert.ok(text(z, 'ppt/slides/slide1.xml').includes('<p:ph idx="1"/>'));
+  });
+});
