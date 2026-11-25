@@ -27,7 +27,14 @@ export const CLOUD_LIMITS = {
   landing_description_chars: 600,
   landing_image_chars: 200000,
   landing_slug_min: 3,
-  landing_slug_max: 30
+  landing_slug_max: 30,
+  // Game rooms
+  rooms_hosted: 1,
+  room_hours: 24,
+  room_max_moves: 2000,
+  room_payload_chars: 1000,
+  room_name_chars: 30,
+  room_min_players: 2
 } as const;
 
 export type CloudLimitName = keyof typeof CLOUD_LIMITS;

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ClipboardList, BarChart3, Globe, ArrowUpRight } from 'lucide-react';
+import { ClipboardList, BarChart3, Globe, Gamepad2, ArrowUpRight } from 'lucide-react';
 import { CloudShell } from './CloudShell';
 import { DeleteMyData } from './DeleteMyData';
 
@@ -10,7 +10,8 @@ import { DeleteMyData } from './DeleteMyData';
 const FEATURES = [
   { href: '/share/forms', title: 'Forms', blurb: 'Ask up to 10 questions and share one link. Read the answers here, without names.', Icon: ClipboardList, tint: 'bg-[#E8F1FF]' },
   { href: '/share/polls', title: 'Polls', blurb: 'One question, up to 6 answers, one vote each. Watch the results move.', Icon: BarChart3, tint: 'bg-[#FFE9D6]' },
-  { href: '/share/landing', title: 'Landing page', blurb: 'One simple public page for your business, with a contact form that opens WhatsApp or email.', Icon: Globe, tint: 'bg-[#E4F7EC]' }
+  { href: '/share/landing', title: 'Landing page', blurb: 'One simple public page for your business, with a contact form that opens WhatsApp or email.', Icon: Globe, tint: 'bg-[#E4F7EC]' },
+  { href: '/share/games', title: 'Games', blurb: 'Tic-tac-toe, snakes & ladders, ludo and chess with friends, each on their own phone.', Icon: Gamepad2, tint: 'bg-[#EDE7FF]' }
 ];
 
 export function ShareHub() {

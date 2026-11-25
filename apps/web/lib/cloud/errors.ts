@@ -3,7 +3,7 @@ import { CLOUD_LIMITS } from './limits';
 /** What the database says when it refuses something. Each is a short code it raises on purpose. */
 export type CloudErrorCode =
   | 'not_signed_in' | 'not_found' | 'forbidden' | 'limit_reached' | 'closed' | 'already_done'
-  | 'invalid' | 'full' | 'own_form' | 'slug_taken' | 'slug_reserved' | 'network' | 'unavailable' | 'unknown';
+  | 'invalid' | 'full' | 'own_form' | 'slug_taken' | 'slug_reserved' | 'started' | 'not_ready' | 'not_started' | 'bad_seq' | 'network' | 'unavailable' | 'unknown';
 
 export class CloudError extends Error {
   code: CloudErrorCode;
@@ -16,7 +16,7 @@ export class CloudError extends Error {
   }
 }
 
-const KNOWN = new Set<string>(['not_signed_in', 'not_found', 'forbidden', 'limit_reached', 'closed', 'already_done', 'invalid', 'full', 'own_form', 'slug_taken', 'slug_reserved']);
+const KNOWN = new Set<string>(['not_signed_in', 'not_found', 'forbidden', 'limit_reached', 'closed', 'already_done', 'invalid', 'full', 'own_form', 'slug_taken', 'slug_reserved', 'started', 'not_ready', 'not_started', 'bad_seq']);
 
 /** Whatever Supabase's client gives back becomes a CloudError with a code we understand. */
 export function toCloudError(err: unknown): CloudError {
@@ -39,6 +39,10 @@ const WHAT: Record<string, string> = {
   poll_question: `Write the poll question, up to ${L.poll_question_chars} characters.`,
   poll_options: `A poll needs ${L.poll_options_min} to ${L.poll_options_max} options.`,
   poll_option: `Each option must be filled in, different from the others, and up to ${L.poll_option_chars} characters.`,
+  game: 'Choose one of the games.',
+  players: 'That is not a number of players this game can have.',
+  kind: 'That kind of move is not allowed.',
+  payload: 'That move could not be sent.',
   slug: `The address must be ${L.landing_slug_min} to ${L.landing_slug_max} letters, numbers or dashes, and cannot start or end with a dash.`,
   name: `Give your page a name of up to ${L.landing_name_chars} characters.`,
   tagline: `The tagline can be up to ${L.landing_tagline_chars} characters.`,
@@ -63,6 +67,7 @@ export function describeCloudError(e: CloudError): { title: string; message: str
     case 'limit_reached':
       if (e.detail === 'forms') return { title: 'You have enough forms', message: `You can keep ${L.forms_total} forms at a time. Delete one to make another.` };
       if (e.detail === 'polls') return { title: 'You have enough polls', message: `You can keep ${L.polls_total} polls at a time. Delete one to make another.` };
+      if (e.detail === 'rooms') return { title: 'You are already hosting a game', message: 'You can host one game at a time. Finish it, or delete it from the games page, then start another.' };
       return { title: 'Limit reached', message: 'You have reached the limit for this. Delete something you no longer need and try again.' };
     case 'closed':
       return { title: 'Closed', message: 'The person who made this has closed it, so it is not taking any more answers.' };
@@ -72,6 +77,14 @@ export function describeCloudError(e: CloudError): { title: string; message: str
       return { title: 'It is full', message: `This has reached its limit (${L.form_answers} answers for a form, ${L.poll_votes} votes for a poll) and is not taking any more.` };
     case 'own_form':
       return { title: 'This is your own form', message: 'You made this form, so you cannot answer it. Share the link with the people you want answers from.' };
+    case 'started':
+      return { title: 'The game has started', message: 'This game is already under way, so nobody else can join. Ask the host to start a new one.' };
+    case 'not_ready':
+      return { title: 'Waiting for players', message: 'A game needs at least two players. Share the link and wait for someone to join.' };
+    case 'not_started':
+      return { title: 'Not started yet', message: 'The host has not started the game yet.' };
+    case 'bad_seq':
+      return { title: 'The game moved on', message: 'Someone else moved at the same moment. Look at the board and try again.' };
     case 'slug_taken':
       return { title: 'That address is taken', message: 'Someone else already has that address. Please choose another one.' };
     case 'slug_reserved':
