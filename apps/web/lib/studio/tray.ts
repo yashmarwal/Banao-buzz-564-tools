@@ -198,10 +198,13 @@ export function resultToTrayItems(
     }
   }
 
+  // A result that already has a file only adds its text when the tool says that text is a real result
+  // (a QR code's content, an invoice summary). A caption like "Merged PDF generated via ..." is not worth a Tray slot.
+  const hasFile = items.length > 0;
   const text =
-    typeof output.textResult === 'string' && output.textResult
+    typeof output.textResult === 'string' && output.textResult && !(hasFile && output.textIsCaption)
       ? output.textResult
-      : typeof output.copyText === 'string'
+      : !hasFile && typeof output.copyText === 'string'
         ? output.copyText
         : '';
   if (text) {

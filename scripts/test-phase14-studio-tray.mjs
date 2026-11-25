@@ -169,6 +169,33 @@ describe('Phase 14 — Task 1: turning a result into tray items', () => {
     assert.equal(resultToTrayItems({ copyText: 'copy me' }, mkOpts())[0].text, 'copy me');
   });
 
+  it('a file plus only a copy-text caption yields just the file (the PDF Merger caption is not a result)', () => {
+    const out = resultToTrayItems(
+      { copyText: 'Merged PDF Document generated via Banao Buzz', download: { filename: 'merged-document.pdf', content: new Uint8Array([1, 2, 3]), mimeType: 'application/pdf' } },
+      mkOpts()
+    );
+    assert.equal(out.length, 1);
+    assert.equal(out[0].kind, 'file');
+  });
+
+  it('a file plus text the normaliser copied from the caption (textIsCaption) yields just the file', () => {
+    const out = resultToTrayItems(
+      { textResult: 'Merged PDF Document generated via Banao Buzz', textIsCaption: true, download: { filename: 'merged-document.pdf', content: new Uint8Array([1]), mimeType: 'application/pdf' } },
+      mkOpts()
+    );
+    assert.deepEqual(out.map((i) => i.kind), ['file']);
+    // with no file, a caption is still the only thing there is to send
+    assert.equal(resultToTrayItems({ textResult: 'Total: 5 units', textIsCaption: true }, mkOpts()).length, 1);
+  });
+
+  it('a file plus an explicit text result (the content of a QR code) still yields both', () => {
+    const out = resultToTrayItems(
+      { textResult: 'https://example.com', copyText: 'https://example.com', download: { filename: 'qr.svg', content: '<svg/>', mimeType: 'image/svg+xml' } },
+      mkOpts()
+    );
+    assert.deepEqual(out.map((i) => i.kind).sort(), ['file', 'text']);
+  });
+
   it('a result with both a file and text yields two items with unique ids', () => {
     const out = resultToTrayItems({ textResult: 'summary', download: { filename: 'x.bin', content: new Uint8Array([9]), mimeType: 'application/octet-stream' } }, mkOpts());
     assert.equal(out.length, 2);

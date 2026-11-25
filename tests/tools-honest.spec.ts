@@ -237,6 +237,28 @@ test.describe('Adding several files', () => {
   });
 });
 
+test.describe('Tray', () => {
+  test('sending a merged PDF to the Tray saves the file only, not a caption about it', async ({ page }) => {
+    await page.goto('/studio');
+    await page.evaluate(() => localStorage.clear());
+    await page.goto('/studio?tool=pdf-merger');
+    const panel = page.getByRole('tabpanel');
+    const input = panel.locator('input[type="file"]').first();
+    await input.setInputFiles({ name: 'a.pdf', mimeType: 'application/pdf', buffer: await makePdf(1, 200) });
+    await input.setInputFiles({ name: 'b.pdf', mimeType: 'application/pdf', buffer: await makePdf(1, 200) });
+    await panel.locator('xpath=//button[normalize-space()="Reset"]/preceding-sibling::button[1]').click();
+
+    await panel.getByRole('button', { name: /Send to Tray/ }).click();
+    const toggle = page.getByRole('button', { name: /^Tray, / });
+    await expect(toggle).toHaveAccessibleName('Tray, 1 item');
+    await toggle.click();
+    const drawer = page.getByRole('complementary', { name: 'Tray' });
+    await expect(drawer).toContainText('merged-document.pdf');
+    await expect(drawer).not.toContainText('PDF Merger result');
+    await expect(drawer).not.toContainText('generated via Banao Buzz');
+  });
+});
+
 test.describe('Privacy tools', () => {
   const NUL = String.fromCharCode(0);
   const u32 = (n: number) => Buffer.from([(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]);

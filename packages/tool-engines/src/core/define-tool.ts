@@ -290,6 +290,9 @@ export function normalizeToResultView(raw: any, toolTitle = ''): ResultView {
 
   if (!view.textResult && typeof view.copyText === 'string' && (view.copyText.includes(' ') || view.copyText.includes('\n'))) {
     view.textResult = view.copyText;
+    // This text is only the tool's one-line caption, not content the tool produced: callers that collect
+    // "results" (the Studio Tray) can tell the two apart.
+    view.textIsCaption = true;
   }
 
   if (typeof raw.svg === 'string' && raw.svg.trim().startsWith('<svg') && !view.preview) {
