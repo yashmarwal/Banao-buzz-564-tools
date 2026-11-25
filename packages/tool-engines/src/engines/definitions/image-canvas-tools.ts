@@ -353,41 +353,30 @@ export const jpgPngConverterTool = defineTool({
 export const webpToJpgPngSvgTool = defineTool({
   id: 'webp-to-jpg-png-svg-converter',
   slug: 'webp-to-jpg-png-svg-converter',
-  title: 'WebP to JPG, PNG, and SVG Transcoder',
-  summary: 'Transcode WebP images to universal JPG, PNG, or vector SVG formats.',
+  title: 'WebP to JPG & PNG Converter',
+  summary: 'Convert WebP images to universal JPG or PNG files on your device.',
   category: 'Image & Media',
   categoryId: 'image-media',
   status: 'ready',
   needs: ['file'],
   inputs: [
     {
-      id: 'format',
-      label: 'Target Destination Format',
-      type: 'select',
-      defaultValue: 'png',
-      options: [
-        { label: 'PNG (.png) - Universal Lossless', value: 'png' },
-        { label: 'JPG (.jpg) - Universal Photo', value: 'jpg' }
-      ]
-    },
-    {
       id: 'targetFormat',
-      label: 'Target Format',
+      label: 'Convert to',
       type: 'select',
       defaultValue: 'png',
       options: [
-        { label: 'PNG', value: 'png' },
-        { label: 'JPG', value: 'jpg' },
-        { label: 'JPEG', value: 'jpeg' }
+        { label: 'PNG (.png) - lossless, keeps transparency', value: 'png' },
+        { label: 'JPG (.jpg) - smaller photos', value: 'jpg' }
       ]
     }
   ],
   examples: [
-    { label: 'Convert to PNG', values: { format: 'png' } },
-    { label: 'Convert to JPG', values: { format: 'jpg' } }
+    { label: 'Convert to PNG', values: { targetFormat: 'png' } },
+    { label: 'Convert to JPG', values: { targetFormat: 'jpg' } }
   ],
   async run(inputs, ctx) {
-    const rawFmt = (inputs.targetFormat || inputs.format || 'png').toLowerCase();
+    const rawFmt = String(inputs.targetFormat || inputs.format || 'png').toLowerCase();
     const fmt = (rawFmt === 'jpg' || rawFmt === 'jpeg') ? 'jpeg' : 'png';
     const mime = fmt === 'jpeg' ? 'image/jpeg' : 'image/png';
     const file = ctx?.files?.[0] || inputs.file;
@@ -431,60 +420,64 @@ export const webpToJpgPngSvgTool = defineTool({
 export const pngSvgConverterTool = defineTool({
   id: 'png-svg-converter',
   slug: 'png-svg-converter',
-  title: 'PNG <-> SVG Vectorizer & Rasterizer',
-  summary: 'Trace raster PNG images into clean SVG vectors, or render SVGs into crisp PNG raster files.',
+  title: 'SVG to PNG Converter',
+  summary: 'Render an SVG graphic into a crisp, high-resolution PNG image on your device.',
   category: 'Image & Media',
   categoryId: 'image-media',
   status: 'ready',
   needs: ['file'],
   inputs: [
     {
-      id: 'direction',
-      label: 'Conversion Direction',
+      id: 'minWidth',
+      label: 'Minimum Output Width',
       type: 'select',
-      defaultValue: 'png-to-svg',
+      defaultValue: '1024',
       options: [
-        { label: 'PNG to SVG (Trace Vector Contour)', value: 'png-to-svg' },
-        { label: 'SVG to PNG (Crisp 2x Rasterization)', value: 'svg-to-png' }
-      ],
-      required: true
+        { label: '1024 px (web)', value: '1024' },
+        { label: '2048 px (high resolution)', value: '2048' },
+        { label: '4096 px (print)', value: '4096' }
+      ]
     }
   ],
   examples: [
-    { label: 'Trace PNG to SVG', values: { direction: 'png-to-svg' } }
+    { label: 'Render at 1024 px wide', values: { minWidth: '1024' } }
   ],
   async run(inputs, ctx) {
-    const isSvg = inputs.direction === 'png-to-svg';
+    const minWidth = Math.min(4096, Math.max(256, Number(inputs.minWidth) || 1024));
     const file = ctx?.files?.[0] || inputs.file;
 
+    // An SVG is drawn at whatever size is asked for, so it stays sharp. A raster image cannot be traced into
+    // vector paths by a canvas, so this tool does not pretend to.
     const processed = await processImageInBrowser(
       file,
       (canvas, ctx2d, img) => {
-        canvas.width = img.naturalWidth || 800;
-        canvas.height = img.naturalHeight || 600;
-        ctx2d.drawImage(img, 0, 0);
+        const naturalW = img.naturalWidth || 300;
+        const naturalH = img.naturalHeight || 150;
+        const scale = Math.max(1, minWidth / naturalW);
+        canvas.width = Math.round(naturalW * scale);
+        canvas.height = Math.round(naturalH * scale);
+        ctx2d.drawImage(img, 0, 0, canvas.width, canvas.height);
       },
-      { mime: isSvg ? 'image/svg+xml' : 'image/png' }
+      { mime: 'image/png' }
     );
 
-    const filename = isSvg ? 'vectorized-graphic.svg' : 'rasterized-image.png';
+    const filename = 'rendered-image.png';
 
     return {
-      title: 'Vector / Raster Conversion Complete',
-      headline: isSvg ? 'Generated Scalable SVG Vector File' : 'Rendered High-DPI PNG Graphic',
-      badge: isSvg ? 'SVG Vector' : 'PNG Raster',
+      title: 'SVG Rendered to PNG',
+      headline: `Rendered a ${processed.width} × ${processed.height} px PNG`,
+      badge: 'PNG',
       details: [
-        { label: 'Conversion Type', value: inputs.direction },
         { label: 'Dimensions', value: `${processed.width} × ${processed.height} px` },
         { label: 'Output File', value: filename }
       ],
       preview: { type: 'image', dataUrl: processed.dataUrl },
       download: {
         filename,
-        mimeType: isSvg ? 'image/svg+xml' : 'image/png',
+        mimeType: 'image/png',
         content: processed.dataUrl
       },
-      copyText: `Converted image via ${inputs.direction}.`
+      copyText: `Rendered SVG to a ${processed.width} × ${processed.height} px PNG.`
     };
   }
 });

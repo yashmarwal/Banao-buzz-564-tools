@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Download, Copy, Check, ExternalLink, Image as ImageIcon, 
   Printer, Play, Pause, RotateCcw, Key, QrCode, Table, Sparkles,
@@ -447,80 +447,301 @@ export function QRCodeViewer({ data }: { data: any }) {
 // ============================================================
 // 5. INTERACTIVE POMODORO TIMER VIEWER
 // ============================================================
+/** A short beep from the browser's own audio, so no sound file has to be downloaded. */
+function playBeep(times = 2) {
+  try {
+    const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    for (let i = 0; i < times; i++) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = 880;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      const start = ctx.currentTime + i * 0.35;
+      gain.gain.setValueAtTime(0.3, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+      osc.start(start);
+      osc.stop(start + 0.3);
+    }
+    setTimeout(() => ctx.close().catch(() => {}), times * 350 + 500);
+  } catch {
+    // no audio available: the on-screen change still tells the person
+  }
+}
+
+type PomodoroPhase = 'work' | 'short' | 'long';
+
 export function PomodoroTimerViewer({ data }: { data: any }) {
-  const [secondsLeft, setSecondsLeft] = useState(data.workDurationSeconds || 25 * 60);
+  const workSecs = Number(data?.workDurationSeconds) || 25 * 60;
+  const shortSecs = Number(data?.breakDurationSeconds) || 5 * 60;
+  const longSecs = Number(data?.longBreakDurationSeconds) || 15 * 60;
+  const cycles = Math.max(1, Number(data?.cycles) || 4);
+  const lengthOf = (p: PomodoroPhase) => (p === 'work' ? workSecs : p === 'short' ? shortSecs : longSecs);
+
+  const [phase, setPhase] = useState<PomodoroPhase>('work');
+  const [secondsLeft, setSecondsLeft] = useState(workSecs);
   const [isRunning, setIsRunning] = useState(false);
-  const [sessionCount, setSessionCount] = useState(0);
+  const [completed, setCompleted] = useState(0);
+  // The timer follows the clock, not the number of ticks, so a background tab cannot make it run slow.
+  const endsAt = useRef<number | null>(null);
+
+  // A new plan (different lengths) starts over.
+  useEffect(() => {
+    setPhase('work');
+    setSecondsLeft(workSecs);
+    setIsRunning(false);
+    setCompleted(0);
+    endsAt.current = null;
+  }, [workSecs, shortSecs, longSecs, cycles]);
+
+  const advance = (fromPhase: PomodoroPhase, doneSoFar: number) => {
+    let next: PomodoroPhase = 'work';
+    let done = doneSoFar;
+    if (fromPhase === 'work') {
+      done += 1;
+      next = done % cycles === 0 ? 'long' : 'short';
+    }
+    setCompleted(done);
+    setPhase(next);
+    setSecondsLeft(lengthOf(next));
+    endsAt.current = Date.now() + lengthOf(next) * 1000;
+  };
 
   useEffect(() => {
-    let interval: any = null;
-    if (isRunning && secondsLeft > 0) {
-      interval = setInterval(() => {
-        setSecondsLeft((prev: number) => prev - 1);
-      }, 1000);
-    } else if (secondsLeft === 0 && isRunning) {
+    if (!isRunning) return;
+    if (endsAt.current === null) endsAt.current = Date.now() + secondsLeft * 1000;
+    const tick = setInterval(() => {
+      const left = Math.max(0, Math.round(((endsAt.current ?? Date.now()) - Date.now()) / 1000));
+      if (left > 0) {
+        setSecondsLeft(left);
+        return;
+      }
+      playBeep(phase === 'work' ? 3 : 2);
+      advance(phase, completed);
+    }, 250);
+    return () => clearInterval(tick);
+    // advance only reads state that is listed here
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isRunning, phase, completed]);
+
+  useEffect(() => {
+    if (!isRunning) return;
+    const mm = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+    const ss = String(secondsLeft % 60).padStart(2, '0');
+    const previous = document.title;
+    document.title = `${mm}:${ss} · ${phase === 'work' ? 'Focus' : 'Break'}`;
+    return () => {
+      document.title = previous;
+    };
+  }, [isRunning, secondsLeft, phase]);
+
+  const toggle = () => {
+    if (isRunning) {
       setIsRunning(false);
-      setSessionCount((prev: number) => prev + 1);
+      endsAt.current = null; // resume from the seconds that are left
+    } else {
+      endsAt.current = Date.now() + secondsLeft * 1000;
+      setIsRunning(true);
     }
-    return () => clearInterval(interval);
-  }, [isRunning, secondsLeft]);
-
-  const formatTime = (secs: number) => {
-    const m = Math.floor(secs / 60);
-    const s = secs % 60;
-    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   };
-
-  const handleReset = () => {
+  const reset = () => {
     setIsRunning(false);
-    setSecondsLeft(data.workDurationSeconds || 25 * 60);
+    setPhase('work');
+    setSecondsLeft(workSecs);
+    setCompleted(0);
+    endsAt.current = null;
   };
+  const skip = () => {
+    advance(phase, completed);
+    if (!isRunning) endsAt.current = null;
+  };
+
+  const mm = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+  const ss = String(secondsLeft % 60).padStart(2, '0');
+  const label = phase === 'work' ? 'Focus' : phase === 'short' ? 'Short break' : 'Long break';
+  const position = (completed % cycles) + (phase === 'work' ? 1 : 0);
+  const buttonClass =
+    'inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-pop-ink px-5 text-sm font-extrabold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-black';
 
   return (
-    <div className="p-8 rounded-xl border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#13161C] shadow-sm flex flex-col items-center justify-center text-center space-y-6">
-      <div className="space-y-1">
-        <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-blue-50 text-[#0F62FE] border border-blue-200">
-          Focus Session Mode
+    <div className="toon rounded-2xl bg-surface p-6 sm:p-8 text-center space-y-5">
+      <div className="space-y-2" role="timer" aria-live="off">
+        <span className={`inline-block rounded-full border-2 border-pop-ink px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider dark:border-black ${phase === 'work' ? 'bg-pop-sun text-pop-ink' : 'bg-pop-mint text-pop-ink'}`}>
+          {label}
         </span>
-        <h3 className="text-4xl sm:text-5xl font-extrabold font-mono tracking-tight text-[#111827] dark:text-white mt-2">
-          {formatTime(secondsLeft)}
-        </h3>
-        <p className="text-xs text-[#6B7280]">Target: 25 minutes of high-intensity focus</p>
+        <p className="font-display text-6xl sm:text-7xl font-extrabold tabular-nums text-text-primary">
+          {mm}:{ss}
+        </p>
+        <p className="text-xs font-semibold text-text-muted">
+          Focus {Math.round(workSecs / 60)} min · short break {Math.round(shortSecs / 60)} min · long break {Math.round(longSecs / 60)} min after {cycles} sessions
+        </p>
       </div>
 
-      <div className="flex items-center gap-3">
-        <button
-          onClick={() => setIsRunning(!isRunning)}
-          className={`py-2.5 px-6 rounded-md text-white text-xs font-bold flex items-center gap-2 shadow-sm transition-colors cursor-pointer ${
-            isRunning ? 'bg-amber-600 hover:bg-amber-700' : 'bg-[#0F62FE] hover:bg-[#0043CE]'
-          }`}
-        >
-          {isRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-          <span>{isRunning ? 'Pause Timer' : 'Start Focus'}</span>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <button type="button" onClick={toggle} className={`${buttonClass} ${isRunning ? 'bg-surface text-text-primary' : 'bg-accent text-white'}`}>
+          {isRunning ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
+          {isRunning ? 'Pause' : secondsLeft === lengthOf(phase) && completed === 0 && phase === 'work' ? 'Start focus' : 'Resume'}
         </button>
-
-        <button
-          onClick={handleReset}
-          className="py-2.5 px-4 rounded-md bg-[#F8F9FA] hover:bg-[#EEF1F6] dark:bg-[#1C2029] text-[#4B5563] dark:text-zinc-300 border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span>Reset</span>
+        <button type="button" onClick={skip} className={`${buttonClass} bg-surface text-text-primary`}>
+          Skip
+        </button>
+        <button type="button" onClick={reset} className={`${buttonClass} bg-surface text-text-primary`}>
+          <RotateCcw className="h-4 w-4" aria-hidden="true" />
+          Reset
         </button>
       </div>
 
-      <div className="pt-4 border-t border-[#E2E5EB] dark:border-[#2B3242] w-full flex items-center justify-around text-xs font-mono text-[#6B7280]">
-        <div>
-          <span>Completed Sessions: </span>
-          <span className="font-bold text-[#111827] dark:text-white">{sessionCount}</span>
-        </div>
-        <div>
-          <span>Cycle: </span>
-          <span className="font-bold text-[#0F62FE]">{sessionCount % 4 + 1} / 4</span>
-        </div>
+      <div className="flex items-center justify-around border-t-2 border-border-subtle pt-4 text-xs font-semibold text-text-muted">
+        <p>
+          Completed sessions: <span className="font-extrabold text-text-primary">{completed}</span>
+        </p>
+        <p>
+          Session <span className="font-extrabold text-text-primary">{position} / {cycles}</span>
+        </p>
       </div>
     </div>
   );
 }
+
+function formatClock(ms: number): string {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const mmss = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  return h > 0 ? `${h}:${mmss}` : mmss;
+}
+
+type ChessSide = 'white' | 'black';
+
+/** A two-player game clock with Fischer increment. Tap your side after your move to hand the clock over. */
+export function ChessClockViewer({ data }: { data: any }) {
+  const baseMs = Math.max(1, Number(data?.baseSeconds) || 600) * 1000;
+  const incrementMs = Math.max(0, Number(data?.incrementSeconds) || 0) * 1000;
+
+  const [times, setTimes] = useState<Record<ChessSide, number>>({ white: baseMs, black: baseMs });
+  const [turn, setTurn] = useState<ChessSide | null>(null); // whose clock is running; null = not started or paused
+  const [started, setStarted] = useState(false);
+  const [loser, setLoser] = useState<ChessSide | null>(null);
+  const [moves, setMoves] = useState(0);
+  const lastTick = useRef<number>(0);
+
+  const reset = () => {
+    setTimes({ white: baseMs, black: baseMs });
+    setTurn(null);
+    setStarted(false);
+    setLoser(null);
+    setMoves(0);
+  };
+
+  // A different time control starts a fresh game.
+  useEffect(reset, [baseMs, incrementMs]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!turn) return;
+    lastTick.current = Date.now();
+    const id = setInterval(() => {
+      const now = Date.now();
+      const elapsed = now - lastTick.current;
+      lastTick.current = now;
+      setTimes((prev) => {
+        const left = prev[turn] - elapsed;
+        if (left <= 0) {
+          setLoser(turn);
+          setTurn(null);
+          return { ...prev, [turn]: 0 };
+        }
+        return { ...prev, [turn]: left };
+      });
+    }, 100);
+    return () => clearInterval(id);
+  }, [turn]);
+
+  const pressSide = (side: ChessSide) => {
+    if (loser) return;
+    if (!started) {
+      // The first press starts the game: White moves first, so Black's side is not used yet.
+      if (side !== 'white') return;
+      setStarted(true);
+      setTurn('white');
+      return;
+    }
+    if (turn !== side) return; // only the player whose clock is running can end their turn
+    setTimes((prev) => ({ ...prev, [side]: prev[side] + incrementMs }));
+    setMoves((m) => m + 1);
+    setTurn(side === 'white' ? 'black' : 'white');
+  };
+
+  const pauseResume = () => {
+    if (loser || !started) return;
+    if (turn) {
+      setTurn(null);
+    } else {
+      // resume the side that was on the move: the one with the lower move parity
+      setTurn(moves % 2 === 0 ? 'white' : 'black');
+    }
+  };
+
+  const side = (who: ChessSide) => {
+    const mine = turn === who;
+    const low = times[who] < 10000;
+    const lost = loser === who;
+    return (
+      <button
+        type="button"
+        onClick={() => pressSide(who)}
+        aria-label={`${who === 'white' ? 'White' : 'Black'} clock, ${formatClock(times[who])}${mine ? ', running. Tap to end your move.' : ''}`}
+        className={`flex min-h-[140px] flex-1 flex-col items-center justify-center rounded-2xl border-2 border-pop-ink p-4 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-black ${
+          lost ? 'bg-pop-coral text-pop-ink' : mine ? 'bg-pop-mint text-pop-ink shadow-toon-sm' : 'bg-surface text-text-primary'
+        }`}
+      >
+        <span className="text-xs font-extrabold uppercase tracking-wider opacity-80">{who === 'white' ? 'White' : 'Black'}</span>
+        <span className={`font-display text-5xl font-extrabold tabular-nums sm:text-6xl ${low && !lost ? 'text-red-600' : ''}`}>{formatClock(times[who])}</span>
+        <span className="text-[11px] font-semibold opacity-80">
+          {lost ? 'Out of time' : !started && who === 'white' ? 'Tap to start' : mine ? 'Tap after your move' : ''}
+        </span>
+      </button>
+    );
+  };
+
+  const buttonClass =
+    'inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-pop-ink bg-surface px-5 text-sm font-extrabold text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-black';
+
+  return (
+    <div className="toon rounded-2xl bg-surface p-4 sm:p-6 space-y-4">
+      <div className="flex flex-col gap-3 sm:flex-row">
+        {side('black')}
+        {side('white')}
+      </div>
+      <p role="status" className="text-center text-sm font-bold text-text-primary">
+        {loser
+          ? `${loser === 'white' ? 'White' : 'Black'} ran out of time. ${loser === 'white' ? 'Black' : 'White'} wins on time.`
+          : !started
+            ? 'White taps their side to start the clock.'
+            : turn
+              ? `${turn === 'white' ? 'White' : 'Black'} to move`
+              : 'Paused'}
+      </p>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <button type="button" onClick={pauseResume} disabled={!started || Boolean(loser)} className={`${buttonClass} disabled:opacity-50`}>
+          {turn ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
+          {turn ? 'Pause' : 'Resume'}
+        </button>
+        <button type="button" onClick={reset} className={buttonClass}>
+          <RotateCcw className="h-4 w-4" aria-hidden="true" />
+          New game
+        </button>
+      </div>
+      <p className="text-center text-xs font-semibold text-text-muted">
+        {Math.round(baseMs / 60000)} min{incrementMs > 0 ? ` + ${Math.round(incrementMs / 1000)}s per move` : ' no increment'} · moves played: {moves}
+      </p>
+    </div>
+  );
+}
+
 
 // ============================================================
 // 6. JWT DECODER VIEWER

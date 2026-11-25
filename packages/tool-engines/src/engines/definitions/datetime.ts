@@ -43,7 +43,23 @@ export const pregnancyDueDateTool = defineTool({
   ],
   run(inputs) {
     const lmp = String(inputs.lastPeriodDate || '');
-    return calculatePregnancyDueDate(lmp);
+    // Naegele's rule assumes a 28-day cycle. Ovulation, and so the due date, moves one day for every day
+    // the cycle is longer or shorter than that.
+    const cycle = Math.min(45, Math.max(20, Number(inputs.cycleLength) || 28));
+    const offsetDays = cycle - 28;
+    const start = new Date(lmp);
+    const adjusted = Number.isNaN(start.getTime()) || offsetDays === 0
+      ? lmp
+      : new Date(start.getTime() + offsetDays * 86400000).toISOString().split('T')[0];
+    const base = calculatePregnancyDueDate(adjusted);
+    // A pregnancy lasts about 40 weeks: say so plainly instead of reporting "99 weeks" or a trimester for a past date.
+    const startsInFuture = !Number.isNaN(start.getTime()) && start.getTime() > Date.now();
+    const result = startsInFuture
+      ? { ...base, gestationalAge: 'that date is in the future', trimester: 'Not started yet', daysRemaining: base.daysRemaining }
+      : base.currentWeek > 42
+        ? { ...base, gestationalAge: 'that date is more than 42 weeks ago, past a full-term pregnancy', trimester: 'Past the due date', daysRemaining: 0 }
+        : base;
+    return { ...result, lmpDate: Number.isNaN(start.getTime()) ? result.lmpDate : lmp, cycleLength: cycle, adjustedDays: offsetDays };
   },
   present(output) {
     return {
@@ -54,7 +70,13 @@ export const pregnancyDueDateTool = defineTool({
         { label: 'Estimated Due Date', value: output.dueDateFormatted },
         { label: 'Gestational Age', value: output.gestationalAge },
         { label: 'Current Trimester', value: output.trimester },
-        { label: 'LMP Date Recorded', value: output.lmpDate }
+        { label: 'LMP Date Recorded', value: output.lmpDate },
+        {
+          label: 'Cycle length',
+          value: output.adjustedDays === 0
+            ? '28 days (standard, no adjustment)'
+            : `${output.cycleLength} days (due date moved ${Math.abs(output.adjustedDays)} day${Math.abs(output.adjustedDays) === 1 ? '' : 's'} ${output.adjustedDays > 0 ? 'later' : 'earlier'})`
+        }
       ],
       copyText: `Estimated Due Date: ${output.dueDateFormatted} (${output.gestationalAge})`
     };

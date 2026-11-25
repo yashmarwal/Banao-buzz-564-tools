@@ -5,96 +5,6 @@
 
 import { defineTool, ToolDefinition, ToolUserError } from '../../core/define-tool';
 
-// Common English words for word-unscrambler (fast dictionary lookup)
-const COMMON_DICTIONARY = [
-  'able', 'about', 'above', 'accept', 'across', 'action', 'active', 'actor', 'actual', 'address',
-  'admit', 'adult', 'advance', 'after', 'again', 'against', 'agent', 'agree', 'ahead', 'allow',
-  'almost', 'alone', 'along', 'already', 'always', 'among', 'amount', 'ancient', 'angel', 'animal',
-  'answer', 'appear', 'apple', 'apply', 'area', 'argue', 'around', 'arrive', 'artist', 'assume',
-  'attack', 'attend', 'author', 'baby', 'back', 'ball', 'bank', 'base', 'basic', 'basis',
-  'beach', 'bear', 'beat', 'beauty', 'because', 'become', 'before', 'begin', 'behavior', 'behind',
-  'believe', 'benefit', 'best', 'better', 'between', 'beyond', 'bill', 'billion', 'bird', 'birth',
-  'black', 'blood', 'blue', 'board', 'body', 'book', 'born', 'both', 'bottle', 'bottom',
-  'branch', 'bread', 'break', 'breathe', 'bridge', 'brief', 'bright', 'bring', 'broad', 'brother',
-  'budget', 'build', 'burn', 'business', 'call', 'camera', 'campaign', 'cancer', 'candidate', 'capital',
-  'care', 'career', 'carry', 'case', 'catch', 'cause', 'cell', 'center', 'central', 'century',
-  'certain', 'chair', 'challenge', 'chance', 'change', 'character', 'charge', 'check', 'child', 'choice',
-  'choose', 'church', 'citizen', 'city', 'civil', 'claim', 'class', 'clean', 'clear', 'client',
-  'climate', 'climb', 'clock', 'close', 'cloud', 'coach', 'coast', 'coffee', 'cold', 'collect',
-  'college', 'color', 'come', 'common', 'community', 'company', 'compare', 'computer', 'concern', 'condition',
-  'confirm', 'connect', 'consider', 'contain', 'continue', 'control', 'cookie', 'corner', 'cost', 'could',
-  'country', 'couple', 'courage', 'course', 'court', 'cover', 'create', 'crime', 'critical', 'crowd',
-  'culture', 'cup', 'current', 'customer', 'daily', 'damage', 'dance', 'danger', 'dark', 'data',
-  'daughter', 'dead', 'deal', 'death', 'debate', 'decade', 'decide', 'decision', 'deep', 'defense',
-  'degree', 'deliver', 'demand', 'deny', 'depend', 'describe', 'design', 'despite', 'detail', 'develop',
-  'device', 'differ', 'dinner', 'direct', 'director', 'discover', 'discuss', 'disease', 'doctor', 'door',
-  'draft', 'dragon', 'drain', 'drama', 'draw', 'dream', 'dress', 'drink', 'drive', 'drop',
-  'early', 'earth', 'easy', 'economic', 'economy', 'edge', 'education', 'effect', 'effort', 'eight',
-  'either', 'elect', 'electric', 'element', 'energy', 'enjoy', 'enough', 'enter', 'entire', 'entry',
-  'equal', 'escape', 'event', 'every', 'evidence', 'exact', 'example', 'except', 'exist', 'expect',
-  'expert', 'explain', 'factor', 'fail', 'family', 'famous', 'fast', 'father', 'fear', 'feature',
-  'federal', 'feel', 'feeling', 'female', 'field', 'fight', 'figure', 'fill', 'film', 'final',
-  'finally', 'finance', 'find', 'fine', 'finger', 'finish', 'fire', 'firm', 'first', 'fish',
-  'five', 'floor', 'flow', 'flower', 'focus', 'follow', 'food', 'foot', 'force', 'foreign',
-  'forest', 'forget', 'form', 'formal', 'forward', 'found', 'four', 'frame', 'free', 'friend',
-  'front', 'fruit', 'full', 'fund', 'future', 'game', 'garden', 'general', 'generation', 'gift',
-  'girl', 'give', 'glass', 'goal', 'good', 'government', 'great', 'green', 'ground', 'group',
-  'grow', 'growth', 'guess', 'guide', 'hair', 'half', 'hand', 'handle', 'hang', 'happen',
-  'happy', 'hard', 'head', 'health', 'hear', 'heart', 'heat', 'heavy', 'help', 'here',
-  'hero', 'high', 'history', 'hold', 'home', 'hope', 'hospital', 'hotel', 'hour', 'house',
-  'human', 'hundred', 'husband', 'idea', 'identify', 'image', 'imagine', 'impact', 'important', 'improve',
-  'include', 'income', 'increase', 'indeed', 'indicate', 'individual', 'industry', 'inside', 'instead', 'institution',
-  'interest', 'interview', 'into', 'investment', 'involve', 'issue', 'item', 'join', 'judge', 'jump',
-  'keep', 'kill', 'kind', 'kitchen', 'know', 'knowledge', 'land', 'language', 'large', 'last',
-  'late', 'later', 'laugh', 'law', 'lawyer', 'lead', 'leader', 'learn', 'least', 'leave',
-  'left', 'legal', 'less', 'letter', 'level', 'life', 'light', 'like', 'likely', 'line',
-  'list', 'listen', 'little', 'live', 'local', 'locate', 'lock', 'long', 'look', 'lose',
-  'loss', 'love', 'lunch', 'machine', 'magazine', 'main', 'maintain', 'major', 'majority', 'make',
-  'manage', 'management', 'manager', 'many', 'market', 'marriage', 'material', 'matter', 'mean', 'measure',
-  'media', 'medical', 'meet', 'meeting', 'member', 'memory', 'mention', 'message', 'method', 'middle',
-  'might', 'military', 'million', 'mind', 'minute', 'miss', 'mission', 'model', 'modern', 'moment',
-  'money', 'month', 'morning', 'most', 'mother', 'mouth', 'move', 'movement', 'movie', 'music',
-  'must', 'name', 'nation', 'national', 'natural', 'nature', 'near', 'nearly', 'necessary', 'need',
-  'network', 'never', 'news', 'next', 'nice', 'night', 'none', 'north', 'note', 'nothing',
-  'notice', 'number', 'occur', 'offer', 'office', 'officer', 'official', 'often', 'once', 'only',
-  'onto', 'open', 'operation', 'option', 'order', 'original', 'other', 'others', 'outside', 'over',
-  'page', 'pain', 'paint', 'paper', 'parent', 'part', 'partner', 'party', 'pass', 'past',
-  'patient', 'pattern', 'peace', 'people', 'perform', 'performance', 'perhaps', 'period', 'person', 'personal',
-  'phone', 'physical', 'pick', 'picture', 'piece', 'place', 'plan', 'plant', 'play', 'player',
-  'point', 'police', 'policy', 'political', 'politics', 'poor', 'popular', 'population', 'position', 'positive',
-  'possible', 'power', 'practice', 'prepare', 'present', 'president', 'pressure', 'pretty', 'prevent', 'price',
-  'private', 'probably', 'problem', 'process', 'produce', 'product', 'production', 'professional', 'profit', 'program',
-  'project', 'property', 'protect', 'prove', 'provide', 'public', 'pull', 'purpose', 'push', 'quality',
-  'question', 'quickly', 'quiet', 'quite', 'race', 'radio', 'raise', 'range', 'rate', 'rather',
-  'reach', 'read', 'ready', 'real', 'reality', 'realize', 'really', 'reason', 'receive', 'recent',
-  'recognize', 'record', 'reduce', 'reflect', 'region', 'relate', 'relationship', 'religious', 'remain', 'remember',
-  'remove', 'report', 'represent', 'require', 'research', 'resource', 'respond', 'response', 'responsibility', 'rest',
-  'result', 'return', 'reveal', 'rich', 'right', 'rise', 'risk', 'road', 'rock', 'role',
-  'room', 'rule', 'safe', 'same', 'save', 'scene', 'school', 'science', 'scientist', 'score',
-  'seat', 'second', 'section', 'security', 'seek', 'seem', 'sell', 'send', 'senior', 'sense',
-  'series', 'serious', 'serve', 'service', 'seven', 'several', 'shake', 'share', 'shoot', 'short',
-  'shot', 'should', 'shoulder', 'show', 'side', 'sign', 'significant', 'similar', 'simple', 'simply',
-  'since', 'sing', 'single', 'sister', 'site', 'situation', 'size', 'skill', 'skin', 'small',
-  'smile', 'social', 'society', 'soldier', 'some', 'somebody', 'someone', 'something', 'sometimes', 'song',
-  'soon', 'sort', 'sound', 'source', 'south', 'southern', 'space', 'speak', 'special', 'specific',
-  'speech', 'spend', 'sport', 'spring', 'staff', 'stage', 'stand', 'standard', 'star', 'start',
-  'state', 'statement', 'station', 'stay', 'step', 'still', 'stock', 'stop', 'store', 'story',
-  'strategy', 'street', 'strong', 'structure', 'student', 'study', 'stuff', 'style', 'subject', 'success',
-  'successful', 'such', 'suddenly', 'suffer', 'suggest', 'summer', 'support', 'sure', 'surface', 'system',
-  'table', 'take', 'talk', 'task', 'tax', 'teach', 'teacher', 'team', 'technology', 'television',
-  'tell', 'tend', 'term', 'test', 'thank', 'that', 'the', 'their', 'them', 'themselves', 'then',
-  'theory', 'there', 'these', 'they', 'thing', 'think', 'third', 'this', 'those', 'though',
-  'thought', 'thousand', 'threat', 'three', 'through', 'throughout', 'throw', 'thus', 'time', 'today',
-  'together', 'tonight', 'total', 'tough', 'toward', 'town', 'trade', 'traditional', 'training', 'travel',
-  'treat', 'treatment', 'tree', 'trial', 'trip', 'trouble', 'true', 'truth', 'turn', 'type',
-  'under', 'understand', 'unit', 'until', 'upon', 'usual', 'value', 'various', 'victim', 'view',
-  'violence', 'visit', 'voice', 'vote', 'wait', 'walk', 'wall', 'want', 'watch', 'water',
-  'weapon', 'wear', 'week', 'weight', 'well', 'west', 'western', 'what', 'whatever', 'when',
-  'where', 'whether', 'which', 'while', 'white', 'whole', 'whom', 'whose', 'wide', 'wife',
-  'wind', 'window', 'wish', 'with', 'within', 'without', 'woman', 'wonder', 'word', 'work',
-  'worker', 'world', 'worry', 'would', 'write', 'writer', 'wrong', 'yard', 'year', 'young'
-];
-
 export const wordUnscramblerTool = defineTool({
   id: 'word-unscrambler',
   slug: 'word-unscrambler',
@@ -126,24 +36,28 @@ export const wordUnscramblerTool = defineTool({
     { label: 'Unscramble "teh"', values: { letters: 'teh', minLength: 3 } },
     { label: 'Unscramble "tpo"', values: { letters: 'tpo', minLength: 2 } }
   ],
-  run(inputs) {
+  async run(inputs) {
     const raw = String(inputs.letters || '').toLowerCase().replace(/[^a-z]/g, '');
     const minLen = Math.max(2, Number(inputs.minLength) || 3);
 
     if (!raw) throw new ToolUserError('Missing Letters', 'Please enter letters to unscramble.', 'Enter letters like "teh" or "listen".', 'letters');
+    if (raw.length > 15) throw new ToolUserError('Too Many Letters', 'Enter 15 letters or fewer.', 'Try a shorter set of letters.', 'letters');
 
-    const counts: Record<string, number> = {};
-    for (const char of raw) counts[char] = (counts[char] || 0) + 1;
+    // The full ENABLE word list is loaded only now, so it never slows the rest of the site.
+    const { ENGLISH_WORDS } = await import('../../data/english-words');
 
-    // Check words in dictionary
+    const counts = new Array(26).fill(0);
+    for (const char of raw) counts[char.charCodeAt(0) - 97]++;
+
     const matches: string[] = [];
-    for (const word of COMMON_DICTIONARY) {
+    const used = new Array(26);
+    for (const word of ENGLISH_WORDS.split(' ')) {
       if (word.length < minLen || word.length > raw.length) continue;
-      const wCounts: Record<string, number> = {};
+      for (let i = 0; i < 26; i++) used[i] = 0;
       let valid = true;
-      for (const c of word) {
-        wCounts[c] = (wCounts[c] || 0) + 1;
-        if ((wCounts[c] || 0) > (counts[c] || 0)) {
+      for (let i = 0; i < word.length; i++) {
+        const code = word.charCodeAt(i) - 97;
+        if (++used[code] > counts[code]) {
           valid = false;
           break;
         }
@@ -151,8 +65,8 @@ export const wordUnscramblerTool = defineTool({
       if (valid) matches.push(word);
     }
 
-    // Sort by length desc, then alphabetically
-    matches.sort((a, b) => b.length - a.length || a.localeCompare(b));
+    // Longest first (they score best), then alphabetical
+    matches.sort((x, y) => y.length - x.length || x.localeCompare(y));
 
     return {
       inputLetters: raw,
@@ -161,16 +75,21 @@ export const wordUnscramblerTool = defineTool({
     };
   },
   present(output) {
+    const byLength = new Map<number, string[]>();
+    for (const w of output.words as string[]) byLength.set(w.length, [...(byLength.get(w.length) || []), w]);
+    const rows = Array.from(byLength.entries()).map(([len, list]) => [`${len} letters (${list.length})`, list.join(', ')]);
+    const longest = output.words[0];
     return {
-      headline: `Found ${output.foundCount} Words from "${output.inputLetters}"`,
-      subheadline: output.words.length > 0 ? output.words.slice(0, 10).join(', ') : 'No matches found in standard vocabulary.',
-      badge: `${output.foundCount} Words`,
+      headline: `Found ${output.foundCount} word${output.foundCount === 1 ? '' : 's'} in "${output.inputLetters}"`,
+      subheadline: output.foundCount > 0 ? `Longest: ${longest} (${longest.length} letters)` : 'No English words can be made from these letters.',
+      badge: `${output.foundCount} words`,
       details: [
-        { label: 'Input Letters', value: output.inputLetters },
-        { label: 'Total Words Formed', value: `${output.foundCount}` },
-        { label: 'Top Results', value: output.words.slice(0, 15).join(', ') }
+        { label: 'Letters used', value: output.inputLetters },
+        { label: 'Words found', value: `${output.foundCount}` },
+        { label: 'Word list', value: 'ENABLE (172,823 words, the list behind Words with Friends)' }
       ],
-      copyText: output.words.join(', ')
+      table: rows.length > 0 ? { headers: ['Length', 'Words'], rows, collapsible: false } : undefined,
+      copyText: (output.words as string[]).join(', ')
     };
   }
 });

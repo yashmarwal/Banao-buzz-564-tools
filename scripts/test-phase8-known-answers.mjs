@@ -192,7 +192,8 @@ describe('Section 7: Exact Known-Answer Test (KAT) Vectors', () => {
       quality: 70
     });
     assert.ok(res.success);
-    assert.ok(res.resultView.headline.includes('Reduced') || res.resultView.headline.includes('KB'));
+    // A 70-byte PNG cannot get smaller: the honest answer is "already as small as it can get", never a bigger file.
+    assert.ok(/Reduced|KB|Already as small as it can get/.test(res.resultView.headline));
     assert.ok(res.resultView.details.some(d => d.label === 'Compressed Size'));
   });
 });

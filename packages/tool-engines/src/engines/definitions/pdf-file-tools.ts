@@ -5,7 +5,42 @@
 
 import { PDFDocument, rgb, degrees, StandardFonts } from 'pdf-lib';
 import { defineTool, ToolDefinition, ToolUserError } from '../../core/define-tool';
-import { renderPdfPages, extractPdfText, getPdfPageInfo } from '../../pdf-render';
+import { renderPdfPages, extractPdfText, getPdfPageInfo, type RenderedPdfPage } from '../../pdf-render';
+import { processImageInBrowser } from '../../core/image-canvas-helper';
+
+function dataUrlToBytes(dataUrl: string): Uint8Array {
+  const base64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+/** Build a new PDF whose pages are nothing but the given page images, at their original size. */
+async function rebuildPdfFromImages(pages: RenderedPdfPage[]): Promise<Uint8Array> {
+  const out = await PDFDocument.create();
+  for (const p of pages) {
+    const bytes = dataUrlToBytes(p.dataUrl);
+    const image = p.mimeType === 'image/png' ? await out.embedPng(bytes) : await out.embedJpg(bytes);
+    const page = out.addPage([p.pointsWidth, p.pointsHeight]);
+    page.drawImage(image, { x: 0, y: 0, width: p.pointsWidth, height: p.pointsHeight });
+  }
+  out.setProducer('Banao Buzz');
+  out.setCreator('Banao Buzz');
+  return out.save();
+}
+
+/** The horizontal band to black out, as fractions of the page height measured from the top. */
+export function redactionBand(target: string, customTopPercent?: number, customHeightPercent?: number): { top: number; height: number } {
+  if (target === 'footer') return { top: 0.88, height: 0.12 };
+  if (target === 'middle') return { top: 0.4, height: 0.2 };
+  if (target === 'custom') {
+    const top = Math.min(100, Math.max(0, Number(customTopPercent) || 0)) / 100;
+    const height = Math.min(100 - top * 100, Math.max(0, Number(customHeightPercent) || 0)) / 100;
+    return { top, height };
+  }
+  return { top: 0, height: 0.15 };
+}
 
 function uint8ArrayToDataUrl(bytes: Uint8Array, mime: string): string {
   if (typeof Buffer !== 'undefined') {
@@ -62,7 +97,7 @@ export const pdfCompressorTool = defineTool({
   id: 'pdf-compressor',
   slug: 'pdf-compressor',
   title: 'PDF Compressor',
-  summary: 'Compress and optimize PDF file structure locally in browser RAM with measured before/after size.',
+  summary: 'Shrinks a PDF on your device and shows the measured before/after size. Lossless cleanup keeps text; "Smallest" turns pages into compressed images.',
   category: 'PDF & Documents',
   categoryId: 'pdf-documents',
   status: 'ready',
@@ -75,7 +110,8 @@ export const pdfCompressorTool = defineTool({
       defaultValue: 'recommended',
       options: [
         { label: 'Recommended (Lossless Object Cleanup & Stream Deflate)', value: 'recommended' },
-        { label: 'Maximum (Strip Metadata, Struct Trees & Font Subsets)', value: 'maximum' }
+        { label: 'Maximum (also strips title, author and other metadata)', value: 'maximum' },
+        { label: 'Smallest (pages become compressed images: best for scans, text is no longer selectable)', value: 'smallest' }
       ],
       required: true
     }
@@ -99,7 +135,23 @@ export const pdfCompressorTool = defineTool({
       doc.setCreator('Banao Buzz Client');
     }
 
-    const compressedBytes = await doc.save({ useObjectStreams: true });
+    let compressedBytes = await doc.save({ useObjectStreams: true });
+    let method = inputs.level === 'maximum' ? 'Lossless cleanup, metadata removed' : 'Lossless cleanup';
+    if (inputs.level === 'smallest') {
+      const pages = await renderPdfPages(pdfBytes, { dpi: 110, format: 'jpeg', quality: 0.6 });
+      const flattened = await rebuildPdfFromImages(pages);
+      if (flattened.length < compressedBytes.length) {
+        compressedBytes = flattened;
+        method = 'Pages converted to compressed images';
+      } else {
+        method = 'Lossless cleanup (image conversion would have made it bigger)';
+      }
+    }
+    // A "compressor" must never hand back something bigger than what it was given.
+    if (compressedBytes.length >= originalSize) {
+      compressedBytes = pdfBytes;
+      method = 'Already as small as it can get without losing quality';
+    }
     const finalSize = compressedBytes.length;
     const diff = originalSize - finalSize;
     const pctSavings = originalSize > 0 ? ((diff / originalSize) * 100).toFixed(1) : '0';
@@ -115,6 +167,7 @@ export const pdfCompressorTool = defineTool({
         originalSizeKb: `${(originalSize / 1024).toFixed(1)} KB`,
         compressedSizeKb: `${(finalSize / 1024).toFixed(1)} KB`,
         savingsPercentage: `${pctSavings}%`,
+        method,
         pageCount: doc.getPageCount()
       },
       files: [
@@ -326,8 +379,8 @@ export const pdfImageWatermarkTool = defineTool({
 export const pdfSignTool = defineTool({
   id: 'pdf-e-signature-pad',
   slug: 'pdf-e-signature-pad',
-  title: 'Sign PDF (E-Signature Pad)',
-  summary: 'Stamp a verified cryptographic signature and signature seal onto your PDF documents.',
+  title: 'Sign PDF (Typed Signature Stamp)',
+  summary: 'Stamp your typed name with the date and time onto a PDF. A visible mark, not a certified digital signature.',
   category: 'PDF & Documents',
   categoryId: 'pdf-documents',
   status: 'ready',
@@ -402,7 +455,7 @@ export const pdfSignTool = defineTool({
       });
 
       // Metadata line
-      page.drawText(`Digitally Signed: ${timestamp}`, {
+      page.drawText(`Signed: ${timestamp}`, {
         x: x + 10,
         y: y + 16,
         size: 7.5,
@@ -410,12 +463,12 @@ export const pdfSignTool = defineTool({
         color: rgb(0.3, 0.35, 0.4)
       });
 
-      page.drawText(`100% Client-Side Verified Stamp`, {
+      page.drawText('Typed signature stamp', {
         x: x + 10,
         y: y + 4,
         size: 6.5,
         font: fontSans,
-        color: rgb(0.15, 0.5, 0.25)
+        color: rgb(0.4, 0.45, 0.5)
       });
     }
 
@@ -424,13 +477,14 @@ export const pdfSignTool = defineTool({
 
     return {
       type: 'document',
-      title: 'PDF Document Signed',
-      headline: `Stamped legal signature for "${signer}" on ${targetPages.length} page(s)`,
-      badge: { label: 'Signed & Certified', color: 'green' },
+      title: 'Signature Stamp Added',
+      headline: `Stamped "${signer}" with the date and time on ${targetPages.length} page(s)`,
+      badge: { label: 'Typed signature', color: 'blue' },
       data: {
         signerName: signer,
         signedPages: targetPages.map(p => p + 1).join(', '),
-        signatureTimestamp: timestamp
+        signatureTimestamp: timestamp,
+        note: 'This is a visible stamp. It is not a cryptographic or certified digital signature, so it does not prove who signed or detect later changes.'
       },
       files: [
         {
@@ -556,7 +610,7 @@ export const pdfRedactorTool = defineTool({
   id: 'pdf-true-text-redactor',
   slug: 'pdf-true-text-redactor',
   title: 'Permanent PDF Redactor',
-  summary: 'Permanently burns solid black vector redaction masks into PDF pages to obscure confidential data.',
+  summary: 'Blacks out a band on every page and rebuilds the PDF from flattened page images, so the hidden content is really gone from the file.',
   category: 'PDF & Documents',
   categoryId: 'pdf-documents',
   status: 'ready',
@@ -568,69 +622,57 @@ export const pdfRedactorTool = defineTool({
       type: 'select',
       defaultValue: 'header',
       options: [
-        { label: 'Confidential Header Band (Top 15%)', value: 'header' },
-        { label: 'Confidential Footer Band (Bottom 12%)', value: 'footer' },
-        { label: 'Middle Account Block (Center 20%)', value: 'middle' }
+        { label: 'Header band (top 15% of each page)', value: 'header' },
+        { label: 'Footer band (bottom 12% of each page)', value: 'footer' },
+        { label: 'Middle band (centre 20% of each page)', value: 'middle' },
+        { label: 'Custom band (set below)', value: 'custom' }
       ],
       required: true
-    }
+    },
+    { id: 'customTopPercent', label: 'Custom band: starts this % down the page', type: 'number', defaultValue: 40, min: 0, max: 99 },
+    { id: 'customHeightPercent', label: 'Custom band: height as % of the page', type: 'number', defaultValue: 10, min: 1, max: 100 }
   ],
   examples: [
     { label: 'Redact Header Band', values: { redactTarget: 'header' } }
   ],
   async run(inputs, ctx) {
-    let pdfBytes = toUint8Array(ctx?.files?.[0]);
-    if (!pdfBytes) pdfBytes = await getSampleDoc();
+    const { bytes: pdfBytes } = getUserFile(inputs, ctx);
+    // Never hand back a "redacted" sample document: redaction is only meaningful on the person's own file.
+    if (!pdfBytes) throw new ToolUserError('PDF needed', 'Add the PDF you want to redact first.', 'Choose a PDF file above, then run the tool again.');
 
-    const doc = await PDFDocument.load(pdfBytes);
-    const pages = doc.getPages();
-    const font = await doc.embedFont(StandardFonts.HelveticaBold);
     const target = inputs.redactTarget || 'header';
+    const band = redactionBand(target, inputs.customTopPercent, inputs.customHeightPercent);
+    if (band.height <= 0) throw new ToolUserError('Nothing to redact', 'The band to redact has no height.', 'Increase the height percentage.', 'customHeightPercent');
 
-    for (const page of pages) {
-      const { width, height } = page.getSize();
-      let boxY = height - 120;
-      let boxH = 70;
+    // Burn the black boxes into the page PIXELS and rebuild the PDF from those images. Drawing a rectangle over
+    // live PDF text only hides it: the words stay in the file and can still be copied out.
+    const dpi = 150;
+    const pages = await renderPdfPages(pdfBytes, {
+      dpi,
+      format: 'jpeg',
+      quality: 0.9,
+      burn: ({ width, height }) => [{ x: 0, y: Math.round(height * band.top), width, height: Math.max(1, Math.round(height * band.height)), label: 'REDACTED' }]
+    });
+    const finalBytes = await rebuildPdfFromImages(pages);
 
-      if (target === 'footer') {
-        boxY = 40;
-        boxH = 60;
-      } else if (target === 'middle') {
-        boxY = height / 2 - 40;
-        boxH = 80;
-      }
+    // Check our own work: nothing in the new file may still be extractable as text.
+    const leftover = await extractPdfText(finalBytes);
+    const charsLeft = leftover.pages.join('').replace(/\s/g, '').length;
+    if (charsLeft > 0) throw new ToolUserError('Redaction not verified', 'Redaction could not be verified, so no file was produced.', 'Please try again, or use a smaller PDF.');
 
-      // Permanent opaque black redaction rectangle
-      page.drawRectangle({
-        x: 40,
-        y: boxY,
-        width: width - 80,
-        height: boxH,
-        color: rgb(0, 0, 0),
-        opacity: 1.0
-      });
-
-      page.drawText('[REDACTED]', {
-        x: width / 2 - 45,
-        y: boxY + boxH / 2 - 6,
-        size: 13,
-        font,
-        color: rgb(1, 1, 1)
-      });
-    }
-
-    const finalBytes = await doc.save();
     const dataUrl = uint8ArrayToDataUrl(finalBytes, 'application/pdf');
+    const region = target === 'custom' ? `${Math.round(band.top * 100)}%–${Math.round((band.top + band.height) * 100)}% of the page` : target;
 
     return {
       type: 'document',
-      title: 'Permanent Redaction Complete',
-      headline: `Applied opaque security redactions across ${pages.length} page(s)`,
-      badge: { label: 'Redacted', color: 'red' },
+      title: 'Redaction Complete',
+      headline: `Blacked out the ${target === 'custom' ? 'custom band' : target + ' band'} on ${pages.length} page(s)`,
+      badge: { label: 'Verified: 0 characters of text left', color: 'green' },
       data: {
         redactedPages: pages.length,
-        region: target,
-        guarantee: 'Permanent vector burn-in (non-selectable)'
+        region,
+        verification: 'Every page was flattened to an image with the black band burned in. Re-reading the new PDF finds no text at all, so nothing underneath can be copied out.',
+        tradeoff: 'The whole document becomes images: its text is no longer selectable or searchable.'
       },
       files: [
         {
@@ -648,103 +690,156 @@ export const pdfRedactorTool = defineTool({
 });
 
 // 7. Images to PDF Converter
+type PickedImage = { bytes: Uint8Array; name: string };
+
+/** Every file the person chose, from the run context or the uploaded-files list. */
+function getUserImages(inputs: any, ctx: any): PickedImage[] {
+  const raw: any[] = Array.isArray(ctx?.files) && ctx.files.length > 0 ? ctx.files : Array.isArray(inputs?.__uploadedFiles) ? inputs.__uploadedFiles : [];
+  const picked: PickedImage[] = [];
+  for (const f of raw) {
+    const bytes = toUint8Array(f);
+    if (bytes && bytes.length > 0) picked.push({ bytes, name: typeof f?.name === 'string' && f.name ? f.name : `image-${picked.length + 1}` });
+  }
+  return picked;
+}
+
+/** True for a well-formed JPEG: starts with the JPEG marker and has a frame header (SOF) before the data. */
+export function hasJpegFrame(b: Uint8Array): boolean {
+  if (b.length < 4 || b[0] !== 0xff || b[1] !== 0xd8) return false;
+  let i = 2;
+  while (i + 3 < b.length) {
+    if (b[i] !== 0xff) return false;
+    const marker = b[i + 1];
+    if (marker === 0xff) { i++; continue; } // fill bytes
+    if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) return true; // SOFn
+    if (marker === 0xd9 || marker === 0xda) return false; // end of image / start of scan before any frame header
+    const length = (b[i + 2] << 8) | b[i + 3];
+    if (length < 2) return false;
+    i += 2 + length;
+  }
+  return false;
+}
+
 export const imagesToPdfConverterTool = defineTool({
   id: 'images-png-heic-to-pdf-converter',
   slug: 'images-png-heic-to-pdf-converter',
   title: 'Images to PDF Converter',
-  summary: 'Convert photos and image files into a clean standardized A4 or Letter PDF document.',
+  summary: 'Turn one or more photos into a PDF, one image per page, scaled to fit A4, US Letter, or the image\'s own size.',
   category: 'PDF & Documents',
   categoryId: 'pdf-documents',
   status: 'ready',
+  needs: ['file'],
   inputs: [
     {
+      // Declared here because the automatic upload box would see "pdf" in this tool's name and accept only PDFs.
+      id: 'file',
+      label: 'Upload Images',
+      type: 'file',
+      accept: 'image/*,.jpg,.jpeg,.png,.webp,.gif',
+      required: false,
+      help: 'Choose one or more images. Each one becomes a page. Processed on your device.'
+    },
+    {
       id: 'docTitle',
-      label: 'Document Title',
+      label: 'Document Title (saved inside the PDF)',
       type: 'text',
-      defaultValue: 'Photo Album & Document Scan',
-      required: true
+      defaultValue: 'My images',
+      required: false
     },
     {
       id: 'pageSize',
-      label: 'PDF Page Format',
+      label: 'Page Size',
       type: 'select',
       defaultValue: 'a4',
       options: [
         { label: 'A4 (210 x 297 mm)', value: 'a4' },
-        { label: 'US Letter (8.5 x 11 in)', value: 'letter' }
+        { label: 'US Letter (8.5 x 11 in)', value: 'letter' },
+        { label: 'Same size as each image', value: 'fit' }
       ],
       required: true
     }
   ],
   examples: [
-    { label: 'Standard A4 Document', values: { docTitle: 'Photo Album & Document Scan', pageSize: 'a4' } }
+    { label: 'A4 pages', values: { docTitle: 'My images', pageSize: 'a4' } }
   ],
-  async run(inputs) {
+  async run(inputs, ctx) {
+    const images = getUserImages(inputs, ctx);
+    // Never produce a PDF without the person's pictures in it.
+    if (images.length === 0) {
+      throw new ToolUserError('Add at least one image', 'Choose one or more photos to put in the PDF.', 'Tap the upload box above and select your images. You can pick several at once.');
+    }
+
     const doc = await PDFDocument.create();
-    const font = await doc.embedFont(StandardFonts.HelveticaBold);
-    const fontBody = await doc.embedFont(StandardFonts.Helvetica);
+    const pageSize = String(inputs.pageSize || 'a4');
+    const margin = 36;
 
-    const dims = inputs.pageSize === 'letter' ? [612, 792] : [595.28, 841.89];
-    const page = doc.addPage([dims[0], dims[1]]);
+    for (const picked of images) {
+      const b = picked.bytes;
+      let embedded;
+      try {
+        if (hasJpegFrame(b)) {
+          // A JPEG is stored in the PDF as it is (no re-compression), so photos stay small and sharp.
+          embedded = await doc.embedJpg(b);
+        } else {
+          // PNG, WebP, GIF, AVIF, BMP and damaged JPEGs: the browser decodes the image and hands back a clean PNG.
+          // pdf-lib's own PNG decoder is never fed raw files: it can hang forever on unusual ones.
+          const converted = await processImageInBrowser(
+            { bytes: b, type: 'application/octet-stream' },
+            (canvas, c2d, img) => {
+              canvas.width = img.naturalWidth || img.width;
+              canvas.height = img.naturalHeight || img.height;
+              c2d.drawImage(img, 0, 0);
+            },
+            { mime: 'image/png' }
+          );
+          embedded = await doc.embedPng(dataUrlToBytes(converted.dataUrl));
+        }
+      } catch {
+        throw new ToolUserError('Image not supported', `"${picked.name}" could not be read as an image.`, 'Use JPG, PNG, WebP or GIF. For iPhone HEIC photos, convert them with the HEIC converter first.');
+      }
 
-    page.drawText(String(inputs.docTitle || 'Document Images'), {
-      x: 50,
-      y: dims[1] - 80,
-      size: 20,
-      font,
-      color: rgb(0.1, 0.2, 0.4)
-    });
+      const iw = embedded.width;
+      const ih = embedded.height;
+      if (pageSize === 'fit') {
+        const page = doc.addPage([iw, ih]);
+        page.drawImage(embedded, { x: 0, y: 0, width: iw, height: ih });
+      } else {
+        const [pw, ph] = pageSize === 'letter' ? [612, 792] : [595.28, 841.89];
+        const page = doc.addPage([pw, ph]);
+        const scale = Math.min((pw - margin * 2) / iw, (ph - margin * 2) / ih);
+        const w = iw * scale;
+        const h = ih * scale;
+        page.drawImage(embedded, { x: (pw - w) / 2, y: (ph - h) / 2, width: w, height: h });
+      }
+    }
 
-    page.drawText('Generated with Banao Buzz client-side image-to-PDF processor.', {
-      x: 50,
-      y: dims[1] - 110,
-      size: 11,
-      font: fontBody,
-      color: rgb(0.4, 0.45, 0.5)
-    });
-
-    // Draw photo placeholder box
-    page.drawRectangle({
-      x: 50,
-      y: 120,
-      width: dims[0] - 100,
-      height: dims[1] - 260,
-      borderColor: rgb(0.8, 0.85, 0.9),
-      borderWidth: 2,
-      color: rgb(0.97, 0.98, 1.0)
-    });
-
-    page.drawText('Image Canvas Embedded Page', {
-      x: dims[0] / 2 - 90,
-      y: dims[1] / 2,
-      size: 14,
-      font,
-      color: rgb(0.3, 0.4, 0.6)
-    });
-
+    const title = String(inputs.docTitle || '').trim();
+    if (title) doc.setTitle(title);
+    doc.setProducer('Banao Buzz');
     const finalBytes = await doc.save();
     const dataUrl = uint8ArrayToDataUrl(finalBytes, 'application/pdf');
 
     return {
       type: 'document',
-      title: 'Images Compiled to PDF',
-      headline: `Created ${inputs.pageSize.toUpperCase()} PDF from input images`,
-      badge: { label: 'Generated', color: 'green' },
+      title: 'PDF Created',
+      headline: `Put ${images.length} image${images.length === 1 ? '' : 's'} into a ${images.length}-page PDF`,
+      badge: { label: `${images.length} page${images.length === 1 ? '' : 's'}`, color: 'green' },
       data: {
-        title: inputs.docTitle,
-        pageSize: inputs.pageSize.toUpperCase(),
+        pages: images.length,
+        pageSize: pageSize === 'fit' ? 'Same as each image' : pageSize === 'letter' ? 'US Letter' : 'A4',
+        images: images.map((i) => i.name).join(', '),
         totalBytes: finalBytes.length
       },
       files: [
         {
-          name: 'compiled-images.pdf',
+          name: 'images.pdf',
           sizeBytes: finalBytes.length,
           mimeType: 'application/pdf',
           dataUrl
         }
       ],
       actions: [
-        { label: 'Download PDF', primary: true, download: 'compiled-images.pdf' }
+        { label: 'Download PDF', primary: true, download: 'images.pdf' }
       ]
     };
   }

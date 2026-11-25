@@ -14,6 +14,9 @@ export interface RenderedPdfPage {
   pageNumber: number;
   width: number;
   height: number;
+  /** The page's size in PDF points (1/72 in), so a PDF can be rebuilt from the image at its true size. */
+  pointsWidth: number;
+  pointsHeight: number;
   mimeType: 'image/jpeg' | 'image/png';
   dataUrl: string;
   filename: string;
@@ -32,6 +35,11 @@ export interface RenderPdfOptions {
   pages?: number[];
   quality?: number;
   maxPixels?: number;
+  /**
+   * Boxes to paint solid black INTO the page pixels before the image is encoded (canvas pixels, origin top-left).
+   * Because they are burned into the pixels, whatever lay beneath cannot be recovered from the output.
+   */
+  burn?: (page: { pageNumber: number; width: number; height: number }) => Array<{ x: number; y: number; width: number; height: number; label?: string }>;
 }
 
 // The worker and static assets are served from the web app's /public folder.
@@ -208,6 +216,20 @@ export async function renderPdfPages(
 
       await page.render({ canvasContext: context, viewport }).promise;
 
+      if (options.burn) {
+        for (const box of options.burn({ pageNumber, width, height })) {
+          context.fillStyle = '#000000';
+          context.fillRect(box.x, box.y, box.width, box.height);
+          if (box.label) {
+            context.fillStyle = '#ffffff';
+            context.font = `bold ${Math.max(12, Math.min(40, Math.round(box.height * 0.3)))}px sans-serif`;
+            context.textAlign = 'center';
+            context.textBaseline = 'middle';
+            context.fillText(box.label, box.x + box.width / 2, box.y + box.height / 2);
+          }
+        }
+      }
+
       const dataUrl = format === 'png'
         ? canvas.toDataURL('image/png')
         : canvas.toDataURL('image/jpeg', quality);
@@ -220,6 +242,8 @@ export async function renderPdfPages(
         pageNumber,
         width,
         height,
+        pointsWidth: baseViewport.width,
+        pointsHeight: baseViewport.height,
         mimeType,
         dataUrl,
         filename: `${base}-page-${pageNumber}.${format === 'png' ? 'png' : 'jpg'}`

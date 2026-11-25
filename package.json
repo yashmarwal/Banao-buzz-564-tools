@@ -11,7 +11,7 @@
     "build": "pnpm --filter @banao/shared-types build --if-present && pnpm --filter @banao/tool-registry build --if-present && pnpm --filter @banao/tool-engines build --if-present && pnpm --filter @banao/web build",
     "typecheck": "pnpm --filter @banao/web typecheck",
     "lint": "pnpm --filter @banao/web lint",
-    "test": "node --test scripts/test-phase1-framework.mjs && node --test scripts/test-phase2-fixes.mjs && node --test scripts/test-phase3-launch-set.mjs && node --test scripts/test-phase4-user-flows.mjs && node --test scripts/test-phase5-auth-telemetry.mjs && node --test scripts/test-phase6-pwa-offline-seo.mjs && node --test scripts/test-phase7-truthful-copy-legal.mjs && node scripts/check-links.mjs && node --test scripts/test-phase8-ci-gates.mjs && node --test scripts/test-phase8-known-answers.mjs && node --test scripts/test-phase9-browser-contracts.mjs && node --test scripts/test-phase10-security-honesty.mjs && node --test scripts/test-phase11-signin-gate.mjs && node --test scripts/test-phase12-tool-session.mjs && node --test scripts/test-phase13-studio-workspace.mjs && node --test scripts/test-phase14-studio-tray.mjs && node --test scripts/test-phase15-studio-mobile.mjs",
+    "test": "node --test scripts/test-phase1-framework.mjs && node --test scripts/test-phase2-fixes.mjs && node --test scripts/test-phase3-launch-set.mjs && node --test scripts/test-phase4-user-flows.mjs && node --test scripts/test-phase5-auth-telemetry.mjs && node --test scripts/test-phase6-pwa-offline-seo.mjs && node --test scripts/test-phase7-truthful-copy-legal.mjs && node scripts/check-links.mjs && node --test scripts/test-phase8-ci-gates.mjs && node --test scripts/test-phase8-known-answers.mjs && node --test scripts/test-phase9-browser-contracts.mjs && node --test scripts/test-phase10-security-honesty.mjs && node --test scripts/test-phase11-signin-gate.mjs && node --test scripts/test-phase12-tool-session.mjs && node --test scripts/test-phase13-studio-workspace.mjs && node --test scripts/test-phase14-studio-tray.mjs && node --test scripts/test-phase15-studio-mobile.mjs && node --test scripts/test-phase16-honest-tools.mjs",
     "test:phase1": "node --test scripts/test-phase1-framework.mjs",
     "test:phase2": "node --test scripts/test-phase2-fixes.mjs",
     "test:phase3": "node --test scripts/test-phase3-launch-set.mjs",
@@ -29,7 +29,8 @@
     "test:phase12": "node --test scripts/test-phase12-tool-session.mjs",
     "test:phase13": "node --test scripts/test-phase13-studio-workspace.mjs",
     "test:phase14": "node --test scripts/test-phase14-studio-tray.mjs",
-    "test:phase15": "node --test scripts/test-phase15-studio-mobile.mjs"
+    "test:phase15": "node --test scripts/test-phase15-studio-mobile.mjs",
+    "test:phase16": "node --test scripts/test-phase16-honest-tools.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.51.1"

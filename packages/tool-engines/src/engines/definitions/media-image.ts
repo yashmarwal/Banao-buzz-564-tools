@@ -85,12 +85,17 @@ export const imageCompressorTool = defineTool({
       { mime, quality }
     );
 
-    const compressedBytes = processed.byteLength || originalBytes;
+    const recompressedBytes = processed.byteLength || originalBytes;
+    // If re-encoding makes the file bigger (small or already-optimised images), hand back the original untouched.
+    const originalUrl: string | null = typeof file === 'string' ? file : typeof file?.dataUrl === 'string' ? file.dataUrl : null;
+    const keptOriginal = originalBytes > 0 && recompressedBytes >= originalBytes && originalUrl !== null;
+    const compressedBytes = keptOriginal ? originalBytes : recompressedBytes;
     const savedBytes = Math.max(0, originalBytes - compressedBytes);
     // A zero-byte source has no meaningful percentage; never show NaN%.
     const savedPercent = originalBytes > 0 ? Math.round((savedBytes / originalBytes) * 100) : 0;
     const ext = mime === 'image/webp' ? 'webp' : 'jpg';
-    const filename = `compressed-image.${ext}`;
+    const filename = keptOriginal ? (typeof file?.name === 'string' && file.name ? file.name : 'original-image') : `compressed-image.${ext}`;
+    const outMime = keptOriginal ? (originalUrl!.slice(5, originalUrl!.indexOf(';')) || mime) : mime;
 
     return {
       noFile: false,
@@ -100,11 +105,13 @@ export const imageCompressorTool = defineTool({
       savedPercent,
       qualityPercent: Math.round(quality * 100),
       format: mime === 'image/webp' ? 'WebP' : 'JPEG',
-      preview: { type: 'image', dataUrl: processed.dataUrl },
+      keptOriginal,
+      recompressedBytes,
+      preview: { type: 'image', dataUrl: keptOriginal ? originalUrl! : processed.dataUrl },
       download: {
         filename,
-        mimeType: mime,
-        content: processed.dataUrl
+        mimeType: outMime,
+        content: keptOriginal ? originalUrl! : processed.dataUrl
       }
     };
   },
@@ -125,6 +132,22 @@ export const imageCompressorTool = defineTool({
     const origKb = (output.originalSizeBytes / 1024).toFixed(1);
     const compKb = (output.compressedSizeBytes / 1024).toFixed(1);
     const savedKb = (output.savedBytes / 1024).toFixed(1);
+
+    if (output.keptOriginal) {
+      const triedKb = (output.recompressedBytes / 1024).toFixed(1);
+      return {
+        headline: 'Already as small as it can get',
+        subheadline: `Re-encoding at ${output.qualityPercent}% quality would make this image bigger (${triedKb} KB vs ${origKb} KB), so your original is kept.`,
+        badge: 'No change',
+        preview: output.preview,
+        download: output.download,
+        details: [
+          { label: 'Original Size', value: `${origKb} KB` },
+          { label: 'Compressed Size', value: `${origKb} KB (unchanged: re-encoding would have made it bigger)` }
+        ],
+        copyText: `Image is already optimised at ${origKb} KB; no smaller version was possible.`
+      };
+    }
 
     return {
       headline: `Reduced by ${output.savedPercent}% (${origKb} KB → ${compKb} KB)`,

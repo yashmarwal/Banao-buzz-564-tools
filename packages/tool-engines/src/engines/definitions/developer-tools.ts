@@ -149,6 +149,75 @@ export const htmlCssJsMinifierTool = defineTool({
   }
 });
 
+/** Split a shell command into words the way a shell does: quotes group, backslash escapes, "\<newline>" continues. */
+function shellWords(input: string): string[] {
+  const words: string[] = [];
+  let current = '';
+  let inWord = false;
+  let quote: '"' | "'" | null = null;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (quote === "'") {
+      if (ch === "'") quote = null;
+      else current += ch;
+    } else if (quote === '"') {
+      if (ch === '"') quote = null;
+      else if (ch === '\\' && i + 1 < input.length && '"\\$`'.includes(input[i + 1])) current += input[++i];
+      else current += ch;
+    } else if (ch === '\\') {
+      const next = input[i + 1];
+      if (next === '\n') i++; // line continuation
+      else if (next === '\r' && input[i + 2] === '\n') i += 2;
+      else if (next !== undefined) { current += next; inWord = true; i++; }
+    } else if (ch === "'" || ch === '"') {
+      quote = ch;
+      inWord = true;
+    } else if (/\s/.test(ch)) {
+      if (inWord || current) words.push(current);
+      current = '';
+      inWord = false;
+    } else {
+      current += ch;
+      inWord = true;
+    }
+  }
+  if (inWord || current) words.push(current);
+  return words;
+}
+
+/** Read the parts of a cURL command that matter for generating a request. */
+function parseCurl(raw: string): { url: string; method: string; headers: Record<string, string>; body: string | null } {
+  const words = shellWords(raw);
+  let url = '';
+  let method = '';
+  let forceGet = false;
+  const headers: Record<string, string> = {};
+  const bodies: string[] = [];
+  for (let i = 1; i < words.length; i++) {
+    const w = words[i];
+    const takeValue = (flag: string): string | null => {
+      if (w === flag) return words[++i] ?? null;
+      if (w.startsWith(flag + '=')) return w.slice(flag.length + 1);
+      return null;
+    };
+    let v: string | null;
+    if ((v = takeValue('-X')) !== null || (v = takeValue('--request')) !== null) method = v.toUpperCase();
+    else if ((v = takeValue('-H')) !== null || (v = takeValue('--header')) !== null) {
+      const colon = v.indexOf(':');
+      if (colon > 0) headers[v.slice(0, colon).trim()] = v.slice(colon + 1).trim();
+    } else if (
+      (v = takeValue('--data-raw')) !== null || (v = takeValue('--data-binary')) !== null ||
+      (v = takeValue('--data-urlencode')) !== null || (v = takeValue('--data')) !== null || (v = takeValue('-d')) !== null
+    ) bodies.push(v);
+    else if ((v = takeValue('--url')) !== null) url = v;
+    else if (w === '-G' || w === '--get') forceGet = true;
+    else if (/^https?:\/\//i.test(w)) url = w;
+  }
+  const body = bodies.length > 0 ? bodies.join('&') : null;
+  if (!method) method = body !== null && !forceGet ? 'POST' : 'GET';
+  return { url: url || 'https://api.example.com', method, headers, body: forceGet ? null : body };
+}
+
 // 2. cURL-to-Code Converter (Fetch, Python requests, Go)
 export const curlToCodeTool = defineTool({
   id: 'curl-to-code-converter',
@@ -195,83 +264,54 @@ export const curlToCodeTool = defineTool({
       throw new ToolUserError('Invalid cURL Command', 'The input must begin with "curl".', 'Paste a standard cURL command line.');
     }
 
-    // Extract URL
-    const urlMatch = raw.match(/['"](https?:\/\/[^'"]+)['"]/) || raw.match(/(https?:\/\/[^\s\\]+)/);
-    const url = urlMatch ? urlMatch[1] : 'https://api.example.com';
-
-    // Extract Method
-    let method = 'GET';
-    const methodMatch = raw.match(/-X\s+([A-Z]+)/i) || raw.match(/--request\s+([A-Z]+)/i);
-    if (methodMatch) {
-      method = methodMatch[1].toUpperCase();
-    } else if (raw.includes('-d ') || raw.includes('--data ') || raw.includes('--data-raw ')) {
-      method = 'POST';
-    }
-
-    // Extract Headers
-    const headers: Record<string, string> = {};
-    const headerRegex = /(?:-H|--header)\s+['"]([^'"]+)['"]/g;
-    let hMatch;
-    while ((hMatch = headerRegex.exec(raw)) !== null) {
-      const parts = hMatch[1].split(':');
-      if (parts.length >= 2) {
-        headers[parts[0].trim()] = parts.slice(1).join(':').trim();
-      }
-    }
-
-    // Extract Data
-    let bodyData: string | null = null;
-    const dataMatch = raw.match(/(?:-d|--data|--data-raw)\s+['"]([^'"]+)['"]/s);
-    if (dataMatch) {
-      bodyData = dataMatch[1];
-    }
+    const parsed = parseCurl(raw);
+    const { url, method, headers, body } = parsed;
+    // A body is sent exactly as curl would send it: as the plain string it is.
+    const bodyLiteral = body === null ? null : JSON.stringify(body);
 
     let generatedCode = '';
 
     if (lang === 'javascript') {
-      const headerStr = Object.keys(headers).length > 0 
+      const headerStr = Object.keys(headers).length > 0
         ? JSON.stringify(headers, null, 4).replace(/\n/g, '\n  ')
         : '{}';
-      generatedCode = `const response = await fetch("${url}", {
+      generatedCode = `const response = await fetch(${JSON.stringify(url)}, {
   method: "${method}",
-  headers: ${headerStr},${bodyData ? `\n  body: JSON.stringify(${bodyData})` : ''}
+  headers: ${headerStr}${bodyLiteral ? `,\n  body: ${bodyLiteral}` : ''}
 });
 
-const data = await response.json();
+const data = await response.text();
 console.log(data);`;
     } else if (lang === 'python') {
-      const pyHeaders = Object.keys(headers).length > 0
-        ? `headers = ${JSON.stringify(headers, null, 4)}\n`
-        : 'headers = {}\n';
-      const pyData = bodyData ? `data = ${bodyData}\n` : '';
+      const pyHeaders = `headers = ${Object.keys(headers).length > 0 ? JSON.stringify(headers, null, 4) : '{}'}\n`;
+      const pyData = bodyLiteral ? `data = ${bodyLiteral}\n` : '';
       generatedCode = `import requests
 
-url = "${url}"
+url = ${JSON.stringify(url)}
 ${pyHeaders}${pyData}
 response = requests.${method.toLowerCase()}(
     url,
-    headers=headers,${bodyData ? '\n    json=data' : ''}
+    headers=headers${bodyLiteral ? ',\n    data=data' : ''}
 )
 
 print(response.status_code)
-print(response.json())`;
+print(response.text)`;
     } else {
-      // Go
       generatedCode = `package main
 
 import (
 \t"fmt"
-\t"net/http"
 \t"io"
+\t"net/http"${bodyLiteral ? '\n\t"strings"' : ''}
 )
 
 func main() {
 \tclient := &http.Client{}
-\treq, err := http.NewRequest("${method}", "${url}", nil)
+\treq, err := http.NewRequest("${method}", ${JSON.stringify(url)}, ${bodyLiteral ? `strings.NewReader(${bodyLiteral})` : 'nil'})
 \tif err != nil {
 \t\tpanic(err)
 \t}
-${Object.entries(headers).map(([k, v]) => `\treq.Header.Set("${k}", "${v}")`).join('\n')}
+${Object.entries(headers).map(([k, v]) => `\treq.Header.Set(${JSON.stringify(k)}, ${JSON.stringify(v)})`).join('\n')}
 
 \tresp, err := client.Do(req)
 \tif err != nil {

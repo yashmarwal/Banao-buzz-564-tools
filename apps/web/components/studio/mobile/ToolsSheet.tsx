@@ -90,7 +90,7 @@ export function ToolsSheet({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search 164 tools"
+            placeholder={`Search ${READY_TOOLS.length} tools`}
             enterKeyHint="search"
             autoComplete="off"
             className="toon-input h-12 w-full rounded-xl pl-11 pr-3 text-[16px] font-semibold text-text-primary placeholder:text-text-muted"

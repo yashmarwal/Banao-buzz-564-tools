@@ -1360,35 +1360,31 @@ ${tableRows || '| - | - | No variables found | - |'}`;
     id: 'chess-clock-multi-player-turn-timer',
     slug: 'chess-clock-multi-player-turn-timer',
     title: 'Chess Clock & Multi-Player Turn Timer',
-    description: 'Configure tournament chess time controls, Fischer increments, Bronstein delays, and turn countdown timers.',
+    description: 'A two-player game clock with Fischer increment: set the time control, then tap your side after each move.',
     domain: 'camera-qr-ar-p2p-interactive-micro-apps',
     category: 'camera-qr-ar-p2p-interactive-micro-apps',
     inputs: [
       { id: 'baseMinutes', label: 'Base Time (Minutes)', type: 'number', defaultValue: 10, min: 1, max: 180 },
       { id: 'incrementSeconds', label: 'Fischer Increment (Seconds/Move)', type: 'number', defaultValue: 5, min: 0, max: 60 },
-      { id: 'movesPlayed', label: 'Simulated Moves Played', type: 'number', defaultValue: 24, min: 0, max: 200 },
     ],
     async run(inputs) {
       const baseMin = parseNumeric(inputs.baseMinutes, 10);
       const incSec = parseNumeric(inputs.incrementSeconds, 5);
-      const moves = parseNumeric(inputs.movesPlayed, 24);
-
-      const totalBonusSec = moves * incSec;
-      const totalAvailableSec = baseMin * 60 + totalBonusSec;
-      const estTotalMin = +(totalAvailableSec / 60).toFixed(1);
+      const category = baseMin < 3 ? 'Bullet' : baseMin < 10 ? 'Blitz' : baseMin < 30 ? 'Rapid' : 'Classical';
 
       return {
         view: 'stats',
-        headline: `Time Control: ${baseMin}+${incSec} (${moves} moves = +${totalBonusSec}s accumulated)`,
+        customViewer: 'chess-clock',
+        baseSeconds: Math.round(baseMin * 60),
+        incrementSeconds: incSec,
+        headline: `Time Control: ${baseMin}+${incSec} (${category})`,
         stats: [
           { label: 'Time Control', value: `${baseMin} min + ${incSec}s` },
-          { label: 'Bonus Time Gained', value: `+${totalBonusSec} seconds` },
-          { label: 'Total Elapsed Cap', value: `~${estTotalMin} minutes` },
-          { label: 'Category', value: baseMin < 3 ? 'Bullet' : baseMin < 10 ? 'Blitz' : baseMin < 30 ? 'Rapid' : 'Classical' },
+          { label: 'Category', value: category }
         ],
         breakdown: [
-          `Fischer increment adds ${incSec} seconds back to the active clock immediately upon hitting the plunger.`,
-          `Time control category: ${baseMin < 3 ? 'Bullet' : baseMin < 10 ? 'Blitz' : baseMin < 30 ? 'Rapid' : 'Classical'}.`
+          `Each player starts with ${baseMin} minutes. Fischer increment adds ${incSec} seconds to your clock when you finish a move.`,
+          'White taps their side to start the clock; after each move, tap your side to hand the clock to your opponent.'
         ]
       };
     }

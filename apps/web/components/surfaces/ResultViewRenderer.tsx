@@ -9,6 +9,7 @@ import {
 import {
   CountdownTimerViewer,
   PomodoroTimerViewer,
+  ChessClockViewer,
   QRCodeViewer,
   ContrastViewer,
   AspectRatioViewer,
@@ -78,11 +79,15 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
   };
 
   // If a specialized interactive widget is requested (countdown, pomodoro, etc.)
-  if (view.customViewer === 'countdown' && view.customData) {
-    return <CountdownTimerViewer data={view.customData} />;
+  // These timers keep their settings at the top of the result, so use it when there is no separate customData.
+  if (view.customViewer === 'countdown' || view.customViewer === 'countdown-timer') {
+    return <CountdownTimerViewer data={view.customData ?? view} />;
   }
-  if (view.customViewer === 'pomodoro' && view.customData) {
-    return <PomodoroTimerViewer data={view.customData} />;
+  if (view.customViewer === 'pomodoro' || view.customViewer === 'pomodoro-timer') {
+    return <PomodoroTimerViewer data={view.customData ?? view} />;
+  }
+  if (view.customViewer === 'chess-clock') {
+    return <ChessClockViewer data={view} />;
   }
   if (view.customViewer === 'contrast' && view.customData) {
     return <ContrastViewer data={view.customData} />;

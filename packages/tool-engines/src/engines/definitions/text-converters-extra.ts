@@ -164,7 +164,7 @@ export const quickTextFormatterTool = defineTool({
   id: 'quick-text-formatter',
   slug: 'quick-text-formatter',
   title: 'Quick Text & Line Formatter',
-  summary: 'Trim whitespace, deduplicate duplicate lines, sort alphabetically, and strip empty rows.',
+  summary: 'Clean a list or block of text: trim spaces, remove duplicate and blank lines, sort A to Z, and change the letter case.',
   category: 'Text & Lists',
   categoryId: 'text-lists',
   status: 'ready',
@@ -193,6 +193,19 @@ export const quickTextFormatterTool = defineTool({
       label: 'Remove Blank / Empty Lines',
       type: 'boolean',
       defaultValue: true
+    },
+    {
+      id: 'caseMode',
+      label: 'Letter Case',
+      type: 'select',
+      defaultValue: 'keep',
+      options: [
+        { label: 'Keep as typed', value: 'keep' },
+        { label: 'UPPERCASE', value: 'upper' },
+        { label: 'lowercase', value: 'lower' },
+        { label: 'Title Case', value: 'title' },
+        { label: 'Sentence case', value: 'sentence' }
+      ]
     }
   ],
   examples: [
@@ -200,6 +213,13 @@ export const quickTextFormatterTool = defineTool({
   ],
   async run(inputs) {
     let lines = String(inputs.text || '').split('\n').map(l => l.trim());
+
+    // Case first, so "Apple" and "apple" are recognised as duplicates once both are made the same.
+    const caseMode = String(inputs.caseMode || 'keep');
+    if (caseMode === 'upper') lines = lines.map(l => l.toUpperCase());
+    else if (caseMode === 'lower') lines = lines.map(l => l.toLowerCase());
+    else if (caseMode === 'title') lines = lines.map(l => l.toLowerCase().replace(/(^|[\s\-(])([a-zà-ɏ])/g, (_m, pre, ch) => pre + ch.toUpperCase()));
+    else if (caseMode === 'sentence') lines = lines.map(l => l.toLowerCase().replace(/(^\s*|[.!?]\s+)([a-zà-ɏ])/g, (_m, pre, ch) => pre + ch.toUpperCase()));
 
     if (inputs.removeBlank) {
       lines = lines.filter(l => l.length > 0);
@@ -225,7 +245,8 @@ export const quickTextFormatterTool = defineTool({
       data: {
         totalLines: lines.length,
         deduped: inputs.dedupe ? 'Yes' : 'No',
-        sorted: inputs.sort ? 'A-Z' : 'Original'
+        sorted: inputs.sort ? 'A-Z' : 'Original',
+        letterCase: caseMode
       },
       actions: [
         { label: 'Copy Formatted Text', primary: true, copyContent: result }

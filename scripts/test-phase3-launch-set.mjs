@@ -307,9 +307,10 @@ describe('Phase 3 Launch Set: Wave 2 PDF Primitives (pdf-lib)', () => {
   });
 
   it('34. Permanent PDF Redactor', async () => {
+    // Real redaction needs the person's own PDF (and a browser to flatten the pages): never a made-up sample.
     const res = await runToolEngine('pdf-true-text-redactor', { redactTarget: 'header' });
-    assert.equal(res.success, true);
-    assert.ok(res.resultView.files[0].dataUrl.startsWith('data:application/pdf;base64,'));
+    assert.equal(res.success, false);
+    assert.match(JSON.stringify(res.error || res), /PDF needed/);
   });
 
   it('35. Markdown to PDF Converter', async () => {

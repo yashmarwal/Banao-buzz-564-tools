@@ -79,7 +79,7 @@ export const mortgageCalculatorTool = defineTool({
       monthlyPayment: schedule.monthlyPayment,
       totalPayment: schedule.totalPayment,
       totalInterest: schedule.totalInterest,
-      amortization: schedule.schedule.slice(0, 12)
+      amortization: schedule.schedule
     };
   },
   present(output) {
@@ -97,6 +97,17 @@ export const mortgageCalculatorTool = defineTool({
         { label: 'Total Amount Repaid', value: formattedTotal },
         { label: 'Total Payments', value: `${output.years * 12} payments` }
       ],
+      table: {
+        headers: ['Year', 'Principal paid', 'Interest paid', 'Balance left'],
+        rows: (output.amortization as { year: number; balance: number; interestPaid: number; principalPaid: number }[]).map((row) => [
+          row.year,
+          money(row.principalPaid, output.currency, 0, 0),
+          money(row.interestPaid, output.currency, 0, 0),
+          money(row.balance, output.currency, 0, 0)
+        ]),
+        collapsible: true,
+        defaultExpanded: true
+      },
       copyText: `Monthly Payment: ${formattedPayment} | Total Interest: ${formattedInterest} | Total Cost: ${formattedTotal}`
     };
   }
@@ -403,7 +414,7 @@ export const fractionSimplifierTool = defineTool({
   id: 'fraction-simplifier-arithmetic-calculator',
   slug: 'fraction-simplifier-arithmetic-calculator',
   title: 'Fraction Simplifier & Arithmetic Calculator',
-  summary: 'Reduce proper and improper fractions to simplest terms and convert to mixed numbers.',
+  summary: 'Simplify a fraction, or add, subtract, multiply and divide two fractions. Results come back in lowest terms, as a mixed number, decimal and percentage.',
   category: 'Calculators & Units',
   categoryId: 'calculators-units',
   status: 'ready',
@@ -425,20 +436,49 @@ export const fractionSimplifierTool = defineTool({
       required: true,
       inputMode: 'numeric',
       help: 'Cannot be zero'
-    }
+    },
+    {
+      id: 'operation',
+      label: 'Operation',
+      type: 'select',
+      defaultValue: 'simplify',
+      options: [
+        { label: 'Simplify this fraction', value: 'simplify' },
+        { label: 'Add  (+) a second fraction', value: 'add' },
+        { label: 'Subtract  (−) a second fraction', value: 'subtract' },
+        { label: 'Multiply  (×) by a second fraction', value: 'multiply' },
+        { label: 'Divide  (÷) by a second fraction', value: 'divide' }
+      ]
+    },
+    { id: 'numerator2', label: 'Second fraction: numerator (top)', type: 'number', defaultValue: 1, inputMode: 'numeric', help: 'Used when an operation is chosen above' },
+    { id: 'denominator2', label: 'Second fraction: denominator (bottom)', type: 'number', defaultValue: 2, min: 1, inputMode: 'numeric' }
   ],
   examples: [
     { label: '24 / 36 (Proper Fraction)', values: { numerator: 24, denominator: 36 } },
-    { label: '75 / 20 (Improper Fraction)', values: { numerator: 75, denominator: 20 } }
+    { label: '75 / 20 (Improper Fraction)', values: { numerator: 75, denominator: 20 } },
+    { label: '1/2 + 1/3', values: { numerator: 1, denominator: 2, operation: 'add', numerator2: 1, denominator2: 3 } }
   ],
   run(inputs) {
     const num = Math.round(Number(inputs.numerator) || 0);
     const den = Math.round(Number(inputs.denominator) || 1);
     if (den === 0) throw new ToolUserError('Zero Denominator', 'The denominator of a fraction cannot be zero.', 'Enter a non-zero denominator.', 'denominator');
-    const res = simplifyFraction(num, den);
+    const operation = String(inputs.operation || 'simplify');
+    const num2 = Math.round(Number(inputs.numerator2) || 0);
+    const den2 = Math.round(Number(inputs.denominator2) || 1);
+    if (operation !== 'simplify' && den2 === 0) throw new ToolUserError('Zero Denominator', 'The second fraction cannot have a zero denominator.', 'Enter a non-zero denominator.', 'denominator2');
+    if (operation === 'divide' && num2 === 0) throw new ToolUserError('Division by Zero', 'You cannot divide by a fraction equal to zero.', 'Enter a non-zero second fraction.', 'numerator2');
+    let rn = num;
+    let rd = den;
+    let symbol = '';
+    if (operation === 'add') { rn = num * den2 + num2 * den; rd = den * den2; symbol = '+'; }
+    else if (operation === 'subtract') { rn = num * den2 - num2 * den; rd = den * den2; symbol = '−'; }
+    else if (operation === 'multiply') { rn = num * num2; rd = den * den2; symbol = '×'; }
+    else if (operation === 'divide') { rn = num * den2; rd = den * num2; symbol = '÷'; }
+    const res = simplifyFraction(rn, rd);
     return {
-      originalNumerator: num,
-      originalDenominator: den,
+      originalNumerator: rn,
+      originalDenominator: rd,
+      expression: symbol ? `${num}/${den} ${symbol} ${num2}/${den2}` : '',
       simplifiedNumerator: res.numerator,
       simplifiedDenominator: res.denominator,
       simplified: res.simplified,
@@ -448,12 +488,12 @@ export const fractionSimplifierTool = defineTool({
     };
   },
   present(output) {
-    const original = `${output.originalNumerator} / ${output.originalDenominator}`;
+    const original = output.expression ? `${output.expression} = ${output.originalNumerator} / ${output.originalDenominator}` : `${output.originalNumerator} / ${output.originalDenominator}`;
     const simplified = `${output.simplifiedNumerator} / ${output.simplifiedDenominator}`;
     const mixed = output.mixedFraction ? ` = ${output.mixedFraction}` : '';
 
     return {
-      headline: `Simplified: ${simplified}${mixed}`,
+      headline: `${output.expression ? 'Answer' : 'Simplified'}: ${simplified}${mixed}`,
       subheadline: `${original} reduces to ${simplified} (Decimal: ${output.decimalValue.toFixed(4)})`,
       badge: `${output.percentage}`,
       details: [
