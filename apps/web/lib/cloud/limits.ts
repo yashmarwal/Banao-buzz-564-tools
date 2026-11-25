@@ -20,7 +20,14 @@ export const CLOUD_LIMITS = {
   poll_options_max: 6,
   poll_question_chars: 140,
   poll_option_chars: 60,
-  poll_days: 7
+  poll_days: 7,
+  // Landing page
+  landing_name_chars: 60,
+  landing_tagline_chars: 100,
+  landing_description_chars: 600,
+  landing_image_chars: 200000,
+  landing_slug_min: 3,
+  landing_slug_max: 30
 } as const;
 
 export type CloudLimitName = keyof typeof CLOUD_LIMITS;

@@ -109,6 +109,9 @@ export default function PrivacyPolicyPage() {
           <li>
             <strong className="text-text-primary">Polls:</strong> the question and options you write, and one vote per account (stored only so nobody votes twice and so a vote can be changed). Results show counts, never who voted for what. Deleted 7 days after you make the poll.
           </li>
+          <li>
+            <strong className="text-text-primary">Landing page:</strong> the business name, words, one small picture, email address and WhatsApp number you enter, and the web address you choose. <strong className="text-text-primary">All of it is public:</strong> anyone who opens your page, signed in or not, can see it. The contact form on the page keeps nothing and sends nothing to us: it opens the visitor&apos;s own WhatsApp or email app with their message. Your page stays until you hide or delete it, and is deleted if you delete your account or use <em>Delete everything I made</em>.
+          </li>
         </ul>
         <p className="text-xs">
           We do not use this data for advertising, do not read it except to keep the service running and safe, and do not sell or share it. Please do not collect passwords, payment card numbers or government ID numbers with a form.

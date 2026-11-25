@@ -3,7 +3,7 @@ import { CLOUD_LIMITS } from './limits';
 /** What the database says when it refuses something. Each is a short code it raises on purpose. */
 export type CloudErrorCode =
   | 'not_signed_in' | 'not_found' | 'forbidden' | 'limit_reached' | 'closed' | 'already_done'
-  | 'invalid' | 'full' | 'own_form' | 'network' | 'unavailable' | 'unknown';
+  | 'invalid' | 'full' | 'own_form' | 'slug_taken' | 'slug_reserved' | 'network' | 'unavailable' | 'unknown';
 
 export class CloudError extends Error {
   code: CloudErrorCode;
@@ -16,7 +16,7 @@ export class CloudError extends Error {
   }
 }
 
-const KNOWN = new Set<string>(['not_signed_in', 'not_found', 'forbidden', 'limit_reached', 'closed', 'already_done', 'invalid', 'full', 'own_form']);
+const KNOWN = new Set<string>(['not_signed_in', 'not_found', 'forbidden', 'limit_reached', 'closed', 'already_done', 'invalid', 'full', 'own_form', 'slug_taken', 'slug_reserved']);
 
 /** Whatever Supabase's client gives back becomes a CloudError with a code we understand. */
 export function toCloudError(err: unknown): CloudError {
@@ -39,6 +39,15 @@ const WHAT: Record<string, string> = {
   poll_question: `Write the poll question, up to ${L.poll_question_chars} characters.`,
   poll_options: `A poll needs ${L.poll_options_min} to ${L.poll_options_max} options.`,
   poll_option: `Each option must be filled in, different from the others, and up to ${L.poll_option_chars} characters.`,
+  slug: `The address must be ${L.landing_slug_min} to ${L.landing_slug_max} letters, numbers or dashes, and cannot start or end with a dash.`,
+  name: `Give your page a name of up to ${L.landing_name_chars} characters.`,
+  tagline: `The tagline can be up to ${L.landing_tagline_chars} characters.`,
+  description: `The description can be up to ${L.landing_description_chars} characters.`,
+  email: 'That email address does not look right.',
+  whatsapp: 'Type the WhatsApp number with its country code first, for example 919876543210.',
+  contact: 'Add an email address or a WhatsApp number so people can reach you.',
+  image: 'That picture could not be used. Choose a normal photo or graphic (PNG, JPEG or WebP).',
+  page: 'Something in the page details is not allowed. Check each field and try again.',
   answer: `Please answer every question. A short answer is up to ${L.form_short_chars} characters; a paragraph is up to ${L.form_long_words} words (${L.form_long_chars} characters).`
 };
 
@@ -63,6 +72,10 @@ export function describeCloudError(e: CloudError): { title: string; message: str
       return { title: 'It is full', message: `This has reached its limit (${L.form_answers} answers for a form, ${L.poll_votes} votes for a poll) and is not taking any more.` };
     case 'own_form':
       return { title: 'This is your own form', message: 'You made this form, so you cannot answer it. Share the link with the people you want answers from.' };
+    case 'slug_taken':
+      return { title: 'That address is taken', message: 'Someone else already has that address. Please choose another one.' };
+    case 'slug_reserved':
+      return { title: 'That address is not available', message: 'That address is used by the site itself. Please choose another one.' };
     case 'invalid':
       return { title: 'Check what you entered', message: (e.detail && WHAT[e.detail]) || 'Something you entered is not allowed. Check each field and try again.' };
     case 'network':
