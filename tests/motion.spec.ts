@@ -166,9 +166,12 @@ test.describe('website motion (desktop)', () => {
 
   test('the search palette pops open', async ({ page }) => {
     await page.goto('/');
-    await page.keyboard.press('Control+k');
     const palette = page.getByRole('dialog', { name: 'Search tools' });
-    await expect(palette).toBeVisible();
+    // The shortcut only works once the page has loaded its scripts; keep pressing until it does (a slow machine is not a bug).
+    await expect(async () => {
+      await page.keyboard.press('Control+k');
+      await expect(palette).toBeVisible({ timeout: 700 });
+    }).toPass({ timeout: 10000 });
     expect(await palette.evaluate((el) => getComputedStyle(el).animationName)).toBe('modal-in');
   });
 

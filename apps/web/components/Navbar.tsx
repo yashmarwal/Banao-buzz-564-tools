@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   Search, Download, LogOut, LayoutDashboard, Menu, X,
-  ArrowUpRight
+  ArrowUpRight, UserRound
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { BanaoBuzzLogo } from '@/components/BanaoBuzzLogo';
@@ -148,6 +148,14 @@ export function Navbar({ onSelectTool }: NavbarProps = {}) {
                   <LayoutDashboard className="h-3.5 w-3.5 text-text-muted" />
                   <span className="max-w-[110px] truncate">{user.displayName || 'Workspace'}</span>
                 </Link>
+                <Link
+                  href="/account"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-canvas hover:text-text-primary"
+                  title="Your account"
+                  aria-label="Your account"
+                >
+                  <UserRound className="h-4 w-4" />
+                </Link>
                 <button
                   onClick={() => signOut()}
                   className="flex h-9 w-9 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-canvas hover:text-red-500"
@@ -183,7 +191,7 @@ export function Navbar({ onSelectTool }: NavbarProps = {}) {
           <div className="border-t-2 border-pop-ink bg-canvas dark:border-black">
             <div className="container-page py-4">
               <div className="grid grid-cols-2 gap-2">
-                {NAV_LINKS.map((link) => (
+                {[...NAV_LINKS, ...(user ? [{ href: '/account', label: 'Your account', bar: false, match: () => false }] : [])].map((link) => (
                   <Link
                     key={link.label}
                     href={link.href}

@@ -66,6 +66,7 @@ const WHAT: Record<string, string> = {
   amount: 'Type the amount as a whole number bigger than zero (no decimals).',
   paid_by: 'Choose who paid.',
   stars: 'Choose from 1 to 5 stars.',
+  confirm: 'Type the words exactly as shown to confirm.',
   trip_name: `Type your name for this trip, up to ${L.trip_name_chars} characters.`,
   expense_title: `Say what the money was for, up to ${L.trip_expense_title_chars} characters.`,
   answer: `Please answer every question. A short answer is up to ${L.form_short_chars} characters; a paragraph is up to ${L.form_long_words} words (${L.form_long_chars} characters).`

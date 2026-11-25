@@ -48,7 +48,7 @@ export default function TermsPage() {
       <section className="space-y-3">
         <H2>4. Your Account</H2>
         <p>
-          Running a tool requires a free account, created with Google or with an email address and password. Give accurate details, keep your sign-in secret, and tell us at once if you think someone else is using your account; you are responsible for what is done through it. One person should keep one account. Our database keeps only your profile, your optional star rating and, if you make one, your landing page, as set out in the Privacy Policy. You can ask us to delete your account at any time (email {LEGAL.email}).
+          Running a tool requires a free account, created with Google or with an email address and password. Give accurate details, keep your sign-in secret, and tell us at once if you think someone else is using your account; you are responsible for what is done through it. One person should keep one account. Our database keeps only your profile, your optional star rating and, if you make one, your landing page, as set out in the Privacy Policy. You can delete your account yourself at any time on the <Link href="/account">Account page</Link> (or email {LEGAL.email}); it is removed at once and cannot be undone.
         </p>
       </section>
 

@@ -111,6 +111,17 @@ describe('Phase 36 — the pages cover the laws that apply', () => {
     }
   });
 
+  it('the pages tell people about the Delete my account button, and the page it lives on exists and says the same words the database wants', () => {
+    for (const name of ['privacy', 'terms']) assert.match(page(name), /href="\/account"/, `${name} must link to the account page`);
+    assert.match(page('privacy'), /Delete my account/);
+    const account = read('apps/web/components/account/AccountPage.tsx');
+    const lib = read('apps/web/lib/cloud/account.ts');
+    assert.match(lib, /DELETE_PHRASE = 'delete my account'/);
+    assert.match(read('supabase/migrations/20261126000100_delete_account.sql'), /p_confirm IS DISTINCT FROM 'delete my account'/);
+    assert.match(account, /Delete my account forever/);
+    assert.ok(fs.existsSync(path.resolve(root, 'apps/web/app/account/page.tsx')));
+  });
+
   it('the one place to set the grievance officer and address exists, and an empty address is not printed as a blank line', () => {
     assert.ok('grievanceOfficerName' in LEGAL && 'postalAddress' in LEGAL);
     assert.match(page('privacy'), /LEGAL\.postalAddress &&/);
