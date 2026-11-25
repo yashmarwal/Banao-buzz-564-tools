@@ -329,7 +329,7 @@ describe('Phase 15 — motion kit', () => {
 
   it('sheets animate out and stay out of the way while they do', () => {
     const src = read('apps/web/components/ui/BottomSheet.tsx');
-    for (const s of ["'sheet-exit'", "'backdrop-out'", 'data-closing', 'inert={closing}', ':not([data-closing])', 'setTimeout(() => setMounted(false), 200)']) has(src, s);
+    for (const s of ["'sheet-exit'", "'backdrop-out'", 'data-closing', 'inert={closing}', ':not([data-closing])', 'useDelayedUnmount(open)']) has(src, s);
   });
 });
 
@@ -338,7 +338,7 @@ describe('Phase 15 — desktop motion', () => {
     const tabs = read('apps/web/components/studio/TabStrip.tsx');
     for (const s of ['pop-in', 'bump', 'soft-pulse', 'trayAttention']) has(tabs, s);
     const drawer = read('apps/web/components/studio/TrayDrawer.tsx');
-    for (const s of ['drawer-in', 'view-in', 'AnimatedCheck']) has(drawer, s);
+    for (const s of ['drawer-in', 'drawer-out', 'AnimatePresence', '<m.li', 'AnimatedCheck']) has(drawer, s);
     has(read('apps/web/components/studio/StudioShell.tsx'), "active ? 'view-in'");
     has(read('apps/web/components/tool/ToolInputPane.tsx'), 'btn-working');
     has(read('apps/web/components/tool/ResultPanel.tsx'), 'rise-in');

@@ -21,7 +21,9 @@ export function ThemeToggle() {
       title={dark ? 'Light theme' : 'Dark theme'}
       className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-pop-ink bg-surface text-text-primary shadow-toon-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-black"
     >
-      {dark ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
+      <span key={dark ? 'sun' : 'moon'} className="pop-in flex">
+        {dark ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
+      </span>
     </button>
   );
 }

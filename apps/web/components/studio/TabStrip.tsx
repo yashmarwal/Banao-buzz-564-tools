@@ -1,5 +1,6 @@
 'use client';
 
+import { AnimatePresence, m } from 'framer-motion';
 import React, { useEffect } from 'react';
 import { X, Plus } from 'lucide-react';
 import type { StudioTab } from '@/lib/studio/workspace';
@@ -51,12 +52,14 @@ export function TabStrip({ tabs, activeId, titleFor, onActivate, onClose, onNew,
   return (
     <div className="flex items-end gap-2 border-b-2 border-pop-ink bg-canvas px-3 pt-2 dark:border-black">
       <div role="tablist" aria-label="Open tools" className="flex min-w-0 flex-1 items-end gap-1.5 overflow-x-auto pb-1.5 pr-1">
+        <AnimatePresence initial={false}>
         {tabs.map((tab, index) => {
           const active = tab.id === activeId;
           const title = titleFor(tab);
           return (
-            <div
+            <m.div
               key={tab.id}
+              exit={{ opacity: 0, scale: 0.8, transition: { duration: 0.16 } }}
               role="presentation"
               className={`pop-in flex shrink-0 items-center rounded-xl border-2 transition-colors ${
                 active
@@ -96,9 +99,10 @@ export function TabStrip({ tabs, activeId, titleFor, onActivate, onClose, onNew,
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
-            </div>
+            </m.div>
           );
         })}
+        </AnimatePresence>
       </div>
 
       <button

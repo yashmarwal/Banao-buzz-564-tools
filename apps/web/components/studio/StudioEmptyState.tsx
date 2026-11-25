@@ -40,7 +40,7 @@ export function StudioEmptyState({ onOpenTool, onOpenRecipes, onSearch, trayCoun
   };
 
   return (
-    <div className="flex h-full items-start justify-center overflow-y-auto p-5 md:items-center md:p-6">
+    <div className="view-in flex h-full items-start justify-center overflow-y-auto p-5 md:items-center md:p-6">
       <div className="w-full max-w-xl text-center">
         <h1 className="font-display text-[26px] font-extrabold leading-tight tracking-tight text-text-primary md:text-[30px]">
           Nothing open yet

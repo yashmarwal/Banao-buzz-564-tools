@@ -17,6 +17,11 @@ function Loading() {
       </p>
       <div className="h-7 w-7 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-hidden="true" />
       <span className="text-[12px] font-bold text-text-muted">Opening your Studio…</span>
+      <div className="mt-2 flex w-full max-w-xs flex-col gap-2" aria-hidden="true">
+        <div className="skeleton h-3 rounded-full" />
+        <div className="skeleton mx-auto h-3 w-4/5 rounded-full" />
+        <div className="skeleton mx-auto h-3 w-3/5 rounded-full" />
+      </div>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { useDelayedUnmount } from '@/hooks/useDelayedUnmount';
 import React, { useEffect, useState } from 'react';
 import { RefreshCw, X } from 'lucide-react';
 
@@ -54,16 +55,17 @@ export function ServiceWorkerUpdateBanner() {
     setShowBanner(false);
   };
 
-  if (!showBanner) return null;
+  const { mounted, closing } = useDelayedUnmount(showBanner);
+  if (!mounted) return null;
 
   return (
     <div
       role="alert"
       aria-live="polite"
-      className="fixed bottom-4 right-4 z-50 max-w-sm w-full bg-surface border border-border-subtle rounded-xl p-4 shadow-xl text-text-primary flex items-start gap-3 animate-in fade-in slide-in-from-bottom-2 duration-200"
+      className={`fixed bottom-4 right-4 z-50 max-w-sm w-full bg-surface border border-border-subtle rounded-xl p-4 shadow-xl text-text-primary flex items-start gap-3 ${closing ? 'banner-out' : 'banner-in'}`}
     >
       <div className="w-8 h-8 rounded-lg bg-accent/10 text-accent flex items-center justify-center shrink-0 mt-0.5">
-        <RefreshCw className="w-4 h-4 animate-spin-slow" />
+        <RefreshCw className="w-4 h-4 motion-safe:animate-spin" />
       </div>
 
       <div className="flex-1 min-w-0">

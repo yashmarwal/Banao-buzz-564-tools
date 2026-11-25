@@ -2,7 +2,10 @@
 
 import React, { useRef, useState } from 'react';
 import { X, FileText, AlignLeft, Download, Copy, Trash2, Send } from 'lucide-react';
+import { AnimatePresence, m } from 'framer-motion';
 import { AnimatedCheck } from '@/components/motion/AnimatedCheck';
+import { useDelayedUnmount } from '@/hooks/useDelayedUnmount';
+import { SPRING } from '@/lib/motion';
 import { formatBytes, formatTimeLeft, trayExpiresAt, TRAY_WARN_MS, type ToolLike, type TrayItem } from '@/lib/studio/tray';
 import { TrayNotices, type TrayInfo } from './TrayNotices';
 import { saveFile } from '@/lib/tool/saveFile';
@@ -54,7 +57,13 @@ export function TrayRow({
   const buttonClass = `inline-flex ${large ? 'h-11 px-3 text-[13px]' : 'h-8 px-2.5 text-[12px]'} items-center gap-1.5 rounded-lg border-2 border-border-strong bg-surface font-bold text-text-primary hover:border-pop-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`;
 
   return (
-    <li className="view-in rounded-xl border-2 border-border-strong bg-canvas p-3">
+    <m.li
+      layout
+      initial={{ opacity: 0, y: 10, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1, transition: SPRING.soft }}
+      exit={{ opacity: 0, x: 40, scale: 0.95, transition: { duration: 0.18 } }}
+      className="rounded-xl border-2 border-border-strong bg-canvas p-3"
+    >
       <div className="flex items-start gap-2.5">
         {isText ? (
           <AlignLeft className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
@@ -83,6 +92,7 @@ export function TrayRow({
           type="button"
           onClick={onRemove}
           data-tray-remove
+          data-tray-id={item.id}
           aria-label={`Remove ${item.name}`}
           title="Remove from Tray"
           className={`flex ${large ? 'h-11 w-11' : 'h-7 w-7'} shrink-0 items-center justify-center rounded-lg text-text-muted hover:bg-surface hover:text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent`}
@@ -111,7 +121,7 @@ export function TrayRow({
           <SendToMenu items={[item]} tools={tools} onPick={onSendTo} compact={false} />
         )}
       </div>
-    </li>
+    </m.li>
   );
 }
 
@@ -146,18 +156,20 @@ export function TrayList({
     <div className="flex min-h-0 flex-1 flex-col">
     <TrayNotices items={items} info={info} />
     <ul ref={listRef} className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3">
-      {items.map((item, index) => (
-        <TrayRow
-          key={item.id}
-          item={item}
-          now={info.now}
-          tools={tools}
-          large={large}
-          onRemove={() => onRemove(item.id, index)}
-          onSendTo={onSendTo}
-          onSendRequest={onSendRequest}
-        />
-      ))}
+      <AnimatePresence initial={false} mode="popLayout">
+        {items.map((item, index) => (
+          <TrayRow
+            key={item.id}
+            item={item}
+            now={info.now}
+            tools={tools}
+            large={large}
+            onRemove={() => onRemove(item.id, index)}
+            onSendTo={onSendTo}
+            onSendRequest={onSendRequest}
+          />
+        ))}
+      </AnimatePresence>
     </ul>
     </div>
   );
@@ -172,8 +184,8 @@ export function TrayDrawer({ items, open, onClose, onRemove, onClear, tools, onS
   const removeAt = (id: string, index: number) => {
     onRemove(id);
     requestAnimationFrame(() => {
-      const buttons = listRef.current?.querySelectorAll<HTMLElement>('[data-tray-remove]');
-      const next = buttons && buttons.length > 0 ? buttons[Math.min(index, buttons.length - 1)] : closeRef.current;
+      const buttons = Array.from(listRef.current?.querySelectorAll<HTMLElement>('[data-tray-remove]') ?? []).filter((b) => b.getAttribute('data-tray-id') !== id);
+      const next = buttons.length > 0 ? buttons[Math.min(index, buttons.length - 1)] : closeRef.current;
       next?.focus();
     });
   };
@@ -182,10 +194,11 @@ export function TrayDrawer({ items, open, onClose, onRemove, onClear, tools, onS
     requestAnimationFrame(() => closeRef.current?.focus());
   };
 
-  if (!open) return null;
+  const { mounted, closing } = useDelayedUnmount(open);
+  if (!mounted) return null;
 
   return (
-    <aside id="studio-tray" aria-label="Tray" className="drawer-in flex w-80 shrink-0 flex-col border-l-2 border-pop-ink bg-surface dark:border-black">
+    <aside id="studio-tray" aria-label="Tray" inert={closing} className={`${closing ? 'drawer-out' : 'drawer-in'} flex w-80 shrink-0 flex-col border-l-2 border-pop-ink bg-surface dark:border-black`}>
       <div className="flex items-center gap-2 border-b-2 border-border-subtle px-3 py-2.5">
         <h2 className="flex-1 font-display text-[16px] font-extrabold text-text-primary">
           Tray <span className="text-[12px] font-bold text-text-muted">({items.length})</span>

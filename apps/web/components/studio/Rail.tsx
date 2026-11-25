@@ -11,6 +11,7 @@ import {
 } from '@banao/tool-registry';
 import type { ToolItem } from '@banao/shared-types';
 import { getToolGlyph } from '@/components/ToolGlyph';
+import { Collapse } from '@/components/ui/Collapse';
 import { useToolLibrary } from '@/hooks/useToolLibrary';
 
 const RAIL_COLLAPSED_KEY = 'banao_studio_rail_v1';
@@ -192,11 +193,11 @@ export function Rail({ activeSlug, recipesActive, initialCategory, onOpenTool, o
                     <span className="flex-1 truncate">{category.name}</span>
                     <span className="text-[11px] font-bold text-text-muted">{category.toolCount}</span>
                   </button>
-                  {isOpen && (
+                  <Collapse open={isOpen}>
                     <div className="ml-3 border-l-2 border-border-subtle pl-1.5">
                       {getToolsByUserCategory(category.id).map(renderTool)}
                     </div>
-                  )}
+                  </Collapse>
                 </div>
               );
             })}

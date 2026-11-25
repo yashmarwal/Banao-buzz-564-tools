@@ -103,7 +103,7 @@ export function SendSheet({ open, onClose, items, tools, excludeSlug, onKeep, on
                         {item.kind === 'file' ? 'File' : 'Text'}: {item.name}
                       </p>
                     )}
-                    <ul>
+                    <ul className="stagger-in">
                       {targets.map((target) => (
                         <li key={`${item.id}:${target.slug}`}>
                           <button

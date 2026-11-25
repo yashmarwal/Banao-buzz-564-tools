@@ -12,6 +12,7 @@ interface FavouriteButtonProps {
 
 export function FavouriteButton({ toolId, toolTitle, iconOnly = false }: FavouriteButtonProps) {
   const [isFav, setIsFav] = useState(false);
+  const [popped, setPopped] = useState(false); // only animate after the person's own tap, not on load
 
   useEffect(() => {
     try {
@@ -24,6 +25,7 @@ export function FavouriteButton({ toolId, toolTitle, iconOnly = false }: Favouri
   }, [toolId]);
 
   const toggleFavourite = () => {
+    setPopped(true);
     try {
       const stored = localStorage.getItem('banao_favourites_v1') || localStorage.getItem('banao_favourites');
       let favs: string[] = stored ? JSON.parse(stored) : [];
@@ -52,7 +54,7 @@ export function FavouriteButton({ toolId, toolTitle, iconOnly = false }: Favouri
       title={isFav ? `Remove ${toolTitle} from favourites` : `Save ${toolTitle} to favourites`}
       aria-label={isFav ? `Remove ${toolTitle} from favourites` : `Save ${toolTitle} to favourites`}
     >
-      <Heart className={`w-3.5 h-3.5 ${isFav ? 'fill-rose-500 text-rose-500' : 'text-[#6B7280]'}`} />
+      <Heart key={String(isFav)} className={`w-3.5 h-3.5 ${isFav ? 'fill-rose-500 text-rose-500' : 'text-[#6B7280]'} ${popped && isFav ? 'bump' : ''}`} />
       {!iconOnly && <span>{isFav ? 'Saved' : 'Save'}</span>}
     </button>
   );

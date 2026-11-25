@@ -1,6 +1,7 @@
 'use client';
 
 import { AnimatedCheck } from '@/components/motion/AnimatedCheck';
+import { Collapse } from '@/components/ui/Collapse';
 import React, { useState } from 'react';
 import { ResultView, ResultTable, ResultPreview, ResultDownload } from '@banao/tool-engines';
 import {
@@ -199,7 +200,7 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
         {/* 2. Key Details Grid */}
         {Array.isArray(view.details) && view.details.length > 0 && (
           <div className="pt-4 border-t border-border-subtle">
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+            <div className="stagger-in grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
               {view.details.map((detail, idx) => {
                 const isHexColor = typeof detail.value === 'string' && /^#[0-9A-Fa-f]{6}$/.test(detail.value.trim());
                 return (
@@ -347,7 +348,7 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
             </button>
           </div>
 
-          {tableExpanded && (
+          <Collapse open={tableExpanded}>
             <div className="overflow-x-auto max-h-96">
               <table className="w-full text-left text-xs">
                 <thead className="bg-canvas text-text-secondary border-b border-border-subtle sticky top-0 shadow-sm">
@@ -372,7 +373,7 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
                 </tbody>
               </table>
             </div>
-          )}
+          </Collapse>
         </div>
       )}
     </div>

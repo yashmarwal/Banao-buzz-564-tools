@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { X, Send, Sparkles, CheckCircle2, Mail } from 'lucide-react';
+import { useDelayedUnmount } from '@/hooks/useDelayedUnmount';
 
 interface RequestToolModalProps {
   isOpen: boolean;
@@ -12,8 +13,9 @@ export function RequestToolModal({ isOpen, onClose }: RequestToolModalProps) {
   const [toolName, setToolName] = useState('');
   const [description, setDescription] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const { mounted, closing } = useDelayedUnmount(isOpen);
 
-  if (!isOpen) return null;
+  if (!mounted) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,11 +48,12 @@ export function RequestToolModal({ isOpen, onClose }: RequestToolModalProps) {
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150"
+      className={`fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm ${closing ? 'backdrop-out' : 'backdrop-in'}`}
+      inert={closing}
       onClick={onClose}
     >
       <div 
-        className="w-full max-w-md bg-surface border border-border-subtle rounded-2xl shadow-2xl p-6 text-text-primary"
+        className={`w-full max-w-md bg-surface border border-border-subtle rounded-2xl shadow-2xl p-6 text-text-primary ${closing ? 'modal-out' : 'modal-in'}`}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"

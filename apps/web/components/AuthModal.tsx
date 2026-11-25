@@ -5,6 +5,7 @@ import { X, Mail, Lock, ArrowRight, ShieldCheck, CheckCircle2, AlertCircle } fro
 import { useAuth } from '@/context/AuthContext';
 import { devAuthBypass } from '@/lib/env';
 import { BanaoBuzzLogo } from './BanaoBuzzLogo';
+import { useDelayedUnmount } from '@/hooks/useDelayedUnmount';
 
 type Mode = 'signin' | 'signup';
 
@@ -27,6 +28,7 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
   const [error, setError] = useState<string | null>(null);
 
   const panelRef = useRef<HTMLDivElement>(null);
+  const { mounted, closing } = useDelayedUnmount(isOpen);
 
   // A modal must take focus in, keep it in, close on Escape and give focus back, or keyboard and
   // screen-reader users are left typing into the page behind it.
@@ -69,7 +71,7 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
-  if (!isOpen) return null;
+  if (!mounted) return null;
 
   const switchMode = (next: Mode) => {
     setMode(next);
@@ -128,12 +130,13 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm ${closing ? 'backdrop-out' : 'backdrop-in'}`}
+      inert={closing}
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
     >
-      <div ref={panelRef} tabIndex={-1} className="toon relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-3xl bg-surface p-6 text-text-primary focus:outline-none sm:p-7">
+      <div ref={panelRef} tabIndex={-1} className={`toon relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-3xl bg-surface p-6 text-text-primary focus:outline-none sm:p-7 ${closing ? 'modal-out' : 'modal-in'}`}>
         <button
           onClick={onClose}
           className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-canvas hover:text-text-primary"

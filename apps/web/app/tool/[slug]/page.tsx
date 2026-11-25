@@ -10,6 +10,8 @@ import { ToolRunner } from '@/components/ToolRunner';
 import { ToolCard } from '@/components/ToolCard';
 import { ShieldCheck, Zap, Globe, HelpCircle, AlertCircle, ArrowRight, Lock, WifiOff } from 'lucide-react';
 import { FavouriteButton } from './FavouriteButton';
+import { Disclosure } from '@/components/ui/Disclosure';
+import { Reveal } from '@/components/motion/Reveal';
 
 interface ToolPageProps {
   params: Promise<{ slug: string }>;
@@ -195,41 +197,49 @@ export default async function ToolDetailPage({ params }: ToolPageProps) {
             <div className="min-w-0 space-y-6">
               <ToolRunner tool={tool} />
 
-              <details className="toon group rounded-2xl bg-surface p-5 sm:p-6">
-                <summary className="flex cursor-pointer list-none items-center gap-2 font-display text-[15px] font-extrabold text-text-primary [&::-webkit-details-marker]:hidden">
-                  <HelpCircle className="h-4 w-4 text-accent" />
-                  <span className="flex-1">How it works</span>
-                  <span className="text-[11px] font-bold text-text-muted group-open:hidden">Open</span>
-                  <span className="hidden text-[11px] font-bold text-text-muted group-open:inline">Close</span>
-                </summary>
-                <p className="mt-3 text-[13px] leading-relaxed text-text-secondary">
-                  {howItWorks}
-                </p>
-                <div className="mt-4 flex items-start gap-2 rounded-xl border-2 border-border-subtle bg-canvas p-3 text-[12px] text-text-secondary">
-                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                  <span>
-                    <strong className="font-bold text-text-primary">Privacy guarantee: </strong>
-                    {tool.isOnline
-                      ? 'Encrypted in transit and no inputs retained.'
-                      : 'Runs on your device. Files and data are not uploaded.'}
-                  </span>
-                </div>
-              </details>
+              <Reveal>
+                <Disclosure
+                  className="toon rounded-2xl bg-surface p-5 sm:p-6"
+                  summaryClassName="font-display text-[15px] font-extrabold text-text-primary"
+                  summary={
+                    <span className="flex items-center gap-2">
+                      <HelpCircle className="h-4 w-4 text-accent" aria-hidden="true" />
+                      How it works
+                    </span>
+                  }
+                >
+                  <p className="mt-3 text-[13px] leading-relaxed text-text-secondary">
+                    {howItWorks}
+                  </p>
+                  <div className="mt-4 flex items-start gap-2 rounded-xl border-2 border-border-subtle bg-canvas p-3 text-[12px] text-text-secondary">
+                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                    <span>
+                      <strong className="font-bold text-text-primary">Privacy guarantee: </strong>
+                      {tool.isOnline
+                        ? 'Encrypted in transit and no inputs retained.'
+                        : 'Runs on your device. Files and data are not uploaded.'}
+                    </span>
+                  </div>
+                </Disclosure>
+              </Reveal>
 
-              <section className="toon rounded-2xl bg-surface p-5 sm:p-6">
-                <h2 className="font-display text-[15px] font-extrabold text-text-primary">Frequently asked questions</h2>
-                <div className="mt-2 divide-y-2 divide-border-subtle">
-                  {faqs.map((faq, i) => (
-                    <details key={i} className="py-3 first:pt-0 last:pb-0">
-                      <summary className="flex cursor-pointer list-none items-center gap-2 text-[13px] font-bold text-text-primary [&::-webkit-details-marker]:hidden">
-                        <span className="flex-1">{faq.q}</span>
-                        <span className="text-text-muted">+</span>
-                      </summary>
-                      <p className="mt-1.5 text-[13px] leading-relaxed text-text-secondary">{faq.a}</p>
-                    </details>
-                  ))}
-                </div>
-              </section>
+              <Reveal>
+                <section className="toon rounded-2xl bg-surface p-5 sm:p-6">
+                  <h2 className="font-display text-[15px] font-extrabold text-text-primary">Frequently asked questions</h2>
+                  <div className="mt-2 divide-y-2 divide-border-subtle">
+                    {faqs.map((faq, i) => (
+                      <Disclosure
+                        key={i}
+                        className="py-3 first:pt-0 last:pb-0"
+                        summaryClassName="text-[13px] font-bold text-text-primary"
+                        summary={faq.q}
+                      >
+                        <p className="mt-1.5 text-[13px] leading-relaxed text-text-secondary">{faq.a}</p>
+                      </Disclosure>
+                    ))}
+                  </div>
+                </section>
+              </Reveal>
 
               {relatedTools.length > 0 && (
                 <section>
@@ -244,7 +254,7 @@ export default async function ToolDetailPage({ params }: ToolPageProps) {
                       View all <ArrowRight className="h-3 w-3" />
                     </Link>
                   </div>
-                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="stagger-in grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     {relatedTools.map(rel => (
                       <ToolCard key={rel.id} tool={rel} />
                     ))}

@@ -11,6 +11,7 @@ import { useAuth } from '@/context/AuthContext';
 import { BanaoBuzzLogo } from '@/components/BanaoBuzzLogo';
 import { CommandPalette } from '@/components/CommandPalette';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { Collapse } from '@/components/ui/Collapse';
 import { ToolItem } from '@banao/shared-types';
 
 const NAV_LINKS = [
@@ -175,9 +176,9 @@ export function Navbar({ onSelectTool }: NavbarProps = {}) {
           </div>
         </div>
 
-        {/* Mobile sheet */}
-        {mobileMenuOpen && (
-          <div className="border-t-2 border-pop-ink bg-canvas dark:border-black lg:hidden">
+        {/* Mobile sheet: slides open */}
+        <Collapse open={mobileMenuOpen} className="lg:hidden">
+          <div className="border-t-2 border-pop-ink bg-canvas dark:border-black">
             <div className="container-page py-4">
               <div className="grid grid-cols-2 gap-2">
                 {NAV_LINKS.map((link) => (
@@ -203,7 +204,7 @@ export function Navbar({ onSelectTool }: NavbarProps = {}) {
               </button>
             </div>
           </div>
-        )}
+        </Collapse>
       </header>
 
       <CommandPalette

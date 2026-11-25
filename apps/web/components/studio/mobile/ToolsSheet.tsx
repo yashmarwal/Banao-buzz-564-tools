@@ -11,6 +11,7 @@ import {
 } from '@banao/tool-registry';
 import type { ToolItem } from '@banao/shared-types';
 import { BottomSheet } from '@/components/ui/BottomSheet';
+import { Collapse } from '@/components/ui/Collapse';
 import { getToolGlyph } from '@/components/ToolGlyph';
 import { useToolLibrary } from '@/hooks/useToolLibrary';
 
@@ -106,7 +107,7 @@ export function ToolsSheet({
         ) : (
           <div>
             {sectionTitle(`${results.length} ${results.length === 1 ? 'result' : 'results'}`)}
-            {results.map(toolRow)}
+            <div className="stagger-in">{results.map(toolRow)}</div>
           </div>
         )
       ) : (
@@ -153,9 +154,9 @@ export function ToolsSheet({
                   <span className="flex-1 truncate">{category.name}</span>
                   <span className="text-[12px] font-bold text-text-muted">{category.toolCount}</span>
                 </button>
-                {isOpen && (
+                <Collapse open={isOpen}>
                   <div className="ml-4 border-l-2 border-border-subtle pl-1">{getToolsByUserCategory(category.id).map(toolRow)}</div>
-                )}
+                </Collapse>
               </div>
             );
           })}

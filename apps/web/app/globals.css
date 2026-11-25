@@ -594,3 +594,97 @@ button:active:not(:disabled),
   .view-in, .app-in, .screen-in, .sheet-exit, .backdrop-in, .backdrop-out, .bump, .pop-in, .drawer-in, .btn-working, .soft-pulse { animation: none !important; }
   .check-draw path { animation: none !important; stroke-dashoffset: 0; }
 }
+
+/* ---- Motion kit, part 2: pages, dialogs, banners, lists, disclosures ---- */
+
+/* A page easing in after you navigate (see app/template.tsx) */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.page-in { animation: page-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* A dialog opening and closing (the dim background uses .backdrop-in / .backdrop-out) */
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes modal-out { to { opacity: 0; transform: translateY(8px) scale(0.97); } }
+.modal-in { animation: modal-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.modal-out { animation: modal-out 180ms cubic-bezier(0.4, 0, 1, 1) both; }
+
+/* A notice sliding up from the bottom edge */
+@keyframes banner-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes banner-out { to { opacity: 0; transform: translateY(12px); } }
+.banner-in { animation: banner-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.banner-out { animation: banner-out 200ms ease-in both; }
+
+/* The Tray drawer leaving (arriving is .drawer-in) */
+@keyframes drawer-out { to { opacity: 0; transform: translateX(24px); } }
+.drawer-out { animation: drawer-out 200ms ease-in both; }
+
+/* A grid or list whose items arrive one after another (first twelve staggered, the rest together) */
+@keyframes rise-up {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.stagger-in > * { animation: rise-up 420ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: 540ms; }
+.stagger-in > *:nth-child(1) { animation-delay: 0ms; }
+.stagger-in > *:nth-child(2) { animation-delay: 45ms; }
+.stagger-in > *:nth-child(3) { animation-delay: 90ms; }
+.stagger-in > *:nth-child(4) { animation-delay: 135ms; }
+.stagger-in > *:nth-child(5) { animation-delay: 180ms; }
+.stagger-in > *:nth-child(6) { animation-delay: 225ms; }
+.stagger-in > *:nth-child(7) { animation-delay: 270ms; }
+.stagger-in > *:nth-child(8) { animation-delay: 315ms; }
+.stagger-in > *:nth-child(9) { animation-delay: 360ms; }
+.stagger-in > *:nth-child(10) { animation-delay: 405ms; }
+.stagger-in > *:nth-child(11) { animation-delay: 450ms; }
+.stagger-in > *:nth-child(12) { animation-delay: 495ms; }
+
+/* Content further down the page fades up as it scrolls into view (see components/motion/Reveal.tsx) */
+.reveal { transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1); }
+.reveal[data-reveal="pending"] { opacity: 0; transform: translateY(22px); }
+
+/* Opens and closes to the height of its content (see components/ui/Collapse.tsx) */
+.collapse-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+}
+.collapse-grid[data-open="true"] { grid-template-rows: 1fr; opacity: 1; }
+.collapse-grid > div { min-height: 0; overflow: hidden; }
+
+/* Something went wrong: one short shake */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+.shake { animation: shake 380ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+
+/* A placeholder while something loads */
+@keyframes skeleton-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.skeleton {
+  background: linear-gradient(100deg, var(--border-subtle) 30%, var(--panel-bg) 50%, var(--border-subtle) 70%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s linear infinite;
+}
+
+/* Cards that lift when you point at them (only where hovering exists) */
+@media (hover: hover) {
+  .lift { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease; }
+  .lift:hover { transform: translateY(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-in, .modal-in, .modal-out, .banner-in, .banner-out, .drawer-out, .stagger-in > *, .shake, .skeleton { animation: none !important; }
+  .reveal, .collapse-grid, .lift { transition: none !important; }
+  .reveal[data-reveal="pending"] { opacity: 1; transform: none; }
+}

@@ -3,6 +3,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { shouldDismissSheet } from '@/lib/ui/sheet';
+import { useDelayedUnmount } from '@/hooks/useDelayedUnmount';
 
 // When one sheet hands off to another (Tabs -> Tools) the opener is momentarily unreachable. The next sheet
 // inherits it so closing the last sheet still returns focus to the button the person started from.
@@ -108,17 +109,8 @@ export function BottomSheet({ open, onClose, title, children, initialFocus = 'fi
   }, [open]);
 
   // Stay on screen for the length of the exit animation, then go.
-  const [mounted, setMounted] = useState(open);
-  useEffect(() => {
-    if (open) {
-      setMounted(true);
-      return;
-    }
-    const timer = setTimeout(() => setMounted(false), 200);
-    return () => clearTimeout(timer);
-  }, [open]);
-  if (!open && !mounted) return null;
-  const closing = !open;
+  const { mounted, closing } = useDelayedUnmount(open);
+  if (!mounted) return null;
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Escape') {

@@ -39,7 +39,7 @@ export function ToolErrorState({
       data-error-code={error.code}
       data-error-category={error.category}
       data-ax-status="error"
-      className="p-5 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-white dark:bg-[#13161C] shadow-sm space-y-4 transition-all"
+      className="shake p-5 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-white dark:bg-[#13161C] shadow-sm space-y-4"
     >
       {/* Header with Categorized Badge */}
       <div className="flex items-start gap-3">
@@ -113,7 +113,7 @@ export function ToolErrorState({
       {showDetails && (
         <div
           data-testid="error-diagnostics"
-          className="p-3 rounded-lg bg-[#111827] text-gray-200 text-xs font-mono space-y-2 border border-gray-800"
+          className="view-in p-3 rounded-lg bg-[#111827] text-gray-200 text-xs font-mono space-y-2 border border-gray-800"
         >
           <div className="flex items-center justify-between text-[10px] text-gray-400 border-b border-gray-800 pb-1.5">
             <span>DIAGNOSTIC REPORT</span>

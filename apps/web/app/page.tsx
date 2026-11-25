@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
+import { Reveal } from '@/components/motion/Reveal';
 import { ToolCard, CATEGORY_TILE } from '@/components/ToolCard';
 import { getToolGlyph } from '@/components/ToolGlyph';
 import { RequestToolModal } from '@/components/RequestToolModal';
@@ -517,8 +518,9 @@ export default function HomePage() {
         </section>
 
         {/* ---------------- Stats ---------------- */}
+<Reveal>
         <section className="border-b-2 border-pop-ink bg-surface dark:border-black">
-          <div className="container-page grid grid-cols-2 gap-3 py-6 sm:gap-4 md:grid-cols-4">
+          <div className="stagger-in container-page grid grid-cols-2 gap-3 py-6 sm:gap-4 md:grid-cols-4">
             {[
               { value: READY_TOOLS.length, label: 'Ready tools', tile: 'bg-[#FFF0BF]' },
               { value: ACTIVE_USER_CATEGORIES.length, label: 'Categories', tile: 'bg-[#D9EEFF]' },
@@ -539,8 +541,10 @@ export default function HomePage() {
             ))}
           </div>
         </section>
+        </Reveal>
 
         {/* ---------------- Most searched shelf ---------------- */}
+<Reveal>
         <section className="container-page pt-12 lg:pt-16">
           <motion.div {...reveal()} className="flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -594,8 +598,10 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+        </Reveal>
 
         {/* ---------------- Categories ---------------- */}
+<Reveal>
         <section className="container-page pt-12 lg:pt-16">
           <motion.div {...reveal()} className="flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -612,7 +618,7 @@ export default function HomePage() {
             </button>
           </motion.div>
 
-          <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="stagger-in mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
             {ACTIVE_USER_CATEGORIES.map((cat, index) => {
               const Icon = CATEGORY_ICONS[cat.id] || Zap;
               return (
@@ -642,6 +648,7 @@ export default function HomePage() {
             })}
           </div>
         </section>
+        </Reveal>
 
         {/* ---------------- Directory ---------------- */}
         <section id="categories" className="container-page scroll-mt-24 py-12 lg:py-16">
@@ -846,6 +853,7 @@ export default function HomePage() {
         </section>
 
         {/* ---------------- How it works ---------------- */}
+<Reveal>
         <section className="border-y border-border-subtle bg-surface">
           <div className="container-page grid gap-8 py-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16 lg:py-16">
             <motion.div {...reveal()}>
@@ -865,7 +873,7 @@ export default function HomePage() {
               </Link>
             </motion.div>
 
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="stagger-in grid gap-3 sm:grid-cols-3">
               {[
                 { title: 'Choose a tool', body: 'Search or browse eight groups. Every listing is a working tool, not a placeholder.' },
                 { title: 'Work locally', body: 'Files and text stay in browser memory. Nothing is uploaded or retained.' },
@@ -886,8 +894,10 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+        </Reveal>
 
         {/* ---------------- CTA ---------------- */}
+<Reveal>
         <section className="container-page py-12 lg:py-16">
           <motion.div
             {...reveal()}
@@ -912,8 +922,10 @@ export default function HomePage() {
             </button>
           </motion.div>
         </section>
+        </Reveal>
 
         {/* ---------------- FAQ ---------------- */}
+<Reveal>
         <section className="border-t border-border-subtle bg-surface">
           <div className="container-page grid gap-8 py-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16 lg:py-20">
             <div className="lg:sticky lg:top-24 lg:self-start">
@@ -971,6 +983,7 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+        </Reveal>
       </main>
 
       <Footer />

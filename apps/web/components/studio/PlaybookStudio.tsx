@@ -327,7 +327,7 @@ export function PlaybookStudio() {
           </button>
         </div>
         {goalMiss ? (
-          <p className="mt-2 text-[12.5px] font-bold text-pop-ink">
+          <p className="view-in mt-2 text-[12.5px] font-bold text-pop-ink">
             No playbook matches that wording yet — pick one below, or build your own stack of any five tools.
           </p>
         ) : null}
@@ -363,7 +363,7 @@ export function PlaybookStudio() {
       </div>
 
       {mode === 'packs' ? (
-        <section className="grid gap-3 sm:grid-cols-2">
+        <section className="stagger-in grid gap-3 sm:grid-cols-2">
           {PLAYBOOKS.map(item => {
             const Icon = PLAYBOOK_ICONS[item.id] || Sparkles;
             const selected = item.id === playbookId;
@@ -596,7 +596,7 @@ export function PlaybookStudio() {
             </div>
           ) : null}
 
-          <div className="grid gap-3 lg:grid-cols-2">
+          <div className="stagger-in grid gap-3 lg:grid-cols-2">
             {outcomes.map((outcome, index) => (
               <StepCard key={`${outcome.slug}-${index}`} outcome={outcome} index={index} onCopy={copy} />
             ))}

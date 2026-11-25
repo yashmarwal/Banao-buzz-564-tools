@@ -1,5 +1,6 @@
 'use client';
 
+import { useDelayedUnmount } from '@/hooks/useDelayedUnmount';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, X, CornerDownLeft, Sparkles, FileText, Image as ImageIcon, Calculator, ArrowLeftRight, Briefcase, Terminal, Type, Zap } from 'lucide-react';
@@ -100,15 +101,17 @@ export function CommandPalette({ isOpen, onClose, onSelectTool }: CommandPalette
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, searchResults, selectedIndex, handleSelect, onClose]);
 
-  if (!isOpen) return null;
+  const { mounted, closing } = useDelayedUnmount(isOpen);
+  if (!mounted) return null;
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150"
+      className={`fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 p-4 bg-black/60 backdrop-blur-sm ${closing ? 'backdrop-out' : 'backdrop-in'}`}
+      inert={closing}
       onClick={onClose}
     >
       <div 
-        className="w-full max-w-2xl bg-surface border border-border-subtle rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh] text-text-primary"
+        className={`w-full max-w-2xl bg-surface border border-border-subtle rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh] text-text-primary ${closing ? 'modal-out' : 'modal-in'}`}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
