@@ -298,12 +298,7 @@ test.describe('Privacy tools', () => {
 });
 
 test.describe('Tools that were not what they said', () => {
-  test('hidden fakes are gone from the library and their pages', async ({ page }) => {
-    for (const slug of ['gif-maker-from-images', 'pdf-to-powerpoint-converter', 'image-watermark-eraser', 'bulk-image-format-converter', 'pdf-add-image-logo-watermark']) {
-      const res = await page.goto(`/tool/${slug}`);
-      expect(res?.status(), slug).toBe(404);
-    }
-  });
+  // The five tools that were hidden for pretending are rebuilt and tested in tests/rebuilt-tools.spec.ts.
 
   test('the Pomodoro timer actually counts down and moves to a break', async ({ page }) => {
     await openTool(page, 'pomodoro-focus-timer');

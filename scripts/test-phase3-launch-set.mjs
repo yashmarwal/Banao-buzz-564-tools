@@ -294,9 +294,10 @@ describe('Phase 3 Launch Set: Wave 2 PDF Primitives (pdf-lib)', () => {
   });
 
   it('32. PDF Image & Logo Watermark', async () => {
-    const res = await runToolEngine('pdf-add-image-logo-watermark', { position: 'center', opacity: 0.4 });
-    assert.equal(res.success, true);
-    assert.ok(res.resultView.files[0].dataUrl.startsWith('data:application/pdf;base64,'));
+    // It stamps the person's own logo on the person's own PDF: with neither, it asks, and never invents a sample.
+    const res = await runToolEngine('pdf-add-image-logo-watermark', { position: 'center', opacityPercent: 40 });
+    assert.equal(res.success, false);
+    assert.match(JSON.stringify(res.error || res), /Add a PDF/);
   });
 
   it('33. Sign PDF (Digital Signature Pad)', async () => {

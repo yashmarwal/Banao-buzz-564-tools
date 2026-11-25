@@ -35,6 +35,8 @@ export interface RenderPdfOptions {
   pages?: number[];
   quality?: number;
   maxPixels?: number;
+  /** Called after each page is drawn: (pages done, pages in total). */
+  onPage?: (done: number, total: number) => void;
   /**
    * Boxes to paint solid black INTO the page pixels before the image is encoded (canvas pixels, origin top-left).
    * Because they are burned into the pixels, whatever lay beneath cannot be recovered from the output.
@@ -249,6 +251,7 @@ export async function renderPdfPages(
         filename: `${base}-page-${pageNumber}.${format === 'png' ? 'png' : 'jpg'}`
       });
       page.cleanup();
+      options.onPage?.(rendered.length, pageNumbers.length);
     }
 
     return rendered;

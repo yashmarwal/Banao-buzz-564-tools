@@ -6,7 +6,7 @@ PDF,Rotate PDF,pdf-rotate-pages,"CANNED (real branch, ignores input)",,READY-TAR
 PDF,Delete PDF Pages,pdf-delete-pages,FABRICATED (generic fallback),,READY-TARGET,"thumbnails, tick pages to remove",,yes
 PDF,Reorder PDF Pages,pdf-page-reorder-duplicate,FABRICATED (generic fallback),,READY-TARGET,drag thumbnails,,no (hidden pending implementation)
 PDF,PDF Text Watermark,pdf-add-text-watermark,REACTS TO INPUT (still verify correctness/routing),,READY-TARGET,"text, size, opacity, angle, live preview",,yes
-PDF,PDF Image Watermark,pdf-add-image-logo-watermark,REACTS TO INPUT (still verify correctness/routing),,READY-TARGET,"upload logo, position, opacity",,no (hidden pending implementation)
+PDF,PDF Image Watermark,pdf-add-image-logo-watermark,REACTS TO INPUT (still verify correctness/routing),,READY-TARGET,"upload logo, position, opacity",,yes (ready)
 PDF,Protect PDF,pdf-password-protect-permissions,REACTS TO INPUT (still verify correctness/routing),runs password generator,HIDE-OR-BETA,needs real encryption lib; else hide,no (hidden pending implementation)
 PDF,Unlock PDF,pdf-unlock-remove-password,REACTS TO INPUT (still verify correctness/routing),runs password generator,HIDE-OR-BETA,user supplies password; else hide,no (hidden pending implementation)
 PDF,Sign PDF,pdf-e-signature-pad,REACTS TO INPUT (still verify correctness/routing),,READY-TARGET,"draw/type/upload signature, place on page",,yes
@@ -16,7 +16,7 @@ PDF,PDF Editor,pdf-direct-text-editor,FABRICATED (generic fallback),,HIDE-OR-BET
 PDF,PDF Image Extractor,pdf-image-extractor,FABRICATED (generic fallback),,READY-TARGET,embedded images to ZIP,,no (hidden pending implementation)
 PDF,PDF to Word,pdf-to-word-converter,FABRICATED (generic fallback),,HIDE-OR-BETA,"hard; text-flow docx labelled ""text only"", or hide",no (hidden pending implementation)
 PDF,PDF to Excel,pdf-to-excel-table-extractor,FABRICATED (generic fallback),,HIDE-OR-BETA,table detection hard; beta or hide,no (hidden pending implementation)
-PDF,PDF to PowerPoint,pdf-to-powerpoint-converter,FABRICATED (generic fallback),,READY-TARGET,page images into pptx; label honestly,,no (hidden pending implementation)
+PDF,PDF to PowerPoint,pdf-to-powerpoint-converter,FABRICATED (generic fallback),,READY-TARGET,page images into pptx; label honestly,,yes (ready)
 PDF,PDF to Markdown,pdf-to-markdown-converter,REACTS TO INPUT (still verify correctness/routing),runs markdown->HTML renderer (no PDF read),READY-TARGET,pdfjs text + simple structure,,no (hidden pending implementation)
 PDF,PDF to Text,pdf-to-plain-text-converter,FABRICATED (generic fallback),,READY-TARGET,pdfjs text extraction,,no (hidden pending implementation)
 PDF,PDF to JPG,pdf-to-jpg-converter,FABRICATED (generic fallback),,READY-TARGET,"pdfjs render at chosen DPI, ZIP",,no (hidden pending implementation)
@@ -40,10 +40,10 @@ Image,WebP to JPG/PNG/SVG,webp-to-jpg-png-svg-converter,FABRICATED (generic fall
 Image,AVIF to JPG/PNG,avif-to-jpg-png-converter,FABRICATED (generic fallback),,READY-TARGET,createImageBitmap where supported,,no (hidden pending implementation)
 Image,HEIC to JPG/PNG,heic-to-jpg-png-converter,FABRICATED (generic fallback),,READY-TARGET,heic2any / libheif-js,,no (hidden pending implementation)
 Image,PNG <-> SVG,png-svg-converter,FABRICATED (generic fallback),,READY-TARGET,"SVG->PNG easy; PNG->SVG tracing, label",,no (hidden pending implementation)
-Image,Bulk image format converter,bulk-image-format-converter,FABRICATED (generic fallback),,READY-TARGET,"multi-file, ZIP out",,no (hidden pending implementation)
-Image,GIF Maker,gif-maker-from-images,FABRICATED (generic fallback),,READY-TARGET,gifenc / gif.js,,no (hidden pending implementation)
+Image,Bulk image format converter,bulk-image-format-converter,FABRICATED (generic fallback),,READY-TARGET,"multi-file, ZIP out",,yes (ready)
+Image,GIF Maker,gif-maker-from-images,FABRICATED (generic fallback),,READY-TARGET,gifenc / gif.js,,yes (ready)
 Image,Compress GIF,animated-gif-compressor,FABRICATED (generic fallback),,HIDE-OR-BETA,gifsicle-wasm or hide,no (hidden pending implementation)
-Image,Watermark Eraser,image-watermark-eraser,REACTS TO INPUT (still verify correctness/routing),runs PDF watermark,READY-TARGET,brush mask + blur/pixelate/fill,,no (hidden pending implementation)
+Image,Watermark Eraser,image-watermark-eraser,REACTS TO INPUT (still verify correctness/routing),runs PDF watermark,READY-TARGET,brush mask + blur/pixelate/fill,,yes (ready)
 Image,GPS Photo Stamper,gps-photo-stamper,"CANNED (real branch, ignores input)",runs haversine distance,READY-TARGET,"read real EXIF GPS, draw stamp",,no (hidden pending implementation)
 Image,Image to Text (OCR),tesseract-image-to-text-ocr,FABRICATED (generic fallback),,READY-TARGET,tesseract.js lazy-loaded,,no (hidden pending implementation)
 Image,Background Remover,ai-image-background-remover,FABRICATED (generic fallback),,HIDE-OR-BETA,"lazy-loaded model, or hide",no (hidden pending implementation)

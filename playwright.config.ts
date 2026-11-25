@@ -25,13 +25,13 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      testIgnore: /studio-mobile\.spec\.ts/,
+      testIgnore: /(studio-mobile|rebuilt-tools-mobile)\.spec\.ts/,
       use: { ...devices['Desktop Chrome'] },
     },
     {
       // A phone: touch, small screen, coarse pointer. Chromium engine, iPhone 13 shape.
       name: 'mobile',
-      testMatch: /studio-mobile\.spec\.ts/,
+      testMatch: /(studio-mobile|rebuilt-tools-mobile)\.spec\.ts/,
       use: (() => {
         const { defaultBrowserType: _ignored, ...phone } = devices['iPhone 13'];
         return phone;

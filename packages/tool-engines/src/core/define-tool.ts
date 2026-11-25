@@ -13,6 +13,8 @@ export type FieldType =
   | 'checkbox'
   | 'boolean'
   | 'file'
+  /** Boxes drawn on the uploaded picture, as fractions of its size: [{ x, y, w, h }, ...] */
+  | 'region'
   | 'date'
   | 'color'
   | 'slider'

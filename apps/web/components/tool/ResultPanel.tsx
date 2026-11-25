@@ -35,6 +35,9 @@ export function ResultPanel({
 }: ResultPanelProps) {
   if (output === null && errorDetails === null) return null;
 
+  // Copy and Download belong to a result. Over an explained failure they would offer nothing real (or the error text as a "file").
+  const succeeded = output !== null && !errorDetails && !(typeof output === 'object' && output?.error);
+
   return (
       <div
         ref={resultRef}
@@ -55,7 +58,7 @@ export function ResultPanel({
             )}
           </div>
 
-          {!hideActions && (
+          {!hideActions && succeeded && (
           <div className="flex flex-wrap items-center gap-2">
             {canCopyResult(output) && (
               <button

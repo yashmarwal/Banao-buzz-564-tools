@@ -44,6 +44,9 @@ export function initialInputsFor(
   }
   const example = def.examples?.[0]?.values;
   if (example) Object.assign(initial, example);
+  // Boxes drawn on a picture belong to the person's own picture. An example never pre-marks one: pressing Run on a
+  // freshly added photo would otherwise quietly change a corner of it.
+  for (const f of def.inputs) if (f.type === 'region') initial[f.id] = '';
   initial.currency = currency;
   return initial;
 }

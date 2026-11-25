@@ -292,14 +292,12 @@ import {
   jpgPngConverterTool,
   webpToJpgPngSvgTool,
   pngSvgConverterTool,
-  bulkImageConverterTool,
-  gifMakerTool,
-  imageWatermarkEraserTool,
   gpsPhotoStamperTool,
   linkedinFrameTool,
   avifToJpgPngConverterTool,
   heicToJpgPngConverterTool,
 } from './image-canvas-tools';
+import { bulkImageConverterTool, gifMakerTool, imageWatermarkEraserTool } from './image-rebuilt-tools';
 
 import {
   pinyinToneConverterTool,
@@ -360,7 +358,6 @@ import {
 import {
   pdfCompressorTool,
   pdfPageReorderTool,
-  pdfImageWatermarkTool,
   pdfSignTool,
   pdfHighlightTool,
   pdfRedactorTool,
@@ -370,10 +367,10 @@ import {
   pdfToPlainTextTool,
   pdfToMarkdownTool,
   pdfImageExtractorTool,
-  pdfToPowerPointTool,
   pdfToJpgConverterTool,
   pdfToPngConverterTool,
 } from './pdf-file-tools';
+import { pdfImageWatermarkTool, pdfToPowerPointTool } from './pdf-rebuilt-tools';
 
 import {
   pdfSplitterTool,
