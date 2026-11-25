@@ -6,16 +6,23 @@ import { test, expect, devices, type Page } from '@playwright/test';
  */
 const { defaultBrowserType: _ignored, ...phone } = devices['iPhone 13'];
 
-const animationOf = (page: Page, selector: string) =>
-  page.locator(selector).first().evaluate((el) => getComputedStyle(el).animationName);
+const animationName = (page: Page, selector: string) => page.locator(selector).first().evaluate((el) => getComputedStyle(el).animationName);
 
-test.describe('motion allowed', () => {
+test.describe('motion allowed (phone)', () => {
   test.use({ ...phone, reducedMotion: 'no-preference' });
 
+  test('opening an app grows it up from Home; going Home settles back', async ({ page }) => {
+    await page.goto('/studio');
+    expect(await animationName(page, '.screen-in')).toBe('home-in');
+    await page.getByRole('button', { name: /^Percentage Calculator/ }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Percentage Calculator' })).toBeVisible();
+    expect(await animationName(page, '.app-in')).toBe('app-in');
+  });
+
   test('a sheet slides up and out, and its backdrop fades', async ({ page }) => {
-    await page.goto('/studio?tool=percentage-calculator');
-    await page.getByRole('button', { name: /^Tools menu/ }).click();
-    const sheet = page.getByRole('dialog', { name: 'Your tools' });
+    await page.goto('/studio');
+    await page.getByRole('button', { name: /^Search \d+ tools/ }).click();
+    const sheet = page.getByRole('dialog', { name: 'Tools', exact: true });
     await expect(sheet).toBeVisible();
     expect(await sheet.evaluate((el) => getComputedStyle(el).animationName)).toBe('sheet-up');
 
@@ -24,6 +31,15 @@ test.describe('motion allowed', () => {
     await expect(sheet).toHaveAttribute('data-closing', '');
     expect(await sheet.evaluate((el) => getComputedStyle(el).animationName)).toBe('sheet-out');
     await expect(sheet).toHaveCount(0); // and then it is really gone
+  });
+
+  test('the Control panel slides down from the top', async ({ page }) => {
+    await page.goto('/studio');
+    await page.getByRole('button', { name: 'Control panel' }).first().click();
+    const panel = page.getByRole('dialog', { name: 'Control panel' });
+    await expect(panel).toBeVisible();
+    await expect.poll(() => panel.evaluate((el) => getComputedStyle(el).transform)).toMatch(/matrix/); // moved from above the screen
+    await expect.poll(async () => (await panel.boundingBox())!.y).toBeGreaterThanOrEqual(-1); // and has arrived
   });
 
   test('the Inputs / Result pill slides to the tab you pick', async ({ page }) => {
@@ -38,24 +54,29 @@ test.describe('motion allowed', () => {
     expect(during!.x).toBeLessThan(after!.x); // it travelled, it did not jump
   });
 
-  test('the count on the menu button bumps when a tool is opened', async ({ page }) => {
+  test('the count on the Recents button bumps when an app opens', async ({ page }) => {
     await page.goto('/studio?tool=percentage-calculator');
-    const badge = () => page.getByRole('button', { name: /^Tools menu/ }).locator('span.bump');
-    expect(await badge().evaluate((el) => getComputedStyle(el).animationName)).toBe('bump');
+    const badge = page.getByRole('navigation', { name: 'Phone navigation' }).locator('span.bump');
+    expect(await badge.evaluate((el) => getComputedStyle(el).animationName)).toBe('bump');
   });
 
-  test('the Run button shows a working sweep while it runs, and the result card rises in', async ({ page }) => {
+  test('Recents cards arrive with a spring', async ({ page }) => {
+    await page.goto('/studio?tool=percentage-calculator');
+    await page.getByRole('button', { name: /^Recent apps/ }).click();
+    const card = page.getByRole('button', { name: /^Percentage Calculator\./ }).locator('xpath=..');
+    await expect(card).toBeVisible();
+    // framer-motion drives this with an inline transform that settles back to none
+    await expect.poll(() => card.evaluate((el) => (el as HTMLElement).style.transform)).toMatch(/none|^$/);
+  });
+
+  test('the result card rises in, and the "Copied" tick draws itself', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
     await page.goto('/studio?tool=percentage-calculator');
     await page.getByRole('button', { name: /^Calculate$/ }).click();
     const card = page.locator('[role="tabpanel"]:not([hidden]) .rise-in').first();
     await expect(card).toBeVisible();
     expect(await card.evaluate((el) => getComputedStyle(el).animationName)).toBe('banao-rise');
-  });
 
-  test('the "Copied" tick draws itself', async ({ page, context }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
-    await page.goto('/studio?tool=percentage-calculator');
-    await page.getByRole('button', { name: /^Calculate$/ }).click();
     await page.getByRole('button', { name: 'Copy', exact: true }).last().click();
     const path = page.locator('svg.check-draw path').first();
     await expect(path).toBeVisible();
@@ -63,14 +84,16 @@ test.describe('motion allowed', () => {
   });
 });
 
-test.describe('motion reduced', () => {
+test.describe('motion reduced (phone)', () => {
   test.use({ ...phone, reducedMotion: 'reduce' });
 
   test('nothing slides or bounces for someone who asks for less motion', async ({ page }) => {
     await page.goto('/studio?tool=percentage-calculator');
-    expect(await animationOf(page, 'span.bump')).toBe('none');
-    await page.getByRole('button', { name: /^Tools menu/ }).click();
-    const sheet = page.getByRole('dialog', { name: 'Your tools' });
+    expect(await animationName(page, '.app-in')).toBe('none');
+    expect(await page.getByRole('navigation', { name: 'Phone navigation' }).locator('span.bump').evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+    await page.getByRole('button', { name: 'Home' }).click();
+    await page.getByRole('button', { name: /^Search \d+ tools/ }).click();
+    const sheet = page.getByRole('dialog', { name: 'Tools', exact: true });
     await expect(sheet).toBeVisible();
     expect(await sheet.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
   });
@@ -92,7 +115,7 @@ test.describe('desktop motion', () => {
     expect(await drawer.locator('li').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('view-in');
   });
 
-  test('a newly opened tab pops in and the panel fades up; Run shows a working sweep', async ({ page }) => {
+  test('a newly opened tab pops in and the panel fades up', async ({ page }) => {
     await page.goto('/studio?tool=percentage-calculator');
     const tab = page.getByRole('tab', { name: 'Percentage Calculator' });
     expect(await tab.locator('xpath=..').evaluate((el) => getComputedStyle(el).animationName)).toBe('pop-in');

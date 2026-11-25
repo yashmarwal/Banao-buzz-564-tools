@@ -13,10 +13,11 @@ import { CurrencySelect } from '@/components/CurrencySelect';
 import { AnimatedCheck } from '@/components/motion/AnimatedCheck';
 import { canCopyResult } from '@/lib/tool/session';
 import { nextViewAfterRun, type MobileView } from '@/lib/studio/mobileView';
+import { recentStatus } from '@/lib/studio/phoneNav';
 import { SPRING } from '@/lib/motion';
 import { useStudioActions } from '@/components/studio/StudioActions';
 import { SendSheet } from './SendSheet';
-import { SwitcherButton } from './SwitcherButton';
+import { usePhoneRuntime } from './PhoneRuntime';
 
 interface MobileToolPanelProps {
   tool: ToolItem;
@@ -24,10 +25,8 @@ interface MobileToolPanelProps {
   active: boolean;
   prefill?: { token: number; values: Record<string, any> };
   onPrefillApplied?: () => void;
-  /** The tools menu button lives in this panel's bottom bar, at thumb height. */
-  tabCount: number;
-  attention: boolean;
-  onOpenSwitcher: () => void;
+  /** Which open app this is: how it reports to Recents and claims Back. */
+  tabId: string;
 }
 
 const barButton =
@@ -37,7 +36,7 @@ const barButton =
  * One open tool on a phone: a light Inputs | Result switch, one scrolling pane, and a bar that always sits
  * within thumb reach (menu button, then the main action). Same session, form and result components as desktop.
  */
-export function MobileToolPanel({ tool, active, prefill, onPrefillApplied, tabCount, attention, onOpenSwitcher }: MobileToolPanelProps) {
+export function MobileToolPanel({ tool, active, prefill, onPrefillApplied, tabId: appId }: MobileToolPanelProps) {
   const session = useToolSession(tool, { shortcut: active, scrollToResult: false });
   const {
     showCurrencyPicker, resultRef, inputs, setInputs, fieldErrors, output, setOutput,
@@ -53,6 +52,9 @@ export function MobileToolPanel({ tool, active, prefill, onPrefillApplied, tabCo
   const [sendOpen, setSendOpen] = useState(false);
   const [runKey, setRunKey] = useState(0); // changes every time a result arrives, so the result card animates in again
   const scrollRef = useRef<HTMLDivElement>(null);
+  const runtime = usePhoneRuntime();
+  const viewRef = useRef<MobileView>('input');
+  viewRef.current = view;
 
   const hasResult = output !== null || errorDetails !== null;
   const succeeded = output !== null && !errorDetails && !(typeof output === 'object' && output?.error);
@@ -75,6 +77,21 @@ export function MobileToolPanel({ tool, active, prefill, onPrefillApplied, tabCo
     // fieldErrors is read at the moment a result arrives (the engine sets both together)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [output, errorDetails]);
+
+  // Tell Recents what this app has to show.
+  useEffect(() => {
+    runtime.setStatus(appId, errorDetails ? 'Needs attention' : output !== null ? recentStatus(output) : null);
+  }, [runtime, appId, output, errorDetails]);
+
+  // Back from a Result goes to the Inputs first; only then does the phone go Home.
+  useEffect(() => {
+    runtime.registerBack(appId, () => {
+      if (viewRef.current !== 'result') return false;
+      setView('input');
+      return true;
+    });
+    return () => runtime.registerBack(appId, null);
+  }, [runtime, appId]);
 
   // A new view starts at the top.
   useEffect(() => {
@@ -175,7 +192,6 @@ export function MobileToolPanel({ tool, active, prefill, onPrefillApplied, tabCo
       </div>
 
       <div className="flex shrink-0 items-center gap-2 border-t-2 border-pop-ink bg-canvas p-2.5 dark:border-black">
-        <SwitcherButton count={tabCount} attention={attention} onOpen={onOpenSwitcher} />
         {showActions ? (
           <div className={`grid min-w-0 flex-1 gap-2 ${copyable ? 'grid-cols-[1fr_1.5fr_1fr]' : 'grid-cols-2'}`}>
             {copyable && (

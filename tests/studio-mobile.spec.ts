@@ -2,36 +2,38 @@ import { test, expect, type Page } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 
 /**
- * Mobile Studio, verified on a phone-shaped browser (touch, coarse pointer, iPhone 13 screen).
+ * The phone Studio behaves like a phone: Home screen of apps, apps full screen that stay open in Recents,
+ * Back / Home / Recents buttons, and a Control panel. Verified on a phone-shaped browser (touch, iPhone 13 screen).
  * Needs a production build made with NEXT_PUBLIC_E2E_AUTH_BYPASS=1 (see playwright.config.ts).
  */
 
 const STORAGE_KEY = 'banao_studio_v1';
 const PERCENT_RESULT = /15% of 200 is 30/;
 
-const menu = (page: Page) => page.getByRole('button', { name: /^Tools menu/ });
-const dialog = (page: Page, name: RegExp | string) => page.getByRole('dialog', typeof name === 'string' ? { name, exact: true } : { name });
-const switcher = (page: Page) => dialog(page, 'Your tools');
+const navBar = (page: Page) => page.getByRole('navigation', { name: 'Phone navigation' });
+const backButton = (page: Page) => navBar(page).getByRole('button', { name: 'Back' });
+const homeButton = (page: Page) => navBar(page).getByRole('button', { name: 'Home' });
+const recentsButton = (page: Page) => navBar(page).getByRole('button', { name: /^Recent apps/ });
+const controlButton = (page: Page) => page.getByRole('button', { name: 'Control panel' }).first();
+const controlPanel = (page: Page) => page.getByRole('dialog', { name: 'Control panel' });
+const heading = (page: Page, title: string) => page.getByRole('heading', { level: 1, name: title });
+const dialog = (page: Page, name: string | RegExp) => page.getByRole('dialog', typeof name === 'string' ? { name, exact: true } : { name });
 const run = (page: Page) => page.getByRole('button', { name: /^(Run Tool|Calculate|Convert|Generate|Format|Compress|Reduce|Merge)/ }).first();
 const resultTab = (page: Page) => page.getByRole('tab', { name: /^Result/ });
 const inputsTab = (page: Page) => page.getByRole('tab', { name: 'Inputs' });
-const heading = (page: Page, title: string) => page.getByRole('heading', { level: 1, name: title });
+const dockButton = (page: Page, name: string | RegExp) => page.getByRole('group', { name: 'Dock' }).getByRole('button', { name });
 
 async function freshStudio(page: Page, query = '') {
   await page.goto('/studio');
   await page.evaluate(() => localStorage.clear());
   await page.goto(`/studio${query}`);
-  await expect(menu(page)).toBeVisible();
+  await expect(navBar(page)).toBeVisible();
 }
 
-async function openMenu(page: Page) {
-  await menu(page).click();
-  await expect(switcher(page)).toBeVisible();
-}
-
-async function openToolFromMenu(page: Page, search: string, title: string) {
-  await openMenu(page);
-  await switcher(page).getByRole('button', { name: 'Find a tool' }).click();
+/** Open an app by searching for it, from wherever you are. */
+async function openBySearch(page: Page, search: string, title: string) {
+  await homeButton(page).click();
+  await page.getByRole('button', { name: /^Search \d+ tools/ }).click();
   const sheet = dialog(page, 'Tools');
   await sheet.getByRole('searchbox').fill(search);
   await sheet.getByRole('button', { name: title }).first().click();
@@ -43,32 +45,52 @@ async function runQr(page: Page) {
   await freshStudio(page, '?tool=qr-code-generator');
   await run(page).click();
   await expect(resultTab(page)).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByRole('button', { name: 'Send' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Send', exact: true })).toBeEnabled();
 }
 
-test.describe('Mobile Studio', () => {
-  test('uses the phone shell: one menu button, no bottom nav, no desktop rail', async ({ page }) => {
-    await freshStudio(page, '?tool=percentage-calculator');
-    await expect(menu(page)).toHaveAccessibleName('Tools menu, 1 tool open');
-    await expect(page.getByRole('navigation', { name: 'Studio' })).toHaveCount(0);
-    await expect(page.getByRole('complementary', { name: 'Tool library' })).toHaveCount(0);
+async function seedTray(page: Page, ageHours: number) {
+  await page.goto('/studio');
+  await page.waitForFunction((key) => localStorage.getItem(key) !== null, STORAGE_KEY);
+  await page.evaluate(async (age) => {
+    const db: IDBDatabase = await new Promise((resolve, reject) => {
+      const open = indexedDB.open('banao_tray_v1', 1);
+      open.onupgradeneeded = () => open.result.createObjectStore('items', { keyPath: 'id' });
+      open.onsuccess = () => resolve(open.result);
+      open.onerror = () => reject(open.error);
+    });
+    await new Promise<void>((resolve) => {
+      const tx = db.transaction('items', 'readwrite');
+      tx.objectStore('items').put({ id: 'n', kind: 'text', name: 'old-note', mimeType: 'text/plain', text: 'x', size: 1, source: 'Seed', createdAt: Date.now() - age * 3600 * 1000 });
+      tx.oncomplete = () => resolve();
+    });
+    db.close();
+  }, ageHours);
+}
+
+test.describe('Phone: Home screen and apps', () => {
+  test('starts on Home: apps as icons, folders, a dock, and the three phone buttons', async ({ page }) => {
+    await freshStudio(page);
+    await expect(heading(page, 'Buzz Studio')).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Percentage Calculator/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^PDF & Documents folder/ })).toBeVisible();
+    for (const name of ['Tray', 'Recipes', 'Search', 'Settings']) await expect(dockButton(page, new RegExp(`^${name}`))).toBeVisible();
+    await expect(backButton(page)).toBeDisabled(); // nowhere to go back to on Home
+    await expect(recentsButton(page)).toHaveAccessibleName('Recent apps, 0 open');
   });
 
-  test('open a tool from the menu, Run jumps to the Result, Copy confirms', async ({ page, context }) => {
+  test('tapping an icon opens the app full screen; running it jumps to the Result; Copy confirms', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
     await freshStudio(page);
-    await openToolFromMenu(page, 'percentage', 'Percentage Calculator');
+    await page.getByRole('button', { name: /^Percentage Calculator/ }).click();
+    await expect(heading(page, 'Percentage Calculator')).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Search \d+ tools/ })).toHaveCount(0); // Home is not on screen
     await expect(inputsTab(page)).toHaveAttribute('aria-selected', 'true');
 
     await run(page).click();
     await expect(resultTab(page)).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('tabpanel', { name: /^Result/ })).toContainText(PERCENT_RESULT);
-
     await page.getByRole('button', { name: 'Copy', exact: true }).last().click();
     await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
-
-    await inputsTab(page).click();
-    await expect(inputsTab(page)).toHaveAttribute('aria-selected', 'true');
   });
 
   test('a mistake in one field stays on the Inputs view', async ({ page }) => {
@@ -78,75 +100,219 @@ test.describe('Mobile Studio', () => {
     await expect(inputsTab(page)).toHaveAttribute('aria-selected', 'true');
   });
 
-  test('the menu shows open tools as cards: switch by tapping, close with ✕, and it survives a reload', async ({ page }) => {
+  test('Back from a Result goes to the Inputs first, then Home; the app stays open', async ({ page }) => {
     await freshStudio(page, '?tool=percentage-calculator');
-    await openToolFromMenu(page, 'qr code', 'QR Code Generator');
-    await expect(menu(page)).toHaveAccessibleName('Tools menu, 2 tools open');
+    await run(page).click();
+    await expect(resultTab(page)).toHaveAttribute('aria-selected', 'true');
 
-    await openMenu(page);
-    const cards = switcher(page).getByRole('region', { name: 'Open tools' });
-    await expect(cards.getByRole('button', { name: /^QR Code Generator/ })).toHaveAttribute('aria-current', 'true');
-    await cards.getByRole('button', { name: /^Percentage Calculator/ }).click();
+    await backButton(page).click();
+    await expect(inputsTab(page)).toHaveAttribute('aria-selected', 'true'); // still in the app
     await expect(heading(page, 'Percentage Calculator')).toBeVisible();
 
+    await backButton(page).click();
+    await expect(heading(page, 'Buzz Studio')).toBeVisible(); // now Home
+    await expect(recentsButton(page)).toHaveAccessibleName('Recent apps, 1 open');
+    await expect(page.getByRole('button', { name: 'Percentage Calculator, open' })).toBeVisible();
+  });
+
+  test('Home keeps every app exactly as you left it: typed text survives', async ({ page }) => {
+    await freshStudio(page, '?tool=word-character-counter');
+    const box = () => page.getByRole('tabpanel', { name: 'Inputs' }).locator('textarea').first();
+    await box().fill('typed before going Home');
+
+    await homeButton(page).click();
+    await expect(heading(page, 'Buzz Studio')).toBeVisible();
+    await page.getByRole('button', { name: /^Word & Character Counter/ }).click();
+    await expect(box()).toHaveValue('typed before going Home');
+  });
+
+  test('reloading returns to Home with your apps still open', async ({ page }) => {
+    await freshStudio(page, '?tool=percentage-calculator');
     await page.reload();
-    await expect(menu(page)).toHaveAccessibleName('Tools menu, 2 tools open');
+    await expect(heading(page, 'Buzz Studio')).toBeVisible();
+    await expect(recentsButton(page)).toHaveAccessibleName('Recent apps, 1 open');
+  });
+
+  test('a category folder opens as a popup of its apps', async ({ page }) => {
+    await freshStudio(page);
+    await page.getByRole('button', { name: /^Calculators & Finance folder/ }).click();
+    const folder = dialog(page, 'Calculators & Finance');
+    await expect(folder).toBeVisible();
+    await folder.getByRole('button', { name: /^Percentage Calculator/ }).click();
+    await expect(heading(page, 'Percentage Calculator')).toBeVisible();
+  });
+
+  test('search finds any tool and opens it as an app', async ({ page }) => {
+    await freshStudio(page);
+    await openBySearch(page, 'qr code', 'QR Code Generator');
+    await expect(recentsButton(page)).toHaveAccessibleName('Recent apps, 1 open');
+  });
+});
+
+test.describe('Phone: Recents', () => {
+  test('shows every open app as a card with what it has done; tap to go back to it', async ({ page }) => {
+    await freshStudio(page, '?tool=percentage-calculator');
+    await run(page).click();
+    await openBySearch(page, 'qr code', 'QR Code Generator');
+
+    await recentsButton(page).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Recent apps' })).toBeVisible();
+    const calc = page.getByRole('button', { name: /^Percentage Calculator\./ });
+    await expect(calc).toHaveAccessibleName(/Result: 30/); // the card says what the app produced
+    await expect(page.getByRole('button', { name: /^QR Code Generator\. Not run yet/ })).toBeVisible();
+
+    await calc.click();
+    await expect(heading(page, 'Percentage Calculator')).toBeVisible();
+    await expect(resultTab(page)).toHaveAttribute('aria-selected', 'true'); // exactly as it was left
+  });
+
+  test('swiping a card up closes it; ✕ and Close all work; an empty Recents offers Home', async ({ page }) => {
+    await freshStudio(page, '?tool=percentage-calculator');
+    await openBySearch(page, 'qr code', 'QR Code Generator');
+    await openBySearch(page, 'word', 'Word & Character Counter');
+
+    await recentsButton(page).click();
+    const card = page.getByRole('button', { name: /^Word & Character Counter\./ });
+    const box = (await card.boundingBox())!;
+    const x = box.x + box.width / 2;
+    await page.mouse.move(x, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(x, box.y + box.height / 2 - 120, { steps: 8 });
+    await page.mouse.move(x, box.y + box.height / 2 - 240, { steps: 8 });
+    await page.mouse.up();
+    await expect(page.getByRole('button', { name: /^Word & Character Counter\./ })).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 1, name: 'Recent apps' })).toBeVisible(); // a swipe is not a tap: still in Recents
+    await expect(recentsButton(page)).toHaveAccessibleName('Recent apps, 2 open');
+
+    await page.getByRole('button', { name: 'Close QR Code Generator' }).click();
+    await expect(recentsButton(page)).toHaveAccessibleName('Recent apps, 1 open');
+
+    await page.getByRole('button', { name: 'Close all' }).click();
+    await expect(page.getByText('No recent apps')).toBeVisible();
+    await page.getByRole('button', { name: 'Go to Home' }).click();
+    await expect(heading(page, 'Buzz Studio')).toBeVisible();
+  });
+
+  test('a small slow drag springs the card back instead of closing it', async ({ page }) => {
+    await freshStudio(page, '?tool=percentage-calculator');
+    await recentsButton(page).click();
+    const card = page.getByRole('button', { name: /^Percentage Calculator\./ });
+    const box = (await card.boundingBox())!;
+    const x = box.x + box.width / 2;
+    await page.mouse.move(x, box.y + box.height / 2);
+    await page.mouse.down();
+    for (let i = 1; i <= 8; i++) {
+      await page.mouse.move(x, box.y + box.height / 2 - i * 5); // 40px in all, slowly: no fling
+      await page.waitForTimeout(70);
+    }
+    await page.mouse.up();
+    await expect(card).toBeVisible();
+  });
+
+  test('pressing Recents again, or Back, returns to where you were', async ({ page }) => {
+    await freshStudio(page, '?tool=percentage-calculator');
+    await recentsButton(page).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Recent apps' })).toBeVisible();
+    await recentsButton(page).click();
     await expect(heading(page, 'Percentage Calculator')).toBeVisible();
 
-    await openMenu(page);
-    await switcher(page).getByRole('button', { name: 'Close Percentage Calculator' }).click();
-    await switcher(page).getByRole('button', { name: 'Close Your tools' }).click();
-    await expect(menu(page)).toHaveAccessibleName('Tools menu, 1 tool open');
+    await recentsButton(page).click();
+    await backButton(page).click();
+    await expect(heading(page, 'Percentage Calculator')).toBeVisible();
   });
+});
 
-  test('recently used tools are one tap away in the menu', async ({ page }) => {
-    await freshStudio(page, '?tool=percentage-calculator');
-    await openToolFromMenu(page, 'qr code', 'QR Code Generator');
-    // close it: it is now "recent", not open
-    await openMenu(page);
-    await switcher(page).getByRole('button', { name: 'Close QR Code Generator' }).click();
-    const recent = switcher(page).getByRole('region', { name: 'Recent tools' });
-    await expect(recent.getByRole('button', { name: /QR Code Generator/ })).toBeVisible();
-    await recent.getByRole('button', { name: /QR Code Generator/ }).click();
-    await expect(heading(page, 'QR Code Generator')).toBeVisible();
-  });
+test.describe('Phone: Control panel', () => {
+  test('opens from the button, toggles dark mode, and closes with Escape returning focus', async ({ page }) => {
+    await freshStudio(page);
+    await controlButton(page).click();
+    await expect(controlPanel(page)).toBeVisible();
 
-  test('sheets close by Escape, backdrop and ✕, and focus returns to the menu button', async ({ page }) => {
-    await freshStudio(page, '?tool=percentage-calculator');
+    const dark = controlPanel(page).getByRole('button', { name: /^Dark mode/ });
+    await expect(dark).toHaveAttribute('aria-pressed', 'false');
+    await dark.click();
+    await expect(dark).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('html')).toHaveClass(/dark/);
 
-    await openMenu(page);
     await page.keyboard.press('Escape');
-    await expect(switcher(page)).toHaveCount(0);
-    await expect(menu(page)).toBeFocused();
+    await expect(controlPanel(page)).toHaveCount(0);
+    await expect(controlButton(page)).toBeFocused();
 
-    await openMenu(page);
-    await switcher(page).getByRole('button', { name: 'Close Your tools' }).click();
-    await expect(switcher(page)).toHaveCount(0);
-    await expect(menu(page)).toBeFocused();
-
-    await openMenu(page);
-    await page.mouse.click(195, 30); // the dimmed area above the sheet
-    await expect(switcher(page)).toHaveCount(0);
+    await page.reload(); // the choice is kept
+    await expect(page.locator('html')).toHaveClass(/dark/);
   });
 
-  test('Send ▸ Add to Tray ▸ the Tray is reachable from the menu and shows the parked result', async ({ page }) => {
+  test('pulling down on the top bar opens it, tapping outside closes it', async ({ page, context }) => {
+    await freshStudio(page, '?tool=percentage-calculator');
+    const client = await context.newCDPSession(page);
+    const header = page.locator('header:visible').first();
+    const box = (await header.boundingBox())!;
+    const x = box.x + 80;
+    const touch = (type: string, y: number) => client.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+    await touch('touchStart', box.y + 20);
+    await touch('touchMove', box.y + 60);
+    await touch('touchMove', box.y + 120);
+    await touch('touchEnd', 0);
+    await expect(controlPanel(page)).toBeVisible();
+
+    await page.mouse.click(195, 620); // the dimmed area below the panel
+    await expect(controlPanel(page)).toHaveCount(0);
+  });
+
+  test('its tiles open the built-in apps, and Close all apps empties Recents', async ({ page }) => {
+    await freshStudio(page, '?tool=percentage-calculator');
+    await controlButton(page).click();
+    await controlPanel(page).getByRole('button', { name: /^Tray/ }).click();
+    await expect(page.getByRole('heading', { level: 1, name: /^Tray/ })).toBeVisible();
+
+    await controlButton(page).click();
+    await expect(controlPanel(page).getByRole('button', { name: /^Close all apps/ })).toContainText('1 open');
+    await controlPanel(page).getByRole('button', { name: /^Close all apps/ }).click();
+    await expect(recentsButton(page)).toHaveAccessibleName('Recent apps, 0 open');
+  });
+
+  test('the account row offers Sign in, and the sign-in modal takes focus and closes on Escape', async ({ page }) => {
+    await freshStudio(page);
+    await controlButton(page).click();
+    await controlPanel(page).getByRole('button', { name: 'Sign in' }).click();
+    const modal = page.getByRole('dialog', { name: /Sign in to run tools|Create your free account/ });
+    await expect(modal).toBeVisible();
+    await expect.poll(() => modal.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+    for (let i = 0; i < 12; i++) {
+      await page.keyboard.press('Tab');
+      expect(await modal.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+    }
+    const box = await modal.getByRole('button', { name: 'Close sign-in' }).boundingBox();
+    expect(box!.width).toBeGreaterThanOrEqual(43.5);
+    expect(box!.height).toBeGreaterThanOrEqual(43.5);
+    await page.keyboard.press('Escape');
+    await expect(modal).toHaveCount(0);
+  });
+});
+
+test.describe('Phone: Tray and Settings are apps', () => {
+  test('Send ▸ Add to Tray ▸ the Tray app shows it, how long it is kept, and Back returns', async ({ page }) => {
     await runQr(page);
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { name: 'Send', exact: true }).click();
     await dialog(page, 'Send').getByRole('button', { name: /Add to Tray/ }).click();
     await expect(dialog(page, 'Send').getByRole('button', { name: /Added to Tray/ })).toBeVisible();
     await page.keyboard.press('Escape');
 
-    await openMenu(page);
-    await switcher(page).getByRole('button', { name: /^Tray \(2\)/ }).click();
-    const tray = dialog(page, /^Tray/);
-    await expect(tray).toContainText('qrcode.svg');
-    await expect(tray).toContainText('Kept on this device for 24 hours');
-    await expect(tray).toContainText(/Deletes in 23 h/);
+    await homeButton(page).click();
+    await expect(dockButton(page, /^Tray, 2/)).toBeVisible();
+    await dockButton(page, /^Tray/).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Tray (2)' })).toBeVisible();
+    await expect(page.getByText('qrcode.svg', { exact: true })).toBeVisible();
+    await expect(page.getByText('Kept on this device for 24 hours')).toBeVisible();
+    await expect(page.getByText(/Deletes in 23 h/).first()).toBeVisible();
+
+    await backButton(page).click();
+    await expect(heading(page, 'Buzz Studio')).toBeVisible();
   });
 
-  test('a file result chains into Image Compressor, which really processes it', async ({ page }) => {
+  test('a file result chains into Image Compressor, which opens as an app and really processes it', async ({ page }) => {
     await runQr(page);
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { name: 'Send', exact: true }).click();
     await dialog(page, 'Send').getByRole('button', { name: /^Image Compressor/ }).click();
 
     await expect(heading(page, 'Image Compressor')).toBeVisible();
@@ -158,7 +324,7 @@ test.describe('Mobile Studio', () => {
   test('a text result is poured into another tool from the Send sheet', async ({ page }) => {
     await freshStudio(page, '?tool=percentage-calculator');
     await run(page).click();
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { name: 'Send', exact: true }).click();
     await dialog(page, 'Send').getByRole('searchbox', { name: 'Filter tools' }).fill('word');
     await dialog(page, 'Send').getByRole('button', { name: /^Word & Character Counter/ }).click();
     await expect(heading(page, 'Word & Character Counter')).toBeVisible();
@@ -175,153 +341,119 @@ test.describe('Mobile Studio', () => {
     await input.setInputFiles({ name: 'b.pdf', mimeType: 'application/pdf', buffer: pdf });
     await run(page).click();
     await expect(resultTab(page)).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByRole('button', { name: 'Download', exact: true }).last()).toBeVisible(); // the action bar's own
+    await expect(page.getByRole('button', { name: 'Download', exact: true }).last()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Send', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Copy', exact: true })).toHaveCount(0);
   });
 
-  test('every control in the chrome is at least 44px and the page never scrolls sideways', async ({ page }) => {
-    await freshStudio(page, '?tool=percentage-calculator');
-    await run(page).click();
-    const small = await page.evaluate(() => {
-      const bad: string[] = [];
-      document.querySelectorAll('button, a[href], [role="tab"]').forEach((el) => {
-        const r = (el as HTMLElement).getBoundingClientRect();
-        if (r.width === 0 || r.height === 0) return;
-        if (el.closest('[hidden], [inert]')) return;
-        if (r.height < 43.5 || r.width < 43.5) bad.push(`${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 30)} ${Math.round(r.width)}x${Math.round(r.height)}`);
-      });
-      return bad;
-    });
-    expect(small, small.join(' | ')).toEqual([]);
-
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    expect(overflow).toBeLessThanOrEqual(0);
+  test('the Tray icon warns when items are about to be deleted', async ({ page }) => {
+    await seedTray(page, 23.5);
+    await page.goto('/studio');
+    await expect(dockButton(page, /^Tray, 1, items will be deleted soon/)).toBeVisible();
+    await dockButton(page, /^Tray/).click();
+    await expect(page.locator('p[role="alert"]')).toContainText(/will be deleted within 2 hours/);
   });
 
-  test('the menu popup also keeps every control at least 44px', async ({ page }) => {
+  test('Settings: pick a theme, and Back returns Home', async ({ page }) => {
+    await freshStudio(page);
+    await dockButton(page, /^Settings/).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
+    await page.getByRole('radio', { name: 'Dark' }).click();
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    await page.getByRole('radio', { name: 'Light' }).click();
+    await expect(page.locator('html')).not.toHaveClass(/dark/);
+    await backButton(page).click();
+    await expect(heading(page, 'Buzz Studio')).toBeVisible();
+  });
+
+  test('Tray, then Settings, then Back returns to where you started, not to the Tray', async ({ page }) => {
     await freshStudio(page, '?tool=percentage-calculator');
-    await openToolFromMenu(page, 'qr code', 'QR Code Generator');
-    await openMenu(page);
-    await page.waitForTimeout(400); // let the cards finish arriving
-    const small = await switcher(page).evaluate((root) => {
-      const bad: string[] = [];
-      root.querySelectorAll('button').forEach((el) => {
-        const r = (el as HTMLElement).getBoundingClientRect();
-        if (r.width === 0 || r.height === 0) return;
-        if (r.height < 43.5 || r.width < 43.5) bad.push(`${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 30)} ${Math.round(r.width)}x${Math.round(r.height)}`);
+    await controlButton(page).click();
+    await controlPanel(page).getByRole('button', { name: /^Tray/ }).click();
+    await controlButton(page).click();
+    await controlPanel(page).getByRole('button', { name: /^Settings/ }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
+    await backButton(page).click();
+    await expect(heading(page, 'Percentage Calculator')).toBeVisible();
+  });
+});
+
+test.describe('Phone: fit and touch', () => {
+  test('every control on Home, in an app, in Recents and in the Control panel is at least 44px', async ({ page }) => {
+    const small = () =>
+      page.evaluate(() => {
+        const bad: string[] = [];
+        document.querySelectorAll('button, a[href], [role="tab"], [role="radio"]').forEach((el) => {
+          const r = (el as HTMLElement).getBoundingClientRect();
+          if (r.width === 0 || r.height === 0) return;
+          if (el.closest('[hidden], [inert]')) return;
+          if (r.height < 43.5 || r.width < 43.5) bad.push(`${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 30)} ${Math.round(r.width)}x${Math.round(r.height)}`);
+        });
+        return bad;
       });
-      return bad;
-    });
-    expect(small, small.join(' | ')).toEqual([]);
+    await freshStudio(page, '?tool=percentage-calculator');
+    await run(page).click();
+    expect(await small(), 'app').toEqual([]);
+
+    await homeButton(page).click();
+    await page.waitForTimeout(300);
+    expect(await small(), 'home').toEqual([]);
+
+    await recentsButton(page).click();
+    await page.waitForTimeout(500);
+    expect(await small(), 'recents').toEqual([]);
+
+    await homeButton(page).click();
+    await controlButton(page).click();
+    await page.waitForTimeout(500);
+    expect(await controlPanel(page).evaluate((root) => Array.from(root.querySelectorAll('button')).filter((b) => b.getBoundingClientRect().height < 43.5 || b.getBoundingClientRect().width < 43.5).map((b) => b.textContent))).toEqual([]);
   });
 
   for (const [w, h] of [[320, 640], [360, 740], [430, 932]] as const) {
-    test(`fits ${w}×${h} without sideways scroll, with Run and the menu reachable`, async ({ page }) => {
+    test(`fits ${w}×${h}: no sideways scroll, nav bar, dock and Run all reachable`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
-      await freshStudio(page, '?tool=percentage-calculator');
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+      await freshStudio(page);
+      const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(await overflow()).toBeLessThanOrEqual(0);
+      await expect(navBar(page)).toBeInViewport();
+      await expect(dockButton(page, /^Tray/)).toBeInViewport();
+
+      await page.getByRole('button', { name: /^Percentage Calculator/ }).click();
       await expect(run(page)).toBeInViewport();
-      await expect(menu(page)).toBeInViewport();
-      await openMenu(page);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+      await expect(navBar(page)).toBeInViewport();
+      expect(await overflow()).toBeLessThanOrEqual(0);
+
+      await run(page).click();
+      await expect(page.getByRole('button', { name: 'Download', exact: true }).last()).toBeInViewport();
+      expect(await overflow()).toBeLessThanOrEqual(0);
+
+      await recentsButton(page).click();
+      await expect(page.getByRole('button', { name: 'Close all' })).toBeInViewport();
+      expect(await overflow()).toBeLessThanOrEqual(0);
     });
   }
 
-  test('landscape keeps Run and the menu reachable', async ({ page }) => {
+  test('landscape keeps Run and the phone buttons reachable', async ({ page }) => {
     await page.setViewportSize({ width: 844, height: 390 });
     await freshStudio(page, '?tool=percentage-calculator');
     await expect(run(page)).toBeInViewport();
-    await expect(menu(page)).toBeInViewport();
+    await expect(navBar(page)).toBeInViewport();
   });
 
-  test('rotating keeps open tabs and typed work', async ({ page }) => {
+  test('rotating keeps open apps and typed work', async ({ page }) => {
     await freshStudio(page, '?tool=word-character-counter');
-    const box = page.getByRole('tabpanel', { name: 'Inputs' }).locator('textarea').first();
-    await box.fill('typed before rotating');
+    const box = () => page.getByRole('tabpanel', { name: 'Inputs' }).locator('textarea').first();
+    await box().fill('typed before rotating');
     await page.setViewportSize({ width: 844, height: 390 });
     await page.setViewportSize({ width: 390, height: 844 });
-    await expect(page.getByRole('tabpanel', { name: 'Inputs' }).locator('textarea').first()).toHaveValue('typed before rotating');
+    await expect(box()).toHaveValue('typed before rotating');
   });
+});
 
-  test('theme choice in Me sets dark mode and survives reload', async ({ page }) => {
+test.describe('Phone: robustness', () => {
+  test('a ?tool= link opens that app once and leaves the URL', async ({ page }) => {
     await freshStudio(page, '?tool=percentage-calculator');
-    await openMenu(page);
-    await switcher(page).getByRole('button', { name: 'Me' }).click();
-    await dialog(page, 'Me').getByRole('radio', { name: 'Dark' }).click();
-    await expect(page.locator('html')).toHaveClass(/dark/);
-    await page.reload();
-    await expect(page.locator('html')).toHaveClass(/dark/);
-    await openMenu(page);
-    await switcher(page).getByRole('button', { name: 'Me' }).click();
-    await dialog(page, 'Me').getByRole('radio', { name: 'Light' }).click();
-    await expect(page.locator('html')).not.toHaveClass(/dark/);
-  });
-
-  test('the sign-in modal takes focus, traps Tab, closes on Escape and returns focus', async ({ page }) => {
-    await freshStudio(page, '?tool=percentage-calculator');
-    await openMenu(page);
-    await switcher(page).getByRole('button', { name: 'Me' }).click();
-    await dialog(page, 'Me').getByRole('button', { name: 'Sign in' }).click();
-    const modal = page.getByRole('dialog', { name: /Sign in to run tools|Create your free account/ });
-    await expect(modal).toBeVisible();
-    await expect.poll(() => modal.evaluate((el) => el.contains(document.activeElement))).toBe(true);
-    for (let i = 0; i < 12; i++) {
-      await page.keyboard.press('Tab');
-      expect(await modal.evaluate((el) => el.contains(document.activeElement))).toBe(true);
-    }
-    const close = modal.getByRole('button', { name: 'Close sign-in' });
-    const box = await close.boundingBox();
-    expect(box!.width).toBeGreaterThanOrEqual(43.5);
-    expect(box!.height).toBeGreaterThanOrEqual(43.5);
-    await page.keyboard.press('Escape');
-    await expect(modal).toHaveCount(0);
-  });
-
-  test('menu ▸ Find a tool ▸ Escape returns focus to the page, not nowhere', async ({ page }) => {
-    await freshStudio(page, '?tool=percentage-calculator');
-    await openMenu(page);
-    await switcher(page).getByRole('button', { name: 'Find a tool' }).click();
-    await expect(dialog(page, 'Tools')).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(dialog(page, 'Tools')).toHaveCount(0);
-    await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).not.toBe('BODY');
-  });
-
-  test('closing a tool inside the menu keeps focus inside the menu', async ({ page }) => {
-    await freshStudio(page, '?tool=percentage-calculator');
-    await openToolFromMenu(page, 'qr code', 'QR Code Generator');
-    await openMenu(page);
-    await switcher(page).getByRole('button', { name: 'Close QR Code Generator' }).click();
-    await expect.poll(() => switcher(page).evaluate((el) => el.contains(document.activeElement))).toBe(true);
-  });
-
-  test('the menu button warns when Tray items are about to be deleted', async ({ page }) => {
-    await page.goto('/studio?tool=percentage-calculator');
-    await page.waitForFunction((key) => localStorage.getItem(key) !== null, STORAGE_KEY);
-    await page.evaluate(async () => {
-      const db: IDBDatabase = await new Promise((resolve, reject) => {
-        const open = indexedDB.open('banao_tray_v1', 1);
-        open.onupgradeneeded = () => open.result.createObjectStore('items', { keyPath: 'id' });
-        open.onsuccess = () => resolve(open.result);
-        open.onerror = () => reject(open.error);
-      });
-      await new Promise<void>((resolve) => {
-        const tx = db.transaction('items', 'readwrite');
-        tx.objectStore('items').put({ id: 'n', kind: 'text', name: 'old-note', mimeType: 'text/plain', text: 'x', size: 1, source: 'Seed', createdAt: Date.now() - 23.5 * 3600 * 1000 });
-        tx.oncomplete = () => resolve();
-      });
-      db.close();
-    });
-    await page.goto('/studio?tool=percentage-calculator');
-    await expect(menu(page)).toHaveAccessibleName(/Tray items will be deleted soon/);
-    await openMenu(page);
-    await switcher(page).getByRole('button', { name: /^Tray/ }).click();
-    await expect(dialog(page, /^Tray/).getByRole('alert')).toContainText(/will be deleted within 2 hours/);
-  });
-
-  test('a ?tool= link is used once and leaves the URL', async ({ page }) => {
-    await freshStudio(page, '?tool=percentage-calculator');
+    await expect(heading(page, 'Percentage Calculator')).toBeVisible();
     await expect.poll(() => new URL(page.url()).search).toBe('');
   });
 
@@ -341,7 +473,7 @@ test.describe('Mobile Studio', () => {
     });
     const page = await context.newPage();
     await page.goto('/studio');
-    await expect(menu(page)).toBeVisible();
+    await expect(navBar(page)).toBeVisible();
     await page.waitForTimeout(500);
     expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(true);
     expect(await page.evaluate(() => (window as any).__lightFlash)).toBe(false);
@@ -353,6 +485,6 @@ test.describe('Mobile Studio', () => {
     await page.waitForFunction((key) => localStorage.getItem(key) !== null, STORAGE_KEY);
     await page.evaluate((key) => localStorage.setItem(key, '{not json'), STORAGE_KEY);
     await page.goto('/studio');
-    await expect(menu(page)).toBeVisible();
+    await expect(heading(page, 'Buzz Studio')).toBeVisible();
   });
 });

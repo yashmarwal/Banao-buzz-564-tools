@@ -137,18 +137,11 @@ describe('Phase 15 — Task 3: after a run, where to look (real behavior)', asyn
 describe('Phase 15 — Task 3: mobile Studio wiring', () => {
   const dir = 'apps/web/components/studio/mobile';
 
-  it('all the pieces exist', () => {
-    for (const f of ['MobileStudio', 'MobileToolPanel', 'SwitcherButton', 'SwitcherSheet', 'ToolsSheet', 'TraySheet', 'SendSheet', 'MeSheet']) {
-      assert.ok(exists(`${dir}/${f}.tsx`), `${f}.tsx missing`);
-    }
-    for (const f of ['apps/web/hooks/useSendableItems.ts', 'apps/web/lib/studio/mobileView.ts']) assert.ok(exists(f), `${f} missing`);
-  });
-
-  it('MobileStudio is one fixed-height column with inert background while a sheet is open', () => {
+  it('MobileStudio is one fixed-height column with an inert background while a popup is open', () => {
     const src = read(`${dir}/MobileStudio.tsx`);
-    for (const s of ['useStudioWorkspace(', 'StudioActionsContext.Provider', 'h-[100dvh]', 'inert=', 'env(safe-area-inset-top)',
-      '<SwitcherSheet', '<ToolsSheet', '<TraySheet', '<MeSheet', '<StudioEmptyState', 'PanelActiveContext.Provider']) has(src, s);
-    lacks(src, 'MobileNav'); // the four-item bottom nav is gone: one menu button replaces it
+    for (const s of ['useStudioWorkspace(', 'StudioActionsContext.Provider', 'h-[100dvh]', 'inert=',
+      '<ToolsSheet', '<FolderSheet', '<ControlPanel', 'PanelActiveContext.Provider']) has(src, s);
+    lacks(src, 'MobileNav');
   });
 
   it('MobileToolPanel reuses the shared run logic and components and has no run logic of its own', () => {
@@ -159,26 +152,13 @@ describe('Phase 15 — Task 3: mobile Studio wiring', () => {
     lacks(src, 'executeTool(');
   });
 
-  it('one thumb-sized menu button opens the tools menu and says how many tools are open', () => {
-    const src = read(`${dir}/SwitcherButton.tsx`);
-    for (const s of ['h-14 w-14', 'aria-haspopup="dialog"', 'Tools menu,', 'count']) has(src, s);
-    // it lives in the tool's own action bar, so it is always at thumb height beside the main action
-    const panel = read(`${dir}/MobileToolPanel.tsx`);
-    for (const s of ['<SwitcherButton', 'onOpenSwitcher', 'tabCount']) has(panel, s);
-  });
-
-  it('the menu popup shows open tools as cards (switch or close), recents, search, Tray, Recipes and settings', () => {
-    const src = read(`${dir}/SwitcherSheet.tsx`);
-    for (const s of ['title="Your tools"', 'aria-label={`Close ${title}`}', 'aria-current', 'Find a tool', 'Recent tools', 'onOpenTray', 'onOpenRecipes', 'onOpenMe', 'AnimatePresence']) has(src, s);
-  });
-
-  it('the sheets cover browse/search, open tabs, the Tray, Send to and account', () => {
+  it('search, folders, the Tray, Send to and Settings are all there', () => {
     has(read(`${dir}/ToolsSheet.tsx`), 'searchToolsSmart');
     has(read(`${dir}/ToolsSheet.tsx`), 'type="search"');
     const send = read(`${dir}/SendSheet.tsx`);
     for (const s of ['Keep in Tray', 'Open in another tool', 'compatibleTools']) has(send, s);
-    for (const s of ['Sign in', 'Sign out', '/legal/privacy']) has(read(`${dir}/MeSheet.tsx`), s);
-    has(read(`${dir}/TraySheet.tsx`), 'TrayList');
+    for (const s of ['Sign in', 'Sign out', '/legal/privacy']) has(read(`${dir}/SettingsScreen.tsx`), s);
+    has(read(`${dir}/TrayScreen.tsx`), 'TrayList');
   });
 
   it('StudioApp picks the shell once, never swaps on resize or rotation, and no longer uses the old mobile shell', () => {
@@ -248,8 +228,8 @@ describe('Phase 15 — Task 4: theme wiring', () => {
     for (const s of ['export function useTheme', 'THEME_STORAGE_KEY', "classList.toggle('dark'", 'prefers-color-scheme: dark', 'theme-color']) has(hook, s);
   });
 
-  it('the Me sheet has an Appearance choice and the desktop nav has a toggle', () => {
-    const me = read('apps/web/components/studio/mobile/MeSheet.tsx');
+  it('Settings has an Appearance choice and the desktop nav has a toggle', () => {
+    const me = read('apps/web/components/studio/mobile/SettingsScreen.tsx');
     for (const s of ['Appearance', 'role="radiogroup"', 'Light', 'Dark', 'System', 'useTheme(']) has(me, s);
     has(read('apps/web/components/Navbar.tsx'), 'ThemeToggle');
     assert.ok(exists('apps/web/components/ThemeToggle.tsx'));
@@ -317,7 +297,7 @@ describe('Phase 15 — review fixes', () => {
   });
 
   it('the shortcut is off while a sheet is open; the Tools sheet forgets its search; iOS no-zoom covers touch screens of any width', () => {
-    has(read('apps/web/components/studio/mobile/MobileStudio.tsx'), 'active={isActive && sheet === null}');
+    has(read('apps/web/components/studio/mobile/MobileStudio.tsx'), "active={isActive && nav.screen === 'app' && !overlayOpen}");
     has(read('apps/web/components/studio/mobile/ToolsSheet.tsx'), "if (!open) setQuery('')");
     has(read('apps/web/app/globals.css'), '@media (max-width: 768px), (pointer: coarse)');
     has(read('apps/web/app/layout.tsx'), "interactiveWidget: 'resizes-content'");

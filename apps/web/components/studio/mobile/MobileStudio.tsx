@@ -1,24 +1,28 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Search } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { ACTIVE_USER_CATEGORIES } from '@banao/tool-registry';
+import type { ToolItem } from '@banao/shared-types';
 import { RECIPES_TAB, type StudioTab } from '@/lib/studio/workspace';
 import { openableTool } from '@/lib/studio/registry';
 import { expiringSoon } from '@/lib/studio/tray';
+import { PHONE_START, canGoBack, phoneNavReducer } from '@/lib/studio/phoneNav';
 import { useStudioWorkspace } from '@/hooks/useStudioWorkspace';
 import { FavouriteButton } from '@/app/tool/[slug]/FavouriteButton';
-import { StudioActionsContext } from '@/components/studio/StudioActions';
-import { StudioEmptyState } from '@/components/studio/StudioEmptyState';
+import { StudioActionsContext, type StudioActions } from '@/components/studio/StudioActions';
 import { PanelActiveContext } from '@/components/studio/PanelActive';
 import { RecipesPanel } from '@/components/studio/RecipesPanel';
+import { PhoneRuntimeContext, type PhoneRuntime } from './PhoneRuntime';
+import { AppBar } from './AppBar';
+import { ControlPanel } from './ControlPanel';
+import { FolderSheet } from './FolderSheet';
+import { HomeScreen } from './HomeScreen';
 import { MobileToolPanel } from './MobileToolPanel';
-import { SwitcherButton } from './SwitcherButton';
-import { SwitcherSheet } from './SwitcherSheet';
+import { NavBar } from './NavBar';
+import { RecentsScreen } from './RecentsScreen';
+import { SettingsScreen } from './SettingsScreen';
 import { ToolsSheet } from './ToolsSheet';
-import { TraySheet } from './TraySheet';
-import { MeSheet } from './MeSheet';
-
-export type MobileSheetId = 'switcher' | 'tools' | 'tray' | 'me';
+import { TrayScreen } from './TrayScreen';
 
 interface MobileStudioProps {
   initialToolSlug?: string | null;
@@ -26,9 +30,9 @@ interface MobileStudioProps {
 }
 
 /**
- * The Studio on a phone. One fixed-height column: a slim header, the open tool, and a single bottom bar with the
- * tools-menu button beside the main action. The menu (open tools, recents, search, Tray, settings) is one popup,
- * so the screen stays free for the tool itself.
+ * The Studio on a phone, built like a phone: a Home screen of app icons, apps that open full screen and stay open
+ * in Recents, Back / Home / Recents buttons, and a Control panel you pull down. Every open app stays mounted, so
+ * switching away never loses what you typed or the result you had.
  */
 export function MobileStudio({ initialToolSlug, initialCategory }: MobileStudioProps) {
   const {
@@ -37,134 +41,211 @@ export function MobileStudio({ initialToolSlug, initialCategory }: MobileStudioP
   } = useStudioWorkspace(initialToolSlug);
   const { tabs, activeId } = state;
 
-  // A ?category= link with nothing open lands in the Tools sheet with that category expanded.
-  const [sheet, setSheet] = useState<MobileSheetId | null>(() => (initialCategory && !initialToolSlug && state.tabs.length === 0 ? 'tools' : null));
-  const [focusSearch, setFocusSearch] = useState(false);
+  // A deep link to a tool opens that app; anything else starts at Home.
+  const [nav, dispatchNav] = useReducer(phoneNavReducer, initialToolSlug, (slug) =>
+    slug && openableTool(slug) ? { screen: 'app' as const, from: 'home' as const } : PHONE_START
+  );
+  const [controlOpen, setControlOpen] = useState(false);
+  const [folder, setFolder] = useState<{ id: string; name: string } | null>(null);
+  // A ?category= link with nothing open lands in search with that category expanded.
+  const [searchOpen, setSearchOpen] = useState(() => Boolean(initialCategory && !initialToolSlug && state.tabs.length === 0));
+  const overlayOpen = controlOpen || folder !== null || searchOpen;
 
-  const openSheet = (next: MobileSheetId, search = false) => {
-    setFocusSearch(search);
-    setSheet(next);
+  // What running apps tell the phone: a line for their Recents card, and who handles Back first.
+  const [statuses, setStatuses] = useState<Record<string, string | null>>({});
+  const backHandlers = useRef<Record<string, () => boolean>>({});
+  const runtime: PhoneRuntime = useMemo(
+    () => ({
+      setStatus: (tabId, text) => setStatuses((prev) => (prev[tabId] === text ? prev : { ...prev, [tabId]: text })),
+      registerBack: (tabId, handler) => {
+        if (handler) backHandlers.current[tabId] = handler;
+        else delete backHandlers.current[tabId];
+      }
+    }),
+    []
+  );
+
+  useEffect(() => {
+    if (tabs.length === 0) dispatchNav({ type: 'tabsEmptied' });
+  }, [tabs.length]);
+
+  const openApp = useCallback(
+    (tool: ToolItem) => {
+      openTool(tool);
+      dispatchNav({ type: 'app' });
+    },
+    [openTool]
+  );
+  const openRecipesApp = useCallback(() => {
+    openRecipes();
+    dispatchNav({ type: 'app' });
+  }, [openRecipes]);
+  const closeAll = useCallback(() => {
+    tabs.forEach((tab) => dispatch({ type: 'close', id: tab.id }));
+  }, [tabs, dispatch]);
+
+  // Sending a result into another tool opens that tool, wherever the Tray was used from.
+  const phoneActions: StudioActions = useMemo(
+    () => ({
+      ...actions,
+      sendTo: (item, slug) => {
+        actions.sendTo(item, slug);
+        dispatchNav({ type: 'app' });
+      }
+    }),
+    [actions]
+  );
+
+  const goBack = () => {
+    // an app gets the first go: a tool showing its Result goes back to its Inputs before the phone goes Home
+    if (nav.screen === 'app' && activeId && backHandlers.current[activeId]?.()) return;
+    dispatchNav({ type: 'back' });
   };
-  const closeSheet = () => setSheet(null);
 
   const titleFor = (tab: StudioTab) => (tab.kind === 'recipes' ? 'Recipes' : openableTool(tab.slug || '')?.title ?? tab.slug ?? 'Tool');
   const categoryFor = (tab: StudioTab) => (tab.kind === 'recipes' ? 'Chain tools into one pack' : openableTool(tab.slug || '')?.category ?? '');
+  const toolFor = (tab: StudioTab) => (tab.kind === 'tool' ? openableTool(tab.slug || '') : null);
   const activeTool = activeTab?.kind === 'tool' ? openableTool(activeTab.slug || '') : null;
-  const headerTitle = activeTab ? titleFor(activeTab) : 'Buzz Studio';
-  const headerKicker = activeTab ? categoryFor(activeTab) : 'Every tool in one place';
+  const runningSlugs = useMemo(() => new Set(tabs.map((t) => t.slug).filter((s): s is string => Boolean(s))), [tabs]);
   const trayExpiring = expiringSoon(trayItems, trayNow).length;
-  const openMenu = () => openSheet('switcher');
+  const showControl = () => setControlOpen(true);
 
   return (
-    <StudioActionsContext.Provider value={actions}>
-      <div className="flex h-[100dvh] flex-col overflow-hidden bg-canvas text-text-primary">
-        {/* While a sheet is open the page behind it is inert: not focusable, not tappable, not read out. */}
-        <div inert={sheet !== null} className="flex min-h-0 flex-1 flex-col">
-          <header
-            className="flex shrink-0 items-center gap-1 border-b-2 border-pop-ink bg-surface pl-4 pr-1.5 dark:border-black"
-            style={{ paddingTop: 'env(safe-area-inset-top)' }}
-          >
-            <div className="min-w-0 flex-1 py-2">
-              <p className="truncate text-[10.5px] font-bold uppercase tracking-wider text-text-muted">{headerKicker}</p>
-              <h1 className="truncate font-display text-[18px] font-extrabold leading-tight text-text-primary">{headerTitle}</h1>
-            </div>
-            {activeTool && <FavouriteButton toolId={activeTool.id} toolTitle={activeTool.title} iconOnly />}
-          </header>
+    <PhoneRuntimeContext.Provider value={runtime}>
+      <StudioActionsContext.Provider value={phoneActions}>
+        <div className="flex h-[100dvh] flex-col overflow-hidden bg-canvas text-text-primary">
+          {/* While a popup is open the phone behind it is inert: not focusable, not tappable, not read out. */}
+          <div inert={overlayOpen} className="flex min-h-0 flex-1 flex-col">
+            <div className="relative min-h-0 flex-1 overflow-hidden">
+              {/* Home stays mounted so its scroll position is kept */}
+              <div hidden={nav.screen !== 'home'} className="screen-in h-full">
+                <HomeScreen
+                  runningSlugs={runningSlugs}
+                  onOpenTool={openApp}
+                  onOpenFolder={setFolder}
+                  onSearch={() => setSearchOpen(true)}
+                  onOpenTray={() => dispatchNav({ type: 'tray' })}
+                  onOpenRecipes={openRecipesApp}
+                  onOpenSettings={() => dispatchNav({ type: 'settings' })}
+                  onOpenControl={showControl}
+                  trayCount={trayItems.length}
+                  trayAttention={trayExpiring > 0}
+                  recipesRunning={tabs.some((t) => t.kind === 'recipes')}
+                />
+              </div>
 
-          <main className="min-h-0 flex-1">
-            {tabs.length === 0 ? (
-              <StudioEmptyState
-                onOpenTool={openTool}
-                onOpenRecipes={openRecipes}
-                onSearch={() => openSheet('tools', true)}
-                trayCount={trayItems.length}
-                onOpenTray={() => openSheet('tray')}
-              />
-            ) : (
-              tabs.map((tab) => {
-                const isActive = tab.id === activeId;
-                const tool = tab.kind === 'tool' ? openableTool(tab.slug || '') : null;
-                return (
-                  <div key={tab.id} role="region" aria-label={titleFor(tab)} hidden={!isActive} className={`h-full ${isActive ? 'view-in' : ''}`}>
-                    <PanelActiveContext.Provider value={isActive}>
-                      {tab.kind === 'recipes' ? (
-                        <RecipesPanel />
-                      ) : tool ? (
-                        <MobileToolPanel
-                          tool={tool}
-                          active={isActive && sheet === null}
-                          prefill={prefills[tab.id]}
-                          onPrefillApplied={() => dropPrefill(tab.id)}
-                          tabCount={tabs.length}
-                          attention={trayExpiring > 0}
-                          onOpenSwitcher={openMenu}
-                        />
-                      ) : null}
-                    </PanelActiveContext.Provider>
-                  </div>
-                );
-              })
-            )}
-          </main>
+              {/* Every open app stays mounted, shown only while it is the app on screen */}
+              <div hidden={nav.screen !== 'app'} className="app-in h-full">
+                <div className="flex h-full flex-col">
+                  {activeTab && (
+                    <AppBar
+                      kicker={categoryFor(activeTab)}
+                      title={titleFor(activeTab)}
+                      onOpenControl={showControl}
+                      right={activeTool ? <FavouriteButton toolId={activeTool.id} toolTitle={activeTool.title} iconOnly /> : undefined}
+                    />
+                  )}
+                  <main className="min-h-0 flex-1">
+                    {tabs.map((tab) => {
+                      const isActive = tab.id === activeId;
+                      const tool = toolFor(tab);
+                      return (
+                        <div key={tab.id} role="region" aria-label={titleFor(tab)} hidden={!isActive} className="h-full">
+                          <PanelActiveContext.Provider value={isActive}>
+                            {tab.kind === 'recipes' ? (
+                              <RecipesPanel />
+                            ) : tool ? (
+                              <MobileToolPanel
+                                tool={tool}
+                                tabId={tab.id}
+                                active={isActive && nav.screen === 'app' && !overlayOpen}
+                                prefill={prefills[tab.id]}
+                                onPrefillApplied={() => dropPrefill(tab.id)}
+                              />
+                            ) : null}
+                          </PanelActiveContext.Provider>
+                        </div>
+                      );
+                    })}
+                  </main>
+                </div>
+              </div>
 
-          {/* Tool tabs carry the menu button in their own action bar; with nothing open (or on Recipes) it sits here. */}
-          {(tabs.length === 0 || activeTab?.kind === 'recipes') && (
-            <div className="flex shrink-0 items-center gap-2 border-t-2 border-pop-ink bg-canvas p-2.5 dark:border-black" style={{ paddingBottom: 'max(0.625rem, env(safe-area-inset-bottom))' }}>
-              <SwitcherButton count={tabs.length} attention={trayExpiring > 0} onOpen={openMenu} />
-              <button
-                type="button"
-                onClick={() => openSheet('tools', true)}
-                className="toon-press flex h-14 min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-pop-ink bg-accent px-4 font-display text-[14px] font-extrabold text-white shadow-toon-sm dark:border-black"
-              >
-                <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
-                Find a tool
-              </button>
+              {nav.screen === 'recents' && (
+                <div className="view-in h-full">
+                  <RecentsScreen
+                    tabs={tabs}
+                    activeId={activeId}
+                    titleFor={titleFor}
+                    categoryFor={categoryFor}
+                    toolFor={toolFor}
+                    statuses={statuses}
+                    onOpen={(id) => {
+                      dispatch({ type: 'activate', id });
+                      dispatchNav({ type: 'app' });
+                    }}
+                    onClose={closeTab}
+                    onCloseAll={closeAll}
+                    onHome={() => dispatchNav({ type: 'home' })}
+                  />
+                </div>
+              )}
+              {nav.screen === 'tray' && (
+                <div className="app-in h-full">
+                  <TrayScreen
+                    items={trayItems}
+                    tools={tools}
+                    info={{ now: trayNow, notice: trayNotice, onDismissNotice: dismissTrayNotice }}
+                    onRemove={(id) => dispatchTray({ type: 'remove', id })}
+                    onClear={() => dispatchTray({ type: 'clear' })}
+                    onSendTo={phoneActions.sendTo}
+                    onOpenControl={showControl}
+                  />
+                </div>
+              )}
+              {nav.screen === 'settings' && (
+                <div className="app-in h-full">
+                  <SettingsScreen onOpenControl={showControl} />
+                </div>
+              )}
             </div>
-          )}
+
+            <NavBar
+              canGoBack={canGoBack(nav)}
+              onBack={goBack}
+              onHome={() => dispatchNav({ type: 'home' })}
+              onRecents={() => dispatchNav({ type: 'recents' })}
+              atHome={nav.screen === 'home'}
+              recentsOpen={nav.screen === 'recents'}
+              openCount={tabs.length}
+            />
+          </div>
+
+          <ControlPanel
+            open={controlOpen}
+            onClose={() => setControlOpen(false)}
+            openCount={tabs.length}
+            trayCount={trayItems.length}
+            trayExpiring={trayExpiring}
+            onOpenTray={() => dispatchNav({ type: 'tray' })}
+            onOpenRecipes={openRecipesApp}
+            onSearch={() => setSearchOpen(true)}
+            onOpenSettings={() => dispatchNav({ type: 'settings' })}
+            onCloseAll={closeAll}
+          />
+          <FolderSheet open={folder !== null} onClose={() => setFolder(null)} category={folder} runningSlugs={runningSlugs} onOpenTool={openApp} />
+          <ToolsSheet
+            open={searchOpen}
+            onClose={() => setSearchOpen(false)}
+            focusSearch={!initialCategory || Boolean(initialToolSlug) || tabs.length > 0}
+            initialCategory={initialCategory}
+            activeSlug={activeSlug}
+            recipesActive={activeId === RECIPES_TAB.id}
+            onOpenTool={openApp}
+            onOpenRecipes={openRecipesApp}
+          />
         </div>
-
-        <SwitcherSheet
-          open={sheet === 'switcher'}
-          onClose={closeSheet}
-          tabs={tabs}
-          activeId={activeId}
-          titleFor={titleFor}
-          categoryFor={categoryFor}
-          onActivate={(id) => dispatch({ type: 'activate', id })}
-          onCloseTab={closeTab}
-          onOpenTool={openTool}
-          onFind={() => openSheet('tools', true)}
-          onOpenRecipes={() => {
-            openRecipes();
-            closeSheet();
-          }}
-          trayCount={trayItems.length}
-          trayExpiring={trayExpiring}
-          onOpenTray={() => openSheet('tray')}
-          onOpenMe={() => openSheet('me')}
-        />
-        <ToolsSheet
-          open={sheet === 'tools'}
-          onClose={closeSheet}
-          focusSearch={focusSearch}
-          initialCategory={initialCategory}
-          activeSlug={activeSlug}
-          recipesActive={activeId === RECIPES_TAB.id}
-          onOpenTool={openTool}
-          onOpenRecipes={openRecipes}
-        />
-        <TraySheet
-          open={sheet === 'tray'}
-          onClose={closeSheet}
-          items={trayItems}
-          tools={tools}
-          onRemove={(id) => dispatchTray({ type: 'remove', id })}
-          onClear={() => dispatchTray({ type: 'clear' })}
-          info={{ now: trayNow, notice: trayNotice, onDismissNotice: dismissTrayNotice }}
-          onSendTo={actions.sendTo}
-        />
-        <MeSheet open={sheet === 'me'} onClose={closeSheet} />
-      </div>
-    </StudioActionsContext.Provider>
+      </StudioActionsContext.Provider>
+    </PhoneRuntimeContext.Provider>
   );
 }
