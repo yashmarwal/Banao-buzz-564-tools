@@ -14,12 +14,13 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 import { Collapse } from '@/components/ui/Collapse';
 import { ToolItem } from '@banao/shared-types';
 
+// `bar: false` links live in the phone menu and the footer only, so the top bar stays short and never wraps.
 const NAV_LINKS = [
-  { href: '/', label: 'All Tools', match: (p: string) => p === '/' },
-  { href: '/studio', label: 'Studio', match: (p: string) => p.startsWith('/studio') },
-  { href: '/share', label: 'Share & Play', match: (p: string) => /^\/(share|f|v|s|t|g)(\/|$)/.test(p) },
-  { href: '/#categories', label: 'Categories', match: () => false },
-  { href: '/legal/data-guarantee', label: 'Privacy', match: (p: string) => p.startsWith('/legal') }
+  { href: '/', label: 'All Tools', bar: true, match: (p: string) => p === '/' },
+  { href: '/studio', label: 'Studio', bar: true, match: (p: string) => p.startsWith('/studio') },
+  { href: '/share', label: 'Share & Play', bar: true, match: (p: string) => /^\/(share|f|v|s|t|g)(\/|$)/.test(p) },
+  { href: '/#categories', label: 'Categories', bar: true, match: () => false },
+  { href: '/legal/data-guarantee', label: 'Privacy', bar: false, match: (p: string) => p.startsWith('/legal') }
 ];
 
 interface NavbarProps {
@@ -80,14 +81,14 @@ export function Navbar({ onSelectTool }: NavbarProps = {}) {
           </Link>
 
           {/* Desktop primary navigation */}
-          <nav className="ml-8 hidden items-center gap-1.5 lg:flex" aria-label="Primary">
-            {NAV_LINKS.map((link) => {
+          <nav className="ml-6 hidden shrink-0 items-center gap-1 lg:flex xl:ml-8 xl:gap-1.5" aria-label="Primary">
+            {NAV_LINKS.filter((link) => link.bar).map((link) => {
               const active = link.match(pathname);
               return (
                 <Link
                   key={link.label}
                   href={link.href}
-                  className={`rounded-full px-3.5 py-2 text-[13px] font-bold transition-colors ${
+                  className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-bold transition-colors ${
                     active
                       ? 'border-2 border-pop-ink bg-pop-sun text-pop-ink shadow-toon-sm dark:border-black'
                       : 'text-text-secondary hover:bg-surface hover:text-text-primary'
@@ -103,7 +104,7 @@ export function Navbar({ onSelectTool }: NavbarProps = {}) {
             {/* Desktop search trigger */}
             <button
               onClick={() => setIsCommandPaletteOpen(true)}
-              className="hidden h-10 w-[240px] items-center gap-2 rounded-xl border-2 border-pop-ink bg-surface px-3 text-[13px] font-semibold text-text-muted shadow-toon-sm transition-transform hover:-translate-y-0.5 dark:border-black md:flex"
+              className="hidden h-10 w-[240px] items-center gap-2 rounded-xl border-2 border-pop-ink bg-surface px-3 text-[13px] font-semibold text-text-muted shadow-toon-sm transition-transform hover:-translate-y-0.5 dark:border-black xl:flex"
               aria-label="Search tools"
             >
               <Search className="h-4 w-4 text-accent" />
@@ -120,7 +121,7 @@ export function Navbar({ onSelectTool }: NavbarProps = {}) {
             {/* Mobile search trigger */}
             <button
               onClick={() => setIsCommandPaletteOpen(true)}
-              className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-pop-ink bg-surface text-text-primary shadow-toon-sm dark:border-black md:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-pop-ink bg-surface text-text-primary shadow-toon-sm dark:border-black xl:hidden"
               aria-label="Search tools"
             >
               <Search className="h-4 w-4" />
@@ -142,7 +143,7 @@ export function Navbar({ onSelectTool }: NavbarProps = {}) {
               <div className="flex items-center gap-1">
                 <Link
                   href="/studio"
-                  className="hidden h-9 items-center gap-1.5 rounded-lg border border-border-subtle bg-surface px-3 text-[13px] font-medium text-text-primary transition-colors hover:border-border-strong sm:flex"
+                  className="hidden h-9 items-center gap-1.5 rounded-lg border border-border-subtle bg-surface px-3 text-[13px] font-medium text-text-primary transition-colors hover:border-border-strong xl:flex"
                 >
                   <LayoutDashboard className="h-3.5 w-3.5 text-text-muted" />
                   <span className="max-w-[110px] truncate">{user.displayName || 'Workspace'}</span>

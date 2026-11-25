@@ -452,10 +452,11 @@ button:active:not(:disabled),
 .dark .sticker { border-color: #000; box-shadow: 2px 2px 0 #000; }
 
 .squiggle-underline {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='10' viewBox='0 0 120 10'%3E%3Cpath d='M2 7 C 14 1, 26 1, 38 6 S 62 11, 74 5 S 100 1, 118 6' fill='none' stroke='%23FF7A59' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  /* The picture is 14 tall with the wave kept well inside it, so the round stroke is never cut off at the top or bottom. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='14' viewBox='0 0 120 14'%3E%3Cpath d='M2 9 C 14 3, 26 3, 38 8 S 62 13, 74 7 S 100 3, 118 8' fill='none' stroke='%23FF7A59' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: left calc(100% + 1px);
-  background-size: 100% 0.34em;
+  background-position: left calc(100% + 0.1em);
+  background-size: 100% 0.476em;
   padding-bottom: 0.08em;
 }
 

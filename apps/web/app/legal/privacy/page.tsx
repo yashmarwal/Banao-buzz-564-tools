@@ -42,11 +42,12 @@ export default function PrivacyPolicyPage() {
           <div className="p-4 rounded-xl bg-canvas border border-border-subtle space-y-2">
             <h3 className="font-bold text-text-primary text-sm">B. For Authenticated (Signed-In) Users:</h3>
             <p>
-              A free account is required to run tools. You sign in through Supabase with Google OAuth or an email address and password, and our database stores strictly:
+              A free account is required to run tools. You sign in through Supabase with Google OAuth or an email address and password. Our database keeps only three kinds of lasting data:
             </p>
             <ul className="list-disc pl-5 space-y-1 text-text-muted">
               <li><strong className="text-text-primary">Authentication Record:</strong> Your verified email address, user ID, display name, and avatar URL.</li>
-              <li><strong className="text-text-primary">Feature Usage Counters:</strong> An atomic record containing only the tool slug, category ID, usage count, and timestamp (stored in <code className="text-text-primary font-mono text-[11px]">user_feature_usage</code>).</li>
+              <li><strong className="text-text-primary">Star rating (optional):</strong> if you rate the site, one number from 1 to 5 is kept in your profile, and a small counter of how many people gave 1, 2, 3, 4 or 5 stars goes up by one. The counter holds no names and no text. The tools you use are <strong className="text-text-primary">not</strong> recorded online: your recent tools stay on your device.</li>
+              <li><strong className="text-text-primary">Landing page (only if you make one):</strong> described in section 6.</li>
             </ul>
           </div>
         </div>
@@ -72,7 +73,7 @@ export default function PrivacyPolicyPage() {
         </p>
         <ul className="list-disc pl-5 space-y-1.5 text-xs">
           <li>
-            <strong className="text-text-primary">Supabase (supabase.co):</strong> Handles user authentication sessions, atomic tool counter updates for signed-in users, and the short-lived data of the Share &amp; Play features (section 6).
+            <strong className="text-text-primary">Supabase (supabase.co):</strong> Handles user authentication sessions, star ratings, and the short-lived data of the Share &amp; Play features (section 6).
           </li>
           <li>
             <strong className="text-text-primary">Google OAuth (accounts.google.com):</strong> Used exclusively if you select &quot;Continue with Google&quot; during sign in.
@@ -92,7 +93,7 @@ export default function PrivacyPolicyPage() {
           You have full control over your data. Under the General Data Protection Regulation (GDPR) and California Consumer Privacy Act (CCPA):
         </p>
         <ul className="list-disc pl-5 space-y-1 text-xs">
-          <li>You can delete your account and all associated feature usage counters at any time via your dashboard or Supabase self-service deletion policy.</li>
+          <li>You can delete your account, which also removes your profile and your star rating from the count, at any time via your dashboard or Supabase self-service deletion policy.</li>
           <li>You can clear all local storage data instantly by clearing your browser site data or cookies for this domain.</li>
         </ul>
       </section>

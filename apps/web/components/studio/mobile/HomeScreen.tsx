@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useMemo } from 'react';
+import Link from 'next/link';
 import { m } from 'framer-motion';
-import { Inbox, Search, Settings, SlidersHorizontal, Workflow } from 'lucide-react';
+import { Inbox, LogOut, Search, Settings, SlidersHorizontal, Workflow } from 'lucide-react';
 import { ACTIVE_USER_CATEGORIES, READY_TOOLS, getToolsByUserCategory } from '@banao/tool-registry';
 import type { ToolItem } from '@banao/shared-types';
 import { getToolGlyph } from '@/components/ToolGlyph';
@@ -86,6 +87,14 @@ export function HomeScreen({
           <h1 className="font-display text-[26px] font-extrabold leading-tight tracking-tight text-text-primary">Buzz Studio</h1>
           <p className="text-[13px] font-semibold text-text-muted">Tap an app to open it.</p>
         </div>
+        <Link
+          href="/"
+          aria-label="Exit Studio and go to the home page"
+          className="mt-0.5 flex h-11 shrink-0 items-center gap-1.5 rounded-xl border-2 border-border-strong px-3 text-[13px] font-extrabold text-text-primary active:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          <LogOut className="h-4 w-4 -scale-x-100" aria-hidden="true" />
+          Exit
+        </Link>
         <button
           type="button"
           onClick={onOpenControl}

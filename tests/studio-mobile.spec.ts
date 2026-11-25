@@ -488,3 +488,58 @@ test.describe('Phone: robustness', () => {
     await expect(heading(page, 'Buzz Studio')).toBeVisible();
   });
 });
+
+test.describe('leaving the Studio', () => {
+  test('Exit on the Home screen goes to the website home page, and the Control panel has Exit Studio too', async ({ page }) => {
+    await freshStudio(page);
+    await expect(heading(page, 'Buzz Studio')).toBeVisible();
+    const exit = page.getByRole('link', { name: 'Exit Studio and go to the home page' });
+    expect((await exit.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await exit.click();
+    await expect(page).toHaveURL(/\/$/);
+
+    await freshStudio(page);
+    await controlButton(page).click();
+    await controlPanel(page).getByRole('link', { name: /^Exit Studio/ }).click();
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test('your open apps are still there when you come back', async ({ page }) => {
+    await freshStudio(page, '?tool=percentage-calculator');
+    await controlButton(page).click();
+    await controlPanel(page).getByRole('link', { name: /^Exit Studio/ }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await page.goto('/studio');
+    await expect(recentsButton(page)).toHaveAccessibleName('Recent apps, 1 open');
+  });
+});
+
+test.describe('Close all, with motion on', () => {
+  test.use({ reducedMotion: 'no-preference' });
+
+  test('the cards fly off one by one before the empty message appears (they do not just vanish)', async ({ page }) => {
+    await freshStudio(page, '?tool=percentage-calculator');
+    await openBySearch(page, 'qr code', 'QR Code Generator');
+    await openBySearch(page, 'word', 'Word & Character Counter');
+    await recentsButton(page).click();
+    const cards = page.getByRole('button', { name: /\. (Not run yet|.+)\. Open$/ });
+    await expect(cards).toHaveCount(3);
+    await page.getByRole('button', { name: 'Close all' }).click();
+    // a moment later the cards are still on screen and already fading, and the empty message is not there yet
+    await page.waitForTimeout(120);
+    expect(await cards.count()).toBeGreaterThan(0);
+    await expect(page.getByText('No recent apps')).toHaveCount(0);
+    const fading = await page.locator('section[aria-label="Recent apps"]:has(h1) li').first().evaluate((el) => Number(getComputedStyle(el).opacity));
+    expect(fading).toBeLessThan(1);
+    await expect(page.getByText('No recent apps')).toBeVisible({ timeout: 4000 });
+    await expect(cards).toHaveCount(0);
+    await expect(recentsButton(page)).toHaveAccessibleName('Recent apps, 0 open');
+  });
+
+  test('closing the last card by ✕ also lets it leave before the message shows', async ({ page }) => {
+    await freshStudio(page, '?tool=percentage-calculator');
+    await recentsButton(page).click();
+    await page.getByRole('button', { name: 'Close Percentage Calculator' }).click();
+    await expect(page.getByText('No recent apps')).toBeVisible({ timeout: 4000 });
+  });
+});

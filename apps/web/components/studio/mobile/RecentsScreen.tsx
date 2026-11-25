@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
-import { AnimatePresence, m } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, m, useReducedMotion } from 'framer-motion';
 import { Trash2, Workflow, X } from 'lucide-react';
 import type { ToolItem } from '@banao/shared-types';
 import { getToolGlyph } from '@/components/ToolGlyph';
@@ -9,6 +9,9 @@ import { shouldDismissRecent } from '@/lib/studio/phoneNav';
 import { SPRING } from '@/lib/motion';
 import { tileColour } from '@/lib/ui/tileColour';
 import type { StudioTab } from '@/lib/studio/workspace';
+
+const CARD_OUT_MS = 280;
+const CARD_STAGGER_MS = 70;
 
 interface RecentsScreenProps {
   tabs: StudioTab[];
@@ -32,6 +35,21 @@ export function RecentsScreen({ tabs, activeId, titleFor, categoryFor, toolFor, 
   const activeCard = useRef<HTMLLIElement>(null);
   // Letting go after a swipe must not also count as a tap on the card.
   const justDragged = useRef(false);
+  // "Close all" lets every card fly off one after another first, and only then closes the apps.
+  const [closingAll, setClosingAll] = useState(false);
+  const reduceMotion = useReducedMotion();
+  // The "No recent apps" message waits until the last card has finished leaving, so a card is never cut off mid-flight.
+  const [emptyShown, setEmptyShown] = useState(tabs.length === 0);
+  useEffect(() => { if (tabs.length > 0) setEmptyShown(false); }, [tabs.length]);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+
+  const closeEverything = () => {
+    if (closingAll) return;
+    if (reduceMotion || tabs.length === 0) { onCloseAll(); return; }
+    setClosingAll(true);
+    timer.current = setTimeout(() => { onCloseAll(); setClosingAll(false); }, CARD_OUT_MS + Math.min(tabs.length - 1, 5) * CARD_STAGGER_MS + 40);
+  };
 
   // Land on the app you were in, not the first card.
   useEffect(() => {
@@ -45,8 +63,8 @@ export function RecentsScreen({ tabs, activeId, titleFor, categoryFor, toolFor, 
         <p className="pb-1 text-[12px] font-bold text-text-muted">Swipe a card up to close it</p>
       </div>
 
-      {tabs.length === 0 ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-3 px-8 text-center">
+      {emptyShown ? (
+        <div className="view-in flex flex-1 flex-col items-center justify-center gap-3 px-8 text-center">
           <p className="font-display text-[18px] font-extrabold text-text-primary">No recent apps</p>
           <p className="text-[14px] font-semibold text-text-muted">Apps you open stay here, with your work in them, until you close them.</p>
           <button
@@ -60,7 +78,7 @@ export function RecentsScreen({ tabs, activeId, titleFor, categoryFor, toolFor, 
       ) : (
         <>
           <ul className="flex min-h-0 flex-1 snap-x snap-mandatory items-center gap-4 overflow-x-auto overflow-y-hidden px-[11vw] py-3">
-            <AnimatePresence mode="popLayout" initial>
+            <AnimatePresence mode="popLayout" initial onExitComplete={() => setEmptyShown(tabs.length === 0)}>
               {tabs.map((tab, index) => {
                 const active = tab.id === activeId;
                 const tool = toolFor(tab);
@@ -86,9 +104,13 @@ export function RecentsScreen({ tabs, activeId, titleFor, categoryFor, toolFor, 
                       if (shouldDismissRecent(info.offset.y, info.velocity.y)) onClose(tab.id);
                     }}
                     initial={{ opacity: 0, y: 40, scale: 0.92 }}
-                    animate={{ opacity: 1, y: 0, scale: 1, transition: { ...SPRING.soft, delay: index * 0.04 } }}
+                    animate={
+                      closingAll
+                        ? { opacity: 0, y: -420, scale: 0.9, transition: { duration: CARD_OUT_MS / 1000, ease: 'easeIn', delay: Math.min(index, 5) * (CARD_STAGGER_MS / 1000) } }
+                        : { opacity: 1, y: 0, scale: 1, transition: { ...SPRING.soft, delay: index * 0.04 } }
+                    }
                     exit={{ opacity: 0, y: -420, transition: { duration: 0.22 } }}
-                    style={{ touchAction: 'pan-x' }}
+                    style={{ touchAction: 'pan-x', pointerEvents: closingAll ? 'none' : undefined }}
                     className="relative h-[min(60dvh,460px)] w-[78vw] max-w-[320px] shrink-0 snap-center"
                   >
                     <button
@@ -142,8 +164,9 @@ export function RecentsScreen({ tabs, activeId, titleFor, categoryFor, toolFor, 
           <div className="flex shrink-0 justify-center px-4 pb-3 pt-1">
             <button
               type="button"
-              onClick={onCloseAll}
-              className="flex min-h-12 items-center gap-2 rounded-full border-2 border-pop-ink bg-surface px-6 text-[14px] font-extrabold text-text-primary shadow-toon-sm active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-black"
+              onClick={closeEverything}
+              disabled={closingAll}
+              className="flex min-h-12 items-center gap-2 rounded-full border-2 border-pop-ink bg-surface px-6 text-[14px] font-extrabold text-text-primary shadow-toon-sm active:translate-y-px disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-black"
             >
               <Trash2 className="h-4 w-4" aria-hidden="true" />
               Close all

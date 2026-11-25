@@ -301,7 +301,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   /**
-   * Local-first usage counter; signed-in users also sync the atomic counter to Supabase.
+   * Counts tool runs on this device only, for "recent" and "most used". Nothing about which tools you use is sent anywhere.
    */
   const recordToolUsage = useCallback(async (toolId: string, categoryId: string) => {
     if (!toolId) return;
@@ -328,18 +328,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return next;
     });
 
-    if (user && isSupabaseConfigured) {
-      try {
-        await supabase.rpc('increment_tool_usage', {
-          p_tool_id: toolId,
-          p_category_id: categoryId || 'general',
-          p_delta: 1
-        });
-      } catch {
-        // Offline: the local counter is preserved.
-      }
-    }
-  }, [user]);
+  }, []);
 
   return (
     <AuthContext.Provider value={{

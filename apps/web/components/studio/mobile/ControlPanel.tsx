@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
+import Link from 'next/link';
 import { AnimatePresence, m } from 'framer-motion';
-import { Inbox, LogIn, LogOut, Moon, Search, Settings, Sun, Trash2, Workflow } from 'lucide-react';
+import { Home, Inbox, LogIn, LogOut, Moon, Search, Settings, Sun, Trash2, Workflow } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/hooks/useTheme';
 import { SPRING } from '@/lib/motion';
@@ -179,6 +180,18 @@ export function ControlPanel({ open, onClose, openCount, trayCount, trayExpiring
                 </span>
               </button>
             </div>
+
+            <Link
+              href="/"
+              onClick={onClose}
+              className="mt-2.5 flex min-h-12 w-full items-center gap-3 rounded-2xl border-2 border-border-strong bg-canvas px-4 text-left text-text-primary active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <Home className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span>
+                <span className="block text-[13px] font-extrabold">Exit Studio</span>
+                <span className="block text-[11px] font-semibold opacity-70">Back to the home page. Your open apps are kept.</span>
+              </span>
+            </Link>
 
             <div aria-hidden="true" className="mx-auto mt-3 h-1.5 w-12 rounded-full bg-border-strong" />
           </m.div>

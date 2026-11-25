@@ -103,7 +103,9 @@ describe('Phase 7 — Legal Pages Behavioral Alignment', () => {
 
     assert.match(privacyCode, /On Your Device/i, 'Must have distinct on-device privacy section');
     assert.match(privacyCode, /Authenticated \(Signed-In\) Users/i, 'Must have distinct authenticated section');
-    assert.match(privacyCode, /user_feature_usage/i, 'Must name user_feature_usage table');
+    assert.match(privacyCode, /Star rating/i, 'Must say what the database keeps: the star rating');
+    assert.match(privacyCode, /Landing page/i, 'Must mention the landing page');
+    assert.doesNotMatch(privacyCode, /user_feature_usage/i, 'usage counters are no longer kept online');
     assert.ok(privacyCode.includes('supabase.co'));
     assert.ok(privacyCode.includes('accounts.google.com'));
   });

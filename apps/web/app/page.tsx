@@ -262,7 +262,7 @@ export default function HomePage() {
 
       <main className="flex-1">
         {/* ---------------- Hero ---------------- */}
-        <section className="relative overflow-hidden bg-[#FFF1D0] text-pop-ink dark:bg-[#171326]">
+        <section className="relative overflow-x-clip bg-[#FFF1D0] text-pop-ink dark:bg-[#171326]">
           <div className="hero-grid absolute inset-0" aria-hidden="true" />
           <div className="hero-glow absolute inset-0 opacity-90" aria-hidden="true" />
           <div
@@ -308,7 +308,12 @@ export default function HomePage() {
               </motion.p>
 
               {/* Hero search */}
-              <div className="relative mt-7 max-w-xl">
+              {/* The list stays open while focus is anywhere inside this box: the search field, the list, or its scrollbar. */}
+              <div
+                className="relative mt-7 max-w-xl"
+                onFocus={() => setSearchFocused(true)}
+                onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setTimeout(() => setSearchFocused(false), 120); }}
+              >
                 <div className="toon flex items-center gap-2 rounded-2xl bg-surface p-1.5">
                   <Search className="ml-2.5 h-[18px] w-[18px] shrink-0 text-accent" />
                   <input
@@ -316,8 +321,6 @@ export default function HomePage() {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    onFocus={() => setSearchFocused(true)}
-                    onBlur={() => setTimeout(() => setSearchFocused(false), 120)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') submitHeroSearch();
                       if (e.key === 'Escape') setSearchQuery('');
@@ -359,7 +362,12 @@ export default function HomePage() {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -6, scale: 0.99 }}
                       transition={{ duration: 0.18, ease: EASE }}
-                      className="toon absolute inset-x-0 top-[calc(100%+8px)] z-30 overflow-hidden rounded-2xl bg-surface"
+                      // Scrolls inside itself when the list is long. It can take focus (tabIndex -1), so pressing on its scrollbar
+                      // moves focus into the box instead of out of it, and the list does not close before it can be scrolled.
+                      tabIndex={-1}
+                      role="region"
+                      aria-label="Search suggestions"
+                      className="toon absolute inset-x-0 top-[calc(100%+8px)] z-30 max-h-[min(22rem,55vh)] overflow-y-auto overscroll-contain rounded-2xl bg-surface focus:outline-none"
                     >
                       {instantResults.map(tool => {
                         const Icon = getToolGlyph(tool);
@@ -383,7 +391,7 @@ export default function HomePage() {
                       <button
                         type="button"
                         onMouseDown={submitHeroSearch}
-                        className="flex w-full items-center justify-between bg-canvas px-4 py-2.5 text-[12px] font-semibold text-accent"
+                        className="sticky bottom-0 flex w-full items-center justify-between border-t border-border-subtle bg-canvas px-4 py-2.5 text-[12px] font-semibold text-accent"
                       >
                         See all results
                         <ArrowRight className="h-3.5 w-3.5" />

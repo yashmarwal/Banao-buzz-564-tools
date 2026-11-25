@@ -418,45 +418,16 @@ describe('Phase 5 — Auth Contract & Security Verification', () => {
   });
 });
 
-describe('Phase 5 — Telemetry Route & Rate Limiting Verification', () => {
-  it('route handler enforces 401 for unauthenticated calls', async () => {
-    const routePath = path.resolve(rootDir, 'apps/web/app/api/telemetry/increment/route.ts');
-    const routeCode = fs.readFileSync(routePath, 'utf8');
-
-    // Verify 401 unauthenticated check
-    assert.match(routeCode, /status:\s*401/);
-    assert.match(routeCode, /Anonymous usage stays strictly local/);
-
-    // Verify 404 unknown slug check
-    assert.match(routeCode, /status:\s*404/);
-
-    // Verify 429 rate limit check
-    assert.match(routeCode, /status:\s*429/);
-    assert.match(routeCode, /Rate limit exceeded/);
+describe('Phase 5 — Tool usage stays on the device (changed in phase 35: only profile, landing pages and star counts are kept online)', () => {
+  it('the telemetry route that wrote usage counters to Supabase is gone', () => {
+    assert.equal(fs.existsSync(path.resolve(rootDir, 'apps/web/app/api/telemetry')), false);
   });
 
-  it('simulated sliding window rate limiter triggers 429 after 60 requests/minute', () => {
-    const rateLimitMap = new Map();
-    function checkRateLimit(ip) {
-      const now = Date.now();
-      const entry = rateLimitMap.get(ip);
-      if (!entry || entry.resetAt <= now) {
-        rateLimitMap.set(ip, { count: 1, resetAt: now + 60000 });
-        return true;
-      }
-      if (entry.count >= 60) {
-        return false;
-      }
-      entry.count += 1;
-      return true;
-    }
-
-    const testIp = '192.168.1.100';
-    for (let i = 1; i <= 60; i++) {
-      assert.strictEqual(checkRateLimit(testIp), true, `Request ${i} should be permitted`);
-    }
-    // 61st request must be rate-limited
-    assert.strictEqual(checkRateLimit(testIp), false, '61st request in same minute must be rejected');
+  it('the app never sends which tools you use anywhere', () => {
+    const authCode = fs.readFileSync(path.resolve(rootDir, 'apps/web/context/AuthContext.tsx'), 'utf8');
+    assert.ok(!authCode.includes('increment_tool_usage'), 'AuthContext must not call increment_tool_usage');
+    assert.ok(!/api\/telemetry/.test(authCode));
+    assert.match(authCode, /saveLocalUsage\(next\)/, 'the local counter is still kept for recents');
   });
 });
 

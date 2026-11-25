@@ -93,7 +93,7 @@ export default function CookiePolicyPage() {
       <section className="space-y-3">
         <h2 className="text-base font-bold text-text-primary">3. Third-Party Requests</h2>
         <ul className="list-disc pl-5 space-y-1 text-xs">
-          <li><strong>Supabase:</strong> Authenticated sessions and tool counter sync.</li>
+          <li><strong>Supabase:</strong> Authenticated sessions, star ratings and the data of the Share &amp; Play features.</li>
           <li><strong>Google OAuth:</strong> Optional user sign-in authentication.</li>
           <li><strong>Exchange Rate API:</strong> Public market rates used solely by the Currency Converter.</li>
         </ul>

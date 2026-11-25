@@ -166,7 +166,8 @@ describe('Phase 11 — Task 4: copy tells the truth about required free sign-in'
   it('privacy page describes what an account stores', () => {
     const p = read('apps/web/app/legal/privacy/page.tsx');
     assert.match(p, /On Your Device/);
-    assert.match(p, /user_feature_usage/);
+    assert.match(p, /Star rating/);
+    assert.doesNotMatch(p, /user_feature_usage/, 'usage counters are no longer kept online');
   });
 });
 
