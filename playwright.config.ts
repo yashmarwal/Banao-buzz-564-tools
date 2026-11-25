@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { localDay, REVIEW_KEY } from './apps/web/lib/feedback';
 
 // The gate blocks Run in production builds without Supabase keys. Build the app for e2e with:
 //   NEXT_PUBLIC_E2E_AUTH_BYPASS=1 pnpm build
@@ -21,6 +22,12 @@ export default defineConfig({
     trace: 'on-first-retry',
     // Tests run with motion switched off so they never wait on an animation. tests/motion.spec.ts turns it on.
     reducedMotion: 'reduce',
+    // The review pop-up asks once a day after a task. Mark today as "already asked" so it never covers a button in
+    // another test. tests/feedback.spec.ts starts without this and tests the pop-up itself.
+    storageState: {
+      cookies: [],
+      origins: [{ origin: new URL(BASE_URL).origin, localStorage: [{ name: REVIEW_KEY, value: JSON.stringify({ lastAsked: localDay(new Date()) }) }] }],
+    },
   },
   projects: [
     {

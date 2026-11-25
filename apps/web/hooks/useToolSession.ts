@@ -15,6 +15,7 @@ import { useAuth } from '@/context/AuthContext';
 import { CURRENCY_EVENT, getPreferredCurrency } from '@/components/CurrencySelect';
 import { initialInputsFor, resolveCopyText, resolveDownload } from '@/lib/tool/session';
 import { saveFile } from '@/lib/tool/saveFile';
+import { announceTaskDone } from '@/lib/feedback';
 
 /**
  * Everything needed to run one tool: form values, result, errors, run/reset/copy/download.
@@ -145,6 +146,7 @@ export function useToolSession(
           setFieldErrors({});
           setExecutionTime(res.durationMs);
           await recordToolUsage(tool.id, tool.categoryId);
+          announceTaskDone(tool.title);
           revealResult();
         } else {
           setErrorDetails({
@@ -166,6 +168,7 @@ export function useToolSession(
           setErrorDetails(null);
           setExecutionTime(res.executionTimeMs || 0);
           await recordToolUsage(tool.id, tool.categoryId);
+          announceTaskDone(tool.title);
           revealResult();
         } else {
           const errDet = res.errorDetails || parseToolError(res.error, tool, inputs);

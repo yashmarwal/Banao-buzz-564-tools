@@ -46,7 +46,7 @@ test.describe('game rooms: getting a game going', () => {
     const guest = await person(browser, 'guest');
     const code = await hostGame(host.page, 'Tic-tac-toe', 'Asha');
     await joinGame(guest.page, code, 'Ravi');
-    await guest.page.getByRole('button', { name: 'Leave' }).click();
+    await guest.page.getByRole('button', { name: 'Leave', exact: true }).click();
     await expect(guest.page).toHaveURL(/\/share\/games$/);
     await expect(host.page.getByText('Waiting for someone to join…')).toBeVisible({ timeout: 8000 });
 

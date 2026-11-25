@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ShieldCheck, WifiOff, Lock } from 'lucide-react';
 import { BanaoBuzzLogo } from '@/components/BanaoBuzzLogo';
 import { USER_CATEGORIES } from '@banao/tool-registry';
+import { FeedbackStrip } from '@/components/feedback/FeedbackStrip';
 
 const POPULAR = [
   { href: '/tool/image-compressor', label: 'Image Compressor' },
@@ -26,6 +27,8 @@ const LEGAL = [
 
 export function Footer() {
   return (
+    <>
+    <FeedbackStrip />
     <footer className="border-t-2 border-pop-ink bg-[#1B1235] text-[#E9E2FF] dark:border-black">
       <div className="container-page pb-24 pt-14 lg:pb-12 lg:pt-16">
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
@@ -104,5 +107,6 @@ export function Footer() {
         </div>
       </div>
     </footer>
+    </>
   );
 }
