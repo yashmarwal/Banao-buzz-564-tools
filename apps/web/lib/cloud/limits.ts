@@ -12,7 +12,15 @@ export const CLOUD_LIMITS = {
   form_short_chars: 100,
   form_long_chars: 400,
   form_long_words: 50,
-  form_days: 14
+  form_days: 14,
+  // Polls
+  polls_total: 3,
+  poll_votes: 500,
+  poll_options_min: 2,
+  poll_options_max: 6,
+  poll_question_chars: 140,
+  poll_option_chars: 60,
+  poll_days: 7
 } as const;
 
 export type CloudLimitName = keyof typeof CLOUD_LIMITS;

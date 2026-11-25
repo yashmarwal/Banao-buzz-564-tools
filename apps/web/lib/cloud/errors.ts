@@ -36,6 +36,9 @@ const WHAT: Record<string, string> = {
   questions: `A form needs 1 to ${L.form_questions} questions.`,
   question: `Each question must be filled in, up to ${L.form_question_chars} characters, and be a short or a paragraph answer.`,
   answers: 'Please answer every question.',
+  poll_question: `Write the poll question, up to ${L.poll_question_chars} characters.`,
+  poll_options: `A poll needs ${L.poll_options_min} to ${L.poll_options_max} options.`,
+  poll_option: `Each option must be filled in, different from the others, and up to ${L.poll_option_chars} characters.`,
   answer: `Please answer every question. A short answer is up to ${L.form_short_chars} characters; a paragraph is up to ${L.form_long_words} words (${L.form_long_chars} characters).`
 };
 
@@ -50,13 +53,14 @@ export function describeCloudError(e: CloudError): { title: string; message: str
       return { title: 'Not yours', message: 'That belongs to someone else, so you cannot change it.' };
     case 'limit_reached':
       if (e.detail === 'forms') return { title: 'You have enough forms', message: `You can keep ${L.forms_total} forms at a time. Delete one to make another.` };
+      if (e.detail === 'polls') return { title: 'You have enough polls', message: `You can keep ${L.polls_total} polls at a time. Delete one to make another.` };
       return { title: 'Limit reached', message: 'You have reached the limit for this. Delete something you no longer need and try again.' };
     case 'closed':
       return { title: 'Closed', message: 'The person who made this has closed it, so it is not taking any more answers.' };
     case 'already_done':
       return { title: 'Already done', message: 'You have already answered this. Each person can answer once.' };
     case 'full':
-      return { title: 'It is full', message: `This form has reached its ${L.form_answers} answers and is not taking any more.` };
+      return { title: 'It is full', message: `This has reached its limit (${L.form_answers} answers for a form, ${L.poll_votes} votes for a poll) and is not taking any more.` };
     case 'own_form':
       return { title: 'This is your own form', message: 'You made this form, so you cannot answer it. Share the link with the people you want answers from.' };
     case 'invalid':

@@ -160,3 +160,31 @@ describe('Phase 23 — the screen and the database agree on what a form may be',
     }
   });
 });
+
+describe('Phase 23 — the screen and the database agree on what a poll may be', () => {
+  const { checkPollDraft, percentOf } = lib('poll-rules');
+
+  it('every draft poll is accepted or refused by the screen exactly as the database does', async () => {
+    const u = await h.user('poll-parity');
+    const six = ['1', '2', '3', '4', '5', '6'];
+    const drafts = [
+      ['Q?', ['a', 'b']], ['Q?', six], ['Q?', [...six, '7']], ['Q?', ['only']], ['Q?', []], ['', ['a', 'b']], ['   ', ['a', 'b']],
+      ['q'.repeat(140), ['a', 'b']], ['q'.repeat(141), ['a', 'b']], ['Q?', ['a', '  ']], ['Q?', ['a'.repeat(60), 'b']], ['Q?', ['a'.repeat(61), 'b']],
+      ['Q?', ['Same', ' same ']], ['Q?', ['Ja', 'JA']], ['Q?', ['a', 'b', 'a']]
+    ];
+    for (const [question, options] of drafts) {
+      await h.sql('delete from cloud_polls where owner = $1', [u]);
+      const screen = checkPollDraft(question, options) === null;
+      let database = true;
+      try { await h.rpc(u, 'create_poll', { p_question: question, p_options: options }); } catch { database = false; }
+      assert.equal(screen, database, `poll ${JSON.stringify([question.slice(0, 8), options.map((o) => o.length)])}: screen ${screen}, database ${database}`);
+    }
+  });
+
+  it('percentages are whole numbers and never divide by zero', () => {
+    assert.equal(percentOf(0, 0), 0);
+    assert.equal(percentOf(1, 3), 33);
+    assert.equal(percentOf(2, 3), 67);
+    assert.equal(percentOf(5, 5), 100);
+  });
+});

@@ -106,6 +106,9 @@ export default function PrivacyPolicyPage() {
           <li>
             <strong className="text-text-primary">Forms:</strong> the title and questions you write, and the answers people give. Deleted 14 days after you make the form. We store which account answered only so nobody answers twice; the person who made the form sees the answers but never who gave them.
           </li>
+          <li>
+            <strong className="text-text-primary">Polls:</strong> the question and options you write, and one vote per account (stored only so nobody votes twice and so a vote can be changed). Results show counts, never who voted for what. Deleted 7 days after you make the poll.
+          </li>
         </ul>
         <p className="text-xs">
           We do not use this data for advertising, do not read it except to keep the service running and safe, and do not sell or share it. Please do not collect passwords, payment card numbers or government ID numbers with a form.

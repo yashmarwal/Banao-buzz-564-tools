@@ -2,13 +2,14 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ClipboardList, ArrowUpRight } from 'lucide-react';
+import { ClipboardList, BarChart3, ArrowUpRight } from 'lucide-react';
 import { CloudShell } from './CloudShell';
 import { DeleteMyData } from './DeleteMyData';
 
 /** Every online feature that is built. Add a card here when a new one ships. */
 const FEATURES = [
-  { href: '/share/forms', title: 'Forms', blurb: 'Ask up to 10 questions and share one link. Read the answers here, without names.', Icon: ClipboardList, tint: 'bg-[#E8F1FF]' }
+  { href: '/share/forms', title: 'Forms', blurb: 'Ask up to 10 questions and share one link. Read the answers here, without names.', Icon: ClipboardList, tint: 'bg-[#E8F1FF]' },
+  { href: '/share/polls', title: 'Polls', blurb: 'One question, up to 6 answers, one vote each. Watch the results move.', Icon: BarChart3, tint: 'bg-[#FFE9D6]' }
 ];
 
 export function ShareHub() {
