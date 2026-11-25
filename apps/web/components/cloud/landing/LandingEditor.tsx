@@ -30,12 +30,14 @@ function pageUrls(slug: string) {
 
 function Inner() {
   const { data, error, loading, reload } = useCloudQuery(landing.mine, []);
+  const [saved, setSaved] = useState(false);
   if (loading) return <div className="skeleton h-48 max-w-2xl rounded-2xl" aria-busy="true" aria-label="Loading your page" />;
   if (error && !data && data !== null) return <ErrorNotice error={error} onRetry={reload} />;
-  return <Editor key={data?.updated_at ?? 'new'} current={data ?? null} onSaved={reload} />;
+  // "Saved." lives here, not in the form: saving reloads the page data, which rebuilds the form, and the message must survive that.
+  return <Editor key={data?.updated_at ?? 'new'} current={data ?? null} onSaved={reload} saved={saved} setSaved={setSaved} />;
 }
 
-function Editor({ current, onSaved }: { current: MyLanding | null; onSaved: () => Promise<void> }) {
+function Editor({ current, onSaved, saved, setSaved }: { current: MyLanding | null; onSaved: () => Promise<void>; saved: boolean; setSaved: (v: boolean) => void }) {
   const [slug, setSlug] = useState(current?.slug ?? '');
   const [name, setName] = useState(current?.name ?? '');
   const [tagline, setTagline] = useState(current?.tagline ?? '');
@@ -50,7 +52,6 @@ function Editor({ current, onSaved }: { current: MyLanding | null; onSaved: () =
   const [error, setError] = useState<CloudError | null>(null);
   const [imageError, setImageError] = useState<CloudError | null>(null);
   const [busy, setBusy] = useState(false);
-  const [saved, setSaved] = useState(false);
   const [availability, setAvailability] = useState<'checking' | 'free' | 'taken' | 'reserved' | 'invalid' | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 

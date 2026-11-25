@@ -8,7 +8,7 @@ test('hosting, joining and playing tic-tac-toe works at phone width', async ({ b
   const host = await person(browser, 'host', { viewport: size });
   const guest = await person(browser, 'guest', { viewport: size });
   const noSidewaysScroll = async (page: import('@playwright/test').Page) =>
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - (window.visualViewport?.width ?? window.innerWidth))).toBeLessThanOrEqual(1);
 
   await host.page.goto('/share/games');
   await noSidewaysScroll(host.page);

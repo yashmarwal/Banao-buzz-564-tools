@@ -107,5 +107,5 @@ export function daysLeft(iso: string): number {
 
 export function Badge({ children, tone = 'plain' }: { children: React.ReactNode; tone?: 'plain' | 'mint' | 'coral' }) {
   const colour = tone === 'mint' ? 'bg-[#DDF7EA]' : tone === 'coral' ? 'bg-[#FFE0D6]' : 'bg-canvas';
-  return <span className={`inline-flex items-center rounded-full border-2 border-border-strong px-2.5 py-0.5 text-[11px] font-extrabold ${colour}`}>{children}</span>;
+  return <span className={`inline-flex max-w-full items-center break-words rounded-full border-2 border-border-strong px-2.5 py-0.5 [overflow-wrap:anywhere] text-[11px] font-extrabold ${colour}`}>{children}</span>;
 }

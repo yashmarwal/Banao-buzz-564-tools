@@ -34,7 +34,24 @@ export const CLOUD_LIMITS = {
   room_max_moves: 2000,
   room_payload_chars: 1000,
   room_name_chars: 30,
-  room_min_players: 2
+  room_min_players: 2,
+  // Trip planner
+  trips_total: 2,
+  trip_members: 10,
+  trip_days_max: 10,
+  trip_items_per_day: 15,
+  trip_packing: 40,
+  trip_expenses: 30,
+  trip_title_chars: 80,
+  trip_destination_chars: 60,
+  trip_currency_chars: 8,
+  trip_name_chars: 30,
+  trip_what_chars: 80,
+  trip_place_chars: 80,
+  trip_note_chars: 200,
+  trip_label_chars: 60,
+  trip_expense_title_chars: 60,
+  trip_days_keep: 60
 } as const;
 
 export type CloudLimitName = keyof typeof CLOUD_LIMITS;

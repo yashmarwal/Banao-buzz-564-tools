@@ -32,7 +32,7 @@ Games use an **append-only move log**: each move is a row; every browser replays
 - **Limits per account** (protect the free tier): 3 open forms, 3 open polls, 2 trips, 1 game room you host at a time, 1 landing page.
 - **Limits per item:** form 100 answers; poll 500 votes; trip 10 people; room 2 to 4 players.
 - **Privacy:** an owner sees answers and counts, never who gave them. Who answered is stored only so nobody answers twice. The database function that reads answers returns no names.
-- **Free tier realtime:** only game and trip pages hold a live connection (limit 200 at once) and let go when you leave. Forms and polls refresh every few seconds without live connections.
+- **Live updates (as built):** no live connections at all. Games ask for new moves every 1.5 s (`get_moves(code, after)`), trips every 4 s (`get_trip(code, since)` answers "unchanged" in a few bytes), polls every 5 s, only while the tab is visible. This stays far inside the free tier and has nothing to keep alive.
 - Delete-everything button for the signed-in person (`delete_my_cloud_data`).
 
 ## Features
@@ -43,14 +43,14 @@ Up to **10 questions**, text only. Each question is **short** (up to 100 charact
 ### Polls (`/share/polls`, `/v/<id>`)
 One question (140), **2 to 6 options** (60 each), single choice. One vote per person; they may change it until the poll is closed. Results show to the owner any time and to a voter after they vote. Refreshes every 5 seconds.
 
-### Landing Page (`/share/page` to edit, `/s/<slug>` public, and `<slug>.<our domain>`)
+### Landing Page (`/share/landing` to edit, `/s/<slug>` public, and `<slug>.<our domain>`)
 One per account. Fields: business name (60), tagline (100), description (600), **one image** (shrunk in the browser to WebP, 1000 px wide, about 120 KB, stored in the row), owner email, owner WhatsApp number, slug (3 to 30 letters, numbers, dashes; reserved words blocked).
 **Contact form** (visitor, no account, nothing sent to us): name, how to reach them, message (500). Two buttons build a structured message and open the visitor's own app: **WhatsApp** (`wa.me` link) and **Email** (`mailto:`). Both carry the same lines: page name, name, contact, message.
 Owner can **Hide** (keeps text, page shows "not found") or **Delete** (erases everything including the image).
 Subdomains: the site reads the host name, so `shop.<domain>` shows `/s/shop` once wildcard DNS points at the host. Until then `/s/shop` works. Locally, `shop.localhost:3200` works.
 
 ### Trip Planner (`/share/trips`, `/t/<code>`)
-One shared trip. Dates (up to 10 days), a day-by-day list (time, place 80, note 200; up to 15 a day), a packing checklist (up to 40), and a simple **expense split** (up to 30 expenses, equal split, shows who owes whom with the fewest payments). Invite by link (10 people). Everyone edits live; each item is its own row so two people never overwrite each other.
+One shared trip. Dates (up to 10 days), a day-by-day list (time, place 80, note 200; up to 15 a day), a packing checklist (up to 40), and a simple **expense split** (up to 30 expenses, equal split, shows who owes whom with the fewest payments). Invite by link (10 people). Everyone edits; each item is its own row so two people never overwrite each other, and the other phones see a change within about 4 seconds. Built as: 2 trips per person, a trip is deleted 60 days after its last change, only members read it (a stranger with the code sees the title only), whole-number amounts up to 9,999,999,999 shared equally among the people on the trip when the expense was added (odd units rotate between expenses), nobody who paid for or shares an expense can leave until it is deleted, only the maker edits the details (days cannot shrink below a day with plans) or deletes the trip.
 
 ### Games (`/share/games` to host, `/g/<code>` to join)
 Host picks a game, shares the link, players sign in and join, the host starts. Rooms hold 2 to 4 (Tic-tac-toe and Chess exactly 2). Moves and dice are log entries (see above). Reload and rejoin replays the log. Resign works everywhere.
@@ -77,6 +77,9 @@ One migration file per phase under `supabase/migrations`. Tables carry `expires_
 
 ## Calls I made (change any)
 Both "Hide" and "Delete" for landing pages; owner never sees who answered; poll votes can be changed; no one-tap rematch; whole-trip equal split only; WhatsApp number required or email required (at least one); Ludo house rules above.
+
+## Built differently from the plan
+A local backend (`pnpm dev:cloud`, a real Postgres in-process behind Supabase's web calls) was added so every screen is tested end to end without the Supabase company; the app allows a plain-http backend only for localhost, and the page security policy opens exactly that one address. Browser tests: `pnpm build:cloud` then `pnpm test:cloud`.
 
 ## Needed from you
 1. Create a **separate free Supabase test project**. 2. Authentication → Providers → Email: turn **Confirm email off** (test only). 3. Database → Extensions: enable **pg_cron**. 4. Put `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `apps/web/.env.local`. 5. Paste the SQL file I give you into its SQL editor after each phase.

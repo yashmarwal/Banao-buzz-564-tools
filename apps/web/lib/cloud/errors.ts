@@ -3,7 +3,7 @@ import { CLOUD_LIMITS } from './limits';
 /** What the database says when it refuses something. Each is a short code it raises on purpose. */
 export type CloudErrorCode =
   | 'not_signed_in' | 'not_found' | 'forbidden' | 'limit_reached' | 'closed' | 'already_done'
-  | 'invalid' | 'full' | 'own_form' | 'slug_taken' | 'slug_reserved' | 'started' | 'not_ready' | 'not_started' | 'bad_seq' | 'network' | 'unavailable' | 'unknown';
+  | 'invalid' | 'full' | 'own_form' | 'slug_taken' | 'slug_reserved' | 'started' | 'not_ready' | 'not_started' | 'bad_seq' | 'in_use' | 'network' | 'unavailable' | 'unknown';
 
 export class CloudError extends Error {
   code: CloudErrorCode;
@@ -16,7 +16,7 @@ export class CloudError extends Error {
   }
 }
 
-const KNOWN = new Set<string>(['not_signed_in', 'not_found', 'forbidden', 'limit_reached', 'closed', 'already_done', 'invalid', 'full', 'own_form', 'slug_taken', 'slug_reserved', 'started', 'not_ready', 'not_started', 'bad_seq']);
+const KNOWN = new Set<string>(['not_signed_in', 'not_found', 'forbidden', 'limit_reached', 'closed', 'already_done', 'invalid', 'full', 'own_form', 'slug_taken', 'slug_reserved', 'started', 'not_ready', 'not_started', 'bad_seq', 'in_use']);
 
 /** Whatever Supabase's client gives back becomes a CloudError with a code we understand. */
 export function toCloudError(err: unknown): CloudError {
@@ -52,6 +52,21 @@ const WHAT: Record<string, string> = {
   contact: 'Add an email address or a WhatsApp number so people can reach you.',
   image: 'That picture could not be used. Choose a normal photo or graphic (PNG, JPEG or WebP).',
   page: 'Something in the page details is not allowed. Check each field and try again.',
+  trip_title: `Give the trip a title of up to ${L.trip_title_chars} characters.`,
+  days: `A trip is 1 to ${L.trip_days_max} days. You cannot shorten it below a day that already has plans.`,
+  date: 'That date does not look right. Use the date picker, or leave it empty.',
+  destination: `The destination can be up to ${L.trip_destination_chars} characters.`,
+  currency: `The currency can be up to ${L.trip_currency_chars} characters, for example ₹ or USD.`,
+  day: 'Choose one of the days of the trip.',
+  time: 'Use a time like 09:30, or leave it empty.',
+  what: `Say what you are doing, up to ${L.trip_what_chars} characters.`,
+  place: `The place can be up to ${L.trip_place_chars} characters.`,
+  note: `The note can be up to ${L.trip_note_chars} characters.`,
+  label: `Write what to pack, up to ${L.trip_label_chars} characters.`,
+  amount: 'Type the amount as a whole number bigger than zero (no decimals).',
+  paid_by: 'Choose who paid.',
+  trip_name: `Type your name for this trip, up to ${L.trip_name_chars} characters.`,
+  expense_title: `Say what the money was for, up to ${L.trip_expense_title_chars} characters.`,
   answer: `Please answer every question. A short answer is up to ${L.form_short_chars} characters; a paragraph is up to ${L.form_long_words} words (${L.form_long_chars} characters).`
 };
 
@@ -67,6 +82,10 @@ export function describeCloudError(e: CloudError): { title: string; message: str
     case 'limit_reached':
       if (e.detail === 'forms') return { title: 'You have enough forms', message: `You can keep ${L.forms_total} forms at a time. Delete one to make another.` };
       if (e.detail === 'polls') return { title: 'You have enough polls', message: `You can keep ${L.polls_total} polls at a time. Delete one to make another.` };
+      if (e.detail === 'trips') return { title: 'You have enough trips', message: `You can keep ${L.trips_total} trips at a time. Delete one to plan another.` };
+      if (e.detail === 'items') return { title: 'That day is full', message: `A day can hold ${L.trip_items_per_day} plans. Move one to another day or delete one.` };
+      if (e.detail === 'packing') return { title: 'The packing list is full', message: `The list can hold ${L.trip_packing} things. Delete one you no longer need.` };
+      if (e.detail === 'expenses') return { title: 'Too many expenses', message: `A trip can hold ${L.trip_expenses} expenses. Delete an old one to add another.` };
       if (e.detail === 'rooms') return { title: 'You are already hosting a game', message: 'You can host one game at a time. Finish it, or delete it from the games page, then start another.' };
       return { title: 'Limit reached', message: 'You have reached the limit for this. Delete something you no longer need and try again.' };
     case 'closed':
@@ -74,7 +93,9 @@ export function describeCloudError(e: CloudError): { title: string; message: str
     case 'already_done':
       return { title: 'Already done', message: 'You have already answered this. Each person can answer once.' };
     case 'full':
-      return { title: 'It is full', message: `This has reached its limit (${L.form_answers} answers for a form, ${L.poll_votes} votes for a poll) and is not taking any more.` };
+      return { title: 'It is full', message: `This has reached its limit (${L.form_answers} answers for a form, ${L.poll_votes} votes for a poll, ${L.trip_members} people on a trip) and is not taking any more.` };
+    case 'in_use':
+      return { title: 'You are part of an expense', message: 'You paid for, or share, an expense on this trip, so you cannot leave yet. Ask someone to delete those expenses first.' };
     case 'own_form':
       return { title: 'This is your own form', message: 'You made this form, so you cannot answer it. Share the link with the people you want answers from.' };
     case 'started':

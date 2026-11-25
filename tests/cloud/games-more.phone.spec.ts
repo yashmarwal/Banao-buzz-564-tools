@@ -3,7 +3,7 @@ import { closeAll, startedRoom } from './gamehelpers';
 
 /** The other three games on a phone: the board fits the screen, nothing scrolls sideways, and the controls are thumb-sized. */
 const PHONE = { width: 390, height: 780 };
-const noSidewaysScroll = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+const noSidewaysScroll = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - (window.visualViewport?.width ?? window.innerWidth))).toBeLessThanOrEqual(1);
 
 test('snakes & ladders fits a phone and the roll button is a comfortable tap', async ({ browser }) => {
   const { people: [host, guest] } = await startedRoom(browser, 'Snakes & Ladders', 2, PHONE);

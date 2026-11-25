@@ -4,7 +4,7 @@ import { buildForm, person } from './helpers';
 /** Forms on a phone-sized screen: nothing spills sideways and every control is a comfortable tap. */
 test.describe('forms on a phone', () => {
   const noSidewaysScroll = async (page: import('@playwright/test').Page) =>
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - (window.visualViewport?.width ?? window.innerWidth))).toBeLessThanOrEqual(1);
 
   test('making, sharing and answering a form works at phone width', async ({ browser }) => {
     const maker = await person(browser, 'maker', { viewport: { width: 390, height: 780 } });

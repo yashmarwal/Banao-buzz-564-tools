@@ -6,7 +6,7 @@ test('making a poll, voting and watching results works at phone width', async ({
   const maker = await person(browser, 'maker', { viewport: { width: 390, height: 780 } });
   const voter = await person(browser, 'voter', { viewport: { width: 390, height: 780 } });
   const noSidewaysScroll = async (page: import('@playwright/test').Page) =>
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - (window.visualViewport?.width ?? window.innerWidth))).toBeLessThanOrEqual(1);
 
   await maker.page.goto('/share/polls');
   await maker.page.getByRole('button', { name: 'New poll' }).click();

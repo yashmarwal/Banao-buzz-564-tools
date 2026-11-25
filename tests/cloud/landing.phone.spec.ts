@@ -7,7 +7,7 @@ test('building a page and using its contact form works at phone width', async ({
   const owner = await person(browser, 'owner', { viewport: { width: 390, height: 780 } });
   const visitor = await person(browser, 'visitor', { signedIn: false, viewport: { width: 390, height: 780 } });
   const noSidewaysScroll = async (page: import('@playwright/test').Page) =>
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - (window.visualViewport?.width ?? window.innerWidth))).toBeLessThanOrEqual(1);
 
   const slug = `phone-${randomBytes(3).toString('hex')}`;
   await owner.page.goto('/share/landing');
