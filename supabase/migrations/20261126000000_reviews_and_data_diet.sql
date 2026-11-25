@@ -80,3 +80,9 @@ $$;
 REVOKE ALL ON FUNCTION public.release_review_on_profile_delete() FROM PUBLIC, anon, authenticated;
 DROP TRIGGER IF EXISTS release_review_on_profile_delete ON public.profiles;
 CREATE TRIGGER release_review_on_profile_delete BEFORE DELETE ON public.profiles FOR EACH ROW EXECUTE FUNCTION public.release_review_on_profile_delete();
+
+-- 6. Trigger functions are not meant to be called by anyone. They run when a row is created or changed; the right to
+-- call them was left open to everybody by default, so close it. (Triggers keep working: the check happens when the
+-- trigger is created, not each time it fires.)
+REVOKE ALL ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.handle_updated_at() FROM PUBLIC, anon, authenticated;

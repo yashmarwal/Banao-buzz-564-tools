@@ -2,6 +2,7 @@
 
 import { AnimatedCheck } from '@/components/motion/AnimatedCheck';
 import { Collapse } from '@/components/ui/Collapse';
+import { safeSvg } from '@/lib/safeHtml';
 import React, { useState } from 'react';
 import { ResultView, ResultTable, ResultPreview, ResultDownload } from '@banao/tool-engines';
 import {
@@ -281,7 +282,7 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
             {view.preview.type === 'svg' && view.preview.svgContent && (
               <div
                 className="max-w-full overflow-hidden flex items-center justify-center"
-                dangerouslySetInnerHTML={{ __html: view.preview.svgContent }}
+                dangerouslySetInnerHTML={{ __html: safeSvg(view.preview.svgContent) }}
               />
             )}
 

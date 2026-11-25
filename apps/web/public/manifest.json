@@ -7,8 +7,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#F8FAFC",
-  "theme_color": "#0F62FE",
+  "background_color": "#FFF6E8",
+  "theme_color": "#FFF6E8",
   "categories": ["utilities", "productivity", "developer tools", "finance"],
   "icons": [
     {

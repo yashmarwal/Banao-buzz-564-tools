@@ -10,13 +10,16 @@ export default function CookiePolicyPage() {
     <article className="space-y-6 text-text-secondary leading-relaxed">
       <div className="border-b border-border-subtle pb-4">
         <h1 className="text-2xl font-bold tracking-tight text-text-primary mb-2">Cookie &amp; Local Storage Disclosure</h1>
-        <p className="text-xs font-semibold text-text-muted uppercase">Last Updated: November 20, 2026</p>
+        <p className="text-xs font-semibold text-text-muted uppercase">Last Updated: November 26, 2026</p>
       </div>
 
       <section className="space-y-3">
         <h2 className="text-base font-bold text-text-primary">1. Zero Advertising or Tracking Cookies</h2>
         <p>
           Banao Buzz does not set any advertising cookies, behavioral tracking tags, retargeting pixels, or surveillance scripts. We do not integrate Google Analytics, Meta Pixel, or commercial ad networks.
+        </p>
+        <p className="text-xs">
+          Everything listed below is strictly necessary to make the site work or to remember a choice you made (like dark mode), so under the EU ePrivacy rules and India&apos;s DPDP Act no consent banner is needed. It never leaves your device unless stated, and you can clear it any time in your browser&apos;s site settings. Clearing it signs you out and resets your preferences.
         </p>
       </section>
 
@@ -74,6 +77,30 @@ export default function CookiePolicyPage() {
                 <td className="py-2.5 px-3 font-semibold text-emerald-600">No (Device Only)</td>
               </tr>
               <tr>
+                <td className="py-2.5 px-3 font-mono text-[11px] text-accent">banao_studio_rail_v1</td>
+                <td className="py-2.5 px-3">Local Storage</td>
+                <td className="py-2.5 px-3">Remembers whether the Studio side panel is open or collapsed.</td>
+                <td className="py-2.5 px-3 font-semibold text-emerald-600">No (Device Only)</td>
+              </tr>
+              <tr>
+                <td className="py-2.5 px-3 font-mono text-[11px] text-accent">banao_tool_requests_v1</td>
+                <td className="py-2.5 px-3">Local Storage</td>
+                <td className="py-2.5 px-3">Keeps, on this device only, the tool requests you type into the &quot;Request a tool&quot; box.</td>
+                <td className="py-2.5 px-3 font-semibold text-emerald-600">No (Device Only)</td>
+              </tr>
+              <tr>
+                <td className="py-2.5 px-3 font-mono text-[11px] text-accent">banao_favourites, banao_usage_metrics, banao_local_tool_usage</td>
+                <td className="py-2.5 px-3">Local Storage</td>
+                <td className="py-2.5 px-3">Older names of the favourites and usage lists above. They are read once, moved to the current keys, and nothing else is done with them.</td>
+                <td className="py-2.5 px-3 font-semibold text-emerald-600">No (Device Only)</td>
+              </tr>
+              <tr>
+                <td className="py-2.5 px-3 font-mono text-[11px] text-accent">banao_theme_v1</td>
+                <td className="py-2.5 px-3">Local Storage</td>
+                <td className="py-2.5 px-3">Remembers your light or dark appearance choice.</td>
+                <td className="py-2.5 px-3 font-semibold text-emerald-600">No (Device Only)</td>
+              </tr>
+              <tr>
                 <td className="py-2.5 px-3 font-mono text-[11px] text-accent">banao_review_v1</td>
                 <td className="py-2.5 px-3">Local Storage</td>
                 <td className="py-2.5 px-3">Remembers the day the star-rating pop-up was last shown (and the day you sent a review), so it asks at most once a day.</td>
@@ -96,6 +123,7 @@ export default function CookiePolicyPage() {
           <li><strong>Supabase:</strong> Authenticated sessions, star ratings and the data of the Share &amp; Play features.</li>
           <li><strong>Google OAuth:</strong> Optional user sign-in authentication.</li>
           <li><strong>Exchange Rate API:</strong> Public market rates used solely by the Currency Converter.</li>
+          <li><strong>Offline app files:</strong> the installable app stores copies of the site&apos;s own files (pages, scripts, icons) in your browser&apos;s cache so tools work without internet. They hold no personal data and can be removed by uninstalling the app or clearing site data.</li>
         </ul>
       </section>
     </article>

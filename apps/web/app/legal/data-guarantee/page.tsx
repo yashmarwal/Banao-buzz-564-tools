@@ -1,5 +1,6 @@
 import React from 'react';
 import { ShieldCheck, Cpu, HardDrive, WifiOff, FileCheck, CheckCircle2 } from 'lucide-react';
+import { LEGAL } from '@/lib/legal';
 
 export const metadata = {
   title: 'Data & Privacy Guarantee — Banao Buzz',
@@ -20,7 +21,7 @@ export default function DataGuaranteePage() {
     },
     {
       title: 'Offline Capability',
-      desc: 'Once cached by our PWA Service Worker, ready tools operate with zero internet connectivity required, mathematically guaranteeing that your data cannot leave your device.',
+      desc: 'Once cached by our PWA Service Worker, ready tools operate with zero internet connectivity required, so while you are offline your data cannot leave your device.',
       icon: WifiOff
     },
     {
@@ -34,7 +35,7 @@ export default function DataGuaranteePage() {
     <article className="space-y-6 text-text-secondary leading-relaxed">
       <div className="border-b border-border-subtle pb-4">
         <h1 className="text-2xl font-bold tracking-tight text-text-primary mb-2">Data &amp; Privacy Guarantee</h1>
-        <p className="text-xs font-semibold text-text-muted uppercase">On-Device Execution Proof &amp; Privacy Standards</p>
+        <p className="text-xs font-semibold text-text-muted uppercase">Last Updated: {LEGAL.updated} · On-Device Execution Proof &amp; Privacy Standards</p>
       </div>
 
       <p>

@@ -104,6 +104,8 @@ describe('PHASE 10 — PRODUCTION SECURITY & HONESTY GATE', () => {
     const source = fs.readFileSync(path.resolve(rootDir, 'apps/web/components/RequestToolModal.tsx'), 'utf8');
     assert.ok(!/We received your request/i.test(source), 'Must not claim server receipt for a local-only save');
     assert.ok(source.includes('Saved on this device'), 'Must state that the request stays local');
-    assert.ok(source.includes('mailto:support@banaobuzz.com'), 'Must provide a way to actually send the request');
+    assert.ok(source.includes('mailto:${FEEDBACK_EMAIL}'), 'Must provide a way to actually send the request');
+    const feedback = fs.readFileSync(path.resolve(rootDir, 'apps/web/lib/feedback.ts'), 'utf8');
+    assert.ok(feedback.includes("FEEDBACK_EMAIL = 'connect@phaseline.in'"), 'The request goes to the real contact address');
   });
 });

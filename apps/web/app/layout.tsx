@@ -18,8 +18,11 @@ export const metadata: Metadata = {
     title: 'Banao Buzz'
   },
   icons: {
-    icon: '/icon.svg',
-    apple: '/icon.svg'
+    icon: [
+      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/favicon.ico', sizes: '48x48' }
+    ],
+    apple: '/apple-touch-icon.png'
   }
 };
 

@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { X, Send, Sparkles, CheckCircle2, Mail } from 'lucide-react';
 import { useDelayedUnmount } from '@/hooks/useDelayedUnmount';
+import { FEEDBACK_EMAIL } from '@/lib/feedback';
 
 interface RequestToolModalProps {
   isOpen: boolean;
@@ -42,7 +43,7 @@ export function RequestToolModal({ isOpen, onClose }: RequestToolModalProps) {
     onClose();
   };
 
-  const mailtoHref = `mailto:support@banaobuzz.com?subject=${encodeURIComponent(
+  const mailtoHref = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(
     `Tool request: ${toolName.trim()}`
   )}&body=${encodeURIComponent(`Tool: ${toolName.trim()}\n\nWhat it should do:\n${description.trim() || '(not specified)'}`)}`;
 

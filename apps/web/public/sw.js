@@ -8,7 +8,7 @@
  * 5. Clean update lifecycle with SKIP_WAITING support
  */
 
-const SW_VERSION = 'banao-v1.0.1';
+const SW_VERSION = 'banao-v1.0.2';
 
 const CACHES = {
   shell: `banao-shell-${SW_VERSION}`,
@@ -25,6 +25,8 @@ const PRECACHE_ASSETS = [
   '/icon-512.png',
   '/icon-512-maskable.png',
   '/icon-monochrome.svg',
+  '/apple-touch-icon.png',
+  '/brand/mark.svg',
   '/screenshot-desktop.png',
   '/screenshot-mobile.png',
   '/og-image.png'

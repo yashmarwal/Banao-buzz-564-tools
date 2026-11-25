@@ -8,6 +8,7 @@ import {
   Bell, Volume2, Plus, Minus, Repeat
 } from 'lucide-react';
 import { TOTAL_READY_TOOLS_COUNT } from '@banao/tool-registry';
+import { safeHtml } from '@/lib/safeHtml';
 import { 
   YouTubeThumbnailResult, 
   ColorPaletteResult, 
@@ -936,7 +937,7 @@ export function EmailSignatureViewer({ data }: { data: any }) {
       </div>
 
       <div className="p-6 rounded-xl border border-[#E2E5EB] dark:border-[#2B3242] bg-white dark:bg-[#13161C] shadow-sm">
-        <div dangerouslySetInnerHTML={{ __html: data.htmlSignature }} />
+        <div dangerouslySetInnerHTML={{ __html: safeHtml(data.htmlSignature) }} />
       </div>
     </div>
   );
@@ -1083,7 +1084,7 @@ export function MarkdownViewer({ data }: { data: MarkdownResult }) {
         {tab === 'preview' ? (
           <div 
             className="prose dark:prose-invert max-w-none text-xs leading-relaxed"
-            dangerouslySetInnerHTML={{ __html: data.html }}
+            dangerouslySetInnerHTML={{ __html: safeHtml(data.html) }}
           />
         ) : (
           <pre className="p-4 bg-[#F8F9FA] dark:bg-[#1C2029] rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] font-mono text-xs text-[#111827] dark:text-[#F8FAFC] overflow-x-auto whitespace-pre-wrap select-text">

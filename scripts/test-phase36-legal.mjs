@@ -1,0 +1,120 @@
+/**
+ * Phase 36: the legal pages say what the app really does. A page that promises something the code does not do is worse
+ * than no page, so these tests read the code and the pages and make sure they agree.
+ */
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+const __filename = fileURLToPath(import.meta.url);
+const root = path.resolve(path.dirname(__filename), '..');
+const require = createRequire(import.meta.url);
+const jiti = require(path.resolve(root, 'node_modules/.pnpm/jiti@1.21.7/node_modules/jiti'))(__filename);
+const { LEGAL } = jiti(path.resolve(root, 'apps/web/lib/legal.ts'));
+const { CLOUD_LIMITS } = jiti(path.resolve(root, 'apps/web/lib/cloud/limits.ts'));
+const { FEEDBACK_EMAIL } = jiti(path.resolve(root, 'apps/web/lib/feedback.ts'));
+
+const read = (p) => fs.readFileSync(path.resolve(root, p), 'utf8');
+const page = (name) => read(`apps/web/app/legal/${name}/page.tsx`);
+const PAGES = ['privacy', 'terms', 'cookies', 'acceptable-use', 'data-guarantee', 'open-source'];
+
+function walk(dir, out = []) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (['node_modules', '.next', '.next-cloud', '.next-dev'].includes(e.name)) continue;
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) walk(full, out);
+    else if (/\.(ts|tsx)$/.test(e.name)) out.push(full);
+  }
+  return out;
+}
+
+describe('Phase 36 — what the pages promise matches the code', () => {
+  it('the contact email is the one the feedback form and the request box use', () => {
+    assert.equal(LEGAL.email, FEEDBACK_EMAIL);
+    for (const name of ['privacy', 'terms', 'acceptable-use']) assert.match(page(name), /LEGAL\.email/, `${name} must show the contact email`);
+    assert.ok(!read('apps/web/components/RequestToolModal.tsx').includes('banaobuzz.com'), 'no other email address in the request box');
+  });
+
+  it('the retention times on the pages are the real ones the database enforces', () => {
+    assert.equal(LEGAL.keep.forms, CLOUD_LIMITS.form_days);
+    assert.equal(LEGAL.keep.polls, CLOUD_LIMITS.poll_days);
+    assert.equal(LEGAL.keep.trips, CLOUD_LIMITS.trip_days_keep);
+    assert.equal(LEGAL.keep.gameHours, CLOUD_LIMITS.room_hours);
+    const tray = read('apps/web/lib/studio/tray.ts');
+    assert.match(tray, new RegExp(`${LEGAL.keep.trayHours}\\s*\\*\\s*60\\s*\\*\\s*60|TRAY_TTL_HOURS\\s*=\\s*${LEGAL.keep.trayHours}|${LEGAL.keep.trayHours}\\s*hours?`, 'i'), 'the tray lifetime in the policy must match the code');
+  });
+
+  it('every browser storage key the app uses is disclosed on the cookie page and (except old names) the privacy page', () => {
+    const keys = new Set();
+    for (const file of walk(path.resolve(root, 'apps/web'))) {
+      for (const m of fs.readFileSync(file, 'utf8').matchAll(/['"`](banao_[a-z0-9_]+)['"`]/g)) keys.add(m[1]);
+    }
+    assert.ok(keys.size >= 10, 'found the keys');
+    const cookies = page('cookies');
+    const privacy = page('privacy');
+    const legacy = new Set(['banao_favourites', 'banao_usage_metrics', 'banao_local_tool_usage']);
+    for (const key of keys) {
+      assert.ok(cookies.includes(key), `${key} is not on the cookie page`);
+      if (!legacy.has(key) && key !== 'banao_supabase_auth_token') assert.ok(privacy.includes(key), `${key} is not on the privacy page`);
+    }
+  });
+
+  it('the only third parties named are the ones the app contacts (and every one it contacts is named)', () => {
+    const privacy = page('privacy');
+    for (const host of ['supabase.co', 'accounts.google.com', 'Exchange Rate', 'Vercel']) assert.ok(privacy.includes(host), `${host} must be named`);
+    const code = walk(path.resolve(root, 'apps/web')).map((f) => fs.readFileSync(f, 'utf8')).join('\n');
+    for (const bad of ['google-analytics', 'googletagmanager', 'facebook.net', 'hotjar', 'segment.com', 'mixpanel', 'doubleclick', 'sentry.io']) {
+      assert.ok(!code.includes(bad), `the app must not load ${bad}, the policy says there are no trackers`);
+    }
+  });
+
+  it('what the database keeps for ever is exactly what the privacy page says: profile, star rating, landing page', () => {
+    const privacy = page('privacy');
+    assert.match(privacy, /three kinds of lasting data/i);
+    for (const word of ['Your profile', 'Star rating', 'Landing page']) assert.ok(privacy.includes(word), word);
+    assert.ok(!/user_feature_usage|usage counters? (are|is) (stored|kept) online/i.test(privacy));
+  });
+});
+
+describe('Phase 36 — the pages cover the laws that apply', () => {
+  it('privacy: DPDP Act, GDPR, UK GDPR, CCPA, children, breach, grievance, transfers, retention', () => {
+    const p = page('privacy');
+    for (const needle of [
+      /Digital Personal Data Protection Act, 2023/, /Data Fiduciary/, /GDPR/, /UK GDPR/, /CCPA/, /Data Protection Board of India/,
+      /Children/, /18/, /breach/i, /Grievance Officer/, /Standard Contractual Clauses/, /How Long We Keep Things/, /nominate/i,
+      /withdraw consent/i, /Information Technology Act, 2000/, /do not sell/i
+    ]) assert.match(p, needle, String(needle));
+  });
+
+  it('terms: age 18, contract law, intermediary status and IT Rules 2021, governing law, liability that cannot be excluded, templates disclaimer', () => {
+    const t = page('terms');
+    for (const needle of [
+      /at least 18/, /Indian Contract Act, 1872/, /Information Technology Act, 2000/, /Intermediary Guidelines and Digital Media Ethics Code\) Rules, 2021/,
+      /laws of India/, /cannot be waived/, /Banao Buzz is not a law firm/, /does not provide legal advice/, /Grievance Officer/, /not sell/i
+    ]) assert.match(t, needle, String(needle));
+  });
+
+  it('acceptable use: lists the categories the IT Rules 2021 require, and how to report', () => {
+    const a = page('acceptable-use');
+    for (const needle of [/infringes a patent, trademark, copyright/, /paedophilic/, /privacy/, /impersonat/, /malware|damages or interferes with a computer/, /sovereignty of India/, /Grievance Officer/]) assert.match(a, needle, String(needle));
+  });
+
+  it('every legal page shows when it was last updated, and the pages link to each other correctly', () => {
+    for (const name of PAGES) assert.match(page(name), /Last Updated|Effective Date/i, `${name} needs a date`);
+    for (const name of ['privacy', 'terms', 'acceptable-use']) assert.match(page(name), /LEGAL\.updated/, `${name} must use the shared date`);
+    const routes = new Set(PAGES.map((n) => `/legal/${n}`));
+    for (const name of PAGES) {
+      for (const m of page(name).matchAll(/href="(\/legal\/[a-z-]+)"/g)) assert.ok(routes.has(m[1]), `${name} links to a page that does not exist: ${m[1]}`);
+    }
+  });
+
+  it('the one place to set the grievance officer and address exists, and an empty address is not printed as a blank line', () => {
+    assert.ok('grievanceOfficerName' in LEGAL && 'postalAddress' in LEGAL);
+    assert.match(page('privacy'), /LEGAL\.postalAddress &&/);
+    assert.equal(LEGAL.acknowledgeHours, 24);
+    assert.equal(LEGAL.resolveDays, 15);
+  });
+});

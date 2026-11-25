@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" fill="#000000" rx="64"/>
-  <rect x="32" y="32" width="448" height="448" fill="none" stroke="#ffffff" stroke-width="8" rx="48"/>
-  <path d="M140 160h140c44 0 80 20 80 56 0 24-16 44-40 52 32 8 52 32 52 60 0 40-40 64-88 64H140V160zm56 48v44h76c18 0 32-8 32-22s-14-22-32-22h-76zm0 84v52h84c22 0 36-10 36-26s-14-26-36-26h-84z" fill="#ffffff"/>
-  <circle cx="378" cy="358" r="24" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Banao Buzz">
+  <title>Banao Buzz</title>
+  <g transform="translate(256 262) scale(1.9) translate(-115 -142)">
+    <path fill-rule="evenodd" fill="#000" d="M82 94H122C142 94 154 104 154 119C154 129 148 136 140 140C151 144 159 153 159 165C159 181 145 190 125 190H82Q72 190 72 180V104Q72 94 82 94Z M98 114V132H119C127 132 131 128 131 123C131 118 127 114 119 114Z M98 154V174H122C131 174 136 170 136 164C136 158 131 154 122 154Z"/>
+  </g>
 </svg>

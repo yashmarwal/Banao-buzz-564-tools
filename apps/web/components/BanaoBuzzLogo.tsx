@@ -1,5 +1,3 @@
-'use client';
-
 import React from 'react';
 
 interface BanaoBuzzLogoProps {
@@ -10,12 +8,9 @@ interface BanaoBuzzLogoProps {
 }
 
 /**
- * LOGO PLACEHOLDER
- * ------------------------------------------------------------------
- * This is an intentional placeholder, not the final brand identity.
- * Replace the <span data-logo-mark> block below with the real logo
- * (SVG or image) when it is ready — the surrounding sizing, spacing
- * and wordmark layout can stay exactly as they are.
+ * The Banao Buzz logo: a sunny tile with a bold B (purple counters) and a coral spark, next to the name set in the
+ * site's display font. The picture is /brand/mark.svg (made by scripts/make-brand-assets.mjs from the masters in
+ * public/brand); the words are real text so they stay sharp, translate and can be read out.
  */
 export function BanaoBuzzLogo({
   size = 'md',
@@ -23,36 +18,27 @@ export function BanaoBuzzLogo({
   className = '',
   isDark = false
 }: BanaoBuzzLogoProps) {
-  const markSize = size === 'sm' ? 28 : size === 'lg' ? 44 : 36;
-  const titleSize = size === 'sm' ? 'text-[13px]' : size === 'lg' ? 'text-xl' : 'text-[15px]';
+  const markSize = size === 'sm' ? 32 : size === 'lg' ? 56 : 42;
+  const titleSize = size === 'sm' ? 'text-[14px]' : size === 'lg' ? 'text-2xl' : 'text-[17px]';
   const taglineSize = size === 'sm' ? 'text-[8px]' : 'text-[9px]';
 
   return (
-    <div
-      id="banao-buzz-mark"
-      data-logo-placeholder="true"
-      className={`group inline-flex select-none items-center gap-2 ${className}`}
-      title="Logo placeholder"
-    >
-      {/* REPLACE THIS BLOCK WITH THE FINAL LOGO */}
-      <span
-        className="relative flex shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-pop-ink bg-pop-sun text-pop-ink shadow-toon-sm transition-transform duration-200 group-hover:-rotate-3 dark:border-black"
-        style={{ width: markSize, height: markSize }}
-        aria-label="Logo placeholder"
-      >
-        <span className="font-display text-[10px] font-extrabold uppercase tracking-tight">
-          Logo
-        </span>
-        <span
-          className="absolute -right-1.5 -top-1.5 h-3 w-3 rounded-full border-2 border-pop-ink bg-pop-coral dark:border-black"
-          aria-hidden="true"
-        />
-      </span>
+    <div id="banao-buzz-mark" className={`group inline-flex select-none items-center gap-2 ${className}`}>
+      {/* The words beside it name the logo, so the picture itself is decoration. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/brand/mark.svg"
+        alt=""
+        width={markSize}
+        height={markSize}
+        draggable={false}
+        className="shrink-0 transition-transform duration-200 group-hover:-rotate-3"
+      />
 
       {showText && (
         <span className="hidden flex-col leading-none sm:flex">
           <span className={`whitespace-nowrap font-display font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-text-primary'} ${titleSize}`}>
-            Banao Buzz
+            Banao <span className={isDark ? 'text-pop-lilac' : 'text-accent'}>Buzz</span>
           </span>
           <span className={`mt-1 hidden font-bold uppercase tracking-[0.16em] sm:block ${isDark ? 'text-white/50' : 'text-text-muted'} ${taglineSize}`}>
             tools, minus the upload
