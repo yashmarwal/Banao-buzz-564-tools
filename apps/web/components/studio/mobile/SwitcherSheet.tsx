@@ -93,7 +93,7 @@ export function SwitcherSheet({
               const Glyph = tool ? getToolGlyph(tool) : Workflow;
               const title = titleFor(tab);
               return (
-                <m.li key={tab.id} layout variants={riseIn} initial="hidden" animate="show" exit="exit" className="relative">
+                <m.li key={tab.id} layout variants={riseIn} initial="hidden" animate="show" exit="exit" className="relative h-full">
                   <button
                     type="button"
                     aria-current={active ? 'true' : undefined}
@@ -101,7 +101,7 @@ export function SwitcherSheet({
                       onActivate(tab.id);
                       onClose();
                     }}
-                    className={`flex aspect-[3/2] w-full flex-col justify-between rounded-2xl border-2 p-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                    className={`flex h-full min-h-[132px] w-full flex-col justify-between gap-2 rounded-2xl border-2 p-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                       active ? 'border-pop-ink bg-surface shadow-toon-sm dark:border-black' : 'border-border-strong bg-surface active:bg-canvas'
                     }`}
                   >
@@ -128,11 +128,11 @@ export function SwitcherSheet({
                 </m.li>
               );
             })}
-            <m.li key="new" layout variants={riseIn} initial="hidden" animate="show">
+            <m.li key="new" layout variants={riseIn} initial="hidden" animate="show" className="h-full">
               <button
                 type="button"
                 onClick={onFind}
-                className="flex aspect-[3/2] w-full flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-border-strong text-text-secondary active:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                className="flex h-full min-h-[132px] w-full flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-border-strong text-text-secondary active:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
               >
                 <Plus className="h-6 w-6" aria-hidden="true" />
                 <span className="text-[13px] font-extrabold">Open a tool</span>

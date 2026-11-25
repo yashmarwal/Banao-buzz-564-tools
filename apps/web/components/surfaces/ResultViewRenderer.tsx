@@ -1,5 +1,6 @@
 'use client';
 
+import { AnimatedCheck } from '@/components/motion/AnimatedCheck';
 import React, { useState } from 'react';
 import { ResultView, ResultTable, ResultPreview, ResultDownload } from '@banao/tool-engines';
 import {
@@ -242,7 +243,7 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
               onClick={() => handleCopyText(view.textResult!)}
               className="inline-flex min-h-11 items-center gap-1 px-2 text-xs font-semibold text-accent hover:underline cursor-pointer"
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? <AnimatedCheck className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied ? 'Copied!' : 'Copy to Clipboard'}</span>
             </button>
           </div>

@@ -87,7 +87,7 @@ export function ToolInputPane({ tool, session, hideActions = false }: ToolInputP
             <button
               onClick={handleExecute}
               disabled={executing || Boolean(inputs.__reading)}
-              className="toon-press flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border-2 border-pop-ink bg-accent px-6 py-3 font-display text-[14px] font-extrabold text-white shadow-toon-sm transition-colors hover:bg-accent-hover disabled:opacity-50 dark:border-black sm:w-auto"
+              className={`toon-press flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border-2 border-pop-ink bg-accent px-6 py-3 font-display text-[14px] font-extrabold text-white shadow-toon-sm transition-colors hover:bg-accent-hover disabled:opacity-50 dark:border-black sm:w-auto ${executing ? 'btn-working' : ''}`}
             >
               <Play className="w-4 h-4 fill-white" />
               <span>{inputs.__reading ? 'Reading file…' : getActionButtonLabel(tool, executing)}</span>

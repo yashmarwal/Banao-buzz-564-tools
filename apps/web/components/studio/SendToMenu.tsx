@@ -198,7 +198,7 @@ export function SendToMenu({ items, tools, excludeSlug, onPick, compact = true }
               No tool matches &ldquo;{query.trim()}&rdquo;. Try a shorter word.
             </p>
           ) : (
-            <div role="menu" aria-label="Send to a tool" className="min-h-0 overflow-y-auto p-1">
+            <div role="menu" aria-label="Send to a tool" className="pop-in min-h-0 origin-top overflow-y-auto p-1">
               {groups.map(({ item, targets }) =>
                 targets.length === 0 ? null : (
                   <div key={item.id} role="group" aria-label={item.name}>

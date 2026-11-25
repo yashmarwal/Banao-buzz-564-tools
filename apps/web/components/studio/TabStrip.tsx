@@ -16,11 +16,13 @@ interface TabStripProps {
   onClose: (id: string) => void;
   onNew: () => void;
   trayCount: number;
+  /** Tray items will be deleted soon: draw the eye to the Tray button. */
+  trayAttention?: boolean;
   trayOpen: boolean;
   onToggleTray: () => void;
 }
 
-export function TabStrip({ tabs, activeId, titleFor, onActivate, onClose, onNew, trayCount, trayOpen, onToggleTray }: TabStripProps) {
+export function TabStrip({ tabs, activeId, titleFor, onActivate, onClose, onNew, trayCount, trayAttention = false, trayOpen, onToggleTray }: TabStripProps) {
   // With many tabs the strip scrolls; keep the selected one visible (e.g. after Alt+digit or ⌘K).
   useEffect(() => {
     const active = tabs.find((t) => t.id === activeId);
@@ -56,7 +58,7 @@ export function TabStrip({ tabs, activeId, titleFor, onActivate, onClose, onNew,
             <div
               key={tab.id}
               role="presentation"
-              className={`flex shrink-0 items-center rounded-xl border-2 transition-colors ${
+              className={`pop-in flex shrink-0 items-center rounded-xl border-2 transition-colors ${
                 active
                   ? 'border-pop-ink bg-surface text-text-primary shadow-toon-sm dark:border-pop-sun'
                   : 'border-transparent text-text-secondary hover:bg-surface'
@@ -112,8 +114,9 @@ export function TabStrip({ tabs, activeId, titleFor, onActivate, onClose, onNew,
         }`}
       >
         Tray
+        {trayAttention && <span aria-hidden="true" className="soft-pulse h-2.5 w-2.5 rounded-full border-2 border-pop-ink bg-pop-sun dark:border-black" />}
         {trayCount > 0 && (
-          <span className="min-w-5 rounded-full bg-pop-ink px-1.5 text-center text-[11px] font-extrabold leading-5 text-white">
+          <span key={trayCount} className="bump min-w-5 rounded-full bg-pop-ink px-1.5 text-center text-[11px] font-extrabold leading-5 text-white">
             {trayCount}
           </span>
         )}

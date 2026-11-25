@@ -342,13 +342,26 @@ describe('Phase 15 — motion kit', () => {
   it('the custom CSS animations exist and every one is switched off for reduced motion', () => {
     const css = read('apps/web/app/globals.css');
     const kit = css.slice(css.indexOf('Motion kit'));
-    for (const cls of ['.view-in', '.sheet-exit', '.backdrop-in', '.backdrop-out', '.bump', '.check-draw', '.btn-working', '.pop-in', '.soft-pulse']) has(kit, cls);
+    for (const cls of ['.view-in', '.sheet-exit', '.backdrop-in', '.backdrop-out', '.bump', '.check-draw', '.btn-working', '.pop-in', '.drawer-in', '.soft-pulse']) has(kit, cls);
     const reduce = kit.slice(kit.indexOf('prefers-reduced-motion'));
-    for (const cls of ['.view-in', '.sheet-exit', '.bump', '.pop-in', '.btn-working', '.soft-pulse', '.check-draw']) has(reduce, cls);
+    for (const cls of ['.view-in', '.sheet-exit', '.bump', '.pop-in', '.drawer-in', '.btn-working', '.soft-pulse', '.check-draw']) has(reduce, cls);
   });
 
   it('sheets animate out and stay out of the way while they do', () => {
     const src = read('apps/web/components/ui/BottomSheet.tsx');
     for (const s of ["'sheet-exit'", "'backdrop-out'", 'data-closing', 'inert={closing}', ':not([data-closing])', 'setTimeout(() => setMounted(false), 200)']) has(src, s);
+  });
+});
+
+describe('Phase 15 — desktop motion', () => {
+  it('tabs pop in, the Tray drawer slides in, rows arrive, the count bumps, and the active panel fades up', () => {
+    const tabs = read('apps/web/components/studio/TabStrip.tsx');
+    for (const s of ['pop-in', 'bump', 'soft-pulse', 'trayAttention']) has(tabs, s);
+    const drawer = read('apps/web/components/studio/TrayDrawer.tsx');
+    for (const s of ['drawer-in', 'view-in', 'AnimatedCheck']) has(drawer, s);
+    has(read('apps/web/components/studio/StudioShell.tsx'), "active ? 'view-in'");
+    has(read('apps/web/components/tool/ToolInputPane.tsx'), 'btn-working');
+    has(read('apps/web/components/tool/ResultPanel.tsx'), 'rise-in');
+    has(read('apps/web/components/tool/ResultPanel.tsx'), 'AnimatedCheck');
   });
 });

@@ -10,6 +10,7 @@ import { Rail } from './Rail';
 import { StudioActionsContext } from './StudioActions';
 import { StudioEmptyState } from './StudioEmptyState';
 import { TrayDrawer } from './TrayDrawer';
+import { expiringSoon } from '@/lib/studio/tray';
 import { PanelActiveContext } from './PanelActive';
 import { TabStrip, tabDomId, panelDomId } from './TabStrip';
 import { StudioToolPanel } from './StudioToolPanel';
@@ -94,6 +95,7 @@ export function StudioShell({ initialToolSlug, initialCategory }: StudioShellPro
               onClose={closeTab}
               onNew={openPalette}
               trayCount={trayItems.length}
+              trayAttention={expiringSoon(trayItems, trayNow).length > 0}
               trayOpen={trayOpen}
               onToggleTray={() => setTrayOpen((v) => !v)}
             />
@@ -108,7 +110,7 @@ export function StudioShell({ initialToolSlug, initialCategory }: StudioShellPro
                     id={panelDomId(tab)}
                     aria-labelledby={tabDomId(tab)}
                     hidden={!active}
-                    className="h-full"
+                    className={`h-full ${active ? 'view-in' : ''}`}
                   >
                     <PanelActiveContext.Provider value={active}>
                       {tab.kind === 'recipes' ? <RecipesPanel /> : tool ? <StudioToolPanel tool={tool} active={active} prefill={prefills[tab.id]} onPrefillApplied={() => dropPrefill(tab.id)} /> : null}

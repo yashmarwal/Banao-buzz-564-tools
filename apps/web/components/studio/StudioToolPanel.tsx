@@ -1,7 +1,8 @@
 'use client';
 
+import { AnimatedCheck } from '@/components/motion/AnimatedCheck';
 import React, { useState } from 'react';
-import { Check, Inbox } from 'lucide-react';
+import { Inbox } from 'lucide-react';
 import type { ToolItem } from '@banao/shared-types';
 import { useToolSession } from '@/hooks/useToolSession';
 import { useToolPrefill } from '@/hooks/useToolPrefill';
@@ -56,7 +57,7 @@ export function StudioToolPanel({ tool, active, prefill, onPrefillApplied }: Stu
           onClick={sendToTray}
           className="inline-flex h-9 items-center gap-1.5 rounded-lg border-2 border-pop-ink bg-surface px-3 text-[12px] font-bold text-text-primary shadow-toon-sm transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-black"
         >
-          {sentToTray ? <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" /> : <Inbox className="h-3.5 w-3.5" aria-hidden="true" />}
+          {sentToTray ? <AnimatedCheck className="h-3.5 w-3.5 text-emerald-600" /> : <Inbox className="h-3.5 w-3.5" aria-hidden="true" />}
           <span>{sentToTray ? 'Sent to Tray' : 'Send to Tray'}</span>
         </button>
         <SendToMenu

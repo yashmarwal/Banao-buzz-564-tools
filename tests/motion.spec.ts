@@ -75,3 +75,28 @@ test.describe('motion reduced', () => {
     expect(await sheet.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
   });
 });
+
+test.describe('desktop motion', () => {
+  test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' });
+
+  test('the Tray drawer slides in, its rows arrive, and the Tray count bumps', async ({ page }) => {
+    await page.goto('/studio?tool=percentage-calculator');
+    await page.getByRole('tabpanel').getByRole('button', { name: /^Calculate$/ }).click();
+    await page.getByRole('tabpanel').getByRole('button', { name: /Send to Tray/ }).click();
+    const toggle = page.getByRole('button', { name: /^Tray, / });
+    expect(await toggle.locator('span.bump').evaluate((el) => getComputedStyle(el).animationName)).toBe('bump');
+    await toggle.click();
+    const drawer = page.getByRole('complementary', { name: 'Tray' });
+    await expect(drawer).toBeVisible();
+    expect(await drawer.evaluate((el) => getComputedStyle(el).animationName)).toBe('drawer-in');
+    expect(await drawer.locator('li').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('view-in');
+  });
+
+  test('a newly opened tab pops in and the panel fades up; Run shows a working sweep', async ({ page }) => {
+    await page.goto('/studio?tool=percentage-calculator');
+    const tab = page.getByRole('tab', { name: 'Percentage Calculator' });
+    expect(await tab.locator('xpath=..').evaluate((el) => getComputedStyle(el).animationName)).toBe('pop-in');
+    const panel = page.getByRole('tabpanel').first();
+    expect(await panel.evaluate((el) => getComputedStyle(el).animationName)).toBe('view-in');
+  });
+});

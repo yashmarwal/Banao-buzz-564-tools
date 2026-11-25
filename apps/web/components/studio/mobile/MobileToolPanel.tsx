@@ -31,7 +31,7 @@ interface MobileToolPanelProps {
 }
 
 const barButton =
-  'flex h-14 items-center justify-center gap-1.5 rounded-2xl border-2 border-pop-ink text-[14px] font-extrabold active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-black';
+  'flex h-14 min-w-0 items-center justify-center gap-1.5 rounded-2xl px-1 border-2 border-pop-ink text-[14px] font-extrabold active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-black';
 
 /**
  * One open tool on a phone: a light Inputs | Result switch, one scrolling pane, and a bar that always sits
@@ -177,10 +177,10 @@ export function MobileToolPanel({ tool, active, prefill, onPrefillApplied, tabCo
       <div className="flex shrink-0 items-center gap-2 border-t-2 border-pop-ink bg-canvas p-2.5 dark:border-black">
         <SwitcherButton count={tabCount} attention={attention} onOpen={onOpenSwitcher} />
         {showActions ? (
-          <div className={`grid min-w-0 flex-1 gap-2 ${copyable ? 'grid-cols-3' : 'grid-cols-2'}`}>
+          <div className={`grid min-w-0 flex-1 gap-2 ${copyable ? 'grid-cols-[1fr_1.5fr_1fr]' : 'grid-cols-2'}`}>
             {copyable && (
               <button type="button" onClick={handleCopy} className={`${barButton} bg-surface text-text-primary active:bg-canvas`}>
-                {copied ? <AnimatedCheck className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+                {copied ? <AnimatedCheck className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4 max-[359px]:hidden" aria-hidden="true" />}
                 {copied ? 'Copied' : 'Copy'}
               </button>
             )}
@@ -195,7 +195,7 @@ export function MobileToolPanel({ tool, active, prefill, onPrefillApplied, tabCo
               aria-haspopup="dialog"
               className={`${barButton} bg-surface text-text-primary active:bg-canvas disabled:opacity-50`}
             >
-              <Send className="h-4 w-4" aria-hidden="true" />
+              <Send className="h-4 w-4 max-[359px]:hidden" aria-hidden="true" />
               Send
             </button>
           </div>
