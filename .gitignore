@@ -5,6 +5,7 @@ node_modules/
 # Next.js build outputs
 .next/
 apps/web/.next/
+apps/web/.next-cloud/
 out/
 dist/
 apps/api/dist/

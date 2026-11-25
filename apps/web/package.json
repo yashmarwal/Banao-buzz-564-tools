@@ -14,6 +14,7 @@
     "@banao/tool-engines": "workspace:*",
     "@banao/tool-registry": "workspace:*",
     "@supabase/supabase-js": "^2.49.1",
+    "chess.js": "^1.4.0",
     "framer-motion": "^14.14.0",
     "lucide-react": "^0.475.0",
     "next": "^15.1.7",

@@ -25,7 +25,7 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      testIgnore: /(studio-mobile|rebuilt-tools-mobile)\.spec\.ts/,
+      testIgnore: /(studio-mobile|rebuilt-tools-mobile)\.spec\.ts|[\\/]cloud[\\/]/,
       use: { ...devices['Desktop Chrome'] },
     },
     {

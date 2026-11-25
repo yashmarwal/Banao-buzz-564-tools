@@ -2,6 +2,8 @@
 const isDev = process.env.NODE_ENV === 'development';
 
 const nextConfig = {
+  // The online-feature browser tests build a separate copy (NEXT_DIST_DIR=.next-cloud) so the normal build is left alone.
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   reactStrictMode: true,
   // The dev badge sits bottom-left and covers the phone Studio's first nav tab while testing.
   devIndicators: false,

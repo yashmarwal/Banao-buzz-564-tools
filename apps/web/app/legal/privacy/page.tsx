@@ -10,7 +10,7 @@ export default function PrivacyPolicyPage() {
     <article className="space-y-6 text-text-secondary leading-relaxed">
       <div className="border-b border-border-subtle pb-4">
         <h1 className="text-2xl font-bold tracking-tight text-text-primary mb-2">Privacy Policy</h1>
-        <p className="text-xs font-semibold text-text-muted uppercase">Last Updated: November 20, 2026</p>
+        <p className="text-xs font-semibold text-text-muted uppercase">Last Updated: November 25, 2026</p>
       </div>
 
       <section className="space-y-3">
@@ -72,7 +72,7 @@ export default function PrivacyPolicyPage() {
         </p>
         <ul className="list-disc pl-5 space-y-1.5 text-xs">
           <li>
-            <strong className="text-text-primary">Supabase (supabase.co):</strong> Handles user authentication sessions and atomic tool counter updates for signed-in users.
+            <strong className="text-text-primary">Supabase (supabase.co):</strong> Handles user authentication sessions, atomic tool counter updates for signed-in users, and the short-lived data of the Share &amp; Play features (section 6).
           </li>
           <li>
             <strong className="text-text-primary">Google OAuth (accounts.google.com):</strong> Used exclusively if you select &quot;Continue with Google&quot; during sign in.
@@ -95,6 +95,21 @@ export default function PrivacyPolicyPage() {
           <li>You can delete your account and all associated feature usage counters at any time via your dashboard or Supabase self-service deletion policy.</li>
           <li>You can clear all local storage data instantly by clearing your browser site data or cookies for this domain.</li>
         </ul>
+      </section>
+
+      <section className="space-y-3" id="share-and-play">
+        <h2 className="text-base font-bold text-text-primary">6. Share &amp; Play: What Is Kept Online</h2>
+        <p className="text-xs">
+          Separate from the tools above, the optional <strong className="text-text-primary">Share &amp; Play</strong> features need a shared place to work, so they keep what you put into them in our database (Supabase) for a short time. The tools themselves still keep nothing. Everything below is deleted automatically when its time is up, immediately when you delete it, and when you delete your account. You can also delete everything you made at once with the <em>Delete everything I made</em> button on the Share &amp; Play page.
+        </p>
+        <ul className="list-disc pl-5 space-y-1.5 text-xs">
+          <li>
+            <strong className="text-text-primary">Forms:</strong> the title and questions you write, and the answers people give. Deleted 14 days after you make the form. We store which account answered only so nobody answers twice; the person who made the form sees the answers but never who gave them.
+          </li>
+        </ul>
+        <p className="text-xs">
+          We do not use this data for advertising, do not read it except to keep the service running and safe, and do not sell or share it. Please do not collect passwords, payment card numbers or government ID numbers with a form.
+        </p>
       </section>
     </article>
   );

@@ -17,6 +17,7 @@ import { ToolItem } from '@banao/shared-types';
 const NAV_LINKS = [
   { href: '/', label: 'All Tools', match: (p: string) => p === '/' },
   { href: '/studio', label: 'Studio', match: (p: string) => p.startsWith('/studio') },
+  { href: '/share', label: 'Share & Play', match: (p: string) => /^\/(share|f|v|s|t|g)(\/|$)/.test(p) },
   { href: '/#categories', label: 'Categories', match: () => false },
   { href: '/legal/data-guarantee', label: 'Privacy', match: (p: string) => p.startsWith('/legal') }
 ];

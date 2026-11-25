@@ -10,7 +10,7 @@ export default function TermsPage() {
     <article className="space-y-6 text-text-secondary leading-relaxed">
       <div className="border-b border-border-subtle pb-4">
         <h1 className="text-2xl font-bold tracking-tight text-text-primary mb-2">Terms of Service</h1>
-        <p className="text-xs font-semibold text-text-muted uppercase">Last Updated: November 20, 2026</p>
+        <p className="text-xs font-semibold text-text-muted uppercase">Last Updated: November 25, 2026</p>
       </div>
 
       <section className="space-y-3">
@@ -26,7 +26,7 @@ export default function TermsPage() {
           Banao Buzz provides a suite of client-side web utilities, calculators, converters, and generators. Unless explicitly designated as &quot;Online&quot; (which query designated public endpoints), all computations, text manipulations, and file conversions occur strictly inside your local browser runtime.
         </p>
         <p>
-          We do not store, copy, inspect, or retain your raw data, uploaded files, source text, passwords, or computational outputs on any server.
+          We do not store, copy, inspect, or retain your raw data, uploaded files, source text, passwords, or computational outputs on any server. This applies to the tools. The optional Share &amp; Play features keep only what you enter into them, for a short time, as described in section 6 of the Privacy Policy.
         </p>
       </section>
 
@@ -70,7 +70,14 @@ export default function TermsPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-base font-bold text-text-primary">7. Modifications to Terms</h2>
+        <h2 className="text-base font-bold text-text-primary">7. Share &amp; Play (Forms and Other Online Features)</h2>
+        <p>
+          These features are free and are provided as they are. What you create is yours, but it is kept only for a short time and is deleted automatically (see the Privacy Policy, section 6); do not rely on them to store anything you cannot lose. You are responsible for what you ask people and for how you use their answers. Do not use a form to collect passwords, payment card numbers, government ID numbers or other sensitive secrets, to harass or deceive people, or to send spam. We may remove anything, or limit an account, to protect people or the service, and we may change or end a feature at any time.
+        </p>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-base font-bold text-text-primary">8. Modifications to Terms</h2>
         <p className="text-xs">
           We reserve the right to revise these Terms at any time by updating this page. Your continued use of the platform after any changes constitutes acceptance of the amended terms.
         </p>

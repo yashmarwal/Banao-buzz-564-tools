@@ -1,0 +1,71 @@
+import { CLOUD_LIMITS } from './limits';
+
+/** What the database says when it refuses something. Each is a short code it raises on purpose. */
+export type CloudErrorCode =
+  | 'not_signed_in' | 'not_found' | 'forbidden' | 'limit_reached' | 'closed' | 'already_done'
+  | 'invalid' | 'full' | 'own_form' | 'network' | 'unavailable' | 'unknown';
+
+export class CloudError extends Error {
+  code: CloudErrorCode;
+  detail?: string;
+  constructor(code: CloudErrorCode | string, detail?: string) {
+    super(code);
+    this.name = 'CloudError';
+    this.code = code as CloudErrorCode;
+    this.detail = detail;
+  }
+}
+
+const KNOWN = new Set<string>(['not_signed_in', 'not_found', 'forbidden', 'limit_reached', 'closed', 'already_done', 'invalid', 'full', 'own_form']);
+
+/** Whatever Supabase's client gives back becomes a CloudError with a code we understand. */
+export function toCloudError(err: unknown): CloudError {
+  if (err instanceof CloudError) return err;
+  const message = typeof err === 'string' ? err : (err as { message?: string } | null)?.message ?? '';
+  const detail = (err as { details?: string | null } | null)?.details ?? undefined;
+  if (KNOWN.has(message)) return new CloudError(message, detail || undefined);
+  if (/failed to fetch|networkerror|network request failed|load failed/i.test(message)) return new CloudError('network');
+  if (/permission denied for function/i.test(message)) return new CloudError('not_signed_in');
+  return new CloudError('unknown');
+}
+
+const L = CLOUD_LIMITS;
+
+const WHAT: Record<string, string> = {
+  title: `The title must be 1 to ${L.form_title_chars} characters.`,
+  questions: `A form needs 1 to ${L.form_questions} questions.`,
+  question: `Each question must be filled in, up to ${L.form_question_chars} characters, and be a short or a paragraph answer.`,
+  answers: 'Please answer every question.',
+  answer: `Please answer every question. A short answer is up to ${L.form_short_chars} characters; a paragraph is up to ${L.form_long_words} words (${L.form_long_chars} characters).`
+};
+
+/** A title and a sentence a person can act on. Never a code. */
+export function describeCloudError(e: CloudError): { title: string; message: string } {
+  switch (e.code) {
+    case 'not_signed_in':
+      return { title: 'Please sign in', message: 'Sign in to use this. It is free, and it keeps one person to one vote or answer.' };
+    case 'not_found':
+      return { title: 'Not found', message: 'We cannot find that. It may have been deleted, or it expired and was removed automatically.' };
+    case 'forbidden':
+      return { title: 'Not yours', message: 'That belongs to someone else, so you cannot change it.' };
+    case 'limit_reached':
+      if (e.detail === 'forms') return { title: 'You have enough forms', message: `You can keep ${L.forms_total} forms at a time. Delete one to make another.` };
+      return { title: 'Limit reached', message: 'You have reached the limit for this. Delete something you no longer need and try again.' };
+    case 'closed':
+      return { title: 'Closed', message: 'The person who made this has closed it, so it is not taking any more answers.' };
+    case 'already_done':
+      return { title: 'Already done', message: 'You have already answered this. Each person can answer once.' };
+    case 'full':
+      return { title: 'It is full', message: `This form has reached its ${L.form_answers} answers and is not taking any more.` };
+    case 'own_form':
+      return { title: 'This is your own form', message: 'You made this form, so you cannot answer it. Share the link with the people you want answers from.' };
+    case 'invalid':
+      return { title: 'Check what you entered', message: (e.detail && WHAT[e.detail]) || 'Something you entered is not allowed. Check each field and try again.' };
+    case 'network':
+      return { title: 'No connection', message: 'We could not reach the server. Check your internet and try again. Nothing was lost.' };
+    case 'unavailable':
+      return { title: 'Not switched on here', message: 'This feature needs the online service, which is not connected in this copy of the app.' };
+    default:
+      return { title: 'Something went wrong', message: 'That did not work. Please try again in a moment.' };
+  }
+}
