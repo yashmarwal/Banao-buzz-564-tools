@@ -6,6 +6,7 @@ node_modules/
 .next/
 apps/web/.next/
 apps/web/.next-cloud/
+apps/web/.next-dev/
 out/
 dist/
 apps/api/dist/

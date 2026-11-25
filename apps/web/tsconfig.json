@@ -40,9 +40,10 @@
   "include": [
     "**/*.ts",
     "**/*.tsx",
+    ".next-cloud/types/**/*.ts",
     ".next/types/**/*.ts",
     "next-env.d.ts",
-    ".next-cloud/types/**/*.ts"
+    ".next-dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

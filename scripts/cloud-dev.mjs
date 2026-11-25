@@ -21,6 +21,8 @@ const app = spawn('pnpm', ['--filter', '@banao/web', 'exec', 'next', 'dev', '-p'
   shell: true,
   env: {
     ...process.env,
+    // Its own build folder, so it never overwrites the one a normal `next start` preview is serving.
+    NEXT_DIST_DIR: '.next-dev',
     NEXT_PUBLIC_SUPABASE_URL: url,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: 'local-dev-anon-key-not-a-secret-0123456789',
     NEXT_PUBLIC_APP_URL: `http://localhost:${APP_PORT}`
