@@ -40,7 +40,9 @@ export function BottomSheet({ open, onClose, title, children, initialFocus = 'fi
   useEffect(() => {
     if (!open) return;
     const active = document.activeElement as HTMLElement | null;
-    previouslyFocused.current = active && active !== document.body ? active : handoffOpener;
+    // A button inside a sheet that is closing (the tap that opened this one) is about to disappear: not a place to return to.
+    const inClosingSheet = Boolean(active?.closest?.('[data-closing]'));
+    previouslyFocused.current = active && active !== document.body && !inClosingSheet ? active : handoffOpener;
     const panel = panelRef.current;
     requestAnimationFrame(() => {
       if (!panel) return;
@@ -63,7 +65,7 @@ export function BottomSheet({ open, onClose, title, children, initialFocus = 'fi
     if (!open || !panel) return;
     const rescue = new MutationObserver(() => {
       if (document.activeElement !== document.body && document.activeElement !== null) return;
-      const dialogs = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+      const dialogs = document.querySelectorAll('[role="dialog"][aria-modal="true"]:not([data-closing])');
       if (dialogs[dialogs.length - 1] === panel) panel.focus();
     });
     rescue.observe(panel, { childList: true, subtree: true });
@@ -79,7 +81,7 @@ export function BottomSheet({ open, onClose, title, children, initialFocus = 'fi
     const onDocKey = (e: KeyboardEvent) => {
       const panel = panelRef.current;
       if (e.key !== 'Escape' || !panel || panel.contains(e.target as Node)) return; // the sheet's own handler has it
-      const dialogs = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+      const dialogs = document.querySelectorAll('[role="dialog"][aria-modal="true"]:not([data-closing])');
       if (dialogs[dialogs.length - 1] !== panel) return;
       e.preventDefault();
       onCloseRef.current();
@@ -105,7 +107,18 @@ export function BottomSheet({ open, onClose, title, children, initialFocus = 'fi
     };
   }, [open]);
 
-  if (!open) return null;
+  // Stay on screen for the length of the exit animation, then go.
+  const [mounted, setMounted] = useState(open);
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      return;
+    }
+    const timer = setTimeout(() => setMounted(false), 200);
+    return () => clearTimeout(timer);
+  }, [open]);
+  if (!open && !mounted) return null;
+  const closing = !open;
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Escape') {
@@ -166,13 +179,14 @@ export function BottomSheet({ open, onClose, title, children, initialFocus = 'fi
   const maxHeight = viewport ? `${Math.floor(viewport.height * (tall ? 0.94 : 0.88))}px` : tall ? '94dvh' : '88dvh';
 
   return (
-    <div className="fixed inset-0 z-50" onKeyDown={onKeyDown}>
-      <div className="absolute inset-0 bg-black/50" onClick={onClose} aria-hidden="true" />
+    <div className="fixed inset-0 z-50" onKeyDown={onKeyDown} inert={closing}>
+      <div className={`absolute inset-0 bg-black/50 ${closing ? 'backdrop-out' : 'backdrop-in'}`} onClick={onClose} aria-hidden="true" />
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        data-closing={closing ? '' : undefined}
         tabIndex={-1}
         style={{
           bottom: viewport?.keyboardInset ?? 0,
@@ -180,7 +194,7 @@ export function BottomSheet({ open, onClose, title, children, initialFocus = 'fi
           transform: dragPx ? `translateY(${dragPx}px)` : undefined,
           transition: dragging ? 'none' : 'transform 180ms ease-out'
         }}
-        className="sheet-enter absolute inset-x-0 flex flex-col rounded-t-3xl border-2 border-b-0 border-pop-ink bg-surface text-text-primary shadow-toon focus:outline-none dark:border-black"
+        className={`${closing ? 'sheet-exit' : 'sheet-enter'} absolute inset-x-0 flex flex-col rounded-t-3xl border-2 border-b-0 border-pop-ink bg-surface text-text-primary shadow-toon focus:outline-none dark:border-black`}
       >
         <div
           className="shrink-0 touch-none select-none px-4 pb-1 pt-2"

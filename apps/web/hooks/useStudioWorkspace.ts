@@ -56,6 +56,10 @@ export function useStudioWorkspace(initialToolSlug?: string | null) {
   const [trayHydrated, setTrayHydrated] = useState(false);
   const trayItemsRef = useRef(trayItems);
   trayItemsRef.current = trayItems;
+  // Time is read fresh whenever the Tray changes, so a result added a moment ago shows "23 h 59 min", not a stale "24 h".
+  useEffect(() => {
+    setTrayNow(Date.now());
+  }, [trayItems]);
   const trayStorage = useRef<TrayStorage | null>(null);
   const savedIds = useRef(new Set<string>()); // what storage holds right now
   const writeQueue = useRef<Promise<void>>(Promise.resolve()); // writes happen one after another, in order

@@ -48,6 +48,19 @@ export function initialInputsFor(
   return initial;
 }
 
+/**
+ * Is there anything worth copying? A file result (a merged PDF) whose only text is the tool's one-line caption has
+ * nothing to copy: its useful part is the download. Results with real text, or no file at all, can always be copied.
+ */
+export function canCopyResult(output: any): boolean {
+  if (output === null || output === undefined) return false;
+  if (typeof output !== 'object') return true;
+  const hasFile = output.download && output.download.content !== undefined && output.download.content !== null;
+  if (!hasFile) return true;
+  const hasText = Boolean(output.textResult || output.copyText);
+  return hasText && !output.textIsCaption;
+}
+
 /** Text placed on the clipboard for a result. */
 export function resolveCopyText(output: any, humanText: () => string): string {
   return typeof output === 'object' && output !== null

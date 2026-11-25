@@ -189,3 +189,17 @@ describe('Phase 12 — Run is blocked while a chosen file is still being read', 
     assert.ok(guard > -1 && guard < body.indexOf('setExecuting(true)'), 'handleExecute must return early while reading');
   });
 });
+
+describe('Phase 12 — Copy is only offered when there is something worth copying', () => {
+  it('a file result whose only text is a caption has nothing to copy; real text always can be copied', async () => {
+    const { canCopyResult } = await import(pathToFileURL(path.resolve(rootDir, 'apps/web/lib/tool/session.ts')).href);
+    const file = { content: new Uint8Array([1]), filename: 'm.pdf' };
+    assert.equal(canCopyResult({ download: file, textResult: 'Merged PDF generated via Banao Buzz', textIsCaption: true }), false);
+    assert.equal(canCopyResult({ download: file, copyText: 'Merged PDF generated via Banao Buzz', textIsCaption: true }), false);
+    assert.equal(canCopyResult({ download: file, textResult: 'https://example.com' }), true, 'a QR code\'s text is real');
+    assert.equal(canCopyResult({ headline: 'Total: 5', copyText: 'Total: 5', textIsCaption: true }), true, 'no file: the summary is the result');
+    assert.equal(canCopyResult({ download: file }), false, 'a file and no text at all');
+    assert.equal(canCopyResult(null), false);
+    assert.equal(canCopyResult('plain'), true);
+  });
+});

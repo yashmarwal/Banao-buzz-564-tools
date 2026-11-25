@@ -19,6 +19,8 @@ export default defineConfig({
   use: {
     baseURL: BASE_URL,
     trace: 'on-first-retry',
+    // Tests run with motion switched off so they never wait on an animation. tests/motion.spec.ts turns it on.
+    reducedMotion: 'reduce',
   },
   projects: [
     {

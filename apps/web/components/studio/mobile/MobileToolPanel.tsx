@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, Copy, Download, Play, RotateCcw, Send, ShieldCheck } from 'lucide-react';
+import { m } from 'framer-motion';
+import { Copy, Download, Play, RotateCcw, Send, ShieldCheck } from 'lucide-react';
 import type { ToolItem } from '@banao/shared-types';
 import { useToolSession } from '@/hooks/useToolSession';
 import { useToolPrefill } from '@/hooks/useToolPrefill';
@@ -9,9 +10,13 @@ import { newId, useSendableItems } from '@/hooks/useSendableItems';
 import { ToolInputPane, getActionButtonLabel } from '@/components/tool/ToolInputPane';
 import { ResultPanel } from '@/components/tool/ResultPanel';
 import { CurrencySelect } from '@/components/CurrencySelect';
+import { AnimatedCheck } from '@/components/motion/AnimatedCheck';
+import { canCopyResult } from '@/lib/tool/session';
 import { nextViewAfterRun, type MobileView } from '@/lib/studio/mobileView';
+import { SPRING } from '@/lib/motion';
 import { useStudioActions } from '@/components/studio/StudioActions';
 import { SendSheet } from './SendSheet';
+import { SwitcherButton } from './SwitcherButton';
 
 interface MobileToolPanelProps {
   tool: ToolItem;
@@ -19,16 +24,20 @@ interface MobileToolPanelProps {
   active: boolean;
   prefill?: { token: number; values: Record<string, any> };
   onPrefillApplied?: () => void;
+  /** The tools menu button lives in this panel's bottom bar, at thumb height. */
+  tabCount: number;
+  attention: boolean;
+  onOpenSwitcher: () => void;
 }
 
 const barButton =
-  'flex h-12 items-center justify-center gap-1.5 rounded-xl border-2 border-pop-ink text-[14px] font-extrabold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-black';
+  'flex h-14 items-center justify-center gap-1.5 rounded-2xl border-2 border-pop-ink text-[14px] font-extrabold active:translate-y-px focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-black';
 
 /**
- * One open tool on a phone: a segmented Inputs | Result switch, one scrolling pane, and a bar that always
- * sits within thumb reach. It runs on the same session, form and result components as the desktop.
+ * One open tool on a phone: a light Inputs | Result switch, one scrolling pane, and a bar that always sits
+ * within thumb reach (menu button, then the main action). Same session, form and result components as desktop.
  */
-export function MobileToolPanel({ tool, active, prefill, onPrefillApplied }: MobileToolPanelProps) {
+export function MobileToolPanel({ tool, active, prefill, onPrefillApplied, tabCount, attention, onOpenSwitcher }: MobileToolPanelProps) {
   const session = useToolSession(tool, { shortcut: active, scrollToResult: false });
   const {
     showCurrencyPicker, resultRef, inputs, setInputs, fieldErrors, output, setOutput,
@@ -42,10 +51,12 @@ export function MobileToolPanel({ tool, active, prefill, onPrefillApplied }: Mob
   const sendable = useSendableItems(tool, output, errorDetails);
   const [view, setView] = useState<MobileView>('input');
   const [sendOpen, setSendOpen] = useState(false);
+  const [runKey, setRunKey] = useState(0); // changes every time a result arrives, so the result card animates in again
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const hasResult = output !== null || errorDetails !== null;
   const succeeded = output !== null && !errorDetails && !(typeof output === 'object' && output?.error);
+  const copyable = succeeded && canCopyResult(output);
 
   // Where to look: a result (or an explained failure) jumps to Result; a mistake in one field stays on the form.
   useEffect(() => {
@@ -53,6 +64,7 @@ export function MobileToolPanel({ tool, active, prefill, onPrefillApplied }: Mob
       setView('input');
       return;
     }
+    setRunKey((k) => k + 1);
     setView(
       nextViewAfterRun({
         hadOutput: output !== null && !errorDetails,
@@ -74,10 +86,11 @@ export function MobileToolPanel({ tool, active, prefill, onPrefillApplied }: Mob
   const runLabel = inputs.__reading ? 'Reading file…' : getActionButtonLabel(tool, executing);
 
   const tabId = (v: MobileView) => `m-${tool.slug}-${v}`;
+  const showActions = view === 'result' && succeeded;
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div role="tablist" aria-label={`${tool.title} view`} className="grid shrink-0 grid-cols-2 gap-2 px-3 pb-2 pt-3">
+      <div role="tablist" aria-label={`${tool.title} view`} className="mx-3 mb-2 mt-2.5 grid shrink-0 grid-cols-2 rounded-full border-2 border-border-strong bg-surface p-1">
         {(['input', 'result'] as const).map((v) => {
           const selected = view === v;
           return (
@@ -89,21 +102,29 @@ export function MobileToolPanel({ tool, active, prefill, onPrefillApplied }: Mob
               aria-selected={selected}
               aria-controls={`${tabId(v)}-panel`}
               onClick={() => setView(v)}
-              className={`relative min-h-11 rounded-xl border-2 text-[14px] font-extrabold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                selected ? 'border-pop-ink bg-pop-sun text-pop-ink shadow-toon-sm dark:border-black' : 'border-border-strong bg-surface text-text-secondary'
+              className={`relative min-h-11 rounded-full text-[14px] font-extrabold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                selected ? 'text-pop-ink' : 'text-text-secondary'
               }`}
             >
-              {v === 'input' ? 'Inputs' : 'Result'}
-              {v === 'result' && hasResult && (
-                <span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-accent align-middle" role="img" aria-label="ready" />
+              {selected && (
+                <m.span
+                  layoutId={`segment-${tool.slug}`}
+                  transition={SPRING.soft}
+                  className="absolute inset-0 rounded-full border-2 border-pop-ink bg-pop-sun dark:border-black"
+                  aria-hidden="true"
+                />
               )}
+              <span className="relative">
+                {v === 'input' ? 'Inputs' : 'Result'}
+                {v === 'result' && hasResult && <span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-accent align-middle" role="img" aria-label="ready" />}
+              </span>
             </button>
           );
         })}
       </div>
 
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4">
-        <div role="tabpanel" id={`${tabId('input')}-panel`} aria-labelledby={tabId('input')} hidden={view !== 'input'} className="space-y-3">
+        <div role="tabpanel" id={`${tabId('input')}-panel`} aria-labelledby={tabId('input')} hidden={view !== 'input'} className="view-in space-y-3">
           {showCurrencyPicker && (
             <div className="flex justify-end">
               <CurrencySelect />
@@ -118,9 +139,9 @@ export function MobileToolPanel({ tool, active, prefill, onPrefillApplied }: Mob
           </p>
         </div>
 
-        <div role="tabpanel" id={`${tabId('result')}-panel`} aria-labelledby={tabId('result')} hidden={view !== 'result'}>
+        <div role="tabpanel" id={`${tabId('result')}-panel`} aria-labelledby={tabId('result')} hidden={view !== 'result'} className="view-in">
           {hasResult ? (
-            <div className="rounded-2xl border-2 border-border-strong bg-surface p-3.5">
+            <div key={runKey} className="rise-in rounded-2xl border-2 border-border-strong bg-surface p-3.5">
               <ResultPanel
                 tool={tool}
                 inputs={inputs}
@@ -153,13 +174,16 @@ export function MobileToolPanel({ tool, active, prefill, onPrefillApplied }: Mob
         </div>
       </div>
 
-      <div className="shrink-0 border-t-2 border-pop-ink bg-canvas p-2.5 dark:border-black">
-        {view === 'result' && succeeded ? (
-          <div className="grid grid-cols-3 gap-2">
-            <button type="button" onClick={handleCopy} className={`${barButton} bg-surface text-text-primary active:bg-canvas`}>
-              {copied ? <Check className="h-4 w-4 text-emerald-600" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
-              {copied ? 'Copied' : 'Copy'}
-            </button>
+      <div className="flex shrink-0 items-center gap-2 border-t-2 border-pop-ink bg-canvas p-2.5 dark:border-black">
+        <SwitcherButton count={tabCount} attention={attention} onOpen={onOpenSwitcher} />
+        {showActions ? (
+          <div className={`grid min-w-0 flex-1 gap-2 ${copyable ? 'grid-cols-3' : 'grid-cols-2'}`}>
+            {copyable && (
+              <button type="button" onClick={handleCopy} className={`${barButton} bg-surface text-text-primary active:bg-canvas`}>
+                {copied ? <AnimatedCheck className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+                {copied ? 'Copied' : 'Copy'}
+              </button>
+            )}
             <button type="button" onClick={handleDownload} className={`${barButton} bg-pop-sun text-pop-ink`}>
               <Download className="h-4 w-4" aria-hidden="true" />
               Download
@@ -176,19 +200,24 @@ export function MobileToolPanel({ tool, active, prefill, onPrefillApplied }: Mob
             </button>
           </div>
         ) : (
-          <div className="flex gap-2">
-            <button type="button" onClick={handleReset} className={`${barButton} min-w-[92px] bg-surface px-3 text-text-secondary active:bg-canvas`}>
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              Reset
+          <div className="flex min-w-0 flex-1 gap-2">
+            <button
+              type="button"
+              onClick={handleReset}
+              aria-label="Reset"
+              title="Reset"
+              className={`${barButton} w-14 shrink-0 bg-surface text-text-secondary active:bg-canvas`}
+            >
+              <RotateCcw className="h-5 w-5" aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={handleExecute}
               disabled={busy}
-              className={`${barButton} toon-press flex-1 bg-accent px-4 font-display text-white shadow-toon-sm disabled:opacity-50`}
+              className={`${barButton} toon-press min-w-0 flex-1 bg-accent px-4 font-display text-white shadow-toon-sm disabled:opacity-60 ${executing ? 'btn-working' : ''}`}
             >
-              <Play className="h-4 w-4 fill-white" aria-hidden="true" />
-              {runLabel}
+              <Play className="h-4 w-4 shrink-0 fill-white" aria-hidden="true" />
+              <span className="truncate">{runLabel}</span>
             </button>
           </div>
         )}

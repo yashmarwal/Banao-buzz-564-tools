@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Copy, Download, Check, CheckCircle2 } from 'lucide-react';
+import { canCopyResult } from '@/lib/tool/session';
 import type { ToolItem, ToolErrorDetails } from '@banao/shared-types';
 import { parseToolError } from '@banao/tool-engines';
 import { ToolErrorState } from '../ToolErrorState';
@@ -55,13 +56,15 @@ export function ResultPanel({
 
           {!hideActions && (
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              onClick={onCopy}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border-2 border-pop-ink bg-surface px-3 text-[12px] font-bold text-text-primary shadow-toon-sm transition-transform hover:-translate-y-0.5 dark:border-black"
-            >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copied ? 'Copied' : 'Copy'}</span>
-            </button>
+            {canCopyResult(output) && (
+              <button
+                onClick={onCopy}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border-2 border-pop-ink bg-surface px-3 text-[12px] font-bold text-text-primary shadow-toon-sm transition-transform hover:-translate-y-0.5 dark:border-black"
+              >
+                {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copied ? 'Copied' : 'Copy'}</span>
+              </button>
+            )}
 
             <button
               onClick={onDownload}

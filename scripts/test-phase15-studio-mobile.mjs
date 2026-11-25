@@ -138,7 +138,7 @@ describe('Phase 15 — Task 3: mobile Studio wiring', () => {
   const dir = 'apps/web/components/studio/mobile';
 
   it('all the pieces exist', () => {
-    for (const f of ['MobileStudio', 'MobileToolPanel', 'MobileNav', 'ToolsSheet', 'TabsSheet', 'TraySheet', 'SendSheet', 'MeSheet']) {
+    for (const f of ['MobileStudio', 'MobileToolPanel', 'SwitcherButton', 'SwitcherSheet', 'ToolsSheet', 'TraySheet', 'SendSheet', 'MeSheet']) {
       assert.ok(exists(`${dir}/${f}.tsx`), `${f}.tsx missing`);
     }
     for (const f of ['apps/web/hooks/useSendableItems.ts', 'apps/web/lib/studio/mobileView.ts']) assert.ok(exists(f), `${f} missing`);
@@ -147,7 +147,8 @@ describe('Phase 15 — Task 3: mobile Studio wiring', () => {
   it('MobileStudio is one fixed-height column with inert background while a sheet is open', () => {
     const src = read(`${dir}/MobileStudio.tsx`);
     for (const s of ['useStudioWorkspace(', 'StudioActionsContext.Provider', 'h-[100dvh]', 'inert=', 'env(safe-area-inset-top)',
-      '<MobileNav', '<ToolsSheet', '<TabsSheet', '<TraySheet', '<MeSheet', '<StudioEmptyState', 'PanelActiveContext.Provider']) has(src, s);
+      '<SwitcherSheet', '<ToolsSheet', '<TraySheet', '<MeSheet', '<StudioEmptyState', 'PanelActiveContext.Provider']) has(src, s);
+    lacks(src, 'MobileNav'); // the four-item bottom nav is gone: one menu button replaces it
   });
 
   it('MobileToolPanel reuses the shared run logic and components and has no run logic of its own', () => {
@@ -158,15 +159,22 @@ describe('Phase 15 — Task 3: mobile Studio wiring', () => {
     lacks(src, 'executeTool(');
   });
 
-  it('the bottom nav has four labelled thumb-sized buttons', () => {
-    const src = read(`${dir}/MobileNav.tsx`);
-    for (const s of ['Tools', 'Tabs', 'Tray', 'Me', 'min-h-[56px]', 'aria-haspopup="dialog"']) has(src, s);
+  it('one thumb-sized menu button opens the tools menu and says how many tools are open', () => {
+    const src = read(`${dir}/SwitcherButton.tsx`);
+    for (const s of ['h-14 w-14', 'aria-haspopup="dialog"', 'Tools menu,', 'count']) has(src, s);
+    // it lives in the tool's own action bar, so it is always at thumb height beside the main action
+    const panel = read(`${dir}/MobileToolPanel.tsx`);
+    for (const s of ['<SwitcherButton', 'onOpenSwitcher', 'tabCount']) has(panel, s);
+  });
+
+  it('the menu popup shows open tools as cards (switch or close), recents, search, Tray, Recipes and settings', () => {
+    const src = read(`${dir}/SwitcherSheet.tsx`);
+    for (const s of ['title="Your tools"', 'aria-label={`Close ${title}`}', 'aria-current', 'Find a tool', 'Recent tools', 'onOpenTray', 'onOpenRecipes', 'onOpenMe', 'AnimatePresence']) has(src, s);
   });
 
   it('the sheets cover browse/search, open tabs, the Tray, Send to and account', () => {
     has(read(`${dir}/ToolsSheet.tsx`), 'searchToolsSmart');
     has(read(`${dir}/ToolsSheet.tsx`), 'type="search"');
-    has(read(`${dir}/TabsSheet.tsx`), 'aria-label={`Close ');
     const send = read(`${dir}/SendSheet.tsx`);
     for (const s of ['Keep in Tray', 'Open in another tool', 'compatibleTools']) has(send, s);
     for (const s of ['Sign in', 'Sign out', '/legal/privacy']) has(read(`${dir}/MeSheet.tsx`), s);
@@ -309,7 +317,7 @@ describe('Phase 15 — review fixes', () => {
   });
 
   it('the shortcut is off while a sheet is open; the Tools sheet forgets its search; iOS no-zoom covers touch screens of any width', () => {
-    has(read('apps/web/components/studio/mobile/MobileStudio.tsx'), 'active={active && sheet === null}');
+    has(read('apps/web/components/studio/mobile/MobileStudio.tsx'), 'active={isActive && sheet === null}');
     has(read('apps/web/components/studio/mobile/ToolsSheet.tsx'), "if (!open) setQuery('')");
     has(read('apps/web/app/globals.css'), '@media (max-width: 768px), (pointer: coarse)');
     has(read('apps/web/app/layout.tsx'), "interactiveWidget: 'resizes-content'");
@@ -318,5 +326,29 @@ describe('Phase 15 — review fixes', () => {
   it('the missing-file message no longer points at an upload box that is on another phone view', () => {
     const src = read('apps/web/hooks/useToolSession.ts');
     assert.ok(!src.includes('upload area above'));
+  });
+});
+
+describe('Phase 15 — motion kit', () => {
+  it('shared timing and springs live in one place, the provider respects reduced motion, and the engine loads lazily', () => {
+    const lib = read('apps/web/lib/motion.ts');
+    for (const name of ['EASE_OUT', 'SPRING', 'riseIn', 'stagger', 'slideIn', 'press']) has(lib, `export const ${name}`);
+    const root = read('apps/web/components/motion/MotionRoot.tsx');
+    for (const s of ['reducedMotion="user"', 'LazyMotion', "import('./features')", 'strict']) has(root, s);
+    has(read('apps/web/components/motion/features.ts'), 'domMax');
+    has(read('apps/web/app/layout.tsx'), '<MotionRoot>');
+  });
+
+  it('the custom CSS animations exist and every one is switched off for reduced motion', () => {
+    const css = read('apps/web/app/globals.css');
+    const kit = css.slice(css.indexOf('Motion kit'));
+    for (const cls of ['.view-in', '.sheet-exit', '.backdrop-in', '.backdrop-out', '.bump', '.check-draw', '.btn-working', '.pop-in', '.soft-pulse']) has(kit, cls);
+    const reduce = kit.slice(kit.indexOf('prefers-reduced-motion'));
+    for (const cls of ['.view-in', '.sheet-exit', '.bump', '.pop-in', '.btn-working', '.soft-pulse', '.check-draw']) has(reduce, cls);
+  });
+
+  it('sheets animate out and stay out of the way while they do', () => {
+    const src = read('apps/web/components/ui/BottomSheet.tsx');
+    for (const s of ["'sheet-exit'", "'backdrop-out'", 'data-closing', 'inert={closing}', ':not([data-closing])', 'setTimeout(() => setMounted(false), 200)']) has(src, s);
   });
 });

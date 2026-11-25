@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { PDFDocument } from 'pdf-lib';
 
 /**
  * Mobile Studio, verified on a phone-shaped browser (touch, coarse pointer, iPhone 13 screen).
@@ -8,27 +9,34 @@ import { test, expect, type Page } from '@playwright/test';
 const STORAGE_KEY = 'banao_studio_v1';
 const PERCENT_RESULT = /15% of 200 is 30/;
 
+const menu = (page: Page) => page.getByRole('button', { name: /^Tools menu/ });
+const dialog = (page: Page, name: RegExp | string) => page.getByRole('dialog', typeof name === 'string' ? { name, exact: true } : { name });
+const switcher = (page: Page) => dialog(page, 'Your tools');
+const run = (page: Page) => page.getByRole('button', { name: /^(Run Tool|Calculate|Convert|Generate|Format|Compress|Reduce|Merge)/ }).first();
+const resultTab = (page: Page) => page.getByRole('tab', { name: /^Result/ });
+const inputsTab = (page: Page) => page.getByRole('tab', { name: 'Inputs' });
+const heading = (page: Page, title: string) => page.getByRole('heading', { level: 1, name: title });
+
 async function freshStudio(page: Page, query = '') {
   await page.goto('/studio');
   await page.evaluate(() => localStorage.clear());
   await page.goto(`/studio${query}`);
-  await expect(nav(page)).toBeVisible();
+  await expect(menu(page)).toBeVisible();
 }
 
-const nav = (page: Page) => page.getByRole('navigation', { name: 'Studio' });
-const navButton = (page: Page, name: RegExp | string) => nav(page).getByRole('button', { name });
-const dialog = (page: Page, name: RegExp | string) => page.getByRole('dialog', { name });
-const run = (page: Page) => page.getByRole('button', { name: /^(Run Tool|Calculate|Convert|Generate|Format|Compress|Reduce)/ }).first();
-const resultTab = (page: Page) => page.getByRole('tab', { name: /^Result/ });
-const inputsTab = (page: Page) => page.getByRole('tab', { name: 'Inputs' });
+async function openMenu(page: Page) {
+  await menu(page).click();
+  await expect(switcher(page)).toBeVisible();
+}
 
-async function openToolFromSheet(page: Page, search: string, title: string) {
-  await navButton(page, 'Tools').click();
+async function openToolFromMenu(page: Page, search: string, title: string) {
+  await openMenu(page);
+  await switcher(page).getByRole('button', { name: 'Find a tool' }).click();
   const sheet = dialog(page, 'Tools');
   await sheet.getByRole('searchbox').fill(search);
   await sheet.getByRole('button', { name: title }).first().click();
   await expect(dialog(page, 'Tools')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: new RegExp(`^${title}\\. Switch tool`) })).toBeVisible();
+  await expect(heading(page, title)).toBeVisible();
 }
 
 async function runQr(page: Page) {
@@ -39,16 +47,17 @@ async function runQr(page: Page) {
 }
 
 test.describe('Mobile Studio', () => {
-  test('uses the phone shell: bottom nav, no desktop rail', async ({ page }) => {
-    await freshStudio(page);
-    for (const name of ['Tools', /^Tabs/, /^Tray/, 'Me']) await expect(navButton(page, name)).toBeVisible();
+  test('uses the phone shell: one menu button, no bottom nav, no desktop rail', async ({ page }) => {
+    await freshStudio(page, '?tool=percentage-calculator');
+    await expect(menu(page)).toHaveAccessibleName('Tools menu, 1 tool open');
+    await expect(page.getByRole('navigation', { name: 'Studio' })).toHaveCount(0);
     await expect(page.getByRole('complementary', { name: 'Tool library' })).toHaveCount(0);
   });
 
-  test('open a tool from the Tools sheet, Run jumps to the Result, Copy confirms', async ({ page, context }) => {
+  test('open a tool from the menu, Run jumps to the Result, Copy confirms', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
     await freshStudio(page);
-    await openToolFromSheet(page, 'percentage', 'Percentage Calculator');
+    await openToolFromMenu(page, 'percentage', 'Percentage Calculator');
     await expect(inputsTab(page)).toHaveAttribute('aria-selected', 'true');
 
     await run(page).click();
@@ -69,54 +78,70 @@ test.describe('Mobile Studio', () => {
     await expect(inputsTab(page)).toHaveAttribute('aria-selected', 'true');
   });
 
-  test('Tabs sheet switches and closes tools; reload restores them', async ({ page }) => {
+  test('the menu shows open tools as cards: switch by tapping, close with ✕, and it survives a reload', async ({ page }) => {
     await freshStudio(page, '?tool=percentage-calculator');
-    await openToolFromSheet(page, 'qr code', 'QR Code Generator');
-    await expect(navButton(page, /^Tabs, 2 open/)).toBeVisible();
+    await openToolFromMenu(page, 'qr code', 'QR Code Generator');
+    await expect(menu(page)).toHaveAccessibleName('Tools menu, 2 tools open');
 
-    await navButton(page, /^Tabs/).click();
-    await dialog(page, 'Open tools').getByRole('button', { name: /^Percentage Calculator/ }).click();
-    await expect(page.getByRole('button', { name: /^Percentage Calculator\. Switch tool/ })).toBeVisible();
+    await openMenu(page);
+    const cards = switcher(page).getByRole('region', { name: 'Open tools' });
+    await expect(cards.getByRole('button', { name: /^QR Code Generator/ })).toHaveAttribute('aria-current', 'true');
+    await cards.getByRole('button', { name: /^Percentage Calculator/ }).click();
+    await expect(heading(page, 'Percentage Calculator')).toBeVisible();
 
     await page.reload();
-    await expect(navButton(page, /^Tabs, 2 open/)).toBeVisible();
-    await expect(page.getByRole('button', { name: /^Percentage Calculator\. Switch tool/ })).toBeVisible();
+    await expect(menu(page)).toHaveAccessibleName('Tools menu, 2 tools open');
+    await expect(heading(page, 'Percentage Calculator')).toBeVisible();
 
-    await navButton(page, /^Tabs/).click();
-    await dialog(page, 'Open tools').getByRole('button', { name: 'Close Percentage Calculator' }).click();
-    await expect(navButton(page, /^Tabs, 1 open/)).toBeVisible();
+    await openMenu(page);
+    await switcher(page).getByRole('button', { name: 'Close Percentage Calculator' }).click();
+    await switcher(page).getByRole('button', { name: 'Close Your tools' }).click();
+    await expect(menu(page)).toHaveAccessibleName('Tools menu, 1 tool open');
   });
 
-  test('sheets close by Escape, backdrop and ✕, and focus returns to the button that opened them', async ({ page }) => {
-    await freshStudio(page);
-    const tray = navButton(page, /^Tray/);
+  test('recently used tools are one tap away in the menu', async ({ page }) => {
+    await freshStudio(page, '?tool=percentage-calculator');
+    await openToolFromMenu(page, 'qr code', 'QR Code Generator');
+    // close it: it is now "recent", not open
+    await openMenu(page);
+    await switcher(page).getByRole('button', { name: 'Close QR Code Generator' }).click();
+    const recent = switcher(page).getByRole('region', { name: 'Recent tools' });
+    await expect(recent.getByRole('button', { name: /QR Code Generator/ })).toBeVisible();
+    await recent.getByRole('button', { name: /QR Code Generator/ }).click();
+    await expect(heading(page, 'QR Code Generator')).toBeVisible();
+  });
 
-    await tray.click();
-    await expect(dialog(page, /^Tray/)).toBeVisible();
+  test('sheets close by Escape, backdrop and ✕, and focus returns to the menu button', async ({ page }) => {
+    await freshStudio(page, '?tool=percentage-calculator');
+
+    await openMenu(page);
     await page.keyboard.press('Escape');
-    await expect(dialog(page, /^Tray/)).toHaveCount(0);
-    await expect(tray).toBeFocused();
+    await expect(switcher(page)).toHaveCount(0);
+    await expect(menu(page)).toBeFocused();
 
-    await navButton(page, 'Me').click();
-    await dialog(page, 'Me').getByRole('button', { name: 'Close Me' }).click();
-    await expect(dialog(page, 'Me')).toHaveCount(0);
-    await expect(navButton(page, 'Me')).toBeFocused();
+    await openMenu(page);
+    await switcher(page).getByRole('button', { name: 'Close Your tools' }).click();
+    await expect(switcher(page)).toHaveCount(0);
+    await expect(menu(page)).toBeFocused();
 
-    await navButton(page, 'Me').click();
-    await page.mouse.click(195, 40); // the dimmed area above the sheet
-    await expect(dialog(page, 'Me')).toHaveCount(0);
+    await openMenu(page);
+    await page.mouse.click(195, 30); // the dimmed area above the sheet
+    await expect(switcher(page)).toHaveCount(0);
   });
 
-  test('Send ▸ Add to Tray ▸ Tray sheet shows the parked result', async ({ page }) => {
+  test('Send ▸ Add to Tray ▸ the Tray is reachable from the menu and shows the parked result', async ({ page }) => {
     await runQr(page);
     await page.getByRole('button', { name: 'Send' }).click();
     await dialog(page, 'Send').getByRole('button', { name: /Add to Tray/ }).click();
     await expect(dialog(page, 'Send').getByRole('button', { name: /Added to Tray/ })).toBeVisible();
     await page.keyboard.press('Escape');
 
-    await expect(navButton(page, 'Tray, 2 items')).toBeVisible();
-    await navButton(page, /^Tray/).click();
-    await expect(dialog(page, /^Tray/)).toContainText('qrcode.svg');
+    await openMenu(page);
+    await switcher(page).getByRole('button', { name: /^Tray \(2\)/ }).click();
+    const tray = dialog(page, /^Tray/);
+    await expect(tray).toContainText('qrcode.svg');
+    await expect(tray).toContainText('Kept on this device for 24 hours');
+    await expect(tray).toContainText(/Deletes in 23 h/);
   });
 
   test('a file result chains into Image Compressor, which really processes it', async ({ page }) => {
@@ -124,10 +149,10 @@ test.describe('Mobile Studio', () => {
     await page.getByRole('button', { name: 'Send' }).click();
     await dialog(page, 'Send').getByRole('button', { name: /^Image Compressor/ }).click();
 
-    await expect(page.getByRole('button', { name: /^Image Compressor\. Switch tool/ })).toBeVisible();
+    await expect(heading(page, 'Image Compressor')).toBeVisible();
     await expect(page.getByRole('tabpanel', { name: 'Inputs' })).toContainText('qrcode.svg');
     await run(page).click();
-    await expect(page.getByRole('tabpanel', { name: /^Result/ })).toContainText(/Reduced by|Saved/, { timeout: 15000 });
+    await expect(page.getByRole('tabpanel', { name: /^Result/ })).toContainText(/Reduced by|Saved|Already as small/, { timeout: 15000 });
   });
 
   test('a text result is poured into another tool from the Send sheet', async ({ page }) => {
@@ -136,8 +161,23 @@ test.describe('Mobile Studio', () => {
     await page.getByRole('button', { name: 'Send' }).click();
     await dialog(page, 'Send').getByRole('searchbox', { name: 'Filter tools' }).fill('word');
     await dialog(page, 'Send').getByRole('button', { name: /^Word & Character Counter/ }).click();
-    await expect(page.getByRole('button', { name: /^Word & Character Counter\. Switch tool/ })).toBeVisible();
+    await expect(heading(page, 'Word & Character Counter')).toBeVisible();
     await expect(page.getByRole('tabpanel', { name: 'Inputs' }).locator('textarea').first()).toHaveValue(PERCENT_RESULT);
+  });
+
+  test('a merged PDF offers Download and Send, but no Copy of a caption', async ({ page }) => {
+    await freshStudio(page, '?tool=pdf-merger');
+    const input = page.locator('input[type="file"]').first();
+    const doc = await PDFDocument.create();
+    doc.addPage([100, 100]);
+    const pdf = Buffer.from(await doc.save());
+    await input.setInputFiles({ name: 'a.pdf', mimeType: 'application/pdf', buffer: pdf });
+    await input.setInputFiles({ name: 'b.pdf', mimeType: 'application/pdf', buffer: pdf });
+    await run(page).click();
+    await expect(resultTab(page)).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('button', { name: 'Download', exact: true }).last()).toBeVisible(); // the action bar's own
+    await expect(page.getByRole('button', { name: 'Send', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Copy', exact: true })).toHaveCount(0);
   });
 
   test('every control in the chrome is at least 44px and the page never scrolls sideways', async ({ page }) => {
@@ -159,23 +199,40 @@ test.describe('Mobile Studio', () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test('the menu popup also keeps every control at least 44px', async ({ page }) => {
+    await freshStudio(page, '?tool=percentage-calculator');
+    await openToolFromMenu(page, 'qr code', 'QR Code Generator');
+    await openMenu(page);
+    await page.waitForTimeout(400); // let the cards finish arriving
+    const small = await switcher(page).evaluate((root) => {
+      const bad: string[] = [];
+      root.querySelectorAll('button').forEach((el) => {
+        const r = (el as HTMLElement).getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) return;
+        if (r.height < 43.5 || r.width < 43.5) bad.push(`${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 30)} ${Math.round(r.width)}x${Math.round(r.height)}`);
+      });
+      return bad;
+    });
+    expect(small, small.join(' | ')).toEqual([]);
+  });
+
   for (const [w, h] of [[320, 640], [360, 740], [430, 932]] as const) {
-    test(`fits ${w}×${h} without sideways scroll, with Run reachable`, async ({ page }) => {
+    test(`fits ${w}×${h} without sideways scroll, with Run and the menu reachable`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
       await freshStudio(page, '?tool=percentage-calculator');
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
       await expect(run(page)).toBeInViewport();
-      await expect(nav(page)).toBeInViewport();
-      await navButton(page, 'Tools').click();
+      await expect(menu(page)).toBeInViewport();
+      await openMenu(page);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     });
   }
 
-  test('landscape keeps Run and the nav reachable', async ({ page }) => {
+  test('landscape keeps Run and the menu reachable', async ({ page }) => {
     await page.setViewportSize({ width: 844, height: 390 });
     await freshStudio(page, '?tool=percentage-calculator');
     await expect(run(page)).toBeInViewport();
-    await expect(nav(page)).toBeInViewport();
+    await expect(menu(page)).toBeInViewport();
   });
 
   test('rotating keeps open tabs and typed work', async ({ page }) => {
@@ -188,20 +245,23 @@ test.describe('Mobile Studio', () => {
   });
 
   test('theme choice in Me sets dark mode and survives reload', async ({ page }) => {
-    await freshStudio(page);
-    await navButton(page, 'Me').click();
+    await freshStudio(page, '?tool=percentage-calculator');
+    await openMenu(page);
+    await switcher(page).getByRole('button', { name: 'Me' }).click();
     await dialog(page, 'Me').getByRole('radio', { name: 'Dark' }).click();
     await expect(page.locator('html')).toHaveClass(/dark/);
     await page.reload();
     await expect(page.locator('html')).toHaveClass(/dark/);
-    await navButton(page, 'Me').click();
+    await openMenu(page);
+    await switcher(page).getByRole('button', { name: 'Me' }).click();
     await dialog(page, 'Me').getByRole('radio', { name: 'Light' }).click();
     await expect(page.locator('html')).not.toHaveClass(/dark/);
   });
 
   test('the sign-in modal takes focus, traps Tab, closes on Escape and returns focus', async ({ page }) => {
-    await freshStudio(page);
-    await navButton(page, 'Me').click();
+    await freshStudio(page, '?tool=percentage-calculator');
+    await openMenu(page);
+    await switcher(page).getByRole('button', { name: 'Me' }).click();
     await dialog(page, 'Me').getByRole('button', { name: 'Sign in' }).click();
     const modal = page.getByRole('dialog', { name: /Sign in to run tools|Create your free account/ });
     await expect(modal).toBeVisible();
@@ -218,23 +278,51 @@ test.describe('Mobile Studio', () => {
     await expect(modal).toHaveCount(0);
   });
 
-  test('Tabs ▸ Open another tool ▸ Escape returns focus to the nav, not the page', async ({ page }) => {
+  test('menu ▸ Find a tool ▸ Escape returns focus to the page, not nowhere', async ({ page }) => {
     await freshStudio(page, '?tool=percentage-calculator');
-    await navButton(page, /^Tabs/).click();
-    await dialog(page, 'Open tools').getByRole('button', { name: 'Open another tool' }).click();
+    await openMenu(page);
+    await switcher(page).getByRole('button', { name: 'Find a tool' }).click();
     await expect(dialog(page, 'Tools')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(dialog(page, 'Tools')).toHaveCount(0);
     await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).not.toBe('BODY');
   });
 
-  test('closing a tab inside the Tabs sheet keeps focus inside the sheet', async ({ page }) => {
+  test('closing a tool inside the menu keeps focus inside the menu', async ({ page }) => {
     await freshStudio(page, '?tool=percentage-calculator');
-    await openToolFromSheet(page, 'qr code', 'QR Code Generator');
-    await navButton(page, /^Tabs/).click();
-    const sheet = dialog(page, 'Open tools');
-    await sheet.getByRole('button', { name: 'Close QR Code Generator' }).click();
-    await expect.poll(() => sheet.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+    await openToolFromMenu(page, 'qr code', 'QR Code Generator');
+    await openMenu(page);
+    await switcher(page).getByRole('button', { name: 'Close QR Code Generator' }).click();
+    await expect.poll(() => switcher(page).evaluate((el) => el.contains(document.activeElement))).toBe(true);
+  });
+
+  test('the menu button warns when Tray items are about to be deleted', async ({ page }) => {
+    await page.goto('/studio?tool=percentage-calculator');
+    await page.waitForFunction((key) => localStorage.getItem(key) !== null, STORAGE_KEY);
+    await page.evaluate(async () => {
+      const db: IDBDatabase = await new Promise((resolve, reject) => {
+        const open = indexedDB.open('banao_tray_v1', 1);
+        open.onupgradeneeded = () => open.result.createObjectStore('items', { keyPath: 'id' });
+        open.onsuccess = () => resolve(open.result);
+        open.onerror = () => reject(open.error);
+      });
+      await new Promise<void>((resolve) => {
+        const tx = db.transaction('items', 'readwrite');
+        tx.objectStore('items').put({ id: 'n', kind: 'text', name: 'old-note', mimeType: 'text/plain', text: 'x', size: 1, source: 'Seed', createdAt: Date.now() - 23.5 * 3600 * 1000 });
+        tx.oncomplete = () => resolve();
+      });
+      db.close();
+    });
+    await page.goto('/studio?tool=percentage-calculator');
+    await expect(menu(page)).toHaveAccessibleName(/Tray items will be deleted soon/);
+    await openMenu(page);
+    await switcher(page).getByRole('button', { name: /^Tray/ }).click();
+    await expect(dialog(page, /^Tray/).getByRole('alert')).toContainText(/will be deleted within 2 hours/);
+  });
+
+  test('a ?tool= link is used once and leaves the URL', async ({ page }) => {
+    await freshStudio(page, '?tool=percentage-calculator');
+    await expect.poll(() => new URL(page.url()).search).toBe('');
   });
 
   test('a dark OS with theme "System" never flashes light on load', async ({ browser }) => {
@@ -253,16 +341,11 @@ test.describe('Mobile Studio', () => {
     });
     const page = await context.newPage();
     await page.goto('/studio');
-    await expect(nav(page)).toBeVisible();
+    await expect(menu(page)).toBeVisible();
     await page.waitForTimeout(500);
     expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(true);
     expect(await page.evaluate(() => (window as any).__lightFlash)).toBe(false);
     await context.close();
-  });
-
-  test('a ?tool= link is used once and leaves the URL', async ({ page }) => {
-    await freshStudio(page, '?tool=percentage-calculator');
-    await expect.poll(() => new URL(page.url()).search).toBe('');
   });
 
   test('corrupted saved state never breaks the phone Studio', async ({ page }) => {
@@ -270,6 +353,6 @@ test.describe('Mobile Studio', () => {
     await page.waitForFunction((key) => localStorage.getItem(key) !== null, STORAGE_KEY);
     await page.evaluate((key) => localStorage.setItem(key, '{not json'), STORAGE_KEY);
     await page.goto('/studio');
-    await expect(nav(page)).toBeVisible();
+    await expect(menu(page)).toBeVisible();
   });
 });

@@ -5,6 +5,7 @@ import { AuthModalHost } from '@/components/AuthModal';
 import { DevAuthBanner } from '@/components/DevAuthBanner';
 import { ClientErrorBoundary } from '@/components/ClientErrorBoundary';
 import { ServiceWorkerUpdateBanner } from '@/components/ServiceWorkerUpdateBanner';
+import { MotionRoot } from '@/components/motion/MotionRoot';
 
 export const metadata: Metadata = {
   title: 'Banao Buzz — Private Business & Utility Tools',
@@ -48,9 +49,11 @@ export default function RootLayout({
               <body className="min-h-screen bg-canvas text-text-primary flex flex-col antialiased selection:bg-accent selection:text-white transition-colors duration-150">
         <ClientErrorBoundary>
           <AuthProvider>
-            {children}
-            <AuthModalHost />
-            <DevAuthBanner />
+            <MotionRoot>
+              {children}
+              <AuthModalHost />
+              <DevAuthBanner />
+            </MotionRoot>
           </AuthProvider>
         </ClientErrorBoundary>
         <ServiceWorkerUpdateBanner />

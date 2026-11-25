@@ -151,7 +151,7 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
 
           {/* Quick Copy / Download Action Buttons */}
           <div className="flex items-center gap-2">
-            {copyPayload && (
+            {copyPayload && !(view.download && view.textIsCaption) && (
               <button
                 type="button"
                 onClick={() => handleCopyText(copyPayload)}

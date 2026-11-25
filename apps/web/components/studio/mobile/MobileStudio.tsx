@@ -1,21 +1,24 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ChevronDown, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { RECIPES_TAB, type StudioTab } from '@/lib/studio/workspace';
 import { openableTool } from '@/lib/studio/registry';
+import { expiringSoon } from '@/lib/studio/tray';
 import { useStudioWorkspace } from '@/hooks/useStudioWorkspace';
 import { FavouriteButton } from '@/app/tool/[slug]/FavouriteButton';
 import { StudioActionsContext } from '@/components/studio/StudioActions';
 import { StudioEmptyState } from '@/components/studio/StudioEmptyState';
 import { PanelActiveContext } from '@/components/studio/PanelActive';
 import { RecipesPanel } from '@/components/studio/RecipesPanel';
-import { MobileNav, type MobileSheetId } from './MobileNav';
 import { MobileToolPanel } from './MobileToolPanel';
+import { SwitcherButton } from './SwitcherButton';
+import { SwitcherSheet } from './SwitcherSheet';
 import { ToolsSheet } from './ToolsSheet';
-import { TabsSheet } from './TabsSheet';
 import { TraySheet } from './TraySheet';
 import { MeSheet } from './MeSheet';
+
+export type MobileSheetId = 'switcher' | 'tools' | 'tray' | 'me';
 
 interface MobileStudioProps {
   initialToolSlug?: string | null;
@@ -23,8 +26,9 @@ interface MobileStudioProps {
 }
 
 /**
- * The Studio on a phone. One fixed-height column (header, the open tool, bottom nav) in normal flow, so
- * nothing is ever covered and only the tool's own pane scrolls. Everything else is a sheet.
+ * The Studio on a phone. One fixed-height column: a slim header, the open tool, and a single bottom bar with the
+ * tools-menu button beside the main action. The menu (open tools, recents, search, Tray, settings) is one popup,
+ * so the screen stays free for the tool itself.
  */
 export function MobileStudio({ initialToolSlug, initialCategory }: MobileStudioProps) {
   const {
@@ -48,6 +52,8 @@ export function MobileStudio({ initialToolSlug, initialCategory }: MobileStudioP
   const activeTool = activeTab?.kind === 'tool' ? openableTool(activeTab.slug || '') : null;
   const headerTitle = activeTab ? titleFor(activeTab) : 'Buzz Studio';
   const headerKicker = activeTab ? categoryFor(activeTab) : 'Every tool in one place';
+  const trayExpiring = expiringSoon(trayItems, trayNow).length;
+  const openMenu = () => openSheet('switcher');
 
   return (
     <StudioActionsContext.Provider value={actions}>
@@ -55,31 +61,13 @@ export function MobileStudio({ initialToolSlug, initialCategory }: MobileStudioP
         {/* While a sheet is open the page behind it is inert: not focusable, not tappable, not read out. */}
         <div inert={sheet !== null} className="flex min-h-0 flex-1 flex-col">
           <header
-            className="flex shrink-0 items-center gap-1 border-b-2 border-pop-ink bg-surface px-2 dark:border-black"
+            className="flex shrink-0 items-center gap-1 border-b-2 border-pop-ink bg-surface pl-4 pr-1.5 dark:border-black"
             style={{ paddingTop: 'env(safe-area-inset-top)' }}
           >
-            <button
-              type="button"
-              onClick={() => openSheet('tabs')}
-              aria-haspopup="dialog"
-              aria-label={`${headerTitle}. Switch tool`}
-              className="flex min-h-14 min-w-0 flex-1 items-center gap-2 rounded-xl px-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
-            >
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[10.5px] font-bold uppercase tracking-wider text-text-muted">{headerKicker}</span>
-                <h1 className="truncate font-display text-[18px] font-extrabold leading-tight text-text-primary">{headerTitle}</h1>
-              </span>
-              <ChevronDown className="h-5 w-5 shrink-0 text-text-secondary" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => openSheet('tools', true)}
-              aria-haspopup="dialog"
-              aria-label="Search tools"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-text-primary active:bg-canvas focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-            >
-              <Search className="h-5 w-5" aria-hidden="true" />
-            </button>
+            <div className="min-w-0 flex-1 py-2">
+              <p className="truncate text-[10.5px] font-bold uppercase tracking-wider text-text-muted">{headerKicker}</p>
+              <h1 className="truncate font-display text-[18px] font-extrabold leading-tight text-text-primary">{headerTitle}</h1>
+            </div>
             {activeTool && <FavouriteButton toolId={activeTool.id} toolTitle={activeTool.title} iconOnly />}
           </header>
 
@@ -94,15 +82,23 @@ export function MobileStudio({ initialToolSlug, initialCategory }: MobileStudioP
               />
             ) : (
               tabs.map((tab) => {
-                const active = tab.id === activeId;
+                const isActive = tab.id === activeId;
                 const tool = tab.kind === 'tool' ? openableTool(tab.slug || '') : null;
                 return (
-                  <div key={tab.id} role="region" aria-label={titleFor(tab)} hidden={!active} className="h-full">
-                    <PanelActiveContext.Provider value={active}>
+                  <div key={tab.id} role="region" aria-label={titleFor(tab)} hidden={!isActive} className={`h-full ${isActive ? 'view-in' : ''}`}>
+                    <PanelActiveContext.Provider value={isActive}>
                       {tab.kind === 'recipes' ? (
                         <RecipesPanel />
                       ) : tool ? (
-                        <MobileToolPanel tool={tool} active={active && sheet === null} prefill={prefills[tab.id]} onPrefillApplied={() => dropPrefill(tab.id)} />
+                        <MobileToolPanel
+                          tool={tool}
+                          active={isActive && sheet === null}
+                          prefill={prefills[tab.id]}
+                          onPrefillApplied={() => dropPrefill(tab.id)}
+                          tabCount={tabs.length}
+                          attention={trayExpiring > 0}
+                          onOpenSwitcher={openMenu}
+                        />
                       ) : null}
                     </PanelActiveContext.Provider>
                   </div>
@@ -111,9 +107,42 @@ export function MobileStudio({ initialToolSlug, initialCategory }: MobileStudioP
             )}
           </main>
 
-          <MobileNav open={sheet} tabCount={tabs.length} trayCount={trayItems.length} onOpen={(id) => openSheet(id)} />
+          {/* Tool tabs carry the menu button in their own action bar; with nothing open (or on Recipes) it sits here. */}
+          {(tabs.length === 0 || activeTab?.kind === 'recipes') && (
+            <div className="flex shrink-0 items-center gap-2 border-t-2 border-pop-ink bg-canvas p-2.5 dark:border-black" style={{ paddingBottom: 'max(0.625rem, env(safe-area-inset-bottom))' }}>
+              <SwitcherButton count={tabs.length} attention={trayExpiring > 0} onOpen={openMenu} />
+              <button
+                type="button"
+                onClick={() => openSheet('tools', true)}
+                className="toon-press flex h-14 min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-pop-ink bg-accent px-4 font-display text-[14px] font-extrabold text-white shadow-toon-sm dark:border-black"
+              >
+                <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+                Find a tool
+              </button>
+            </div>
+          )}
         </div>
 
+        <SwitcherSheet
+          open={sheet === 'switcher'}
+          onClose={closeSheet}
+          tabs={tabs}
+          activeId={activeId}
+          titleFor={titleFor}
+          categoryFor={categoryFor}
+          onActivate={(id) => dispatch({ type: 'activate', id })}
+          onCloseTab={closeTab}
+          onOpenTool={openTool}
+          onFind={() => openSheet('tools', true)}
+          onOpenRecipes={() => {
+            openRecipes();
+            closeSheet();
+          }}
+          trayCount={trayItems.length}
+          trayExpiring={trayExpiring}
+          onOpenTray={() => openSheet('tray')}
+          onOpenMe={() => openSheet('me')}
+        />
         <ToolsSheet
           open={sheet === 'tools'}
           onClose={closeSheet}
@@ -123,17 +152,6 @@ export function MobileStudio({ initialToolSlug, initialCategory }: MobileStudioP
           recipesActive={activeId === RECIPES_TAB.id}
           onOpenTool={openTool}
           onOpenRecipes={openRecipes}
-        />
-        <TabsSheet
-          open={sheet === 'tabs'}
-          onClose={closeSheet}
-          tabs={tabs}
-          activeId={activeId}
-          titleFor={titleFor}
-          categoryFor={categoryFor}
-          onActivate={(id) => dispatch({ type: 'activate', id })}
-          onCloseTab={closeTab}
-          onNew={() => openSheet('tools', true)}
         />
         <TraySheet
           open={sheet === 'tray'}
