@@ -23,8 +23,9 @@ export const pdfMergerTool = defineTool({
       label: 'Upload PDF Files',
       type: 'file',
       accept: 'application/pdf',
+      multiple: true,
       required: false,
-      help: 'Select 2 or more PDF files to merge into a single document'
+      help: 'Add 2 or more PDFs. They are merged in the order shown; use the arrows to change it.'
     }
   ],
   examples: [],
@@ -61,11 +62,11 @@ export const pdfMergerTool = defineTool({
 
     ctx?.onProgress?.(25, 'Reading PDF pages in local RAM...');
 
-    if (buffers.length === 0) {
+    if (buffers.length < 2) {
       throw new ToolUserError(
-        'Add at least one PDF',
-        'Choose one or more PDF files to merge. Nothing is uploaded anywhere.',
-        'Tap the upload box above and select your PDF files.',
+        buffers.length === 0 ? 'Add your PDFs' : 'Add one more PDF',
+        buffers.length === 0 ? 'Choose the PDF files you want to merge.' : 'Merging needs at least two PDF files, and you have added one.',
+        'Use "Add more files" in the upload box to add another PDF. Nothing is uploaded anywhere.',
         'files'
       );
     }

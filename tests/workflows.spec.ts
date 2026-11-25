@@ -60,7 +60,10 @@ test.describe('11 Critical User Workflows (Verified in Real Browser)', () => {
 
     const fixturePath = path.resolve('tests/fixtures/sample-5page.pdf');
     const fileInput = page.locator('input[type="file"]').first();
+    // Two PDFs, added one after the other: the second pick must add to the first, not replace it.
     await fileInput.setInputFiles(fixturePath);
+    await fileInput.setInputFiles(fixturePath);
+    await expect(page.getByRole('list', { name: 'Files in order' }).getByRole('listitem')).toHaveCount(2);
 
     const mergeBtn = page.getByRole('button', { name: RUN_ACTION }).first();
     await mergeBtn.click();

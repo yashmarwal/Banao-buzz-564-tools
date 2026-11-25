@@ -169,6 +169,74 @@ test.describe('Image tools', () => {
   });
 });
 
+/** A PDF with a known number of pages of a known size, so a merged result can be checked page by page. */
+async function makePdf(pages: number, size: number): Promise<Buffer> {
+  const doc = await PDFDocument.create();
+  for (let i = 0; i < pages; i++) doc.addPage([size, size]);
+  return Buffer.from(await doc.save());
+}
+
+test.describe('Adding several files', () => {
+  test('PDF Merger keeps files added one at a time, needs two, can reorder, and merges in the order shown', async ({ page }) => {
+    await openTool(page, 'pdf-merger');
+    const input = page.locator('input[type="file"]').first();
+    const small = { name: 'small.pdf', mimeType: 'application/pdf', buffer: await makePdf(2, 200) };
+    const big = { name: 'big.pdf', mimeType: 'application/pdf', buffer: await makePdf(3, 300) };
+
+    await input.setInputFiles(small);
+    await runButton(page).click();
+    await expect(page.getByText(/Add one more PDF/i).first()).toBeVisible(); // one PDF is not a merge
+
+    await input.setInputFiles(big); // a second pick ADDS to the first instead of replacing it
+    const list = page.getByRole('list', { name: 'Files in order' });
+    await expect(list.getByRole('listitem')).toHaveCount(2);
+    await expect(list.getByRole('listitem').nth(0)).toContainText('small.pdf');
+    await expect(list.getByRole('listitem').nth(1)).toContainText('big.pdf');
+
+    await page.getByRole('button', { name: 'Move big.pdf up' }).click();
+    await expect(list.getByRole('listitem').nth(0)).toContainText('big.pdf');
+
+    const merged = await PDFDocument.load(await runAndDownload(page));
+    expect(merged.getPageCount()).toBe(5);
+    expect(merged.getPage(0).getWidth()).toBe(300); // big.pdf's pages come first now
+    expect(merged.getPage(4).getWidth()).toBe(200);
+  });
+
+  test('a file can be removed from the list, and picking several files at once works too', async ({ page }) => {
+    await openTool(page, 'pdf-merger');
+    const files = [
+      { name: 'one.pdf', mimeType: 'application/pdf', buffer: await makePdf(1, 200) },
+      { name: 'two.pdf', mimeType: 'application/pdf', buffer: await makePdf(1, 210) },
+      { name: 'three.pdf', mimeType: 'application/pdf', buffer: await makePdf(1, 220) }
+    ];
+    await page.locator('input[type="file"]').first().setInputFiles(files);
+    const list = page.getByRole('list', { name: 'Files in order' });
+    await expect(list.getByRole('listitem')).toHaveCount(3);
+    await page.getByRole('button', { name: 'Remove two.pdf' }).click();
+    await expect(list.getByRole('listitem')).toHaveCount(2);
+    const merged = await PDFDocument.load(await runAndDownload(page));
+    expect(merged.getPageCount()).toBe(2);
+  });
+
+  test('a single-file tool still replaces its file instead of piling them up', async ({ page }) => {
+    await openTool(page, 'pdf-compressor');
+    const input = page.locator('input[type="file"]').first();
+    await input.setInputFiles({ name: 'first.pdf', mimeType: 'application/pdf', buffer: await makePdf(1, 200) });
+    await input.setInputFiles({ name: 'second.pdf', mimeType: 'application/pdf', buffer: await makePdf(1, 200) });
+    await expect(page.getByText('second.pdf').first()).toBeVisible();
+    await expect(page.getByText('first.pdf')).toHaveCount(0);
+  });
+
+  test('Images to PDF also adds images one at a time', async ({ page }) => {
+    await openTool(page, 'images-png-heic-to-pdf-converter');
+    const input = page.locator('input[type="file"]').first();
+    await input.setInputFiles({ name: 'a.jpg', mimeType: 'image/jpeg', buffer: await makeImage(page, 'image/jpeg') });
+    await input.setInputFiles({ name: 'b.png', mimeType: 'image/png', buffer: await makeImage(page, 'image/png') });
+    await expect(page.getByRole('list', { name: 'Files in order' }).getByRole('listitem')).toHaveCount(2);
+    expect((await PDFDocument.load(await runAndDownload(page))).getPageCount()).toBe(2);
+  });
+});
+
 test.describe('Privacy tools', () => {
   const NUL = String.fromCharCode(0);
   const u32 = (n: number) => Buffer.from([(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]);

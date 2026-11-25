@@ -736,8 +736,9 @@ export const imagesToPdfConverterTool = defineTool({
       label: 'Upload Images',
       type: 'file',
       accept: 'image/*,.jpg,.jpeg,.png,.webp,.gif',
+      multiple: true,
       required: false,
-      help: 'Choose one or more images. Each one becomes a page. Processed on your device.'
+      help: 'Add one or more images. Each one becomes a page, in the order shown. Processed on your device.'
     },
     {
       id: 'docTitle',

@@ -39,6 +39,8 @@ export interface FieldSpec {
   inputMode?: 'numeric' | 'decimal' | 'text' | 'tel' | 'url' | 'email';
   accept?: string;                        // for file inputs, e.g. "application/pdf", "image/*"
   maxFileSizeMb?: number;
+  /** File inputs: let the person choose several files and keep adding more (merge PDFs, images to PDF). */
+  multiple?: boolean;
   validate?: (value: any) => string | null;
 }
 
