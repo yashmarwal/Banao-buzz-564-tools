@@ -1,9 +1,14 @@
 /**
- * Studio Tray: results parked in memory so they can be sent into another tool.
- * Pure and import-free so it is unit-tested directly with node:test. Nothing here persists or uploads.
+ * Studio Tray: results parked so they can be sent into another tool. Items are kept on this device for 24 hours
+ * (see trayStorage.ts), then deleted. Pure and import-free so it is unit-tested directly with node:test.
+ * Nothing here uploads.
  */
 
 export const MAX_TRAY_ITEMS = 12;
+/** How long a parked result is kept on this device. */
+export const TRAY_TTL_MS = 24 * 60 * 60 * 1000;
+/** Items with less than this left are flagged, so people can download what they want to keep. */
+export const TRAY_WARN_MS = 2 * 60 * 60 * 1000;
 
 export interface TrayItem {
   id: string;
@@ -21,7 +26,54 @@ export interface TrayItem {
 export type TrayAction =
   | { type: 'add'; items: TrayItem[] }
   | { type: 'remove'; id: string }
-  | { type: 'clear' };
+  | { type: 'clear' }
+  /** Items read back from this device's storage after a reload. */
+  | { type: 'restore'; items: TrayItem[] }
+  /** Drop everything older than 24 hours as of `now`. */
+  | { type: 'expire'; now: number };
+
+export const trayExpiresAt = (item: TrayItem): number => item.createdAt + TRAY_TTL_MS;
+export const isTrayExpired = (item: TrayItem, now: number): boolean => now >= trayExpiresAt(item);
+
+/** Items that will be deleted within the warning window (and are not already gone). */
+export function expiringSoon(items: TrayItem[], now: number): TrayItem[] {
+  return items.filter((i) => {
+    const left = trayExpiresAt(i) - now;
+    return left > 0 && left <= TRAY_WARN_MS;
+  });
+}
+
+/** 19_200_000 -> "5 h 20 min". */
+export function formatTimeLeft(ms: number): string {
+  const totalMinutes = Math.floor(ms / 60000);
+  if (totalMinutes < 1) return 'under a minute';
+  const h = Math.floor(totalMinutes / 60);
+  const m = totalMinutes % 60;
+  if (h === 0) return `${m} min`;
+  return m === 0 ? `${h} h` : `${h} h ${m} min`;
+}
+
+/** What has to change in storage to make it match the Tray: new items to write, deleted ones to remove. */
+export function diffForStorage(storedIds: Set<string>, items: TrayItem[]): { put: TrayItem[]; remove: string[] } {
+  const now = new Set(items.map((i) => i.id));
+  return {
+    put: items.filter((i) => !storedIds.has(i.id)),
+    remove: Array.from(storedIds).filter((id) => !now.has(id))
+  };
+}
+
+/** A record read from storage, if it is a well-formed Tray item; otherwise null (damaged records are dropped). */
+export function sanitizeStoredItem(raw: any): TrayItem | null {
+  if (!raw || typeof raw !== 'object') return null;
+  if (typeof raw.id !== 'string' || !raw.id) return null;
+  if (raw.kind !== 'text' && raw.kind !== 'file') return null;
+  if (typeof raw.name !== 'string' || typeof raw.mimeType !== 'string' || typeof raw.source !== 'string') return null;
+  if (typeof raw.size !== 'number' || !Number.isFinite(raw.size)) return null;
+  if (typeof raw.createdAt !== 'number' || !Number.isFinite(raw.createdAt)) return null;
+  if (raw.kind === 'text' && typeof raw.text !== 'string') return null;
+  if (raw.kind === 'file' && !(raw.bytes instanceof Uint8Array)) return null;
+  return raw as TrayItem;
+}
 
 export function trayReducer(items: TrayItem[], action: TrayAction): TrayItem[] {
   switch (action.type) {
@@ -31,6 +83,16 @@ export function trayReducer(items: TrayItem[], action: TrayAction): TrayItem[] {
       return items.some((i) => i.id === action.id) ? items.filter((i) => i.id !== action.id) : items;
     case 'clear':
       return [];
+    case 'restore': {
+      const known = new Set(items.map((i) => i.id));
+      const fresh = action.items.filter((i) => !known.has(i.id));
+      if (fresh.length === 0) return items; // nothing to add: keep the same array so nothing re-renders
+      return [...items, ...fresh].sort((a, b) => b.createdAt - a.createdAt).slice(0, MAX_TRAY_ITEMS);
+    }
+    case 'expire': {
+      const live = items.filter((i) => !isTrayExpired(i, action.now));
+      return live.length === items.length ? items : live;
+    }
   }
 }
 

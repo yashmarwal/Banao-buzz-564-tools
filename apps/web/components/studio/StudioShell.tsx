@@ -27,7 +27,7 @@ export function StudioShell({ initialToolSlug, initialCategory }: StudioShellPro
   // This component only ever renders in the browser (StudioApp waits for mount), so the hook's
   // lazy localStorage read cannot cause a hydration mismatch.
   const {
-    state, dispatch, trayItems, dispatchTray, prefills, dropPrefill, tools, actions,
+    state, dispatch, trayItems, dispatchTray, trayNow, trayNotice, dismissTrayNotice, prefills, dropPrefill, tools, actions,
     openTool, openRecipes, closeTab, activeSlug
   } = useStudioWorkspace(initialToolSlug);
   const { tabs, activeId } = state;
@@ -121,6 +121,7 @@ export function StudioShell({ initialToolSlug, initialCategory }: StudioShellPro
         )}
       </main>
       <TrayDrawer
+        info={{ now: trayNow, notice: trayNotice, onDismissNotice: dismissTrayNotice }}
         items={trayItems}
         open={trayOpen}
         onClose={closeTray}

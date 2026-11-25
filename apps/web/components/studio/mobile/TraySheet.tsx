@@ -5,6 +5,7 @@ import { Trash2 } from 'lucide-react';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { TrayList } from '@/components/studio/TrayDrawer';
 import type { ToolLike, TrayItem } from '@/lib/studio/tray';
+import type { TrayInfo } from '@/components/studio/TrayNotices';
 import { SendSheet } from './SendSheet';
 
 interface TraySheetProps {
@@ -14,11 +15,12 @@ interface TraySheetProps {
   tools: ToolLike[];
   onRemove: (id: string) => void;
   onClear: () => void;
+  info: TrayInfo;
   onSendTo: (item: TrayItem, slug: string) => void;
 }
 
 /** Everything you parked, with the same actions as the desktop drawer, at phone size. */
-export function TraySheet({ open, onClose, items, tools, onRemove, onClear, onSendTo }: TraySheetProps) {
+export function TraySheet({ open, onClose, items, tools, onRemove, onClear, onSendTo, info }: TraySheetProps) {
   const [sending, setSending] = useState<TrayItem | null>(null);
 
   return (
@@ -37,7 +39,7 @@ export function TraySheet({ open, onClose, items, tools, onRemove, onClear, onSe
           </div>
         )}
         <div className="-mx-3">
-          <TrayList items={items} tools={tools} large onRemove={(id) => onRemove(id)} onSendTo={onSendTo} onSendRequest={setSending} />
+          <TrayList items={items} tools={tools} info={info} large onRemove={(id) => onRemove(id)} onSendTo={onSendTo} onSendRequest={setSending} />
         </div>
       </BottomSheet>
 

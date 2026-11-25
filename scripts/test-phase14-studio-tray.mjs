@@ -363,9 +363,9 @@ describe('Phase 14 — Review fixes: wiring', () => {
     assert.ok((form.match(/uploadSeq\.current/g) || []).length >= 4);
   });
 
-  it('big files convert to a data URL without allocating a JS array per chunk; copy says which tab', () => {
+  it('big files convert to a data URL without allocating a JS array per chunk; the empty Tray says how long things are kept', () => {
     assert.ok(!read('apps/web/lib/studio/tray.ts').includes('Array.from(bytes.subarray'));
-    has(read('apps/web/components/studio/TrayDrawer.tsx'), 'reload or close this browser tab');
+    has(read('apps/web/components/studio/TrayDrawer.tsx'), 'stay on this device for 24 hours');
   });
 });
 

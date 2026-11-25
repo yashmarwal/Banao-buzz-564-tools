@@ -272,7 +272,7 @@ test.describe('Studio Tray and Send to', () => {
     await expect(sendToTray(page)).toBeVisible();
   }
 
-  test('a result can be parked in the Tray, and the Tray is not saved across reloads', async ({ page }) => {
+  test('a result can be parked in the Tray and is still there after a reload', async ({ page }) => {
     await runQr(page);
     await sendToTray(page).click();
     await expect(trayToggle(page)).toHaveAccessibleName('Tray, 2 items'); // the SVG file and its text
@@ -280,10 +280,12 @@ test.describe('Studio Tray and Send to', () => {
     await expect(trayDrawer(page)).toContainText('qrcode.svg');
     await expect(trayDrawer(page)).toContainText('QR Code Generator result');
 
+    // Kept on this device for 24 hours: a reload brings it back.
     await page.reload();
-    await expect(trayToggle(page)).toHaveAccessibleName('Tray, 0 items');
+    await expect(trayToggle(page)).toHaveAccessibleName('Tray, 2 items');
     await trayToggle(page).click();
-    await expect(trayDrawer(page).getByText('Nothing in the Tray yet')).toBeVisible();
+    await expect(trayDrawer(page)).toContainText('qrcode.svg');
+    await expect(trayDrawer(page)).toContainText('Kept on this device for 24 hours');
   });
 
   test('Send to… pours a text result into another tool and leaves the first tab untouched', async ({ page }) => {

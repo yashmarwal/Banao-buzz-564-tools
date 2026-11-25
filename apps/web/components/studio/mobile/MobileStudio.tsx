@@ -28,7 +28,7 @@ interface MobileStudioProps {
  */
 export function MobileStudio({ initialToolSlug, initialCategory }: MobileStudioProps) {
   const {
-    state, dispatch, trayItems, dispatchTray, prefills, dropPrefill, tools, actions,
+    state, dispatch, trayItems, dispatchTray, trayNow, trayNotice, dismissTrayNotice, prefills, dropPrefill, tools, actions,
     openTool, openRecipes, closeTab, activeTab, activeSlug
   } = useStudioWorkspace(initialToolSlug);
   const { tabs, activeId } = state;
@@ -142,6 +142,7 @@ export function MobileStudio({ initialToolSlug, initialCategory }: MobileStudioP
           tools={tools}
           onRemove={(id) => dispatchTray({ type: 'remove', id })}
           onClear={() => dispatchTray({ type: 'clear' })}
+          info={{ now: trayNow, notice: trayNotice, onDismissNotice: dismissTrayNotice }}
           onSendTo={actions.sendTo}
         />
         <MeSheet open={sheet === 'me'} onClose={closeSheet} />

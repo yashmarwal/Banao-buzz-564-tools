@@ -33,6 +33,9 @@ export default function PrivacyPolicyPage() {
               <li><code className="text-text-primary font-mono text-[11px]">banao_favourites_v1</code>: Tool slugs you have pinned as favourites.</li>
               <li><code className="text-text-primary font-mono text-[11px]">banao_recents_v1</code>: Your recently opened tools list.</li>
               <li><code className="text-text-primary font-mono text-[11px]">banao_currency_v1</code>: The currency you picked for money tools (rupees by default).</li>
+              <li><code className="text-text-primary font-mono text-[11px]">banao_studio_v1</code>: Which tools are open in your Studio tabs.</li>
+              <li><code className="text-text-primary font-mono text-[11px]">banao_theme_v1</code>: Your light or dark appearance choice.</li>
+              <li><code className="text-text-primary font-mono text-[11px]">banao_tray_v1</code> (browser database): results you choose to send to the Studio Tray, including files. They stay on this device only, are deleted automatically 24 hours after you add them, and are cleared when you sign out. Remove them any time from the Tray.</li>
             </ul>
           </div>
 

@@ -12,9 +12,19 @@ import {
   workspaceReducer,
   type WorkspaceState
 } from '@/lib/studio/workspace';
-import { prefillFor, targetField, trayReducer, type TrayItem } from '@/lib/studio/tray';
+import { diffForStorage, isTrayExpired, prefillFor, targetField, trayReducer, type TrayItem } from '@/lib/studio/tray';
+import { createTrayStorage, type TrayStorage } from '@/lib/studio/trayStorage';
+import { useAuth } from '@/context/AuthContext';
 import { openableTool, studioToolList } from '@/lib/studio/registry';
 import type { StudioActions } from '@/components/studio/StudioActions';
+
+/** What the Tray has to tell the person beyond its items. */
+export interface TrayNotice {
+  /** Items deleted for being older than 24 hours, since the person last dismissed this. */
+  deleted: number;
+  /** This browser could not keep the Tray for a later visit (storage blocked or full). */
+  saveFailed: boolean;
+}
 
 function initialWorkspace(initialToolSlug?: string | null): WorkspaceState {
   let state = EMPTY_WORKSPACE;
@@ -30,7 +40,8 @@ function initialWorkspace(initialToolSlug?: string | null): WorkspaceState {
 }
 
 /**
- * Everything the Studio remembers: open tabs (saved across reloads), the Tray (memory only) and the
+ * Everything the Studio remembers: open tabs and the Tray (both saved on this device across reloads; Tray items
+ * for 24 hours) and the
  * values waiting to be poured into a tool. One implementation for the desktop and the mobile shell.
  * Only ever call this from a component that renders in the browser (the lazy initialiser reads localStorage).
  */
@@ -38,8 +49,18 @@ export function useStudioWorkspace(initialToolSlug?: string | null) {
   const [state, dispatch] = useReducer(workspaceReducer, initialToolSlug, initialWorkspace);
   const { tabs, activeId } = state;
 
-  // Tray (memory only) and "Send to": sending opens or focuses the target tool's tab and hands it values to fill in.
+  // Tray and "Send to": sending opens or focuses the target tool's tab and hands it values to fill in.
   const [trayItems, dispatchTray] = useReducer(trayReducer, [] as TrayItem[]);
+  const [trayNow, setTrayNow] = useState(() => Date.now()); // ticks, so "deletes in 2 h" stays current
+  const [trayNotice, setTrayNotice] = useState<TrayNotice>({ deleted: 0, saveFailed: false });
+  const [trayHydrated, setTrayHydrated] = useState(false);
+  const trayItemsRef = useRef(trayItems);
+  trayItemsRef.current = trayItems;
+  const trayStorage = useRef<TrayStorage | null>(null);
+  const savedIds = useRef(new Set<string>()); // what storage holds right now
+  const writeQueue = useRef<Promise<void>>(Promise.resolve()); // writes happen one after another, in order
+  const { user } = useAuth();
+  const hadUser = useRef(false);
   const [prefills, setPrefills] = useState<Record<string, { token: number; values: Record<string, any> }>>({});
   const prefillCounter = useRef(0);
   const tools = useMemo(studioToolList, []);
@@ -66,6 +87,95 @@ export function useStudioWorkspace(initialToolSlug?: string | null) {
     });
   }, []);
   const actions: StudioActions = useMemo(() => ({ addToTray, sendTo, tools }), [addToTray, sendTo, tools]);
+
+  // Bring back what the Tray held before this page loaded. Items older than 24 hours are deleted, and we say so.
+  useEffect(() => {
+    const storage = createTrayStorage();
+    trayStorage.current = storage;
+    if (!storage) {
+      setTrayNotice((n) => ({ ...n, saveFailed: true }));
+      setTrayHydrated(true);
+      return;
+    }
+    let cancelled = false;
+    storage
+      .loadAll()
+      .then(async (stored) => {
+        if (cancelled) return;
+        const now = Date.now();
+        const live = stored.filter((i) => !isTrayExpired(i, now));
+        const dead = stored.filter((i) => isTrayExpired(i, now));
+        if (dead.length > 0) {
+          await storage.remove(dead.map((i) => i.id)).catch(() => {});
+          setTrayNotice((n) => ({ ...n, deleted: n.deleted + dead.length }));
+        }
+        live.forEach((i) => savedIds.current.add(i.id));
+        setTrayNow(now);
+        setTrayHydrated(true);
+        dispatchTray({ type: 'restore', items: live });
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setTrayNotice((n) => ({ ...n, saveFailed: true }));
+        setTrayHydrated(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Keep storage in step with the Tray. Only after the saved items have been read back, or an empty Tray
+  // would wipe them.
+  useEffect(() => {
+    const storage = trayStorage.current;
+    if (!trayHydrated || !storage) return;
+    const { put, remove } = diffForStorage(savedIds.current, trayItems);
+    if (put.length === 0 && remove.length === 0) return;
+    put.forEach((i) => savedIds.current.add(i.id));
+    remove.forEach((id) => savedIds.current.delete(id));
+    writeQueue.current = writeQueue.current.then(async () => {
+      try {
+        await storage.put(put);
+        await storage.remove(remove);
+      } catch {
+        put.forEach((i) => savedIds.current.delete(i.id));
+        setTrayNotice((n) => ({ ...n, saveFailed: true }));
+      }
+    });
+  }, [trayItems, trayHydrated]);
+
+  // Delete anything past 24 hours, on a timer and whenever the tab comes back into view.
+  useEffect(() => {
+    const sweep = () => {
+      const now = Date.now();
+      setTrayNow(now);
+      const dead = trayItemsRef.current.filter((i) => isTrayExpired(i, now)).length;
+      if (dead > 0) {
+        dispatchTray({ type: 'expire', now });
+        setTrayNotice((n) => ({ ...n, deleted: n.deleted + dead }));
+      }
+    };
+    const timer = setInterval(sweep, 30_000);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') sweep();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, []);
+
+  // Signing out empties the Tray, so the next person on a shared computer does not find your files.
+  useEffect(() => {
+    if (user) {
+      hadUser.current = true;
+    } else if (hadUser.current) {
+      hadUser.current = false;
+      dispatchTray({ type: 'clear' });
+    }
+  }, [user]);
+  const dismissTrayNotice = useCallback(() => setTrayNotice((n) => ({ ...n, deleted: 0 })), []);
 
   useEffect(() => {
     try {
@@ -102,6 +212,9 @@ export function useStudioWorkspace(initialToolSlug?: string | null) {
     dispatch,
     trayItems,
     dispatchTray,
+    trayNow,
+    trayNotice,
+    dismissTrayNotice,
     prefills,
     dropPrefill,
     tools,
