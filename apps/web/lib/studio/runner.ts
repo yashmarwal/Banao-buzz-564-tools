@@ -11,6 +11,7 @@ import {
   type FieldSpec
 } from '@banao/tool-engines';
 import type { Brief, StudioField } from './playbooks';
+import { saveFile } from '../tool/saveFile';
 
 export interface StepDownload {
   filename: string;
@@ -198,24 +199,14 @@ export function packFileName(title: string): string {
 
 export function downloadResult(download: StepDownload): void {
   try {
-    const blob =
-      download.content instanceof Blob
-        ? download.content
-        : download.content instanceof Uint8Array
-          ? new Blob([download.content as unknown as BlobPart], {
-              type: download.mimeType || 'application/octet-stream'
-            })
-          : new Blob([String(download.content)], {
-              type: download.mimeType || 'text/plain;charset=utf-8'
-            });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = download.filename;
-    document.body.appendChild(anchor);
-    anchor.click();
-    document.body.removeChild(anchor);
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    // The same saver as the tool page, so a PDF returned as a "data:" address is saved as a real PDF (not as text).
+    saveFile({
+      filename: download.filename,
+      mimeType:
+        download.mimeType ||
+        (download.content instanceof Uint8Array || download.content instanceof Blob ? 'application/octet-stream' : 'text/plain;charset=utf-8'),
+      content: download.content as string | Uint8Array | Blob
+    });
   } catch (error) {
     console.error('[studio] download failed', error);
   }

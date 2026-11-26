@@ -3,6 +3,7 @@
 import { AnimatedCheck } from '@/components/motion/AnimatedCheck';
 import { Collapse } from '@/components/ui/Collapse';
 import { safeSvg } from '@/lib/safeHtml';
+import { saveFile } from '@/lib/tool/saveFile';
 import React, { useState } from 'react';
 import { ResultView, ResultTable, ResultPreview, ResultDownload } from '@banao/tool-engines';
 import {
@@ -51,32 +52,8 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
   };
 
   const handleDownload = (download: ResultDownload) => {
-    let url = '';
-    if (typeof download.content === 'string') {
-      if (download.content.startsWith('data:')) {
-        url = download.content;
-      } else {
-        const blob = new Blob([download.content], { type: download.mimeType || 'text/plain' });
-        url = URL.createObjectURL(blob);
-      }
-    } else if (download.content instanceof Uint8Array) {
-      const blob = new Blob([download.content as any], { type: download.mimeType || 'application/octet-stream' });
-      url = URL.createObjectURL(blob);
-    } else if (download.content instanceof Blob) {
-      url = URL.createObjectURL(download.content);
-    }
-
-    if (!url) return;
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = download.filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    if (!download.content.toString().startsWith('data:')) {
-      setTimeout(() => URL.revokeObjectURL(url), 10000);
-    }
-
+    // The same saver every other download uses: a "data:" address is turned back into the real file.
+    saveFile({ filename: download.filename, mimeType: download.mimeType || 'application/octet-stream', content: download.content });
     setDownloadSuccess(true);
     setTimeout(() => setDownloadSuccess(false), 2500);
   };

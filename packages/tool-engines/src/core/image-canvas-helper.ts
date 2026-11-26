@@ -179,6 +179,9 @@ export async function processImageInBrowser(
         img.src = sourceDataUrl;
       });
     }
+    // In a browser with nothing readable to work on, say so. Falling through would hand back a placeholder picture
+    // and a file of zeros that only looks like the real result.
+    throw unreadableImageError();
   }
 
   // Node.js test environment or headless fallback
@@ -188,7 +191,7 @@ export async function processImageInBrowser(
 
   return {
     dataUrl: fallbackDataUrl,
-    bytes: new Uint8Array(rawLength),
+    bytes: new TextEncoder().encode(fallbackSvg),
     byteLength: rawLength,
     width: 800,
     height: 600,

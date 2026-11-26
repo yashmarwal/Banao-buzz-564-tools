@@ -106,6 +106,7 @@ const FEATURE_PILLS = [
 ];
 
 const EASE = EASE_OUT;
+const TOOLS_PER_PAGE = 10;
 
 function sortByDemand(a: ToolItem, b: ToolItem): number {
   const ra = DEMAND_RANK.get(a.slug);
@@ -154,6 +155,8 @@ export default function HomePage() {
   const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [searchFocused, setSearchFocused] = useState(false);
+  // The full list is long, so it opens 10 at a time. Changing the search, group or tab starts again from the first 10.
+  const [visibleCount, setVisibleCount] = useState(TOOLS_PER_PAGE);
 
   const directoryRef = useRef<HTMLDivElement>(null);
   const heroSearchRef = useRef<HTMLInputElement>(null);
@@ -218,6 +221,10 @@ export default function HomePage() {
 
     return [...pool].sort(sortByDemand);
   }, [searchQuery, selectedCategory, activeTab, favorites]);
+
+  useEffect(() => { setVisibleCount(TOOLS_PER_PAGE); }, [searchQuery, selectedCategory, activeTab]);
+  const visibleTools = useMemo(() => displayedTools.slice(0, visibleCount), [displayedTools, visibleCount]);
+  const hiddenCount = displayedTools.length - visibleTools.length;
 
   const shelfTools = useMemo(
     () => POPULAR_SLUGS
@@ -859,7 +866,7 @@ export default function HomePage() {
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
                   {/* Filtering happens as you type, so the cards only fade (no sliding layout animation across 164 cards). */}
                   <AnimatePresence initial={false}>
-                    {displayedTools.map(tool => (
+                    {visibleTools.map(tool => (
                       <m.div
                         key={tool.id}
                         initial={shouldReduceMotion ? false : { opacity: 0 }}
@@ -875,6 +882,23 @@ export default function HomePage() {
                       </m.div>
                     ))}
                   </AnimatePresence>
+                </div>
+              )}
+
+              {displayedTools.length > TOOLS_PER_PAGE && (
+                <div className="mt-6 flex flex-col items-center gap-3">
+                  <p role="status" className="text-[12.5px] font-semibold text-text-muted">
+                    Showing {visibleTools.length} of {displayedTools.length} tools
+                  </p>
+                  {hiddenCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount((n) => n + TOOLS_PER_PAGE)}
+                      className="toon-press inline-flex min-h-[48px] items-center justify-center rounded-2xl border-2 border-pop-ink bg-pop-sun px-6 font-display text-[14px] font-extrabold text-pop-ink shadow-toon-sm dark:border-black"
+                    >
+                      Load {Math.min(TOOLS_PER_PAGE, hiddenCount)} more
+                    </button>
+                  )}
                 </div>
               )}
             </div>

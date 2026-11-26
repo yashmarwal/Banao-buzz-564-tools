@@ -7,6 +7,7 @@
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
 import { defineTool, ToolDefinition, ToolUserError } from '../../core/define-tool';
 import { pdfCurrencyLabel, formatMoney, CURRENCY_OPTIONS } from '../../currency';
+import { fitText, parseInvoiceLines, printable, readNumber } from './pdf-safe';
 
 const money = (amount: number, currency?: string, min = 0, max = 2) =>
   formatMoney(amount, currency, { minimumFractionDigits: min, maximumFractionDigits: max });
@@ -88,51 +89,33 @@ export const gstVatInvoiceGeneratorTool = defineTool({
     }
   ],
   async run(inputs) {
-    const seller = String(inputs.sellerName || 'Acme Solutions');
-    const buyer = String(inputs.buyerName || 'Apex Enterprises');
-    const invNo = String(inputs.invoiceNumber || 'INV-001');
-    const taxRate = Math.max(0, Number(inputs.taxPercent ?? 18));
-    const itemsRaw = String(inputs.items || '');
-    const symbol = pdfCurrencyLabel(inputs.currency);
-
-    const lineItems: Array<{ description: string; qty: number; unitPrice: number; total: number }> = [];
-    const lines = itemsRaw.split('\n').map(l => l.trim()).filter(Boolean);
-
-    let subtotal = 0;
-    for (const line of lines) {
-      const parts = line.split(',').map(s => s.trim());
-      const desc = parts[0] || 'Service Item';
-      const qty = Math.max(1, parseInt(parts[1] || '1', 10));
-      const price = Math.max(0, parseFloat(parts[2] || '100'));
-      const lineTotal = qty * price;
-      subtotal += lineTotal;
-      lineItems.push({ description: desc, qty, unitPrice: price, total: lineTotal });
-    }
-
-    if (lineItems.length === 0) {
-      subtotal = 500;
-      lineItems.push({ description: 'Professional Services', qty: 1, unitPrice: 500, total: 500 });
-    }
-
-    const taxAmount = (subtotal * taxRate) / 100;
-    const cgst = taxAmount / 2;
-    const sgst = taxAmount / 2;
-    const grandTotal = subtotal + taxAmount;
-
-    // Build real PDF
+    // The page and fonts first: what was typed is checked against what the font can print.
     const doc = await PDFDocument.create();
     const page = doc.addPage([595.28, 841.89]); // A4
     const font = await doc.embedFont(StandardFonts.Helvetica);
     const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
     const { width, height } = page.getSize();
 
+    const seller = printable(font, inputs.sellerName || 'Acme Solutions', 'Seller / Business Name', 'sellerName');
+    const buyer = printable(font, inputs.buyerName || 'Apex Enterprises', 'Buyer / Client Name', 'buyerName');
+    const invNo = printable(font, inputs.invoiceNumber || 'INV-001', 'Invoice Number', 'invoiceNumber');
+    const taxRate = readNumber(inputs.taxPercent ?? 18, 'The GST / VAT rate', { min: 0, max: 100, fieldId: 'taxPercent' });
+    const symbol = pdfCurrencyLabel(inputs.currency);
+    const lineItems = parseInvoiceLines(String(inputs.items || ''), font);
+
+    const subtotal = Math.round(lineItems.reduce((sum, item) => sum + item.total, 0) * 100) / 100;
+    const taxAmount = (subtotal * taxRate) / 100;
+    const cgst = taxAmount / 2;
+    const sgst = taxAmount / 2;
+    const grandTotal = subtotal + taxAmount;
+
     // Blue header accent
     page.drawRectangle({ x: 40, y: height - 60, width: width - 80, height: 4, color: rgb(0.06, 0.38, 0.99) });
     page.drawText('TAX INVOICE', { x: 40, y: height - 90, size: 20, font: fontBold, color: rgb(0.07, 0.09, 0.15) });
-    page.drawText(`Invoice No: ${invNo}`, { x: width - 200, y: height - 90, size: 11, font: fontBold, color: rgb(0.2, 0.22, 0.26) });
+    page.drawText(fitText(fontBold, `Invoice No: ${invNo}`, 11, 160), { x: width - 200, y: height - 90, size: 11, font: fontBold, color: rgb(0.2, 0.22, 0.26) });
 
-    page.drawText(`Seller: ${seller}`, { x: 40, y: height - 120, size: 10, font, color: rgb(0.3, 0.33, 0.38) });
-    page.drawText(`Bill To: ${buyer}`, { x: 40, y: height - 135, size: 10, font, color: rgb(0.3, 0.33, 0.38) });
+    page.drawText(fitText(font, `Seller: ${seller}`, 10, width - 80), { x: 40, y: height - 120, size: 10, font, color: rgb(0.3, 0.33, 0.38) });
+    page.drawText(fitText(font, `Bill To: ${buyer}`, 10, width - 80), { x: 40, y: height - 135, size: 10, font, color: rgb(0.3, 0.33, 0.38) });
     page.drawText(`Date: ${new Date().toLocaleDateString()}`, { x: width - 200, y: height - 105, size: 10, font, color: rgb(0.3, 0.33, 0.38) });
 
     let curY = height - 170;
@@ -144,7 +127,7 @@ export const gstVatInvoiceGeneratorTool = defineTool({
 
     curY -= 20;
     for (const item of lineItems) {
-      page.drawText(item.description.slice(0, 45), { x: 40, y: curY, size: 9, font });
+      page.drawText(fitText(font, item.description, 9, 290), { x: 40, y: curY, size: 9, font });
       page.drawText(String(item.qty), { x: 340, y: curY, size: 9, font });
       page.drawText(`${symbol}${item.unitPrice.toFixed(2)}`, { x: 400, y: curY, size: 9, font });
       page.drawText(`${symbol}${item.total.toFixed(2)}`, { x: 490, y: curY, size: 9, font });
@@ -268,26 +251,26 @@ export const paymentReceiptGeneratorTool = defineTool({
     { label: '450 Consultation Receipt', values: { receiptNo: 'REC-2026-881', receivedFrom: 'Sarah Connor', amount: 450, paymentMethod: 'Credit Card', purpose: 'Web Development Consultation' } }
   ],
   async run(inputs) {
-    const recNo = String(inputs.receiptNo || 'REC-001');
-    const payer = String(inputs.receivedFrom || 'Customer');
-    const amt = Math.max(0, Number(inputs.amount ?? 450));
-    const method = String(inputs.paymentMethod || 'Credit Card');
-    const purpose = String(inputs.purpose || 'Services Rendered');
-    const symbol = pdfCurrencyLabel(inputs.currency);
-
     const doc = await PDFDocument.create();
     const page = doc.addPage([595.28, 420]); // Half A4 landscape
     const font = await doc.embedFont(StandardFonts.Helvetica);
     const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
     const { width, height } = page.getSize();
 
+    const recNo = printable(font, inputs.receiptNo || 'REC-001', 'Receipt No', 'receiptNo');
+    const payer = printable(font, inputs.receivedFrom || 'Customer', 'Received From', 'receivedFrom');
+    const amt = readNumber(inputs.amount ?? 450, 'The amount', { min: 0, max: 1_000_000_000_000, fieldId: 'amount' });
+    const method = printable(font, inputs.paymentMethod || 'Credit Card', 'Payment Method', 'paymentMethod');
+    const purpose = printable(font, inputs.purpose || 'Services Rendered', 'Payment For / Description', 'purpose');
+    const symbol = pdfCurrencyLabel(inputs.currency);
+
     page.drawRectangle({ x: 30, y: height - 40, width: width - 60, height: 4, color: rgb(0.1, 0.65, 0.35) });
     page.drawText('OFFICIAL PAYMENT RECEIPT', { x: 30, y: height - 70, size: 16, font: fontBold, color: rgb(0.07, 0.09, 0.15) });
-    page.drawText(`Receipt No: ${recNo}`, { x: width - 180, y: height - 70, size: 10, font: fontBold });
+    page.drawText(fitText(fontBold, `Receipt No: ${recNo}`, 10, 150), { x: width - 180, y: height - 70, size: 10, font: fontBold });
 
-    page.drawText(`Received From: ${payer}`, { x: 30, y: height - 110, size: 11, font });
-    page.drawText(`Payment Method: ${method}`, { x: 30, y: height - 130, size: 11, font });
-    page.drawText(`Description: ${purpose}`, { x: 30, y: height - 150, size: 11, font });
+    page.drawText(fitText(font, `Received From: ${payer}`, 11, width - 60), { x: 30, y: height - 110, size: 11, font });
+    page.drawText(fitText(font, `Payment Method: ${method}`, 11, width - 60), { x: 30, y: height - 130, size: 11, font });
+    page.drawText(fitText(font, `Description: ${purpose}`, 11, 390), { x: 30, y: height - 150, size: 11, font });
     page.drawText(`Date: ${new Date().toLocaleDateString()}`, { x: 30, y: height - 170, size: 11, font });
 
     page.drawText(`AMOUNT PAID: ${symbol}${amt.toFixed(2)}`, { x: 30, y: height - 210, size: 15, font: fontBold, color: rgb(0.1, 0.65, 0.35) });
@@ -388,10 +371,16 @@ export const payStubGeneratorTool = defineTool({
     { label: '3,500 Gross Pay Stub', values: { employer: 'Apex Systems Corp', employee: 'Morgan Freeman', grossSalary: 3500, fedTaxPercent: 12 } }
   ],
   async run(inputs) {
-    const employer = String(inputs.employer || 'Employer Corp');
-    const employee = String(inputs.employee || 'Employee');
-    const gross = Math.max(0, Number(inputs.grossSalary ?? 3500));
-    const fedTaxRate = Math.max(0, Number(inputs.fedTaxPercent ?? 12)) / 100;
+    const doc = await PDFDocument.create();
+    const page = doc.addPage([595.28, 420]);
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
+    const { width, height } = page.getSize();
+
+    const employer = printable(font, inputs.employer || 'Employer Corp', 'Employer', 'employer');
+    const employee = printable(font, inputs.employee || 'Employee', 'Employee', 'employee');
+    const gross = readNumber(inputs.grossSalary ?? 3500, 'The gross pay', { min: 0, max: 1_000_000_000_000, fieldId: 'grossSalary' });
+    const fedTaxRate = readNumber(inputs.fedTaxPercent ?? 12, 'The tax rate', { min: 0, max: 100, fieldId: 'fedTaxPercent' }) / 100;
     const symbol = pdfCurrencyLabel(inputs.currency);
 
     const fedTax = gross * fedTaxRate;
@@ -400,17 +389,11 @@ export const payStubGeneratorTool = defineTool({
     const totalDeductions = fedTax + socSec + medicare;
     const netPay = Math.max(0, gross - totalDeductions);
 
-    const doc = await PDFDocument.create();
-    const page = doc.addPage([595.28, 420]);
-    const font = await doc.embedFont(StandardFonts.Helvetica);
-    const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
-    const { width, height } = page.getSize();
-
     page.drawRectangle({ x: 30, y: height - 40, width: width - 60, height: 4, color: rgb(0.06, 0.38, 0.99) });
     page.drawText('EMPLOYEE EARNINGS STATEMENT (PAY STUB)', { x: 30, y: height - 70, size: 14, font: fontBold });
 
-    page.drawText(`Company: ${employer}`, { x: 30, y: height - 100, size: 10, font });
-    page.drawText(`Employee: ${employee}`, { x: 30, y: height - 115, size: 10, font });
+    page.drawText(fitText(font, `Company: ${employer}`, 10, 330), { x: 30, y: height - 100, size: 10, font });
+    page.drawText(fitText(font, `Employee: ${employee}`, 10, 330), { x: 30, y: height - 115, size: 10, font });
     page.drawText(`Period Ending: ${new Date().toLocaleDateString()}`, { x: width - 180, y: height - 100, size: 10, font });
 
     let curY = height - 150;
