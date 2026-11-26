@@ -7,6 +7,17 @@ const localBackend = (() => {
   return m ? ` ${m[0]}` : '';
 })();
 
+// The page may talk to itself and to its own database, and to nothing else: a script that somehow ran on the page
+// could not send anything to a stranger's address. Taken from the same setting the app uses to reach the database.
+const databaseSources = (() => {
+  try {
+    const u = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL || '');
+    return u.protocol === 'https:' ? ` https://${u.host} wss://${u.host}` : '';
+  } catch {
+    return '';
+  }
+})();
+
 const nextConfig = {
   // The online-feature browser tests build a separate copy (NEXT_DIST_DIR=.next-cloud) so the normal build is left alone.
   distDir: process.env.NEXT_DIST_DIR || '.next',
@@ -136,7 +147,7 @@ const nextConfig = {
           { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
           {
             key: 'Content-Security-Policy',
-                          value: `default-src 'self'; script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; worker-src 'self' blob:; child-src 'self' blob:; connect-src 'self' https: wss:${localBackend}; frame-ancestors 'none'; object-src 'none'; base-uri 'self';`,
+                          value: `default-src 'self'; script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; worker-src 'self' blob:; child-src 'self' blob:; connect-src 'self'${databaseSources}${localBackend}; frame-ancestors 'none'; object-src 'none'; base-uri 'self';`,
           },
         ],
       },

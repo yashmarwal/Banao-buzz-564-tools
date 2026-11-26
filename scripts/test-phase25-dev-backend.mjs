@@ -153,15 +153,21 @@ describe('Phase 25 — the security policy only loosens for a local backend', ()
     }
   };
 
-  it('a normal build allows only https and websockets for connections', async () => {
+  it('a normal build lets the page talk only to itself and to its own database, not to any https address', async () => {
     const csp = await policyFor('https://abcdefghij.supabase.co');
-    assert.match(csp, /connect-src 'self' https: wss:;/);
+    assert.match(csp, /connect-src 'self' https:\/\/abcdefghij\.supabase\.co wss:\/\/abcdefghij\.supabase\.co;/);
+    assert.ok(!/connect-src[^;]*\s(https:|wss:)(\s|;)/.test(csp), 'no blanket https: or wss: in connect-src');
     assert.ok(!/http:\/\//.test(csp));
+  });
+
+  it('a build with no database set lets the page talk only to itself', async () => {
+    assert.match(await policyFor(''), /connect-src 'self';/);
   });
 
   it('a build for the local backend also allows exactly that address', async () => {
     const csp = await policyFor('http://127.0.0.1:54321');
-    assert.match(csp, /connect-src 'self' https: wss: http:\/\/127\.0\.0\.1:54321;/);
+    assert.match(csp, /connect-src 'self' http:\/\/127\.0\.0\.1:54321;/);
+    assert.ok(!/connect-src[^;]*\s(https:|wss:)(\s|;)/.test(csp));
   });
 
   it('a stranger\'s http address is never added', async () => {
