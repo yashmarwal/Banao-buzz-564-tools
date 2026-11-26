@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { m, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   Search, ShieldCheck, Zap, ArrowRight, Sparkles, ChevronDown, X,
   FileText, Image as ImageIcon, Calculator, ArrowLeftRight, Briefcase,
@@ -284,7 +284,7 @@ export default function HomePage() {
 
           <div className="container-page relative grid gap-10 py-10 sm:py-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-16 lg:py-20">
             <div>
-              <motion.div
+              <m.div
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, ease: EASE }}
@@ -295,9 +295,9 @@ export default function HomePage() {
                   <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
                 </span>
                 {READY_TOOLS.length} tools · runs on your device
-              </motion.div>
+              </m.div>
 
-              <motion.h1
+              <m.h1
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, delay: 0.05, ease: EASE }}
@@ -307,9 +307,9 @@ export default function HomePage() {
                 <span className="block text-accent dark:text-pop-lilac">
                   <span className="squiggle-underline">no upload.</span>
                 </span>
-              </motion.h1>
+              </m.h1>
 
-              <motion.p
+              <m.p
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, delay: 0.12, ease: EASE }}
@@ -317,7 +317,7 @@ export default function HomePage() {
               >
                 Merge PDFs, convert pages to images, compress photos, run the numbers.
                 Free forever, no watermarks, nothing leaves your browser.
-              </motion.p>
+              </m.p>
 
               {/* Hero search */}
               {/* The list stays open while focus is anywhere inside this box: the search field, the list, or its scrollbar. */}
@@ -369,7 +369,7 @@ export default function HomePage() {
 
                 <AnimatePresence>
                   {searchFocused && instantResults.length > 0 && (
-                    <motion.div
+                    <m.div
                       initial={{ opacity: 0, y: -6, scale: 0.99 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -6, scale: 0.99 }}
@@ -408,7 +408,7 @@ export default function HomePage() {
                         See all results
                         <ArrowRight className="h-3.5 w-3.5" />
                       </button>
-                    </motion.div>
+                    </m.div>
                   )}
                 </AnimatePresence>
               </div>
@@ -447,7 +447,7 @@ export default function HomePage() {
             </div>
 
             {/* Desktop product preview */}
-            <motion.div
+            <m.div
               initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.1, ease: EASE }}
@@ -488,7 +488,7 @@ export default function HomePage() {
                         { name: 'appendix.pdf', pages: 'Page 1–3' },
                         { name: 'invoice-0042.pdf', pages: 'Page 1' }
                       ].map((file, i) => (
-                        <motion.div
+                        <m.div
                           key={file.name}
                           initial={shouldReduceMotion ? false : { opacity: 0, x: -8 }}
                           animate={{ opacity: 1, x: 0 }}
@@ -500,7 +500,7 @@ export default function HomePage() {
                           </span>
                           <span className="min-w-0 flex-1 truncate text-[11px] font-medium text-text-primary">{file.name}</span>
                           <span className="text-[10px] text-text-muted">{file.pages}</span>
-                        </motion.div>
+                        </m.div>
                       ))}
                     </div>
 
@@ -516,7 +516,7 @@ export default function HomePage() {
               </div>
 
 
-            </motion.div>
+            </m.div>
           </div>
 
           {/* Trust strip */}
@@ -566,7 +566,7 @@ export default function HomePage() {
         {/* ---------------- Most searched shelf ---------------- */}
 <Reveal>
         <section className="container-page pt-12 lg:pt-16">
-          <motion.div {...reveal()} className="flex flex-wrap items-end justify-between gap-3">
+          <m.div {...reveal()} className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="eyebrow flex items-center gap-1.5">
                 <TrendingUp className="h-3.5 w-3.5" /> Most searched
@@ -576,7 +576,7 @@ export default function HomePage() {
               </h2>
             </div>
             <p className="text-[12px] text-text-muted">Ordered by public search demand</p>
-          </motion.div>
+          </m.div>
 
           <div className="toon mt-5 overflow-hidden rounded-2xl bg-surface">
             {/* minmax(0, 1fr): a column may be narrower than its text, so a long description ends in "…" instead of running off the card */}
@@ -584,7 +584,7 @@ export default function HomePage() {
               {shelfTools.slice(0, 8).map((tool, index) => {
                 const Icon = getToolGlyph(tool);
                 return (
-                  <motion.div
+                  <m.div
                     key={tool.id}
                     className="min-w-0"
                     initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
@@ -614,7 +614,7 @@ export default function HomePage() {
                       </span>
                       <ArrowUpRight className="h-4 w-4 shrink-0 text-text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" />
                     </Link>
-                  </motion.div>
+                  </m.div>
                 );
               })}
             </div>
@@ -625,7 +625,7 @@ export default function HomePage() {
         {/* ---------------- Categories ---------------- */}
 <Reveal>
         <section className="container-page pt-12 lg:pt-16">
-          <motion.div {...reveal()} className="flex flex-wrap items-end justify-between gap-3">
+          <m.div {...reveal()} className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="eyebrow">Browse</p>
               <h2 className="mt-1.5 text-2xl font-semibold tracking-tight sm:text-[28px]">
@@ -638,13 +638,13 @@ export default function HomePage() {
             >
               Browse all tools <ArrowRight className="h-3.5 w-3.5" />
             </button>
-          </motion.div>
+          </m.div>
 
           <div className="stagger-in mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
             {ACTIVE_USER_CATEGORIES.map((cat, index) => {
               const Icon = CATEGORY_ICONS[cat.id] || Zap;
               return (
-                <motion.button
+                <m.button
                   key={cat.id}
                   initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
@@ -665,7 +665,7 @@ export default function HomePage() {
                   <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-extrabold text-accent">
                     {cat.toolCount} tools <ArrowRight className="h-3 w-3" />
                   </span>
-                </motion.button>
+                </m.button>
               );
             })}
           </div>
@@ -853,7 +853,7 @@ export default function HomePage() {
                   {/* Filtering happens as you type, so the cards only fade (no sliding layout animation across 164 cards). */}
                   <AnimatePresence initial={false}>
                     {displayedTools.map(tool => (
-                      <motion.div
+                      <m.div
                         key={tool.id}
                         initial={shouldReduceMotion ? false : { opacity: 0 }}
                         animate={{ opacity: 1 }}
@@ -865,7 +865,7 @@ export default function HomePage() {
                           isFavorite={favorites.includes(tool.id)}
                           onToggleFavorite={toggleFavorite}
                         />
-                      </motion.div>
+                      </m.div>
                     ))}
                   </AnimatePresence>
                 </div>
@@ -878,7 +878,7 @@ export default function HomePage() {
 <Reveal>
         <section className="border-y border-border-subtle bg-surface">
           <div className="container-page grid gap-8 py-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16 lg:py-16">
-            <motion.div {...reveal()}>
+            <m.div {...reveal()}>
               <p className="eyebrow">How it works</p>
               <h2 className="mt-1.5 text-2xl font-semibold tracking-tight sm:text-3xl">
                 Three steps. No queues, no fees.
@@ -893,7 +893,7 @@ export default function HomePage() {
               >
                 How privacy works <ArrowRight className="h-3.5 w-3.5" />
               </Link>
-            </motion.div>
+            </m.div>
 
             <div className="stagger-in grid gap-3 sm:grid-cols-3">
               {[
@@ -901,7 +901,7 @@ export default function HomePage() {
                 { title: 'Work locally', body: 'Files and text stay in browser memory. Nothing is uploaded or retained.' },
                 { title: 'Take the result', body: 'Copy the output or download the file. No watermark, no payment, ever.' }
               ].map((step, index) => (
-                <motion.div
+                <m.div
                   key={step.title}
                   {...reveal(index * 0.06)}
                   className="rounded-xl border border-border-subtle bg-canvas p-4"
@@ -911,7 +911,7 @@ export default function HomePage() {
                   </span>
                   <p className="mt-3 text-[13px] font-semibold text-text-primary">{step.title}</p>
                   <p className="mt-1 text-[12px] leading-relaxed text-text-secondary">{step.body}</p>
-                </motion.div>
+                </m.div>
               ))}
             </div>
           </div>
@@ -921,7 +921,7 @@ export default function HomePage() {
         {/* ---------------- CTA ---------------- */}
 <Reveal>
         <section className="container-page py-12 lg:py-16">
-          <motion.div
+          <m.div
             {...reveal()}
             className="toon relative overflow-hidden rounded-3xl bg-accent px-6 py-10 sm:px-10 lg:flex lg:items-center lg:justify-between lg:py-12"
           >
@@ -942,7 +942,7 @@ export default function HomePage() {
             >
               Request a tool <ArrowRight className="h-4 w-4" />
             </button>
-          </motion.div>
+          </m.div>
         </section>
         </Reveal>
 
@@ -987,7 +987,7 @@ export default function HomePage() {
                     </button>
                     <AnimatePresence initial={false}>
                       {isOpen && (
-                        <motion.div
+                        <m.div
                           id={answerId}
                           initial={shouldReduceMotion ? false : { height: 0, opacity: 0 }}
                           animate={{ height: 'auto', opacity: 1 }}
@@ -996,7 +996,7 @@ export default function HomePage() {
                           className="overflow-hidden"
                         >
                           <p className="pb-4 pr-8 text-[13px] leading-relaxed text-text-secondary">{faq.a}</p>
-                        </motion.div>
+                        </m.div>
                       )}
                     </AnimatePresence>
                   </div>

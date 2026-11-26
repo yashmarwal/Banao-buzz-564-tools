@@ -82,7 +82,14 @@ describe('Phase 42 — transitions name what they animate', () => {
     assert.match(css, /\.palette-in \{ animation: palette-in 100ms/);
     assert.ok(!fs.readFileSync(path.resolve(root, 'apps/web/components/studio/StudioShell.tsx'), 'utf8').includes("'view-in'"));
     const home = fs.readFileSync(path.resolve(root, 'apps/web/app/page.tsx'), 'utf8');
-    assert.ok(!/<motion\.div[^>]*\blayout\b/.test(home.slice(home.indexOf('displayedTools.map'), home.indexOf('displayedTools.map') + 400)), 'the grid cards must not use layout animation');
+    assert.ok(!/<m\.div[^>]*\blayout\b/.test(home.slice(home.indexOf('displayedTools.map'), home.indexOf('displayedTools.map') + 400)), 'the grid cards must not use layout animation');
     assert.match(css, /\.page-in \{ animation: page-in 160ms/);
+  });
+});
+
+describe('Phase 42 — the lazy animation setup is never bypassed', () => {
+  it('no component renders the full "motion" component: under LazyMotion (strict) only "m" is allowed', () => {
+    const hits = sources(path.resolve(root, 'apps/web')).filter((f) => /<\/?motion\.[a-z]/.test(fs.readFileSync(f, 'utf8'))).map((f) => path.relative(root, f));
+    assert.deepEqual(hits, []);
   });
 });

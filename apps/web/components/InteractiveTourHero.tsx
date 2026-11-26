@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import {
   Calculator, Lock, ArrowRight, Check, Hash, Type,
   Sparkles, ShieldCheck, Zap
@@ -143,7 +143,7 @@ export function InteractiveTourHero() {
                   <Icon className="w-3.5 h-3.5" />
                   <span>{tab.label}</span>
                   {isActive && (
-                    <motion.div
+                    <m.div
                       layoutId="activeHeroTab"
                       className="absolute inset-0 bg-white border border-[#E2E5EB] rounded-md -z-10 shadow-enterprise"
                       transition={{ type: 'spring', stiffness: 500, damping: 35 }}
@@ -157,7 +157,7 @@ export function InteractiveTourHero() {
           {/* Live Interactive Workspace Box */}
           <div className="p-6 bg-[#FAFAFC] min-h-[260px] flex flex-col justify-between">
             <AnimatePresence mode="wait">
-              <motion.div
+              <m.div
                 key={activeTab}
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -303,7 +303,7 @@ export function InteractiveTourHero() {
                     </p>
                   </div>
                 )}
-              </motion.div>
+              </m.div>
             </AnimatePresence>
 
             {/* Bottom Execution Bar */}
