@@ -7,7 +7,7 @@ import {
   Search, ShieldCheck, Zap, ArrowRight, Sparkles, ChevronDown, X,
   FileText, Image as ImageIcon, Calculator, ArrowLeftRight, Briefcase,
   LayoutGrid, Lock, WifiOff, Terminal, Type,
-  ArrowUpRight, TrendingUp, Check
+  ArrowUpRight, TrendingUp, Check, Pause, Play
 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
@@ -107,6 +107,9 @@ const FEATURE_PILLS = [
 
 const EASE = EASE_OUT;
 const TOOLS_PER_PAGE = 10;
+// The most-searched list: 8 at a time, the next 8 every 5 seconds.
+const SHELF_SIZE = 8;
+const SHELF_MS = 5000;
 
 function sortByDemand(a: ToolItem, b: ToolItem): number {
   const ra = DEMAND_RANK.get(a.slug);
@@ -157,6 +160,9 @@ export default function HomePage() {
   const [searchFocused, setSearchFocused] = useState(false);
   // The full list is long, so it opens 10 at a time. Changing the search, group or tab starts again from the first 10.
   const [visibleCount, setVisibleCount] = useState(TOOLS_PER_PAGE);
+  const [shelfPage, setShelfPage] = useState(0);
+  const [shelfPaused, setShelfPaused] = useState(false); // by the Pause button
+  const [shelfHeld, setShelfHeld] = useState(false); // while the list is pointed at or has focus
 
   const directoryRef = useRef<HTMLDivElement>(null);
   const heroSearchRef = useRef<HTMLInputElement>(null);
@@ -225,6 +231,27 @@ export default function HomePage() {
   useEffect(() => { setVisibleCount(TOOLS_PER_PAGE); }, [searchQuery, selectedCategory, activeTab]);
   const visibleTools = useMemo(() => displayedTools.slice(0, visibleCount), [displayedTools, visibleCount]);
   const hiddenCount = displayedTools.length - visibleTools.length;
+
+  const demandTools = useMemo(
+    () => MOST_SEARCHED_SLUGS
+      .map((slug) => READY_TOOLS.find((t) => t.slug === slug))
+      .filter(Boolean) as ToolItem[],
+    []
+  );
+  const shelfPages = Math.max(1, Math.ceil(demandTools.length / SHELF_SIZE));
+  // The reduced-motion setting is only known in the browser. Text and buttons that depend on it wait until the page has
+  // loaded, so the first thing the browser draws is exactly what the server sent (otherwise React redoes the section).
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => { setHydrated(true); }, []);
+  const calmShelf = hydrated && Boolean(shouldReduceMotion);
+  const shelfRotating = !calmShelf && !shelfPaused && shelfPages > 1;
+  useEffect(() => {
+    if (!shelfRotating || shelfHeld) return undefined;
+    const id = setInterval(() => { if (!document.hidden) setShelfPage((p) => (p + 1) % shelfPages); }, SHELF_MS);
+    return () => clearInterval(id);
+  }, [shelfRotating, shelfHeld, shelfPages]);
+  const shelfStart = shelfPage * SHELF_SIZE;
+  const shelfVisible = demandTools.slice(shelfStart, shelfStart + SHELF_SIZE);
 
   const shelfTools = useMemo(
     () => POPULAR_SLUGS
@@ -592,30 +619,35 @@ export default function HomePage() {
             <p className="text-[12px] text-text-muted">Ordered by public search demand</p>
           </m.div>
 
-          <div className="toon mt-5 overflow-hidden rounded-2xl bg-surface">
+          <div
+            className="toon mt-5 overflow-hidden rounded-2xl bg-surface"
+            onPointerEnter={() => setShelfHeld(true)}
+            onPointerLeave={() => setShelfHeld(false)}
+            onFocusCapture={() => setShelfHeld(true)}
+            onBlurCapture={() => setShelfHeld(false)}
+          >
             {/* minmax(0, 1fr): a column may be narrower than its text, so a long description ends in "…" instead of running off the card */}
             <div className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-[repeat(2,minmax(0,1fr))]">
-              {shelfTools.slice(0, 8).map((tool, index) => {
+              {shelfVisible.map((tool, index) => {
                 const Icon = getToolGlyph(tool);
                 return (
                   <m.div
                     key={tool.id}
                     className="min-w-0"
-                    initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-40px' }}
-                    transition={{ duration: 0.4, delay: index * 0.03, ease: EASE }}
+                    initial={shouldReduceMotion ? false : { opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.3, delay: index * 0.025, ease: EASE }}
                   >
                     <Link
                       href={`/tool/${tool.slug}`}
                       className={`group flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-canvas sm:px-5 ${
                         index < 6 ? 'md:border-b md:border-border-subtle' : ''
                       } ${index % 2 === 0 ? 'md:border-r md:border-border-subtle' : ''} ${
-                        index !== shelfTools.length - 1 ? 'border-b border-border-subtle md:border-b-0' : ''
+                        index !== shelfVisible.length - 1 ? 'border-b border-border-subtle md:border-b-0' : ''
                       }`}
                     >
                       <span className="w-6 shrink-0 font-mono text-[11px] tabular-nums text-text-muted">
-                        {String(index + 1).padStart(2, '0')}
+                        {String(shelfStart + index + 1).padStart(2, '0')}
                       </span>
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border-subtle bg-canvas text-text-secondary transition-colors group-hover:border-accent group-hover:bg-accent-light group-hover:text-accent">
                         <Icon className="h-4 w-4" />
@@ -631,6 +663,35 @@ export default function HomePage() {
                   </m.div>
                 );
               })}
+            </div>
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[12px] font-semibold text-text-muted">
+              Showing {shelfStart + 1}–{shelfStart + shelfVisible.length} of {demandTools.length}
+              {shelfRotating ? ' · changes every 5 seconds' : ''}
+            </p>
+            <div className="flex items-center gap-2">
+              {!calmShelf && shelfPages > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setShelfPaused((v) => !v)}
+                  aria-label={shelfPaused ? 'Resume the changing list' : 'Pause the changing list'}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-pop-ink bg-surface px-3.5 text-[12.5px] font-extrabold text-text-primary dark:border-black"
+                >
+                  {shelfPaused ? <Play className="h-3.5 w-3.5" aria-hidden="true" /> : <Pause className="h-3.5 w-3.5" aria-hidden="true" />}
+                  {shelfPaused ? 'Resume' : 'Pause'}
+                </button>
+              )}
+              {shelfPages > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setShelfPage((p) => (p + 1) % shelfPages)}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-pop-ink bg-pop-sun px-3.5 text-[12.5px] font-extrabold text-pop-ink dark:border-black"
+                >
+                  Next 8 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
             </div>
           </div>
         </section>
