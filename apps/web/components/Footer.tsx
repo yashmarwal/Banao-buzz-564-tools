@@ -30,7 +30,7 @@ export function Footer() {
     <>
     <FeedbackStrip />
     <footer className="border-t-2 border-pop-ink bg-[#1B1235] text-[#E9E2FF] dark:border-black">
-      <div className="container-page pb-24 pt-14 lg:pb-12 lg:pt-16">
+      <div className="container-page pb-12 pt-14 lg:pt-16">
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
 
           <div className="col-span-2 max-w-sm space-y-4 lg:col-span-1">

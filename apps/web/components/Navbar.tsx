@@ -35,6 +35,7 @@ export function Navbar({ onSelectTool }: NavbarProps = {}) {
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
+  const [installed, setInstalled] = useState(false);
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -50,6 +51,11 @@ export function Navbar({ onSelectTool }: NavbarProps = {}) {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('banao:open-palette', openFromEvent);
     };
+  }, []);
+
+  useEffect(() => {
+    // Already opened as an installed app: nothing left to offer.
+    setInstalled(window.matchMedia('(display-mode: standalone)').matches);
   }, []);
 
   useEffect(() => {
@@ -216,6 +222,38 @@ export function Navbar({ onSelectTool }: NavbarProps = {}) {
           </div>
         </Collapse>
       </header>
+
+      {/* Phones: the two things that used to hide in the menu sit right under the header and scroll away with the page.
+          The Studio has its own phone navigation, so it does not get this row. */}
+      {!pathname.startsWith('/studio') && (
+        <nav aria-label="Quick links" className="border-b border-border-subtle bg-canvas lg:hidden">
+          <div className="container-page flex gap-2 overflow-x-auto py-2 no-scrollbar">
+            {NAV_LINKS.filter((link) => link.href === '/studio' || link.href === '/share').map((link) => {
+              const active = link.match(pathname);
+              return (
+                <Link
+                  key={link.label}
+                  href={link.href}
+                  className={`inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-full border-2 border-pop-ink px-4 text-[13px] font-extrabold dark:border-black ${
+                    active ? 'bg-pop-sun text-pop-ink shadow-toon-sm' : 'bg-surface text-text-primary'
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+            {!installed && (
+              <button
+                onClick={handleInstallClick}
+                className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-dashed border-border-strong px-4 text-[13px] font-bold text-text-secondary"
+              >
+                <Download className="h-4 w-4" aria-hidden="true" />
+                Install app
+              </button>
+            )}
+          </div>
+        </nav>
+      )}
 
       <CommandPalette
         isOpen={isCommandPaletteOpen}

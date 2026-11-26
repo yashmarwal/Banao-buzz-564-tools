@@ -4,9 +4,9 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
-  Search, ShieldCheck, Zap, ArrowRight, Heart, Sparkles, ChevronDown, X,
+  Search, ShieldCheck, Zap, ArrowRight, Sparkles, ChevronDown, X,
   FileText, Image as ImageIcon, Calculator, ArrowLeftRight, Briefcase,
-  LayoutGrid, Home, LayoutDashboard, Lock, WifiOff, Terminal, Type,
+  LayoutGrid, Lock, WifiOff, Terminal, Type,
   ArrowUpRight, TrendingUp, Check
 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
@@ -1009,46 +1009,6 @@ export default function HomePage() {
       </main>
 
       <Footer />
-
-      {/* Mobile bottom navigation — distinct from the desktop header */}
-      <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-pop-ink bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
-        aria-label="Mobile navigation"
-      >
-        <div className="grid grid-cols-4">
-          <button
-            onClick={() => window.scrollTo({ top: 0, behavior: shouldReduceMotion ? 'auto' : 'smooth' })}
-            className="flex flex-col items-center gap-1 py-3 text-text-secondary"
-          >
-            <Home className="h-5 w-5" />
-            <span className="text-[10px] font-extrabold">Home</span>
-          </button>
-          <button
-            onClick={scrollToDirectory}
-            className="flex flex-col items-center gap-1 py-3 text-text-secondary"
-          >
-            <LayoutGrid className="h-5 w-5" />
-            <span className="text-[10px] font-extrabold">Browse</span>
-          </button>
-          <button
-            onClick={() => {
-              setActiveTab('saved');
-              setSelectedCategory('all');
-              scrollToDirectory();
-            }}
-            className={`flex flex-col items-center gap-1 py-3 ${
-              activeTab === 'saved' ? 'text-accent' : 'text-text-secondary'
-            }`}
-          >
-            <Heart className={`h-5 w-5 ${activeTab === 'saved' ? 'fill-accent' : ''}`} />
-            <span className="text-[10px] font-extrabold">Saved</span>
-          </button>
-          <Link href="/studio" className="flex flex-col items-center gap-1 py-3 text-text-secondary">
-            <LayoutDashboard className="h-5 w-5" />
-            <span className="text-[10px] font-extrabold">Studio</span>
-          </Link>
-        </div>
-      </nav>
 
       <RequestToolModal
         isOpen={isRequestModalOpen}

@@ -206,15 +206,15 @@ export function CommandPalette({ isOpen, onClose, onSelectTool }: CommandPalette
         </div>
 
         {/* Footer Navigation Hints */}
-        <div className="p-3 border-t border-border-subtle bg-canvas/40 flex items-center justify-between text-xs text-text-muted">
-          <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between gap-3 border-t border-border-subtle bg-canvas/40 p-3 text-xs text-text-muted">
+          <div className="hidden items-center gap-3 sm:flex">
             <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded bg-surface border border-border-subtle text-[10px]">&uarr;&darr;</kbd> Navigate</span>
             <span>&bull;</span>
             <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded bg-surface border border-border-subtle text-[10px]">&crarr;</kbd> Open</span>
             <span>&bull;</span>
             <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded bg-surface border border-border-subtle text-[10px]">ESC</kbd> Close</span>
           </div>
-          <div className="font-medium text-text-primary">
+          <div className="whitespace-nowrap font-medium text-text-primary">
             {READY_TOOLS.length} Ready Tools
           </div>
         </div>
