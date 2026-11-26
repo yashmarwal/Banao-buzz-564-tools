@@ -131,7 +131,6 @@ describe('Phase 9 Production Remediation Contracts (Gates A - E)', () => {
       'pdf-splitter',
       'pdf-rotate-pages',
       'pdf-delete-pages',
-      'pdf-add-text-watermark',
       'pdf-to-plain-text-converter'
     ];
 
@@ -159,9 +158,6 @@ describe('Phase 9 Production Remediation Contracts (Gates A - E)', () => {
       } else if (slug === 'pdf-delete-pages') {
         const origDetail = rv.details?.find((d) => d.label.toLowerCase().includes('original'));
         assert.equal(origDetail?.value, '4', 'pdf-delete-pages must show 4 original pages from uploaded buffer');
-      } else if (slug === 'pdf-add-text-watermark') {
-        const stampDetail = rv.details?.find((d) => d.label.toLowerCase().includes('stamped'));
-        assert.equal(stampDetail?.value, '4', 'pdf-add-text-watermark must show 4 stamped pages');
       } else if (slug === 'pdf-to-plain-text-converter') {
         const scanDetail = rv.details?.find((d) => d.label.toLowerCase().includes('scanned'));
         assert.equal(scanDetail?.value, '4', 'pdf-to-plain-text-converter must show 4 scanned pages');

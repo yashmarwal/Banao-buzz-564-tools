@@ -202,7 +202,7 @@ describe('Phase 4 — Smart Typo-Tolerant Search & Synonyms', () => {
   it('finds signature tool when user types "sign pdf"', () => {
     const results = searchToolsSmart('sign pdf');
     assert.ok(results.length > 0);
-    assert.equal(results[0].tool.slug, 'pdf-e-signature-pad');
+    assert.equal(results[0].tool.slug, 'pdf-editor');
   });
 
   it('tolerates typos: "mils to km" resolves to unit converter', () => {

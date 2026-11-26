@@ -17,7 +17,7 @@ const jiti = require(path.resolve(rootDir, 'node_modules/.pnpm/jiti@1.21.7/node_
 const { READY_TOOLS } = jiti(path.resolve(rootDir, 'packages/tool-registry/src/index.ts'));
 const { runToolEngine } = jiti(path.resolve(rootDir, 'packages/tool-engines/src/index.ts'));
 jiti(path.resolve(rootDir, 'packages/tool-engines/src/engines/definitions/index.ts'));
-const { redactionBand, hasJpegFrame } = jiti(path.resolve(rootDir, 'packages/tool-engines/src/engines/definitions/pdf-file-tools.ts'));
+const { hasJpegFrame } = jiti(path.resolve(rootDir, 'packages/tool-engines/src/engines/definitions/pdf-file-tools.ts'));
 
 const run = async (slug, inputs) => {
   const res = await runToolEngine(slug, inputs);
@@ -81,33 +81,6 @@ describe('Phase 16 — Mortgage tool delivers the year-by-year schedule it promi
     const num = (s) => Number(String(s).replace(/[^\d]/g, ''));
     // year 1: 12 payments of 1,896.20 = 22,754 split into interest and principal
     assert.ok(Math.abs(num(v.table.rows[0][1]) + num(v.table.rows[0][2]) - 22754) <= 2);
-  });
-});
-
-describe('Phase 16 — Permanent PDF Redactor really redacts', () => {
-  it('bands: presets and a clamped custom band, measured from the top of the page', () => {
-    assert.deepEqual(redactionBand('header'), { top: 0, height: 0.15 });
-    assert.deepEqual(redactionBand('footer'), { top: 0.88, height: 0.12 });
-    assert.deepEqual(redactionBand('middle'), { top: 0.4, height: 0.2 });
-    assert.deepEqual(redactionBand('custom', 40, 10), { top: 0.4, height: 0.1 });
-    const clamped = redactionBand('custom', 95, 50);
-    assert.ok(clamped.top + clamped.height <= 1 + 1e-9, 'a custom band may not run off the page');
-  });
-
-  it('never "redacts" a made-up sample: with no file it asks for one', async () => {
-    const res = await runToolEngine('pdf-true-text-redactor', { redactTarget: 'header' });
-    assert.equal(res.success, false);
-    assert.match(JSON.stringify(res.error || res), /PDF needed/);
-  });
-
-  it('is built from flattened page images, not a rectangle drawn over live text', async () => {
-    const fs = await import('node:fs');
-    const src = fs.readFileSync(path.resolve(rootDir, 'packages/tool-engines/src/engines/definitions/pdf-file-tools.ts'), 'utf8');
-    const body = src.slice(src.indexOf("id: 'pdf-true-text-redactor'"), src.indexOf('// 7. Images to PDF Converter'));
-    assert.ok(body.includes('burn:'), 'black boxes must be burned into the page pixels');
-    assert.ok(body.includes('rebuildPdfFromImages'), 'the output PDF must be rebuilt from images');
-    assert.ok(body.includes('extractPdfText(finalBytes)'), 'the result must be verified by re-reading the new file');
-    assert.ok(!body.includes('drawRectangle'), 'drawing over live text only hides it');
   });
 });
 

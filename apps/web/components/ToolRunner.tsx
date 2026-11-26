@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import dynamic from 'next/dynamic';
 import { Play, ShieldCheck, Globe, Zap, RotateCcw } from 'lucide-react';
 import { ToolItem } from '@banao/shared-types';
 import { useToolSession } from '@/hooks/useToolSession';
@@ -12,7 +13,7 @@ interface ToolRunnerProps {
   tool: ToolItem;
 }
 
-export function ToolRunner({ tool }: ToolRunnerProps) {
+function FormToolRunner({ tool }: ToolRunnerProps) {
   const session = useToolSession(tool);
   const {
     showCurrencyPicker, resultRef, inputs, setInputs, output, setOutput,
@@ -113,6 +114,32 @@ export function ToolRunner({ tool }: ToolRunnerProps) {
           <span>{inputs.__reading ? 'Reading file…' : getActionButtonLabel(tool, executing)}</span>
         </button>
       </div>
+    </div>
+  );
+}
+
+// The editor is a full canvas, not a form, and it is heavy (PDF reader and writer), so it loads only on its own page.
+const PdfEditor = dynamic(() => import('./pdf-editor/PdfEditor').then((m) => m.PdfEditor), {
+  ssr: false,
+  loading: () => <div className="skeleton h-96 w-full rounded-2xl" role="status" aria-label="Loading the PDF editor" />
+});
+
+export function ToolRunner({ tool }: ToolRunnerProps) {
+  if (tool.slug !== 'pdf-editor') return <FormToolRunner tool={tool} />;
+  // compact: the page being edited should start near the top of the screen, not below the fold
+  return (
+    <div className="w-full space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted">{tool.category}</span>
+          <h1 className="font-display text-[24px] font-extrabold leading-tight tracking-[-0.02em] text-text-primary sm:text-[28px]">{tool.title}</h1>
+        </div>
+        <div className="flex items-center gap-2 rounded-xl border-2 border-pop-ink bg-canvas px-3 py-2 text-[11px] font-bold text-text-secondary dark:border-black">
+          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+          <span>Runs on your device. Nothing is uploaded.</span>
+        </div>
+      </div>
+      <PdfEditor />
     </div>
   );
 }

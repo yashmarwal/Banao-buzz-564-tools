@@ -240,169 +240,49 @@ export const ALL_TOOLS: ToolItem[] = [
     ]
   },
   {
-    "id": "pdf-e-signature-pad",
-    "slug": "pdf-e-signature-pad",
+    "id": "pdf-editor",
+    "slug": "pdf-editor",
     "status": "ready",
-    "title": "Sign PDF (Typed Signature Stamp)",
-    "name": "Sign PDF (Typed Signature Stamp)",
-    "description": "Stamp your typed name with the date and time on the first, last or every page of a PDF. A visible mark, not a certified digital signature.",
+    "title": "PDF Editor: Sign, Highlight, Watermark & Black Out",
+    "name": "PDF Editor: Sign, Highlight, Watermark & Black Out",
+    "description": "Open a PDF and edit it on a canvas: add text, highlights, your signature, a logo or watermark, and black out private details. Drag, resize, set opacity. Nothing is uploaded.",
     "part": 1,
     "category": "PDF & Documents",
     "categoryId": "pdf",
     "tags": [
       "pdf",
+      "editor",
+      "sign",
       "signature",
-      "pad",
-      "draw",
-      "type",
-      "upload",
-      "documents"
-    ],
-    "isOnline": false,
-    "engineType": "converter",
-    "outputType": "download",
-    "inputType": "textarea",
-    "defaultSampleInput": "{\"fullName\": \"Alex Morgan\", \"jobTitle\": \"Principal Systems Architect\", \"companyName\": \"Enterprise Cloud Solutions\", \"email\": \"alex.morgan@enterprise.io\"}",
-    "parameters": [
-      {
-        "id": "input",
-        "label": "Primary Input / Data",
-        "type": "textarea",
-        "defaultValue": "{\"fullName\": \"Alex Morgan\", \"jobTitle\": \"Principal Systems Architect\", \"companyName\": \"Enterprise Cloud Solutions\", \"email\": \"alex.morgan@enterprise.io\"}",
-        "placeholder": "Enter values, text, or parameters..."
-      }
-    ],
-    "inputs": [
-      {
-        "id": "input",
-        "label": "Primary Input / Data",
-        "type": "textarea",
-        "defaultValue": "{\"fullName\": \"Alex Morgan\", \"jobTitle\": \"Principal Systems Architect\", \"companyName\": \"Enterprise Cloud Solutions\", \"email\": \"alex.morgan@enterprise.io\"}",
-        "placeholder": "Enter values, text, or parameters..."
-      }
-    ]
-  },
-  {
-    "id": "pdf-add-text-watermark",
-    "slug": "pdf-add-text-watermark",
-    "status": "ready",
-    "title": "PDF Add Text Watermark",
-    "name": "PDF Add Text Watermark",
-    "description": "Stamp configurable diagonal or tiled text watermarks (e.g., DRAFT) onto PDF pages.",
-    "part": 1,
-    "category": "PDF & Documents",
-    "categoryId": "pdf",
-    "tags": [
-      "pdf",
-      "add",
-      "text",
+      "highlight",
       "watermark",
-      "documents"
-    ],
-    "isOnline": false,
-    "engineType": "converter",
-    "outputType": "download",
-    "inputType": "textarea",
-    "defaultSampleInput": "{\"tool\": \"PDF Add Text Watermark\", \"active\": true, \"timestamp\": 1795150853477}",
-    "parameters": [
-      {
-        "id": "input",
-        "label": "Primary Input / Data",
-        "type": "textarea",
-        "defaultValue": "{\"tool\": \"PDF Add Text Watermark\", \"active\": true, \"timestamp\": 1795150853477}",
-        "placeholder": "Enter values, text, or parameters..."
-      }
-    ],
-    "inputs": [
-      {
-        "id": "input",
-        "label": "Primary Input / Data",
-        "type": "textarea",
-        "defaultValue": "{\"tool\": \"PDF Add Text Watermark\", \"active\": true, \"timestamp\": 1795150853477}",
-        "placeholder": "Enter values, text, or parameters..."
-      }
-    ]
-  },
-  {
-    "id": "pdf-add-image-logo-watermark",
-    "slug": "pdf-add-image-logo-watermark",
-    "status": "ready",
-    "title": "PDF Logo Watermark",
-    "name": "PDF Logo Watermark",
-    "description": "Stamp your own logo or picture on every page of a PDF, with the size, position and opacity you choose.",
-    "part": 1,
-    "category": "PDF & Documents",
-    "categoryId": "pdf",
-    "tags": [
-      "pdf",
-      "add",
-      "image",
       "logo",
-      "watermark",
+      "redact",
+      "black out",
+      "annotate",
       "documents"
     ],
     "isOnline": false,
-    "engineType": "canvas-graphics",
-    "outputType": "canvas",
-    "inputType": "textarea",
-    "defaultSampleInput": "#0F62FE",
-    "parameters": [
-      {
-        "id": "input",
-        "label": "Primary Input / Data",
-        "type": "textarea",
-        "defaultValue": "#0F62FE",
-        "placeholder": "Enter values, text, or parameters..."
-      }
-    ],
-    "inputs": [
-      {
-        "id": "input",
-        "label": "Primary Input / Data",
-        "type": "textarea",
-        "defaultValue": "#0F62FE",
-        "placeholder": "Enter values, text, or parameters..."
-      }
-    ]
-  },
-  {
-    "id": "pdf-highlighter-underline-strikethrough",
-    "slug": "pdf-highlighter-underline-strikethrough",
-    "status": "ready",
-    "title": "PDF Highlighter, Underline & Strikethrough",
-    "name": "PDF Highlighter, Underline & Strikethrough",
-    "description": "Add a highlight, underline or strikethrough band across a PDF page at a height you choose. It marks a position on the page; it does not select text.",
-    "part": 1,
-    "category": "PDF & Documents",
-    "categoryId": "pdf",
-    "tags": [
-      "pdf",
-      "highlighter",
-      "underline",
-      "strikethrough",
-      "documents"
-    ],
-    "isOnline": false,
-    "engineType": "text-analysis",
+    "engineType": "converter",
     "outputType": "download",
     "inputType": "textarea",
-    "defaultSampleInput": "High-performance browser tools for modern workflows with zero server retention.",
+    "defaultSampleInput": "[]",
     "parameters": [
       {
-        "id": "input",
-        "label": "Primary Input / Data",
+        "id": "edits",
+        "label": "Edits (advanced)",
         "type": "textarea",
-        "defaultValue": "High-performance browser tools for modern workflows with zero server retention.",
-        "placeholder": "Enter values, text, or parameters..."
+        "defaultValue": "[]",
+        "placeholder": "[]"
       }
     ],
     "inputs": [
       {
-        "id": "input",
-        "label": "Primary Input / Data",
+        "id": "edits",
+        "label": "Edits (advanced)",
         "type": "textarea",
-        "defaultValue": "High-performance browser tools for modern workflows with zero server retention.",
-        "placeholder": "Enter values, text, or parameters..."
+        "defaultValue": "[]",
+        "placeholder": "[]"
       }
     ]
   },
@@ -442,47 +322,6 @@ export const ALL_TOOLS: ToolItem[] = [
         "label": "Primary Input / Data",
         "type": "textarea",
         "defaultValue": "#0F62FE",
-        "placeholder": "Enter values, text, or parameters..."
-      }
-    ]
-  },
-  {
-    "id": "pdf-true-text-redactor",
-    "slug": "pdf-true-text-redactor",
-    "status": "ready",
-    "title": "PDF Redactor (Black-Out Bands)",
-    "name": "PDF Redactor (Black-Out Bands)",
-    "description": "Black out a header, footer, middle or custom band on every page. The PDF is rebuilt from page images, so what is underneath cannot be copied out.",
-    "part": 1,
-    "category": "PDF & Documents",
-    "categoryId": "pdf",
-    "tags": [
-      "pdf",
-      "true",
-      "text",
-      "redactor",
-      "documents"
-    ],
-    "isOnline": false,
-    "engineType": "text-analysis",
-    "outputType": "download",
-    "inputType": "textarea",
-    "defaultSampleInput": "High-performance browser tools for modern workflows with zero server retention.",
-    "parameters": [
-      {
-        "id": "input",
-        "label": "Primary Input / Data",
-        "type": "textarea",
-        "defaultValue": "High-performance browser tools for modern workflows with zero server retention.",
-        "placeholder": "Enter values, text, or parameters..."
-      }
-    ],
-    "inputs": [
-      {
-        "id": "input",
-        "label": "Primary Input / Data",
-        "type": "textarea",
-        "defaultValue": "High-performance browser tools for modern workflows with zero server retention.",
         "placeholder": "Enter values, text, or parameters..."
       }
     ]

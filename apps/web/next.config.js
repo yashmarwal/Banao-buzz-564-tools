@@ -110,6 +110,31 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: '/tool/pdf-e-signature-pad',
+        destination: '/tool/pdf-editor',
+        permanent: true,
+      },
+      {
+        source: '/tool/pdf-add-text-watermark',
+        destination: '/tool/pdf-editor',
+        permanent: true,
+      },
+      {
+        source: '/tool/pdf-add-image-logo-watermark',
+        destination: '/tool/pdf-editor',
+        permanent: true,
+      },
+      {
+        source: '/tool/pdf-highlighter-underline-strikethrough',
+        destination: '/tool/pdf-editor',
+        permanent: true,
+      },
+      {
+        source: '/tool/pdf-true-text-redactor',
+        destination: '/tool/pdf-editor',
+        permanent: true,
+      },
+      {
         source: '/image/compress',
         destination: '/tool/image-compressor',
         permanent: true,

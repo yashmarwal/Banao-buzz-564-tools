@@ -358,9 +358,6 @@ import {
 import {
   pdfCompressorTool,
   pdfPageReorderTool,
-  pdfSignTool,
-  pdfHighlightTool,
-  pdfRedactorTool,
   imagesToPdfConverterTool,
   markdownToPdfConverterTool,
   emailToPdfConverterTool,
@@ -370,13 +367,13 @@ import {
   pdfToJpgConverterTool,
   pdfToPngConverterTool,
 } from './pdf-file-tools';
-import { pdfImageWatermarkTool, pdfToPowerPointTool } from './pdf-rebuilt-tools';
+import { pdfToPowerPointTool } from './pdf-rebuilt-tools';
+import { pdfEditorTool } from './pdf-editor-tool';
 
 import {
   pdfSplitterTool,
   pdfRotatePagesTool,
   pdfDeletePagesTool,
-  pdfAddWatermarkTool
 } from './pdf-tools';
 
 import {
@@ -705,10 +702,6 @@ export const CORE_TOOL_DEFINITIONS: ToolDefinition[] = [
   ibanValidatorTool,
   pdfCompressorTool,
   pdfPageReorderTool,
-  pdfImageWatermarkTool,
-  pdfSignTool,
-  pdfHighlightTool,
-  pdfRedactorTool,
   imagesToPdfConverterTool,
   markdownToPdfConverterTool,
   emailToPdfConverterTool,
@@ -721,7 +714,6 @@ export const CORE_TOOL_DEFINITIONS: ToolDefinition[] = [
   pdfSplitterTool,
   pdfRotatePagesTool,
   pdfDeletePagesTool,
-  pdfAddWatermarkTool,
   cropFactorTool,
   depthOfFieldTool,
   ndFilterShutterTool,
@@ -822,11 +814,8 @@ registerTool(cssGradientGeneratorTool, ['css-linear-radial-conic-gradient-genera
 registerTool(loremIpsumGeneratorTool, ['lorem-ipsum-generator', 'lorem-ipsum']);
 registerTool(game2048Tool, ['2048-offline-puzzle-game', '2048-game']);
 registerTool(pdfCompressorTool, ['pdf-compressor', 'compress-pdf']);
+registerTool(pdfEditorTool, ['pdf-editor', 'edit-pdf', 'sign-pdf', 'highlight-pdf', 'redact-pdf', 'watermark-pdf']);
 registerTool(pdfPageReorderTool, ['pdf-page-reorder-duplicate', 'reorder-pdf-pages']);
-registerTool(pdfImageWatermarkTool, ['pdf-add-image-logo-watermark', 'pdf-image-watermark']);
-registerTool(pdfSignTool, ['pdf-e-signature-pad', 'sign-pdf']);
-registerTool(pdfHighlightTool, ['pdf-highlighter-underline-strikethrough', 'highlight-pdf']);
-registerTool(pdfRedactorTool, ['pdf-true-text-redactor', 'redact-pdf']);
 registerTool(imagesToPdfConverterTool, ['images-png-heic-to-pdf-converter', 'images-to-pdf']);
 registerTool(markdownToPdfConverterTool, ['markdown-to-pdf-converter', 'markdown-to-pdf']);
 registerTool(emailToPdfConverterTool, ['email-to-pdf-converter', 'eml-to-pdf']);
@@ -1116,10 +1105,6 @@ luhnValidatorTool,
 ibanValidatorTool,
 pdfCompressorTool,
 pdfPageReorderTool,
-pdfImageWatermarkTool,
-pdfSignTool,
-pdfHighlightTool,
-pdfRedactorTool,
 imagesToPdfConverterTool,
 markdownToPdfConverterTool,
 emailToPdfConverterTool,
@@ -1132,7 +1117,6 @@ pdfToPngConverterTool,
 pdfSplitterTool,
 pdfRotatePagesTool,
 pdfDeletePagesTool,
-pdfAddWatermarkTool,
 cropFactorTool,
 depthOfFieldTool,
 ndFilterShutterTool,

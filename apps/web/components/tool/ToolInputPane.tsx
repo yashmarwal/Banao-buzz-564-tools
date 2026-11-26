@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { Play, ShieldCheck, RotateCcw } from 'lucide-react';
 import type { ToolItem } from '@banao/shared-types';
 import type { useToolSession } from '@/hooks/useToolSession';
@@ -35,6 +36,17 @@ export function ToolInputPane({ tool, session, hideActions = false }: ToolInputP
     toolDef, inputs, setInputs, fieldErrors, setFieldErrors,
     isDragOver, setIsDragOver, handleFileDrop, executing, handleExecute, handleReset
   } = session;
+
+  // The PDF editor is a full-page canvas, so inside a Studio tab it points to its own page.
+  if (tool.slug === 'pdf-editor') {
+    return (
+      <div className="space-y-3 rounded-2xl border-2 border-border-subtle p-4">
+        <p className="text-[14px] font-bold text-text-primary">The PDF editor needs the whole screen.</p>
+        <p className="text-[13px] text-text-secondary">Open it on its own page to add text, highlights, your signature, watermarks and black-out boxes, with everything on your device.</p>
+        <Link href="/tool/pdf-editor" className="inline-flex min-h-[44px] items-center rounded-xl border-2 border-pop-ink bg-pop-sun px-4 text-[13px] font-extrabold text-pop-ink shadow-toon-sm dark:border-black">Open the PDF editor</Link>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

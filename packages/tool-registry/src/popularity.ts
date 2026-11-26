@@ -37,7 +37,7 @@ export const MOST_SEARCHED_SLUGS: string[] = [
 /** Secondary shelf: broadly useful tools that are not head-term searches. */
 export const ESSENTIAL_SLUGS: string[] = [
   'pdf-splitter',
-  'pdf-e-signature-pad',
+  'pdf-editor',
   'image-resizer',
   'heic-to-jpg-png-converter',
   'webp-to-jpg-png-svg-converter',

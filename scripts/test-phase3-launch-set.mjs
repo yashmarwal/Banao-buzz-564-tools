@@ -293,27 +293,6 @@ describe('Phase 3 Launch Set: Wave 2 PDF Primitives (pdf-lib)', () => {
     assert.ok(res.resultView.files[0].dataUrl.startsWith('data:application/pdf;base64,'));
   });
 
-  it('32. PDF Image & Logo Watermark', async () => {
-    // It stamps the person's own logo on the person's own PDF: with neither, it asks, and never invents a sample.
-    const res = await runToolEngine('pdf-add-image-logo-watermark', { position: 'center', opacityPercent: 40 });
-    assert.equal(res.success, false);
-    assert.match(JSON.stringify(res.error || res), /Add a PDF/);
-  });
-
-  it('33. Sign PDF (Digital Signature Pad)', async () => {
-    const res = await runToolEngine('pdf-e-signature-pad', { signerName: 'Elena Rostova', targetPage: 'last' });
-    assert.equal(res.success, true);
-    assert.equal(res.resultView.data.signerName, 'Elena Rostova');
-    assert.ok(res.resultView.files[0].dataUrl.startsWith('data:application/pdf;base64,'));
-  });
-
-  it('34. Permanent PDF Redactor', async () => {
-    // Real redaction needs the person's own PDF (and a browser to flatten the pages): never a made-up sample.
-    const res = await runToolEngine('pdf-true-text-redactor', { redactTarget: 'header' });
-    assert.equal(res.success, false);
-    assert.match(JSON.stringify(res.error || res), /PDF needed/);
-  });
-
   it('35. Markdown to PDF Converter', async () => {
     const md = '# Production Architecture\n\n- Client RAM Execution\n- Zero Server Logs';
     const res = await runToolEngine('markdown-to-pdf-converter', { markdown: md });

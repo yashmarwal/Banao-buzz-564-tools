@@ -215,10 +215,6 @@ describe('PHASE 2 MANDATORY VERIFICATION SUITE', () => {
     const rotRes = await rotDef.run({ rotation: '90' }, {});
     assert.equal(rotRes.angle, 90);
 
-    const waterDef = getToolDefinition('pdf-add-text-watermark');
-    assert.ok(waterDef, 'pdf-add-text-watermark must be registered');
-    const waterRes = await waterDef.run({ watermarkText: 'CONFIDENTIAL', opacity: 0.3 }, {});
-    assert.equal(waterRes.watermarkText, 'CONFIDENTIAL');
   });
 
   it('11. Phase 2 Exit Gate Verification: Zero Part M & All Known Bugs Resolved', async () => {

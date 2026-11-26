@@ -65,7 +65,7 @@ h1{font:800 118px/1 'Baloo 2';margin:0;letter-spacing:-2px;white-space:nowrap}
 .tag{font:800 50px/1.1 'Nunito';margin:14px 0 0}
 .sub{font:600 28px/1.35 'Nunito';margin:16px 0 0;color:#4B4363}
 .pill{display:inline-block;margin-top:26px;padding:8px 24px;border:4px solid #171326;border-radius:999px;background:#38D6A4;font:800 28px 'Nunito';box-shadow:6px 6px 0 #171326}
-</style><img class="mark" src="${mark}"><div><h1>Banao Buzz</h1><p class="tag">Tools, minus the upload.</p><p class="sub">164 free tools for PDFs, images, numbers and text. They run in your browser, so nothing is uploaded.</p><span class="pill">Free · No watermark · Private</span></div>`;
+</style><img class="mark" src="${mark}"><div><h1>Banao Buzz</h1><p class="tag">Tools, minus the upload.</p><p class="sub">160 free tools for PDFs, images, numbers and text. They run in your browser, so nothing is uploaded.</p><span class="pill">Free · No watermark · Private</span></div>`;
 const tmp = path.join(os.tmpdir(), 'banao-og.html');
 fs.writeFileSync(tmp, html);
 await page.setViewportSize({ width: 1200, height: 630 });

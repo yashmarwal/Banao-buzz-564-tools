@@ -123,7 +123,7 @@ async function decodeGif(page: Page, gif: Buffer, at: { x: number; y: number }) 
 }
 
 test.describe('the rebuilt tools are live', () => {
-  for (const slug of ['gif-maker-from-images', 'pdf-to-powerpoint-converter', 'image-watermark-eraser', 'bulk-image-format-converter', 'pdf-add-image-logo-watermark']) {
+  for (const slug of ['gif-maker-from-images', 'pdf-to-powerpoint-converter', 'image-watermark-eraser', 'bulk-image-format-converter']) {
     test(`${slug} has a page`, async ({ page }) => {
       const res = await page.goto(`/tool/${slug}`);
       expect(res?.status()).toBe(200);
@@ -425,131 +425,6 @@ test.describe('PDF to PowerPoint', () => {
     await expect(runButton(page)).not.toContainText('Reading');
     await runButton(page).click();
     await expect(page.getByText(/not a PDF|could not be opened|Add a file to continue|doesn.t look like/i).first()).toBeVisible();
-    await expect(page.getByRole('button', { name: /^Download/ })).toHaveCount(0);
-  });
-});
-
-test.describe('PDF logo watermark', () => {
-  const MAGENTA = '#ff00ff';
-
-  async function pdfWithPages(rotations: number[]): Promise<Buffer> {
-    const doc = await PDFDocument.create();
-    const font = await doc.embedFont(StandardFonts.Helvetica);
-    rotations.forEach((r, i) => {
-      const p = doc.addPage([400, 300]);
-      p.drawText(`Page ${i + 1}`, { x: 20, y: 150, size: 24, font, color: rgb(0, 0, 0) });
-      p.setRotation(degrees(r));
-    });
-    return Buffer.from(await doc.save());
-  }
-
-  /** Where the magenta logo shows up when the stamped PDF is drawn by the app's own renderer: as fractions of the page. */
-  async function logoBox(page: Page, pdf: Buffer, kind: 'strong' | 'pale' = 'strong') {
-    await openTool(page, 'pdf-to-png-converter');
-    await setFiles(page, 'file', [{ name: 'stamped.pdf', mimeType: 'application/pdf', buffer: pdf }]);
-    const { bytes } = await runAndDownload(page);
-    return page.evaluate(async ([b64, which]) => {
-      const img = new Image();
-      img.src = `data:image/png;base64,${b64}`;
-      await img.decode();
-      const c = document.createElement('canvas');
-      c.width = img.naturalWidth; c.height = img.naturalHeight;
-      const x = c.getContext('2d')!;
-      x.drawImage(img, 0, 0);
-      const d = x.getImageData(0, 0, c.width, c.height).data;
-      let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
-      for (let yy = 0; yy < c.height; yy++) for (let xx = 0; xx < c.width; xx++) {
-        const i = (yy * c.width + xx) * 4;
-        const strong = d[i] > 200 && d[i + 1] < 80 && d[i + 2] > 200; // solid magenta
-        const pale = d[i] > 235 && d[i + 1] > 170 && d[i + 1] < 235 && d[i + 2] > 235; // magenta seen through at about 20%
-        if (which === 'strong' ? strong : pale) { x0 = Math.min(x0, xx); y0 = Math.min(y0, yy); x1 = Math.max(x1, xx); y1 = Math.max(y1, yy); }
-      }
-      return x1 < 0 ? null : { left: x0 / c.width, right: (x1 + 1) / c.width, top: y0 / c.height, bottom: (y1 + 1) / c.height };
-    }, [bytes.toString('base64'), kind] as const);
-  }
-
-  async function stamp(page: Page, pdf: Buffer, opts: { position?: string; size?: string; opacity?: string; pages?: string } = {}) {
-    await openTool(page, 'pdf-add-image-logo-watermark');
-    await setFiles(page, 'file', [{ name: 'doc.pdf', mimeType: 'application/pdf', buffer: pdf }]);
-    await setFiles(page, 'logo', [{ name: 'logo.png', mimeType: 'image/png', buffer: await makeImage(page, { w: 100, h: 50, color: MAGENTA }) }]);
-    if (opts.position) await page.getByLabel(/Where on the Page/).selectOption(opts.position);
-    if (opts.size) await page.getByLabel(/Logo Width/).fill(opts.size);
-    if (opts.opacity) await page.getByLabel(/^Opacity/).fill(opts.opacity);
-    if (opts.pages) await page.getByLabel(/Which Pages/).selectOption(opts.pages);
-    return runAndDownload(page);
-  }
-
-  test('stamps the logo you uploaded, in the corner you chose, at the size you chose', async ({ page }) => {
-    const { bytes, name } = await stamp(page, await pdfWithPages([0, 0]), { position: 'bottom-right', size: '30', opacity: '100' });
-    expect(name).toBe('doc-watermarked.pdf');
-    expect((await PDFDocument.load(bytes)).getPageCount()).toBe(2);
-    const box = (await logoBox(page, bytes))!;
-    expect(box, 'the logo is on the page').not.toBeNull();
-    expect(box.right - box.left).toBeGreaterThan(0.27); // about 30% of the page wide
-    expect(box.right - box.left).toBeLessThan(0.33);
-    expect(box.left).toBeGreaterThan(0.6); // in the right...
-    expect(box.top).toBeGreaterThan(0.6); // ...bottom corner
-    expect((box.bottom - box.top) / (box.right - box.left)).toBeCloseTo((50 / 100) * (400 / 300), 1); // the logo's own shape, not squashed
-  });
-
-  test('the logo lands in the same visual corner on pages that are turned', async ({ page }) => {
-    for (const rotation of [90, 180, 270]) {
-      const { bytes } = await stamp(page, await pdfWithPages([rotation]), { position: 'top-left', size: '25', opacity: '100' });
-      const box = (await logoBox(page, bytes))!;
-      expect(box, `rotation ${rotation}`).not.toBeNull();
-      expect(box.left, `rotation ${rotation}`).toBeLessThan(0.1); // top-left as the reader sees it
-      expect(box.top, `rotation ${rotation}`).toBeLessThan(0.15);
-      const wide = box.right - box.left;
-      expect(wide, `rotation ${rotation} width`).toBeGreaterThan(0.2);
-      expect(wide, `rotation ${rotation} width`).toBeLessThan(0.3);
-    }
-  });
-
-  test('"first page only" stamps only page one', async ({ page }) => {
-    const { bytes } = await stamp(page, await pdfWithPages([0, 0, 0]), { position: 'center', size: '50', opacity: '100', pages: 'first' });
-    const doc = await PDFDocument.load(bytes);
-    expect(doc.getPageCount()).toBe(3);
-    // a stamped page has the logo among its resources; the others still have none
-    const hasLogo = doc.getPages().map((p) => {
-      const objects = p.node.Resources()?.lookup(PDFName.of('XObject'));
-      return objects instanceof PDFDict && objects.keys().length > 0; // pdf-lib keeps an empty list on every page
-    });
-    expect(hasLogo).toEqual([true, false, false]);
-  });
-
-  test('a low opacity makes the logo see-through: pale pink, not solid magenta', async ({ page }) => {
-    const { bytes } = await stamp(page, await pdfWithPages([0]), { position: 'center', size: '50', opacity: '20' });
-    expect(await logoBox(page, bytes, 'strong'), 'no solid magenta').toBeNull();
-    const pale = (await logoBox(page, bytes, 'pale'))!;
-    expect(pale, 'but the logo is there').not.toBeNull();
-    expect(pale.left).toBeGreaterThan(0.2); // centred
-    expect(pale.right).toBeLessThan(0.8);
-  });
-
-  test('asks for the logo when it is missing, and keeps the PDF you chose', async ({ page }) => {
-    await openTool(page, 'pdf-add-image-logo-watermark');
-    await setFiles(page, 'file', [{ name: 'doc.pdf', mimeType: 'application/pdf', buffer: await pdfWithPages([0]) }]);
-    await runButton(page).click();
-    await expect(page.getByText('Add your logo').first()).toBeVisible();
-    await expect(page.getByText('doc.pdf').first()).toBeVisible(); // still there
-    await expect(page.getByRole('button', { name: /^Download/ })).toHaveCount(0);
-  });
-
-  test('choosing a logo does not replace the PDF, and removing the logo keeps the PDF', async ({ page }) => {
-    await openTool(page, 'pdf-add-image-logo-watermark');
-    await setFiles(page, 'file', [{ name: 'doc.pdf', mimeType: 'application/pdf', buffer: await pdfWithPages([0]) }]);
-    await setFiles(page, 'logo', [{ name: 'logo.png', mimeType: 'image/png', buffer: await makeImage(page, { color: MAGENTA }) }]);
-    await expect(page.getByText('doc.pdf').first()).toBeVisible();
-    await expect(page.getByText('logo.png').first()).toBeVisible();
-    await page.getByRole('button', { name: 'Remove' }).last().click();
-    await expect(page.getByText('logo.png')).toHaveCount(0);
-    await expect(page.getByText('doc.pdf').first()).toBeVisible();
-  });
-
-  test('a locked-in sample is never made up: with no PDF at all it asks for one', async ({ page }) => {
-    await openTool(page, 'pdf-add-image-logo-watermark');
-    await runButton(page).click();
-    await expect(page.getByText(/Add a PDF|Add a file to continue/i).first()).toBeVisible();
     await expect(page.getByRole('button', { name: /^Download/ })).toHaveCount(0);
   });
 });

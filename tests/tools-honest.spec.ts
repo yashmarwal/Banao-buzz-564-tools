@@ -96,31 +96,6 @@ async function stripBrightness(page: Page, jpeg: Buffer, fromPct: number, toPct:
 }
 
 test.describe('PDF tools', () => {
-  test('the redactor leaves no extractable text, where the original had some', async ({ page }) => {
-    const original = fs.readFileSync(fixture('sample-5page.pdf'));
-    expect((await pdfText(original)).replace(/\s/g, '').length).toBeGreaterThan(20); // the fixture really has text
-
-    await openTool(page, 'pdf-true-text-redactor');
-    await upload(page, ['sample-5page.pdf']);
-    const out = await runAndDownload(page);
-
-    expect((await pdfText(out)).replace(/\s/g, '')).toBe('');
-    expect((await PDFDocument.load(out)).getPageCount()).toBe(5);
-    expect(await imageCount(out)).toBe(5); // pages are now pictures
-
-    // The black band is burned into the pixels (header = top 15%); the rest of the page is still white paper.
-    const jpeg = await firstJpeg(out);
-    expect(await stripBrightness(page, jpeg, 0.02, 0.13)).toBeLessThan(40);
-    expect(await stripBrightness(page, jpeg, 0.4, 0.6)).toBeGreaterThan(220);
-    await expect(page.getByText(/0 characters of text left/i).first()).toBeVisible();
-  });
-
-  test('the redactor refuses to run without a file', async ({ page }) => {
-    await openTool(page, 'pdf-true-text-redactor');
-    await runButton(page).click();
-    await expect(page.getByText(/Add a file to continue|PDF needed/i).first()).toBeVisible();
-  });
-
   test('Images to PDF really puts every chosen image on its own page', async ({ page }) => {
     await openTool(page, 'images-png-heic-to-pdf-converter');
     await page.locator('input[type="file"]').first().setInputFiles([
@@ -146,16 +121,6 @@ test.describe('PDF tools', () => {
     await upload(page, ['sample-5page.pdf']);
     const out = await runAndDownload(page);
     expect(out.length).toBeLessThanOrEqual(fs.statSync(fixture('sample-5page.pdf')).size);
-  });
-
-  test('the signature tool says it is a typed stamp, not a certified signature', async ({ page }) => {
-    await openTool(page, 'pdf-e-signature-pad');
-    await upload(page, ['sample-5page.pdf']);
-    await runButton(page).click();
-    await expect(page.getByText(/Typed signature/i).first()).toBeVisible({ timeout: 20000 });
-    const text = await page.locator('main').innerText();
-    expect(text).not.toMatch(/Signed & Certified|Verified Stamp|Digitally Signed|legal signature/i);
-    expect(text).toMatch(/not a cryptographic or certified digital signature/i);
   });
 });
 
