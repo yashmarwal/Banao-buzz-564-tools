@@ -12,6 +12,7 @@ import {
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { MobileDock } from '@/components/MobileDock';
+import { PillMarquee } from '@/components/PillMarquee';
 import { Reveal } from '@/components/motion/Reveal';
 import { ToolCard, CATEGORY_TILE } from '@/components/ToolCard';
 import { getToolGlyph } from '@/components/ToolGlyph';
@@ -92,6 +93,17 @@ const SHORT_LABELS: Record<string, string> = {
   'word-character-counter': 'Word counter',
   'qr-code-generator': 'QR codes'
 };
+
+// Good things about the site, shown as pills after the most used tools. Every one opens a real page.
+const FEATURE_PILLS = [
+  { href: '/legal/data-guarantee', label: 'No uploads' },
+  { href: '/offline', label: 'Works offline' },
+  { href: '/studio', label: 'Chain tools in Studio' },
+  { href: '/share/trips', label: 'Plan a trip together' },
+  { href: '/share/games', label: 'Play with friends' },
+  { href: '/share/polls', label: 'Polls & forms' },
+  { href: '/share/landing', label: 'Make a web page' }
+];
 
 const EASE = EASE_OUT;
 
@@ -414,20 +426,13 @@ export default function HomePage() {
                 </AnimatePresence>
               </div>
 
-              {/* One scrolling row on phones (it never wraps into three lines); wraps normally on wider screens. */}
-              <div className="no-scrollbar -mx-4 mt-4 flex items-center gap-2 overflow-x-auto px-4 pb-2 pt-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
-                <span className="shrink-0 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-text-muted">Popular</span>
-                {shelfTools.slice(0, 4).map((tool, chipIndex) => (
-                  <Link
-                    key={tool.id}
-                    href={`/tool/${tool.slug}`}
-                    className={`shrink-0 whitespace-nowrap rounded-full border-2 border-pop-ink px-3 py-1.5 text-[11.5px] font-bold text-[#171326] shadow-toon-sm transition-transform hover:-translate-y-0.5 dark:border-black ${['bg-[#FFE0D6]', 'bg-[#D9EEFF]', 'bg-[#D6F7E7]', 'bg-[#EDE2FF]'][chipIndex % 4]
-                      }`}
-                  >
-                    {SHORT_LABELS[tool.slug] || tool.title}
-                  </Link>
-                ))}
-              </div>
+              <PillMarquee
+                label="Explore"
+                pills={[
+                  ...shelfTools.slice(0, 4).map((tool) => ({ href: `/tool/${tool.slug}`, label: SHORT_LABELS[tool.slug] || tool.title })),
+                  ...FEATURE_PILLS
+                ]}
+              />
               <Link
                 href="/studio"
                 className="toon mt-3 flex items-center gap-3 rounded-2xl bg-pop-lilac px-3 py-2 sm:mt-5 sm:py-2.5 text-pop-ink transition-transform hover:-translate-y-0.5"

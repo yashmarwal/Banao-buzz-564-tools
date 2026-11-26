@@ -481,8 +481,22 @@ button:active:not(:disabled),
   animation: toon-marquee 34s linear infinite;
 }
 
+/* The pill ticker: soft edges, a slower drift, and it stops while pointed at or focused. */
+.marquee-viewport {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+.marquee-pills { animation-duration: 42s; margin: 0; padding: 0; list-style: none; }
+.marquee-viewport:focus-within .marquee-track { animation-play-state: paused; }
+@media (hover: hover) {
+  .marquee-viewport:hover .marquee-track { animation-play-state: paused; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .marquee-track { animation: none; }
+  /* no drifting: an ordinary row to swipe, without the repeated copy */
+  .marquee-viewport { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+  .marquee-copy { display: none; }
 }
 
 .text-balance { text-wrap: balance; }

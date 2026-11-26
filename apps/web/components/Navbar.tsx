@@ -11,6 +11,7 @@ import { useAuth } from '@/context/AuthContext';
 import { BanaoBuzzLogo } from '@/components/BanaoBuzzLogo';
 import { CommandPalette } from '@/components/CommandPalette';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { useInstallApp } from '@/hooks/useInstallApp';
 import { Collapse } from '@/components/ui/Collapse';
 import { ToolItem } from '@banao/shared-types';
 
@@ -34,8 +35,7 @@ export function Navbar({ onSelectTool }: NavbarProps = {}) {
   const { user, signOut, openAuthModal } = useAuth();
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
-  const [installed, setInstalled] = useState(false);
+  const { installed, install: handleInstallClick } = useInstallApp();
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -52,30 +52,6 @@ export function Navbar({ onSelectTool }: NavbarProps = {}) {
       window.removeEventListener('banao:open-palette', openFromEvent);
     };
   }, []);
-
-  useEffect(() => {
-    // Already opened as an installed app: nothing left to offer.
-    setInstalled(window.matchMedia('(display-mode: standalone)').matches);
-  }, []);
-
-  useEffect(() => {
-    const handleBeforeInstall = (e: any) => {
-      e.preventDefault();
-      setDeferredPrompt(e);
-    };
-    window.addEventListener('beforeinstallprompt', handleBeforeInstall);
-    return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
-  }, []);
-
-  const handleInstallClick = async () => {
-    if (!deferredPrompt) {
-      alert('To install Banao Buzz as an offline app, open your browser menu and choose "Install app" or "Add to Home Screen".');
-      return;
-    }
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
-    setDeferredPrompt(null);
-  };
 
   return (
     <>
@@ -224,8 +200,8 @@ export function Navbar({ onSelectTool }: NavbarProps = {}) {
       </header>
 
       {/* Phones: the two things that used to hide in the menu sit right under the header and scroll away with the page.
-          The Studio has its own phone navigation, so it does not get this row. */}
-      {!pathname.startsWith('/studio') && (
+          The Studio has its own phone navigation and the home page has the floating dock, so neither gets this row. */}
+      {!pathname.startsWith('/studio') && pathname !== '/' && (
         <nav aria-label="Quick links" className="border-b border-border-subtle bg-canvas lg:hidden">
           <div className="container-page flex gap-2 overflow-x-auto py-2 no-scrollbar">
             {NAV_LINKS.filter((link) => link.href === '/share').map((link) => {
