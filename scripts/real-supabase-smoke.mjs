@@ -3,6 +3,7 @@
  * calls the app makes, with two throw-away accounts that are deleted at the end.
  *
  *   node scripts/real-supabase-smoke.mjs                       reads the URL and key from apps/web/.env.local
+ *   node scripts/real-supabase-smoke.mjs --domain mailinator.com    (a real project refuses example.com as an address)
  *   node scripts/real-supabase-smoke.mjs --url http://127.0.0.1:54330 --key anything     (the local stand-in)
  *
  * Before it can run on a real project: the SQL setup file must have been pasted into the SQL editor. The app itself only
@@ -57,7 +58,7 @@ async function rpc(fn, args, token) {
 const refuses = async (promise, what) => { try { await promise; } catch (e) { return e; } throw new Error(`${what} should have been refused`); };
 
 async function signUp(label) {
-  const email = `smoke-${label}-${randomBytes(4).toString('hex')}@example.com`;
+  const email = `smoke-${label}-${randomBytes(4).toString('hex')}@${arg('domain') || 'example.com'}`;
   const password = `Smoke-${randomBytes(6).toString('hex')}!`;
   const r = await rest('/auth/v1/signup', { method: 'POST', body: { email, password } });
   if (r.status >= 400) throw new Error(`sign-up failed (${r.status}): ${r.text}`);
