@@ -7,10 +7,22 @@ import { ClientErrorBoundary } from '@/components/ClientErrorBoundary';
 import { ServiceWorkerUpdateBanner } from '@/components/ServiceWorkerUpdateBanner';
 import { MotionRoot } from '@/components/motion/MotionRoot';
 import { ReviewPrompt } from '@/components/feedback/ReviewPrompt';
+import { SITE_NAME, SITE_TAGLINE, SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
+  // Every address on the page (canonical, share pictures) is built from this one, so they cannot disagree.
+  metadataBase: new URL(SITE_URL),
   title: 'Banao Buzz — Private Business & Utility Tools',
-  description: 'A focused suite of free business and everyday utilities that run in your browser. Merge PDFs, compress images, calculate loans, convert units, and generate documents with zero uploads.',
+  description: 'Free tools for PDFs, images, calculators, converters and text. They run in your browser, so nothing is uploaded. No watermarks.',
+  // "./" means "this very page": each page gets its own canonical link, and one page can override it.
+  alternates: { canonical: './' },
+  openGraph: {
+    type: 'website',
+    siteName: SITE_NAME,
+    locale: 'en',
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: `${SITE_NAME}: ${SITE_TAGLINE}` }]
+  },
+  twitter: { card: 'summary_large_image', images: ['/og-image.png'] },
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,

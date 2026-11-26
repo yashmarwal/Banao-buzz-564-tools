@@ -287,11 +287,11 @@ export const robotsSitemapGeneratorTool = defineTool({
   categoryId: 'web-design-css-svg-accessibility',
   status: 'ready',
   inputs: [
-    { id: 'siteUrl', label: 'Canonical Site URL', type: 'text', defaultValue: 'https://banaobuzz.com', required: true }
+    { id: 'siteUrl', label: 'Canonical Site URL', type: 'text', defaultValue: 'https://banao-buzz.com', required: true }
   ],
-  examples: [{ label: 'Generate robots & sitemap for banaobuzz.com', values: { siteUrl: 'https://banaobuzz.com' } }],
+  examples: [{ label: 'Generate robots & sitemap for banao-buzz.com', values: { siteUrl: 'https://banao-buzz.com' } }],
   run(inputs) {
-    const url = String(inputs.siteUrl || 'https://banaobuzz.com').replace(/\/$/, '');
+    const url = String(inputs.siteUrl || 'https://banao-buzz.com').replace(/\/$/, '');
     const robots = `User-agent: *\nAllow: /\n\nSitemap: ${url}/sitemap.xml`;
     const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>${url}/</loc>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n  </url>\n</urlset>`;
     return { robots, sitemap, url };
@@ -384,9 +384,9 @@ export const corsHeaderDebuggerTool = defineTool({
   categoryId: 'security-cryptography-networking',
   status: 'ready',
   inputs: [
-    { id: 'origin', label: 'Allowed Origin', type: 'text', defaultValue: 'https://banaobuzz.com', required: true }
+    { id: 'origin', label: 'Allowed Origin', type: 'text', defaultValue: 'https://banao-buzz.com', required: true }
   ],
-  examples: [{ label: 'CORS for banaobuzz.com', values: { origin: 'https://banaobuzz.com' } }],
+  examples: [{ label: 'CORS for banao-buzz.com', values: { origin: 'https://banao-buzz.com' } }],
   run(inputs) {
     const origin = String(inputs.origin || '*').trim();
     const headers = `Access-Control-Allow-Origin: ${origin}\nAccess-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS\nAccess-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With\nAccess-Control-Max-Age: 86400`;
@@ -738,7 +738,7 @@ export const businessCardQrStudioTool = defineTool({
   inputs: [
     { id: 'name', label: 'Full Name', type: 'text', defaultValue: 'Alex Mercer', required: true },
     { id: 'title', label: 'Job Title', type: 'text', defaultValue: 'Principal Architect' },
-    { id: 'email', label: 'Work Email', type: 'text', defaultValue: 'alex@banaobuzz.com', required: true },
+    { id: 'email', label: 'Work Email', type: 'text', defaultValue: 'alex@banao-buzz.com', required: true },
     { id: 'phone', label: 'Phone Number', type: 'text', defaultValue: '+1 (555) 019-2834' }
   ],
   examples: [{ label: 'Alex Mercer vCard', values: { name: 'Alex Mercer', title: 'Architect', email: 'alex@test.com', phone: '+15550192834' } }],
@@ -770,12 +770,12 @@ export const utmCampaignUrlBuilderTool = defineTool({
   categoryId: 'business-finance-freelance-productivity',
   status: 'ready',
   inputs: [
-    { id: 'url', label: 'Destination URL', type: 'text', defaultValue: 'https://banaobuzz.com', required: true },
+    { id: 'url', label: 'Destination URL', type: 'text', defaultValue: 'https://banao-buzz.com', required: true },
     { id: 'source', label: 'Campaign Source (e.g. twitter, newsletter)', type: 'text', defaultValue: 'twitter', required: true },
     { id: 'medium', label: 'Campaign Medium (e.g. social, email, cpc)', type: 'text', defaultValue: 'social', required: true },
     { id: 'campaign', label: 'Campaign Name (e.g. v2_launch)', type: 'text', defaultValue: 'v2_launch', required: true }
   ],
-  examples: [{ label: 'Twitter launch campaign URL', values: { url: 'https://banaobuzz.com', source: 'twitter', medium: 'social', campaign: 'v2_launch' } }],
+  examples: [{ label: 'Twitter launch campaign URL', values: { url: 'https://banao-buzz.com', source: 'twitter', medium: 'social', campaign: 'v2_launch' } }],
   run(inputs) {
     const base = String(inputs.url || 'https://example.com').trim();
     const s = encodeURIComponent(String(inputs.source || 'social'));

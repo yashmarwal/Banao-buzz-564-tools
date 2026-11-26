@@ -80,10 +80,10 @@ export const privacyPolicyGeneratorTool = defineTool({
   status: 'ready',
   inputs: [
     { id: 'siteName', label: 'Website / App Name', type: 'text', defaultValue: 'Banao Buzz', required: true },
-    { id: 'contactEmail', label: 'Privacy Contact Email', type: 'text', defaultValue: 'privacy@banaobuzz.com', required: true }
+    { id: 'contactEmail', label: 'Privacy Contact Email', type: 'text', defaultValue: 'privacy@banao-buzz.com', required: true }
   ],
   examples: [
-    { label: 'Privacy policy for Banao Buzz', values: { siteName: 'Banao Buzz', contactEmail: 'privacy@banaobuzz.com' } }
+    { label: 'Privacy policy for Banao Buzz', values: { siteName: 'Banao Buzz', contactEmail: 'privacy@banao-buzz.com' } }
   ],
   run(inputs) {
     const site = String(inputs.siteName || 'Banao Buzz').trim();

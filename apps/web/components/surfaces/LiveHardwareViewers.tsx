@@ -195,7 +195,7 @@ export function Game2048Viewer({ initialData }: { initialData?: any }) {
             return (
               <div
                 key={`${r}-${c}`}
-                className="rounded-xl flex items-center justify-center font-black transition-all shadow-xs"
+                className="rounded-xl flex items-center justify-center font-black transition-colors shadow-xs"
                 style={{
                   backgroundColor: val === 0 ? 'rgba(238, 228, 218, 0.35)' : style.bg,
                   color: style.text,

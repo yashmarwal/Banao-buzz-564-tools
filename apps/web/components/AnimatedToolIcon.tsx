@@ -136,7 +136,7 @@ export function AnimatedToolIcon({
 
   // 3. Domain Micro-Animations on Hover / Idle (hardware accelerated CSS transitions)
   return (
-    <div className={`${sizeClasses} ${badgeStyle.bg} ${badgeStyle.text} border ${badgeStyle.border} flex items-center justify-center shrink-0 shadow-sm transition-all duration-200 ${className}`}>
+    <div className={`${sizeClasses} ${badgeStyle.bg} ${badgeStyle.text} border ${badgeStyle.border} flex items-center justify-center shrink-0 shadow-sm transition-[color,background-color,border-color,box-shadow,transform] duration-200 ${className}`}>
       {ToolGlyph ? (
         <div className={`transition-transform duration-200 ${isHovered ? 'scale-110' : ''}`}>
           <ToolGlyph size={iconSizes} strokeWidth={1.75} />

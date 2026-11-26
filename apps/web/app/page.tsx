@@ -24,6 +24,16 @@ import {
   UserCategoryId
 } from '@banao/tool-registry';
 import { ToolItem } from '@banao/shared-types';
+import { absoluteUrl, SITE_NAME, SITE_TAGLINE } from '@/lib/site';
+import { EASE_OUT } from '@/lib/motion';
+
+const SITE_LD = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', '@id': absoluteUrl('/#website'), url: absoluteUrl('/'), name: SITE_NAME, description: `${SITE_NAME}: ${SITE_TAGLINE}`, inLanguage: 'en', publisher: { '@id': absoluteUrl('/#organization') } },
+    { '@type': 'Organization', '@id': absoluteUrl('/#organization'), name: SITE_NAME, url: absoluteUrl('/'), logo: absoluteUrl('/icon-512.png') }
+  ]
+};
 
 const CATEGORY_ICONS: Record<UserCategoryId, React.ComponentType<{ className?: string }>> = {
   pdf: FileText,
@@ -82,7 +92,7 @@ const SHORT_LABELS: Record<string, string> = {
   'qr-code-generator': 'QR codes'
 };
 
-const EASE = [0.22, 1, 0.36, 1] as const;
+const EASE = EASE_OUT;
 
 function sortByDemand(a: ToolItem, b: ToolItem): number {
   const ra = DEMAND_RANK.get(a.slug);
@@ -258,6 +268,8 @@ export default function HomePage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-text-primary">
+      {/* Facts about the site for search engines: its name, address and logo. Nothing here that is not on the site. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_LD) }} />
       <Navbar />
 
       <main className="flex-1">
@@ -301,7 +313,7 @@ export default function HomePage() {
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55, delay: 0.12, ease: EASE }}
-                className="mt-7 max-w-lg text-[14.5px] font-semibold leading-relaxed text-text-secondary sm:text-base"
+                className="mt-10 max-w-lg text-[14.5px] font-semibold leading-relaxed text-text-secondary sm:text-base"
               >
                 Merge PDFs, convert pages to images, compress photos, run the numbers.
                 Free forever, no watermarks, nothing leaves your browser.
@@ -450,7 +462,7 @@ export default function HomePage() {
                     <span className="h-2 w-2 rounded-full bg-border-strong" />
                     <span className="h-2 w-2 rounded-full bg-border-strong" />
                     <span className="mx-auto rounded-md border border-border-subtle bg-canvas px-2.5 py-0.5 text-[10px] text-text-muted">
-                      banaobuzz.com/tool/pdf-merger
+                      banao-buzz.com/tool/pdf-merger
                     </span>
                   </div>
 
@@ -567,12 +579,14 @@ export default function HomePage() {
           </motion.div>
 
           <div className="toon mt-5 overflow-hidden rounded-2xl bg-surface">
-            <div className="grid md:grid-cols-2">
+            {/* minmax(0, 1fr): a column may be narrower than its text, so a long description ends in "…" instead of running off the card */}
+            <div className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-[repeat(2,minmax(0,1fr))]">
               {shelfTools.slice(0, 8).map((tool, index) => {
                 const Icon = getToolGlyph(tool);
                 return (
                   <motion.div
                     key={tool.id}
+                    className="min-w-0"
                     initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, margin: '-40px' }}
@@ -835,16 +849,16 @@ export default function HomePage() {
                   </button>
                 </div>
               ) : (
-                <motion.div layout className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
-                  <AnimatePresence mode="popLayout" initial={false}>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
+                  {/* Filtering happens as you type, so the cards only fade (no sliding layout animation across 164 cards). */}
+                  <AnimatePresence initial={false}>
                     {displayedTools.map(tool => (
                       <motion.div
                         key={tool.id}
-                        layout
-                        initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.98 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.98 }}
-                        transition={{ duration: 0.22, ease: EASE }}
+                        initial={shouldReduceMotion ? false : { opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.12, ease: EASE }}
                       >
                         <ToolCard
                           tool={tool}
@@ -854,7 +868,7 @@ export default function HomePage() {
                       </motion.div>
                     ))}
                   </AnimatePresence>
-                </motion.div>
+                </div>
               )}
             </div>
           </div>

@@ -213,3 +213,46 @@ describe('Phase 26 — landing page: owning it', () => {
     await assert.rejects(h.sqlAs(alice, "update cloud_landings set name = 'x'"), /permission denied/);
   });
 });
+
+describe('Phase 26 — one address, one owner; and nobody can pass as us', () => {
+  it('two people can never have the same address: the second is told it is taken, even with different capitals or spaces', async () => {
+    await clear(alice, bob);
+    await save(alice, { slug: 'asha-bakery' });
+    await code(save(bob, { slug: 'asha-bakery' }), 'slug_taken');
+    await code(save(bob, { slug: '  ASHA-Bakery ' }), 'slug_taken');
+    assert.deepEqual(await h.rpc(bob, 'landing_slug_free', { p_slug: 'Asha-Bakery' }), { free: false, reason: 'taken' });
+    assert.equal((await h.sql("select count(*)::int as n from cloud_landings where slug = 'asha-bakery'"))[0].n, 1);
+  });
+
+  it('two people CAN have the same business name, because only the address has to be different', async () => {
+    await clear(alice, bob);
+    await save(alice, { slug: 'asha-one', name: 'Asha Bakery' });
+    assert.equal((await save(bob, { slug: 'asha-two', name: 'Asha Bakery' })).name, 'Asha Bakery');
+  });
+
+  it('a name frees up again when its owner changes it, deletes the page, or deletes the account', async () => {
+    await clear(alice, bob, carol);
+    await save(alice, { slug: 'free-me' });
+    await save(alice, { slug: 'moved-on' });
+    assert.equal((await save(bob, { slug: 'free-me' })).slug, 'free-me');
+    await h.rpc(bob, 'delete_landing');
+    assert.equal((await save(carol, { slug: 'free-me' })).slug, 'free-me');
+    const gone = await h.user('goner-landing');
+    await save(gone, { slug: 'goner-page' });
+    await h.sql('delete from auth.users where id = $1', [gone]);
+    await clear(alice);
+    assert.equal((await save(alice, { slug: 'goner-page' })).slug, 'goner-page');
+  });
+
+  it('our own names cannot be taken, in any spelling, or inside a longer name: banao, banao-buzz, phaseline', async () => {
+    await clear(bob);
+    for (const slug of ['banao-buzz', 'banaobuzz', 'phaseline', 'banao-sweets', 'my-banao', 'banaobuzz-support', 'phaseline-labs', 'official-phaseline', 'buzz', 'banao']) {
+      await code(save(bob, { slug }), 'slug_reserved', undefined);
+      assert.deepEqual(await h.rpc(bob, 'landing_slug_free', { p_slug: slug }), { free: false, reason: 'reserved' }, slug);
+    }
+    for (const slug of ['banana-shop', 'buzzfeed-fan', 'bano-store', 'phase-line', 'pha-seline']) {
+      await clear(bob);
+      assert.equal((await save(bob, { slug })).slug, slug, `${slug} should be allowed`);
+    }
+  });
+});

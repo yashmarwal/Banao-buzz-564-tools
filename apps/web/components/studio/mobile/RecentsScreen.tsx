@@ -106,7 +106,7 @@ export function RecentsScreen({ tabs, activeId, titleFor, categoryFor, toolFor, 
                     initial={{ opacity: 0, y: 40, scale: 0.92 }}
                     animate={
                       closingAll
-                        ? { opacity: 0, y: -420, scale: 0.9, transition: { duration: CARD_OUT_MS / 1000, ease: 'easeIn', delay: Math.min(index, 5) * (CARD_STAGGER_MS / 1000) } }
+                        ? { opacity: 0, y: -420, scale: 0.9, transition: { duration: CARD_OUT_MS / 1000, ease: [0.23, 1, 0.32, 1], delay: Math.min(index, 5) * (CARD_STAGGER_MS / 1000) } }
                         : { opacity: 1, y: 0, scale: 1, transition: { ...SPRING.soft, delay: index * 0.04 } }
                     }
                     exit={{ opacity: 0, y: -420, transition: { duration: 0.22 } }}

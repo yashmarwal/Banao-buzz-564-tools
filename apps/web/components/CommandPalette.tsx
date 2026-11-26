@@ -111,7 +111,7 @@ export function CommandPalette({ isOpen, onClose, onSelectTool }: CommandPalette
       onClick={onClose}
     >
       <div 
-        className={`w-full max-w-2xl bg-surface border border-border-subtle rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh] text-text-primary ${closing ? 'modal-out' : 'modal-in'}`}
+        className={`w-full max-w-2xl bg-surface border border-border-subtle rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh] text-text-primary ${closing ? 'palette-out' : 'palette-in'}`}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
@@ -165,7 +165,7 @@ export function CommandPalette({ isOpen, onClose, onSelectTool }: CommandPalette
                   key={tool.id}
                   onClick={() => handleSelect(tool)}
                   onMouseEnter={() => setSelectedIndex(idx)}
-                  className={`p-3 rounded-xl flex items-center justify-between cursor-pointer transition-all duration-100 ${
+                  className={`p-3 rounded-xl flex items-center justify-between cursor-pointer transition-colors duration-100 ${
                     isSelected
                       ? 'bg-accent/10 border-accent/30 text-accent dark:bg-accent/20'
                       : 'hover:bg-canvas text-text-primary'

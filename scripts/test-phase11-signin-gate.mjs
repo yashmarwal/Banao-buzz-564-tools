@@ -1,6 +1,6 @@
 /**
  * Phase 11 Verification Suite: required free sign-in gate
- * - Running a tool needs an account (Google or email+password); no guest mode
+ * - Running a tool needs an account, and sign-in is by Google only (no passwords, no separate sign-up); no guest mode
  * - Dev bypass only in `next dev` with Supabase unconfigured
  * - Every Run entry point calls requireAuth() before it starts work
  */
@@ -20,7 +20,7 @@ describe('Phase 11 — Task 1: auth core', () => {
   const navbar = read('apps/web/components/Navbar.tsx');
 
   it('exposes the gate API', () => {
-    for (const name of ['requireAuth', 'canRun', 'isSignedIn', 'openAuthModal', 'signUpWithPassword', 'signInWithPassword']) {
+    for (const name of ['requireAuth', 'canRun', 'isSignedIn', 'openAuthModal', 'signInWithGoogle']) {
       assert.match(auth, new RegExp(`\\b${name}\\b`), `AuthContext must expose ${name}`);
     }
   });
@@ -44,15 +44,19 @@ describe('Phase 11 — Task 1: auth core', () => {
     assert.match(read('playwright.config.ts'), /NEXT_PUBLIC_E2E_AUTH_BYPASS/);
   });
 
-  it('rejects short passwords locally before any Supabase call', () => {
-    const fn = auth.slice(auth.indexOf('const signUpWithPassword'));
-    const guard = fn.indexOf('length < 8');
-    const call = fn.indexOf('supabase.auth.signUp');
-    assert.ok(guard > -1 && call > -1 && guard < call, 'length<8 guard must precede supabase.auth.signUp');
+  it('has no password sign-up, sign-in, reset or recovery anywhere in the app', () => {
+    for (const gone of ['signUpWithPassword', 'resetPasswordForEmail', 'PASSWORD_RECOVERY', 'updatePassword', 'recoveryMode', 'Check your email to confirm']) {
+      assert.ok(!auth.includes(gone), `AuthContext must not contain ${gone}`);
+    }
+    assert.ok(!read('apps/web/lib/supabase.ts').includes('resetPasswordForEmail'));
   });
 
-  it('sign-up without a session reports confirm-email and does not sign in', () => {
-    assert.match(auth, /Check your email to confirm your account/);
+  it('the only email sign-in is the test one for a backend on this computer, and it refuses to do anything on a real project', () => {
+    const fn = auth.slice(auth.indexOf('const signInForLocalTesting'));
+    const guard = fn.indexOf('if (!isLocalBackend)');
+    const call = fn.indexOf('supabase.auth.signInWithPassword');
+    assert.ok(guard > -1 && call > -1 && guard < call, 'the local-only guard must come before any email sign-in call');
+    assert.match(env, /export const isLocalBackend[\s\S]*localhost\|127\\.0\\.0\\.1/);
   });
 
   it('redirects back to the current page, not /', () => {
@@ -76,13 +80,23 @@ describe('Phase 11 — Task 2: auth modal', () => {
     }
   });
 
-  it('offers Google plus email+password sign in and create account', () => {
+  it('offers Google only: no password field, no create-account step, no forgotten-password link', () => {
     assert.match(modal, /Continue with Google/);
-    assert.match(modal, /Create account/);
-    assert.match(modal, /type="password"/);
-    assert.match(modal, /minLength=\{8\}/);
-    assert.match(modal, /signUpWithPassword/);
-    assert.match(modal, /signInWithPassword/);
+    for (const gone of ['Create account', 'type="password"', 'Forgot password', 'signUpWithPassword', 'signInWithPassword', 'Choose a new password']) {
+      assert.ok(!modal.includes(gone), `AuthModal must not contain ${gone}`);
+    }
+  });
+
+  it('says before the button is pressed what Google shares, and links the Terms and Privacy Policy', () => {
+    assert.match(modal, /name, email address and profile picture/);
+    assert.match(modal, /never see your Google password/);
+    assert.match(modal, /href="\/legal\/terms"/);
+    assert.match(modal, /href="\/legal\/privacy"/);
+  });
+
+  it('the test sign-in by email is shown only for a backend on this computer', () => {
+    assert.match(modal, /isLocalBackend &&/);
+    assert.match(modal, /This computer only/);
   });
 
   it('exports AuthModalHost wired to context state', () => {
@@ -186,15 +200,6 @@ describe('Phase 11 — Final review fixes', () => {
     assert.match(auth, /banao_supabase_auth_token/);
     // both the initial getSession path and the auth-state listener must use the same resolver
     assert.equal((auth.match(/resolveUser\(/g) || []).length >= 3, true, 'resolveUser defined and used in getSession + listener');
-  });
-
-  it('password accounts can reset a forgotten password', () => {
-    assert.match(modal, /Forgot password\?/);
-    assert.match(auth, /resetPasswordForEmail/);
-    assert.match(auth, /PASSWORD_RECOVERY/);
-    assert.match(auth, /updateUser\(\{\s*password/);
-    assert.match(modal, /Choose a new password/);
-    assert.match(read('apps/web/lib/supabase.ts'), /resetPasswordForEmail/);
   });
 
   it('Terms does not claim usage counters follow you across devices (nothing reads them back)', () => {

@@ -4,7 +4,10 @@
  */
 
 /** Fast out, gentle landing: the default for things entering the screen. */
-export const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+export const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+
+/** A small playful overshoot (badges, checks). Matches --ease-pop in globals.css. */
+export const EASE_POP = [0.34, 1.56, 0.64, 1] as const;
 
 /** Springs. `soft` for panels and layout, `pop` for small playful things (badges, checks), `snappy` for toggles. */
 export const SPRING = {

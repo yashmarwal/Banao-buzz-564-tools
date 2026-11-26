@@ -334,12 +334,12 @@ describe('Phase 15 — motion kit', () => {
 });
 
 describe('Phase 15 — desktop motion', () => {
-  it('tabs pop in, the Tray drawer slides in, rows arrive, the count bumps, and the active panel fades up', () => {
+  it('tabs pop in, the Tray drawer slides in, rows arrive, the count bumps; switching tabs itself does not animate (done many times a day)', () => {
     const tabs = read('apps/web/components/studio/TabStrip.tsx');
     for (const s of ['pop-in', 'bump', 'soft-pulse', 'trayAttention']) has(tabs, s);
     const drawer = read('apps/web/components/studio/TrayDrawer.tsx');
     for (const s of ['drawer-in', 'drawer-out', 'AnimatePresence', '<m.li', 'AnimatedCheck']) has(drawer, s);
-    has(read('apps/web/components/studio/StudioShell.tsx'), "active ? 'view-in'");
+    assert.ok(!read('apps/web/components/studio/StudioShell.tsx').includes("'view-in'"), 'a tab switch must not play an animation');
     has(read('apps/web/components/tool/ToolInputPane.tsx'), 'btn-working');
     has(read('apps/web/components/tool/ResultPanel.tsx'), 'rise-in');
     has(read('apps/web/components/tool/ResultPanel.tsx'), 'AnimatedCheck');

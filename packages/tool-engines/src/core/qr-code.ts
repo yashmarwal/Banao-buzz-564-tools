@@ -80,7 +80,7 @@ export interface QrCodeResult {
 
 export function generateQrCode(text: string, pixelSize: number = 240, color: string = '#000000', bgColor: string = '#FFFFFF'): QrCodeResult {
   const enc = new TextEncoder();
-  const payload = enc.encode(text || 'https://banaobuzz.com');
+  const payload = enc.encode(text || 'https://banao-buzz.com');
 
   // Choose the smallest version that fits the data
   // Mode: Byte (4 bits = 0100) + Character Count (8 bits for V1-9) + data + terminator (4 bits)

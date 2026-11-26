@@ -130,7 +130,7 @@ export async function executeTool(tool: ToolItem, inputs: Record<string, any> = 
 
     // 4. QR Code & Barcode Viewer Contract: { svg, dataUrl, matrixSize }
     else if (slug.includes('qr-code') || slug.includes('qr-generator') || slug.includes('qr')) {
-      const textToEncode = inputs.text || inputStr || 'https://banaobuzz.com';
+      const textToEncode = inputs.text || inputStr || 'https://banao-buzz.com';
       data = microApps.generateSvgQrCode(textToEncode, 256, '#0F172A');
     }
 
@@ -186,7 +186,7 @@ export async function executeTool(tool: ToolItem, inputs: Record<string, any> = 
     else if (slug.includes('regex-test') || slug.includes('regex')) {
       const pat = inputs.pattern || inputStr || '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$';
       const flg = inputs.flags || 'g';
-      const str = inputs.testString || 'Contact team@banaobuzz.com for support or feedback.';
+      const str = inputs.testString || 'Contact team@banao-buzz.com for support or feedback.';
       data = rootTextExt.testRegex(pat, flg, str);
     }
 
@@ -366,7 +366,7 @@ export async function executeTool(tool: ToolItem, inputs: Record<string, any> = 
     } else if (slug.includes('case-convert') || slug.includes('camelcase') || slug.includes('kebab-case')) {
       data = archetypes.convertCases(inputStr || 'banao buzz modern utility platform');
     } else if (slug.includes('url-encode') || slug.includes('url-decode') || slug.includes('uri-encoder')) {
-      data = archetypes.encodeDecodeUrl(inputStr || 'https://banaobuzz.com/search?q=free tools & utilities', slug.includes('decode') ? 'decode' : 'encode');
+      data = archetypes.encodeDecodeUrl(inputStr || 'https://banao-buzz.com/search?q=free tools & utilities', slug.includes('decode') ? 'decode' : 'encode');
     } else if (slug.includes('html-entity') || slug.includes('html-encode') || slug.includes('html-decode')) {
       data = archetypes.encodeDecodeHtml(inputStr || '<div>Hello & welcome to "Banao Buzz"!</div>', slug.includes('decode') ? 'decode' : 'encode');
     }

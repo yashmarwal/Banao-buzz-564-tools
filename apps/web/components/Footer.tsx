@@ -59,7 +59,7 @@ export function Footer() {
             <ul className="space-y-2">
               {USER_CATEGORIES.map((cat) => (
                 <li key={cat.id}>
-                  <Link href={`/?category=${cat.id}`} className="text-[13px] text-slate-300 transition-colors hover:text-white">
+                  <Link href={`/categories/${cat.id}`} className="text-[13px] text-slate-300 transition-colors hover:text-white">
                     {cat.name}
                   </Link>
                 </li>

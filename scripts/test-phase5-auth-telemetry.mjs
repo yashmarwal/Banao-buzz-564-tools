@@ -411,10 +411,10 @@ describe('Phase 5 — Auth Contract & Security Verification', () => {
     assert.ok(!authCode.includes('isGuest'), 'No guest state');
   });
 
-  it('email sign-up without a session says to confirm email and does not falsely sign user in', () => {
+  it('there is no email sign-up: Google is the only way in on a real project', () => {
     const authCode = fs.readFileSync(path.resolve(rootDir, 'apps/web/context/AuthContext.tsx'), 'utf8');
-    assert.match(authCode, /Check your email to confirm your account/);
-    assert.match(authCode, /if \(!data\.session\) return \{ message:/, 'Must return before treating user as signed in');
+    assert.ok(!authCode.includes('signUpWithPassword') && !authCode.includes('Check your email to confirm'));
+    assert.match(authCode, /signInWithOAuth\(\{\s*provider:\s*'google'/);
   });
 });
 
@@ -423,10 +423,11 @@ describe('Phase 5 — Tool usage stays on the device (changed in phase 35: only 
     assert.equal(fs.existsSync(path.resolve(rootDir, 'apps/web/app/api/telemetry')), false);
   });
 
-  it('the app never sends which tools you use anywhere', () => {
+  it('the only thing sent about tool use is the tool address, into one total shared by everybody (no inputs, no account)', () => {
     const authCode = fs.readFileSync(path.resolve(rootDir, 'apps/web/context/AuthContext.tsx'), 'utf8');
-    assert.ok(!authCode.includes('increment_tool_usage'), 'AuthContext must not call increment_tool_usage');
-    assert.ok(!/api\/telemetry/.test(authCode));
+    assert.ok(!authCode.includes('increment_tool_usage'), 'the old per-person counter is gone');
+    assert.match(authCode, /callCloud\('record_tool_use', \{ p_tool: toolId \}\)/);
+    assert.ok(!/record_tool_use[^)]*(inputs|output|email|user\.id)/.test(authCode), 'nothing but the tool address is sent');
     assert.match(authCode, /saveLocalUsage\(next\)/, 'the local counter is still kept for recents');
   });
 });

@@ -38,7 +38,7 @@ async function testEngines() {
   // 4. QR Code Generator
   const qrTool = getToolBySlug('qr-code-generator') || ALL_TOOLS.find(t => t.id.includes('qr-code'));
   console.log('Testing QR Code Tool:', qrTool?.title);
-  const qrRes = (await executeTool(qrTool, { text: 'https://banaobuzz.com' })).data;
+  const qrRes = (await executeTool(qrTool, { text: 'https://banao-buzz.com' })).data;
   if (!qrRes.dataUrl || !qrRes.text) throw new Error('QR code engine failed: ' + JSON.stringify(qrRes));
   console.log('✓ QR Code Engine PASS: length =', qrRes.dataUrl.length);
 
@@ -100,7 +100,7 @@ async function testEngines() {
   const regexRes = (await executeTool(regexTool, {
     pattern: '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}',
     flags: 'g',
-    testString: 'Contact us at team@banaobuzz.com and support@company.org'
+    testString: 'Contact us at team@banao-buzz.com and support@company.org'
   })).data;
   if (!regexRes.valid || regexRes.matchCount !== 2) throw new Error('Regex engine failed: ' + JSON.stringify(regexRes));
   console.log('✓ Regex Tester Engine PASS: matchCount =', regexRes.matchCount, 'matches =', regexRes.matches.map(m => m.fullMatch));

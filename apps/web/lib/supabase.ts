@@ -40,14 +40,6 @@ export const supabase = (clientInstance || {
       data: { user: null, session: null },
       error: { message: 'Authentication is not configured on this installation.' }
     }),
-    resetPasswordForEmail: async () => ({
-      data: {},
-      error: { message: 'Authentication is not configured on this installation.' }
-    }),
-    updateUser: async () => ({
-      data: { user: null },
-      error: { message: 'Authentication is not configured on this installation.' }
-    }),
     signInWithPassword: async () => ({
       data: { user: null, session: null },
       error: { message: 'Authentication is not configured on this installation.' }

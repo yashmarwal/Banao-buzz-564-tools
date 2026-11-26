@@ -73,7 +73,7 @@ test.describe('forms', () => {
     const id = await buildForm(maker.page, 'Limits', [{ q: 'Short one' }, { q: 'A paragraph', kind: 'long' }]);
 
     await guest.page.goto(`/f/${id}`);
-    await expect(guest.page.getByText('0/100')).toBeVisible();
+    await expect(guest.page.getByText('0/100', { exact: true })).toBeVisible();
     await expect(guest.page.getByText('0/50 words · 0/400')).toBeVisible();
     await guest.page.getByRole('button', { name: 'Send my answers' }).click();
     await expect(guest.page.getByRole('alert').filter({ hasText: 'Please answer question 1' })).toBeVisible();

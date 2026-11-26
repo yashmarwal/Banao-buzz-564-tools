@@ -12,6 +12,9 @@ import { ShieldCheck, Zap, Globe, HelpCircle, AlertCircle, ArrowRight, Lock, Wif
 import { FavouriteButton } from './FavouriteButton';
 import { Disclosure } from '@/components/ui/Disclosure';
 import { Reveal } from '@/components/motion/Reveal';
+import { absoluteUrl, SITE_NAME } from '@/lib/site';
+import { toolDescription, toolTitle } from '@/lib/seo';
+import { LEGAL } from '@/lib/legal';
 
 interface ToolPageProps {
   params: Promise<{ slug: string }>;
@@ -28,26 +31,26 @@ export async function generateMetadata({ params }: ToolPageProps): Promise<Metad
   const tool = getToolBySlug(slug);
   if (!tool || tool.status === 'hidden') return { title: 'Tool Not Found — Banao Buzz' };
 
-  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://banaobuzz.com').replace(/\/$/, '');
-  const canonicalUrl = `${baseUrl}/tool/${slug}`;
-  const fullDescription = `${tool.description} Free, instant, and runs 100% in your browser with zero data uploads.`;
+  const canonicalUrl = absoluteUrl(`/tool/${slug}`);
+  const fullDescription = toolDescription(tool.description);
+  const title = toolTitle(tool.title);
 
   return {
-    title: `${tool.title} — 100% Free & Private Online Tool | Banao Buzz`,
+    title,
     description: fullDescription,
     keywords: [tool.title, tool.category, ...tool.tags, 'free online tools', 'PWA utility', 'private client tool'],
     alternates: {
       canonical: canonicalUrl
     },
     openGraph: {
-      title: `${tool.title} — Free Online Tool | Banao Buzz`,
+      title,
       description: fullDescription,
       url: canonicalUrl,
-      siteName: 'Banao Buzz',
+      siteName: SITE_NAME,
       type: 'website',
       images: [
         {
-          url: `${baseUrl}/og-image.png`,
+          url: absoluteUrl('/og-image.png'),
           width: 1200,
           height: 630,
           alt: `${tool.title} — Banao Buzz`
@@ -56,9 +59,9 @@ export async function generateMetadata({ params }: ToolPageProps): Promise<Metad
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${tool.title} — Banao Buzz`,
-      description: tool.description,
-      images: [`${baseUrl}/og-image.png`]
+      title,
+      description: fullDescription,
+      images: [absoluteUrl('/og-image.png')]
     }
   };
 }
@@ -129,8 +132,8 @@ export default async function ToolDetailPage({ params }: ToolPageProps) {
   const howItWorks = getHowItWorks(tool);
   const userCategory = getUserCategoryForTool(tool);
 
-  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://banaobuzz.com').replace(/\/$/, '');
-  const canonicalUrl = `${baseUrl}/tool/${tool.slug}`;
+  const canonicalUrl = absoluteUrl(`/tool/${tool.slug}`);
+  const categoryUrl = absoluteUrl(`/categories/${userCategory}`);
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -153,13 +156,27 @@ export default async function ToolDetailPage({ params }: ToolPageProps) {
     ]
   };
 
-  const reportHref = `mailto:support@banaobuzz.com?subject=Issue%20Report%3A%20${encodeURIComponent(tool.title)}&body=Tool%20Slug%3A%20${tool.slug}%0A%0ADescription%20of%20issue%3A%0A`;
+  const breadcrumbLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'All tools', item: absoluteUrl('/') },
+      { '@type': 'ListItem', position: 2, name: tool.category, item: categoryUrl },
+      { '@type': 'ListItem', position: 3, name: tool.title, item: canonicalUrl }
+    ]
+  };
+
+  const reportHref = `mailto:${LEGAL.email}?subject=Issue%20Report%3A%20${encodeURIComponent(tool.title)}&body=Tool%20Slug%3A%20${tool.slug}%0A%0ADescription%20of%20issue%3A%0A`;
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-text-primary selection:bg-accent selection:text-white">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
       />
 
       <Navbar />
@@ -173,7 +190,7 @@ export default async function ToolDetailPage({ params }: ToolPageProps) {
               <Link href="/" className="shrink-0 font-medium transition-colors hover:text-text-primary">Tools</Link>
               <span className="hidden text-border-strong sm:inline">/</span>
               <Link
-                href={`/?category=${userCategory}`}
+                href={`/categories/${userCategory}`}
                 className="hidden shrink-0 font-medium transition-colors hover:text-text-primary sm:inline"
               >
                 {tool.category}
@@ -248,7 +265,7 @@ export default async function ToolDetailPage({ params }: ToolPageProps) {
                       Related {tool.category.toLowerCase()} tools
                     </h2>
                     <Link
-                      href={`/?category=${userCategory}`}
+                      href={`/categories/${userCategory}`}
                       className="inline-flex items-center gap-1 text-[12px] font-semibold text-accent hover:underline"
                     >
                       View all <ArrowRight className="h-3 w-3" />

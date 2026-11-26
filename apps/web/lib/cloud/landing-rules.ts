@@ -10,6 +10,9 @@ export const RESERVED_SLUGS = [
   'null', 'undefined', 'root', 'ftp', 'smtp', 'ns1', 'ns2'
 ] as const;
 
+/** Our brand and our company's name, anywhere in an address (banao-sweets, my-banao, phaseline-labs). Same rule as the database. */
+const BRAND_NAME = /banao|phaseline/;
+
 const SLUG_FORMAT = /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/;
 
 export function normalizeSlug(raw: string): string {
@@ -20,7 +23,7 @@ export function normalizeSlug(raw: string): string {
 export function slugProblem(raw: string): 'invalid' | 'reserved' | null {
   const slug = normalizeSlug(raw);
   if (!SLUG_FORMAT.test(slug)) return 'invalid';
-  if ((RESERVED_SLUGS as readonly string[]).includes(slug)) return 'reserved';
+  if ((RESERVED_SLUGS as readonly string[]).includes(slug) || BRAND_NAME.test(slug)) return 'reserved';
   return null;
 }
 

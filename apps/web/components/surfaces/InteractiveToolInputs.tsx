@@ -1139,7 +1139,7 @@ export function InteractiveToolInputs({
               reader.readAsDataURL(file);
             });
           }}
-          className={`p-6 rounded-xl border-2 border-dashed text-center transition-all cursor-pointer ${
+          className={`p-6 rounded-xl border-2 border-dashed text-center transition-colors cursor-pointer ${
             isDragOver 
               ? 'border-[#0F62FE] bg-[#EDF5FF] dark:bg-[#182238] scale-[1.01]' 
               : 'border-[#CBD5E1] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] hover:border-[#0F62FE]'
@@ -1338,7 +1338,7 @@ export function InteractiveToolInputs({
                 key={flag.id}
                 type="button"
                 onClick={() => toggleFlag(flag.id)}
-                className={`p-2 rounded-lg border text-left transition-all ${
+                className={`p-2 rounded-lg border text-left transition-colors ${
                   activeFlags.includes(flag.id)
                     ? 'border-[#0F62FE] bg-[#EDF5FF] dark:bg-[#182238] text-[#0F62FE]'
                     : 'border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] text-[#6B7280]'
@@ -1357,7 +1357,7 @@ export function InteractiveToolInputs({
             Test String (Corpus)
           </label>
           <textarea
-            value={inputs.testString !== undefined ? inputs.testString : 'Contact our architecture team at team@banaobuzz.com or enterprise-support@domain.org for inquiries.'}
+            value={inputs.testString !== undefined ? inputs.testString : 'Contact our architecture team at team@banao-buzz.com or enterprise-support@domain.org for inquiries.'}
             onChange={(e) => setInputs({ ...inputs, testString: e.target.value })}
             rows={5}
             className="w-full p-3 rounded-lg border border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] font-mono text-xs text-[#111827] dark:text-[#F8FAFC] focus:outline-none focus:border-[#0F62FE] leading-relaxed resize-none"
@@ -1386,7 +1386,7 @@ export function InteractiveToolInputs({
               ...inputs,
               pattern: 'https?:\\/\\/(www\\.)?[-a-zA-Z0-9@:%._\\+~#=]{1,256}\\.[a-zA-Z0-9()]{1,6}\\b([-a-zA-Z0-9()@:%_\\+.~#?&//=]*)',
               flags: 'gi',
-              testString: 'Visit https://banaobuzz.com and http://localhost:3000/dashboard today.'
+              testString: 'Visit https://banao-buzz.com and http://localhost:3000/dashboard today.'
             })}
             className="px-2 py-0.5 rounded bg-white dark:bg-[#13161C] border border-[#E2E5EB] dark:border-[#2B3242] text-[#0F62FE] text-[11px] font-semibold"
           >
@@ -1728,7 +1728,7 @@ export function InteractiveToolInputs({
                 key={p.val}
                 type="button"
                 onClick={() => setInputs({ ...inputs, durationMinutes: p.val, input: String(p.val) })}
-                className={`py-2 px-3 rounded-lg border text-xs font-mono font-bold transition-all ${
+                className={`py-2 px-3 rounded-lg border text-xs font-mono font-bold transition-colors ${
                   mins === p.val
                     ? 'border-[#0F62FE] bg-[#EDF5FF] dark:bg-[#182238] text-[#0F62FE]'
                     : 'border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] text-[#4B5563] dark:text-[#9CA3AF] hover:border-[#0F62FE]'
@@ -1811,7 +1811,7 @@ export function InteractiveToolInputs({
                   setInputs({ ...inputs, alarmSound: s.id });
                   testTone(s.id);
                 }}
-                className={`p-2.5 rounded-lg border text-left transition-all ${
+                className={`p-2.5 rounded-lg border text-left transition-colors ${
                   sound === s.id
                     ? 'border-[#0F62FE] bg-[#EDF5FF] dark:bg-[#182238] text-[#0F62FE]'
                     : 'border-[#E2E5EB] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] text-[#6B7280]'
@@ -1866,7 +1866,7 @@ export function InteractiveToolInputs({
             setIsDragOver?.(false);
             onFileDrop(e);
           }}
-          className={`p-6 rounded-lg border-2 border-dashed text-center transition-all cursor-pointer ${
+          className={`p-6 rounded-lg border-2 border-dashed text-center transition-colors cursor-pointer ${
             isDragOver 
               ? 'border-[#0F62FE] bg-[#EDF5FF] dark:bg-[#182238] animate-dropzone-dash scale-[1.01]' 
               : 'border-[#CBD5E1] dark:border-[#2B3242] bg-[#F8F9FA] dark:bg-[#1C2029] hover:border-[#0F62FE] hover:bg-[#F0F5FF] dark:hover:bg-[#1F242F]'

@@ -110,7 +110,7 @@ export function StudioShell({ initialToolSlug, initialCategory }: StudioShellPro
                     id={panelDomId(tab)}
                     aria-labelledby={tabDomId(tab)}
                     hidden={!active}
-                    className={`h-full ${active ? 'view-in' : ''}`}
+                    className="h-full"
                   >
                     <PanelActiveContext.Provider value={active}>
                       {tab.kind === 'recipes' ? <RecipesPanel /> : tool ? <StudioToolPanel tool={tool} active={active} prefill={prefills[tab.id]} onPrefillApplied={() => dropPrefill(tab.id)} /> : null}

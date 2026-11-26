@@ -69,10 +69,11 @@ function Inner({ onDeleted }: { onDeleted: () => void }) {
       <Panel className="space-y-2">
         <h2 className="font-display text-base font-extrabold">What we keep about you</h2>
         <ul className="list-disc space-y-1 pl-5 text-[13px] text-text-secondary">
-          <li>Your profile: email, name and picture address.</li>
+          <li>Your profile, from your Google sign-in: email, name and picture address (never your Google password).</li>
           <li>Your star rating, only if you gave one (it counts as one in a small total, with no name).</li>
           <li>Your landing page, only if you made one.</li>
           <li>For a short time, anything you made in Share &amp; Play, which deletes itself.</li>
+          <li>One anonymous total for each tool of how many times everyone has used it. It is not about you, so it stays.</li>
         </ul>
         <p className="text-[13px] text-text-secondary">Your files and what you type into the tools never reach us. Read the <Link className="font-bold underline" href="/legal/privacy">Privacy Policy</Link> for the details and your rights.</p>
       </Panel>

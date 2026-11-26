@@ -3,7 +3,8 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
-import { devAuthBypass } from '@/lib/env';
+import { devAuthBypass, isLocalBackend } from '@/lib/env';
+import { callCloud } from '@/lib/cloud/rpc';
 import { UserProfile, FeatureUsageMetric } from '@banao/shared-types';
 
 export const STORAGE_KEY_USAGE = 'banao_usage_v1';
@@ -106,13 +107,12 @@ export interface AuthContextType {
   closeAuthModal: () => void;
   /** Call first in every Run handler. false = blocked (modal opened), true = go. */
   requireAuth: () => boolean;
-  signUpWithPassword: (email: string, password: string) => Promise<{ error?: string; message?: string }>;
-  signInWithPassword: (email: string, password: string) => Promise<{ error?: string }>;
+  /** The only way to sign in on the real site: Google. */
   signInWithGoogle: () => Promise<{ error?: string }>;
-  /** True after a password-reset email link is opened; the modal then asks for a new password. */
-  recoveryMode: boolean;
-  resetPassword: (email: string) => Promise<{ error?: string; message?: string }>;
-  updatePassword: (password: string) => Promise<{ error?: string }>;
+  /** True only when the backend runs on this very computer (`pnpm dev:cloud`), where Google is not available. */
+  isLocalBackend: boolean;
+  /** Test sign-in by email, offered only when `isLocalBackend` is true. Refuses to do anything on a real project. */
+  signInForLocalTesting: (email: string) => Promise<{ error?: string }>;
   signOut: () => Promise<void>;
   usageMetrics: FeatureUsageMetric[];
   recordToolUsage: (toolId: string, categoryId: string) => Promise<void>;
@@ -130,12 +130,9 @@ const AuthContext = createContext<AuthContextType>({
   openAuthModal: () => {},
   closeAuthModal: () => {},
   requireAuth: () => false,
-  signUpWithPassword: async () => ({}),
-  signInWithPassword: async () => ({}),
   signInWithGoogle: async () => ({}),
-  recoveryMode: false,
-  resetPassword: async () => ({}),
-  updatePassword: async () => ({}),
+  isLocalBackend: false,
+  signInForLocalTesting: async () => ({}),
   signOut: async () => {},
   usageMetrics: [],
   recordToolUsage: async () => {}
@@ -172,7 +169,6 @@ function resolveUser(session: Session | null): UserProfile | null {
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
-  const [recoveryMode, setRecoveryMode] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
   const [usageMetrics, setUsageMetrics] = useState<FeatureUsageMetric[]>([]);
@@ -200,14 +196,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setLoading(false);
     });
 
-    // Fires on OAuth/email-confirm redirects, token refresh, password recovery and sign out.
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+    // Fires when the Google sign-in returns, on token refresh and on sign out.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(resolveUser(session));
       setLoading(false);
-      if (event === 'PASSWORD_RECOVERY') {
-        setRecoveryMode(true);
-        setAuthModalOpen(true);
-      } else if (session?.user) {
+      if (session?.user) {
         setAuthModalOpen(false);
       }
     });
@@ -228,36 +221,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return false;
   }, [canRun, loading]);
 
-  const signUpWithPassword = useCallback(async (email: string, password: string) => {
-    const cleanEmail = email.trim();
-    if (!cleanEmail) return { error: 'Please enter a valid email address.' };
-    if (password.length < 8) return { error: 'Password must be at least 8 characters.' };
-    if (!isSupabaseConfigured) return { error: NOT_CONFIGURED };
-
-    const { data, error } = await supabase.auth.signUp({
-      email: cleanEmail,
-      password,
-      options: { emailRedirectTo: window.location.href }
-    });
-    if (error) return { error: error.message };
-    // Supabase answers an already-registered email with a user that has no identities.
-    if (data.user && data.user.identities?.length === 0) {
-      return { error: 'That email already has an account. Sign in instead.' };
-    }
-    // Email confirmation on: no session until the link is opened. Not signed in yet.
-    if (!data.session) return { message: 'Check your email to confirm your account' };
-    return {};
-  }, []);
-
-  const signInWithPassword = useCallback(async (email: string, password: string) => {
-    const cleanEmail = email.trim();
-    if (!cleanEmail || !password) return { error: 'Enter your email and password.' };
-    if (!isSupabaseConfigured) return { error: NOT_CONFIGURED };
-
-    const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
-    return error ? { error: error.message } : {};
-  }, []);
-
   const signInWithGoogle = useCallback(async () => {
     if (!isSupabaseConfigured) return { error: NOT_CONFIGURED };
 
@@ -268,27 +231,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return error ? { error: error.message } : {};
   }, []);
 
-  const resetPassword = useCallback(async (email: string) => {
-    const cleanEmail = email.trim();
-    if (!cleanEmail) return { error: 'Enter your email first.' };
-    if (!isSupabaseConfigured) return { error: NOT_CONFIGURED };
-
-    const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
-      redirectTo: window.location.href
-    });
-    if (error) return { error: error.message };
-    return { message: 'If that email has an account, a reset link is on its way.' };
-  }, []);
-
-  const updatePassword = useCallback(async (password: string) => {
-    if (password.length < 8) return { error: 'Password must be at least 8 characters.' };
-    if (!isSupabaseConfigured) return { error: NOT_CONFIGURED };
-
-    const { error } = await supabase.auth.updateUser({ password });
-    if (error) return { error: error.message };
-    setRecoveryMode(false);
-    setAuthModalOpen(false);
-    return {};
+  /**
+   * For trying the app on this computer with the local stand-in backend (`pnpm dev:cloud`), where Google cannot be reached.
+   * It signs in with an email and a fixed throw-away password, making the account the first time. It does nothing on any
+   * other backend, so it cannot be used to make email accounts on the real project.
+   */
+  const signInForLocalTesting = useCallback(async (email: string) => {
+    if (!isLocalBackend) return { error: 'This sign-in only works on a backend running on this computer.' };
+    const clean = email.trim();
+    if (!clean) return { error: 'Please enter an email address.' };
+    const password = 'local-testing-only-password';
+    const first = await supabase.auth.signInWithPassword({ email: clean, password });
+    if (!first.error) return {};
+    const made = await supabase.auth.signUp({ email: clean, password });
+    return made.error ? { error: made.error.message } : {};
   }, []);
 
   const signOut = useCallback(async () => {
@@ -301,7 +257,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   /**
-   * Counts tool runs on this device only, for "recent" and "most used". Nothing about which tools you use is sent anywhere.
+   * Counts tool runs on this device (for "recent" and "most used"), and adds one to that tool's total across all people.
    */
   const recordToolUsage = useCallback(async (toolId: string, categoryId: string) => {
     if (!toolId) return;
@@ -328,7 +284,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return next;
     });
 
-  }, []);
+    // The site keeps one total per tool, for everybody together: the tool's address and nothing else is sent.
+    // It is a favour to us, so a failure (offline, signed out, over the daily limit) is simply ignored.
+    if (user && isSupabaseConfigured) {
+      callCloud('record_tool_use', { p_tool: toolId }).catch(() => {});
+    }
+  }, [user]);
 
   return (
     <AuthContext.Provider value={{
@@ -341,12 +302,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       openAuthModal,
       closeAuthModal,
       requireAuth,
-      signUpWithPassword,
-      signInWithPassword,
       signInWithGoogle,
-      recoveryMode,
-      resetPassword,
-      updatePassword,
+      isLocalBackend,
+      signInForLocalTesting,
       signOut,
       usageMetrics,
       recordToolUsage

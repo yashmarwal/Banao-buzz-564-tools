@@ -168,8 +168,8 @@ pnpm test
 # 2. Run TypeScript typecheck
 pnpm typecheck
 
-# 3. Synchronize audit CSVs
-node scripts/sync-csvs.mjs
+# 3. Refresh the list of live tools (docs/tools.csv)
+node scripts/export-tools-csv.mjs
 
 # 4. Verify Next.js production build
 pnpm build

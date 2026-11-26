@@ -46,7 +46,7 @@ export function FavouriteButton({ toolId, toolTitle, iconOnly = false }: Favouri
   return (
     <button
       onClick={toggleFavourite}
-      className={`inline-flex items-center justify-center gap-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer shadow-sm ${iconOnly ? 'h-11 w-11' : 'px-3 py-1.5'} ${
+      className={`inline-flex items-center justify-center gap-1.5 rounded-xl border text-xs font-semibold transition-colors cursor-pointer shadow-sm ${iconOnly ? 'h-11 w-11' : 'px-3 py-1.5'} ${
         isFav
           ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400'
           : 'bg-surface border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-strong'

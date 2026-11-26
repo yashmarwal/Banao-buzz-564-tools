@@ -46,6 +46,8 @@ function parseEnv(): AppEnvConfig {
 
 export const env: AppEnvConfig = parseEnv();
 export const isSupabaseConfigured = env.isSupabaseConfigured;
+/** True only when the backend is the local stand-in running on this very computer (never a real project). */
+export const isLocalBackend = Boolean(env.supabaseUrl && /^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?(\/|$)/.test(env.supabaseUrl));
 
 /**
  * Local-dev escape hatch: `next dev` with no Supabase keys lets tools run so the

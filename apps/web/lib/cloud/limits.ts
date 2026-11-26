@@ -51,7 +51,12 @@ export const CLOUD_LIMITS = {
   trip_note_chars: 200,
   trip_label_chars: 60,
   trip_expense_title_chars: 60,
-  trip_days_keep: 60
+  trip_days_keep: 60,
+  // Clean-up
+  purge_chance_percent: 2,
+  // Most-used features
+  tool_usage_rows: 500,
+  tool_uses_per_day: 300
 } as const;
 
 export type CloudLimitName = keyof typeof CLOUD_LIMITS;

@@ -38,7 +38,7 @@ export function SecondaryButton({ className = '', danger, children, ...rest }: R
   );
 }
 
-const FIELD = 'w-full rounded-xl border border-border-subtle bg-canvas px-3.5 py-2.5 text-sm text-text-primary outline-none transition-all focus:border-accent focus:ring-2 focus:ring-accent-light';
+const FIELD = 'w-full rounded-xl border border-border-subtle bg-canvas px-3.5 py-2.5 text-sm text-text-primary outline-none transition-[border-color,box-shadow] focus:border-accent focus:ring-2 focus:ring-accent-light';
 
 /** A text box with a live "12/100" counter, so nobody is surprised by a limit. */
 export function CountedField({ id, label, value, onChange, max, multiline, rows = 3, placeholder, hint, words }: {

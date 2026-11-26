@@ -121,7 +121,7 @@ export default function CookiePolicyPage() {
         <h2 className="text-base font-bold text-text-primary">3. Third-Party Requests</h2>
         <ul className="list-disc pl-5 space-y-1 text-xs">
           <li><strong>Supabase:</strong> Authenticated sessions, star ratings and the data of the Share &amp; Play features.</li>
-          <li><strong>Google OAuth:</strong> Optional user sign-in authentication.</li>
+          <li><strong>Google OAuth:</strong> the only way to sign in. Google is contacted only after you press <em>Continue with Google</em>; nothing from Google loads when you just visit. Google may set its own cookies on accounts.google.com while you sign in, under its own Cookie Policy. We use no Google Fonts, Analytics, reCAPTCHA or Maps.</li>
           <li><strong>Exchange Rate API:</strong> Public market rates used solely by the Currency Converter.</li>
           <li><strong>Offline app files:</strong> the installable app stores copies of the site&apos;s own files (pages, scripts, icons) in your browser&apos;s cache so tools work without internet. They hold no personal data and can be removed by uninstalling the app or clearing site data.</li>
         </ul>

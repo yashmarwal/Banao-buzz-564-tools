@@ -82,7 +82,7 @@ export default function OfflineFallbackPage() {
                 <Link
                   key={tool.slug}
                   href={`/tool/${tool.slug}`}
-                  className="group p-4 rounded-xl border border-border-subtle bg-canvas hover:bg-surface hover:border-accent/40 transition-all flex items-start gap-3.5"
+                  className="group p-4 rounded-xl border border-border-subtle bg-canvas hover:bg-surface hover:border-accent/40 transition-colors flex items-start gap-3.5"
                 >
                   <div className="w-10 h-10 rounded-lg bg-surface group-hover:bg-accent/10 border border-border-subtle group-hover:border-accent/20 flex items-center justify-center shrink-0 text-text-secondary group-hover:text-accent transition-colors">
                     <Icon className="w-5 h-5" />
@@ -90,7 +90,7 @@ export default function OfflineFallbackPage() {
                   <div className="flex-1 min-w-0">
                     <h3 className="text-sm font-bold text-text-primary group-hover:text-accent transition-colors flex items-center justify-between">
                       <span className="truncate">{tool.title}</span>
-                      <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0 ml-1" />
+                      <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-[opacity,transform] shrink-0 ml-1" />
                     </h3>
                     <p className="text-xs text-text-secondary mt-1 leading-relaxed line-clamp-2">
                       {tool.description}

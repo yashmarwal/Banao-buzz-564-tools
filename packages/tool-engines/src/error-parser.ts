@@ -34,10 +34,10 @@ export function getSampleInputsForTool(tool: ToolItem): Record<string, any> {
     return { outputName: 'merged-enterprise-document.pdf', files: [] };
   }
   if (slug.includes('markdown') || slug.includes('md-to-html')) {
-    return { input: '# Enterprise Architecture 2026\n\nBanao Buzz runs **100% in client-side RAM** with *zero server storage*.\n\n### Core Tenets\n- Zero data retention\n- High-velocity WebAssembly processing\n- Daylight Enterprise UI standard\n\n```ts\nconst privacy = "airtight";\n```\n\n[Explore Documentation](https://banaobuzz.com)' };
+    return { input: '# Enterprise Architecture 2026\n\nBanao Buzz runs **100% in client-side RAM** with *zero server storage*.\n\n### Core Tenets\n- Zero data retention\n- High-velocity WebAssembly processing\n- Daylight Enterprise UI standard\n\n```ts\nconst privacy = "airtight";\n```\n\n[Explore Documentation](https://banao-buzz.com)' };
   }
   if (slug.includes('regex')) {
-    return { pattern: '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}', flags: 'g', testString: 'Contact our architecture team at team@banaobuzz.com or enterprise-support@domain.org for inquiries.', input: 'team@banaobuzz.com' };
+    return { pattern: '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}', flags: 'g', testString: 'Contact our architecture team at team@banao-buzz.com or enterprise-support@domain.org for inquiries.', input: 'team@banao-buzz.com' };
   }
   if (slug.includes('countdown-timer')) {
     return { durationMinutes: 5, alarmSound: 'chime', autoLoop: false };
@@ -55,7 +55,7 @@ export function getSampleInputsForTool(tool: ToolItem): Record<string, any> {
     return { value: 2048, fromUnit: 'MB', input: '2048' };
   }
   if (slug.includes('qr-code') || slug.includes('qr')) {
-    return { input: 'https://banaobuzz.com', text: 'https://banaobuzz.com', size: 256 };
+    return { input: 'https://banao-buzz.com', text: 'https://banao-buzz.com', size: 256 };
   }
   if (slug.includes('barcode')) {
     return { input: 'BANAO-BUZZ-564', code: 'BANAO-BUZZ-564' };

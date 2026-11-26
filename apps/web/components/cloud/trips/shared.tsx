@@ -13,7 +13,7 @@ export function Problem({ message }: { message: string | null }) {
 }
 
 /** A plain labelled input with the same look as the other online features. */
-export const FIELD = 'w-full min-h-[44px] rounded-xl border border-border-subtle bg-canvas px-3.5 py-2.5 text-sm text-text-primary outline-none transition-all focus:border-accent focus:ring-2 focus:ring-accent-light';
+export const FIELD = 'w-full min-h-[44px] rounded-xl border border-border-subtle bg-canvas px-3.5 py-2.5 text-sm text-text-primary outline-none transition-[border-color,box-shadow] focus:border-accent focus:ring-2 focus:ring-accent-light';
 
 /** "Mon, 5 Jan" for a calendar date. */
 export function prettyDate(date: string | null): string {

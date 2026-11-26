@@ -36,6 +36,13 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // One address only: the www version of the site always moves to the plain one (permanent, keeps the path).
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.banao-buzz.com' }],
+        destination: 'https://banao-buzz.com/:path*',
+        permanent: true,
+      },
       {
         source: '/tools/:slug',
         destination: '/tool/:slug',

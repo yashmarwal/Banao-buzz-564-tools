@@ -61,7 +61,9 @@ BEGIN
   IF p_slug !~ '^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$' THEN
     RETURN 'invalid';
   END IF;
-  IF p_slug = ANY (cloud.reserved_slugs()) THEN
+  -- The site's own names, and anything that contains our brand or our company's name (banao-sweets, my-banao,
+  -- phaseline-labs): nobody can pass as us. The same rule is in apps/web/lib/cloud/landing-rules.ts.
+  IF p_slug = ANY (cloud.reserved_slugs()) OR p_slug ~ '(banao|phaseline)' THEN
     RETURN 'reserved';
   END IF;
   IF EXISTS (SELECT 1 FROM public.cloud_landings WHERE slug = p_slug AND owner IS DISTINCT FROM p_owner) THEN

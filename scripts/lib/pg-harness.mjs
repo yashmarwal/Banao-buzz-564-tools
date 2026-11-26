@@ -28,6 +28,11 @@ const SUPABASE_STUBS = `
   create function auth.role() returns text language sql stable as
     $$ select nullif(current_setting('request.jwt.claim.role', true), '') $$;
   grant usage on schema public, auth to anon, authenticated;
+  -- Supabase hands every new table, sequence and function in public to the API roles. Copying that here is what makes
+  -- these tests honest: anything a migration forgets to close is then open, exactly as it would be on the real project.
+  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+  alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+  alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 `;
 
 export async function createDb({ upTo } = {}) {

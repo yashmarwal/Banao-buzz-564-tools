@@ -51,16 +51,11 @@ test.describe('feedback form above the footer', () => {
     await expect(strip.getByText('1000/1000')).toBeVisible();
   });
 
-  test('"Copy the message" gives the same text, for people with no email app', async ({ page, context }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  test('there is no copy button: the only action is opening the email app', async ({ page }) => {
     await page.goto('/');
     const strip = page.getByRole('region', { name: /Request a feature/ });
-    await strip.getByLabel('Your message').fill('Please add a dark chart theme');
-    await strip.getByRole('button', { name: 'Copy the message' }).click();
-    await expect(strip.getByRole('button', { name: 'Copied' })).toBeVisible();
-    const text = await page.evaluate(() => navigator.clipboard.readText());
-    expect(text).toContain('To: connect@phaseline.in');
-    expect(text).toContain('Please add a dark chart theme');
+    await expect(strip.getByRole('link', { name: 'Open in my email app' })).toBeVisible();
+    await expect(strip.getByRole('button', { name: /copy/i })).toHaveCount(0);
   });
 });
 

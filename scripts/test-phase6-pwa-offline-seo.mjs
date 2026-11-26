@@ -108,7 +108,7 @@ describe('Phase 6 — Offline Tool Execution Guarantee', () => {
 
   it('QR Code Generator generates SVG and DataUrl completely in memory without network', async () => {
     const res = await runToolEngine('qr-code-generator', {
-      text: 'https://banaobuzz.com'
+      text: 'https://banao-buzz.com'
     });
 
     assert.strictEqual(res.success, true);

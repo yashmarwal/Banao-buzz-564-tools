@@ -1,5 +1,5 @@
 /**
- * Phase 35: the star-review table and the "only keep three things" rule.
+ * Phase 35: the star-review table and the "only keep four things" rule.
  *  - One small table: five rows (1 to 5 stars), each holding how many people gave that many stars. No names, no text.
  *  - One rating per account, changeable: the counts always match the accounts, whatever order things happen in.
  *  - Permanent data in the database is only: the profile, landing pages, and these counts. Everything else is
@@ -128,14 +128,14 @@ describe('Phase 35 — giving a rating', () => {
   });
 });
 
-describe('Phase 35 — only three kinds of permanent data', () => {
-  it('the tool-usage counters are gone: no table, no view, no function', async () => {
+describe('Phase 35 — only four kinds of permanent data', () => {
+  it('the old per-person usage record is gone: no table, no view, no function (only one total per tool is kept, see phase 40)', async () => {
     assert.deepEqual(await h.sql("select table_name from information_schema.tables where table_schema='public' and table_name in ('user_feature_usage','user_tool_usage')"), []);
     assert.deepEqual(await h.sql("select proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname='public' and proname = 'increment_tool_usage'"), []);
   });
 
-  it('every table in the database is the profile, a landing page, the review counts, or temporary data that is deleted automatically', async () => {
-    const PERMANENT = new Set(['profiles', 'reviews', 'cloud_landings']);
+  it('every table in the database is the profile, a landing page, the review counts, the tool totals, or temporary data that is deleted automatically', async () => {
+    const PERMANENT = new Set(['profiles', 'reviews', 'cloud_landings', 'tool_usage']);
     const tables = (await h.sql("select table_name from information_schema.tables where table_schema='public' and table_type='BASE TABLE'")).map((r) => r.table_name);
     const expiring = new Set((await h.sql('select tbl::text as t from cloud.expiring')).map((r) => r.t.replace(/^public\./, '')));
     // a child table is deleted along with its parent (foreign key with ON DELETE CASCADE)

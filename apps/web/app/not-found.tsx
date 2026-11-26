@@ -102,7 +102,7 @@ export default function NotFound() {
                 <Link
                   key={tool.slug}
                   href={`/tool/${tool.slug}`}
-                  className="group p-4 rounded-xl border border-border-subtle bg-canvas hover:bg-surface hover:border-accent/40 transition-all flex items-start gap-3.5"
+                  className="group p-4 rounded-xl border border-border-subtle bg-canvas hover:bg-surface hover:border-accent/40 transition-colors flex items-start gap-3.5"
                 >
                   <div className="w-10 h-10 rounded-lg bg-surface group-hover:bg-accent/10 border border-border-subtle group-hover:border-accent/20 flex items-center justify-center shrink-0 text-text-secondary group-hover:text-accent transition-colors">
                     <Icon className="w-5 h-5" />

@@ -8,7 +8,7 @@ This log tracks the step-by-step remediation of the **Banao Buzz 564** monorepo 
 
 - **Catalog Total**: 584 Tools
 - **Ready & Certified Tools**: **385 Tools** (100% Genuine in-browser engines, 0 stubs, exceeding the directive target of $\ge 380$)
-- **Safely Hidden Tools**: **199 Tools** (Classified with strict Section 2 codes in `docs/AUDIT.csv` and `tools-data.ts`)
+- **Safely Hidden Tools**: **199 Tools** (Classified with strict Section 2 codes in `docs/tools.csv` and `tools-data.ts`)
 - **Automated Tests Passing**: **1,561 / 1,561 KAT & Unit Tests Passing** (100% Pass Rate)
 - **CI Gates**: 6 Mandatory Gates Enforced (11 Tests Passing)
 - **User Workflows**: 11 / 11 Critical Workflows Verified Live (`docs/evidence/WORKFLOWS-VERIFICATION.md`)
@@ -64,4 +64,4 @@ This log tracks the step-by-step remediation of the **Banao Buzz 564** monorepo 
   - Gate 6: Strict category routing (no Mortgage fallback stubs).
 - [x] Built `scripts/test-phase8-known-answers.mjs` testing all 21 Section 7 KAT vectors + universal 4-fold coverage across all 385 ready tools (1,561 tests passing).
 - [x] Built `scripts/verify-workflows-live.mjs` verifying all 11 critical user workflows against built artifacts.
-- [x] Generated `docs/AUDIT.csv`, `docs/DECISIONS.md`, `docs/LICENSES.md`, `docs/HOW-TO-ADD-A-TOOL.md`, `docs/evidence/WORKFLOWS-VERIFICATION.md`, and `docs/FINAL-REPORT.md`.
+- [x] Generated `docs/tools.csv`, `docs/DECISIONS.md`, `docs/LICENSES.md`, `docs/HOW-TO-ADD-A-TOOL.md`, `docs/evidence/WORKFLOWS-VERIFICATION.md`, and `docs/FINAL-REPORT.md`.

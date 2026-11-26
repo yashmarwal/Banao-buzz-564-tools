@@ -14,7 +14,7 @@ This document records key architectural decisions made throughout the forensic o
 - **Reasoning**: Meets the Autonomous Completion Directive requirement (at least 380 ready tools) while ensuring 0% simulation or hardcoded mock answers.
 
 ### Decision 03: Explicit Section 2 Hiding Codes for 199 Non-Eligible Tools
-- **Choice**: Classified all 199 hidden tools using strict Section 2 codes (`NEEDS_SERVER_SOFTWARE`, `NEEDS_HARDWARE_UNAVAILABLE`, `NEEDS_PAID_API`, `LICENSE_BLOCKED`, `QUALITY_BELOW_BAR`, `OUT_OF_SCOPE_DOMAIN`) with an explanatory sentence in `tools-data.ts`, `docs/AUDIT.csv`, and `docs/FINAL-REPORT.md`.
+- **Choice**: Classified all 199 hidden tools using strict Section 2 codes (`NEEDS_SERVER_SOFTWARE`, `NEEDS_HARDWARE_UNAVAILABLE`, `NEEDS_PAID_API`, `LICENSE_BLOCKED`, `QUALITY_BELOW_BAR`, `OUT_OF_SCOPE_DOMAIN`) with an explanatory sentence in `tools-data.ts`, `docs/tools.csv`, and `docs/FINAL-REPORT.md`.
 - **Reasoning**: Completely disallows vague "not built yet" hiding; tools requiring server daemons (e.g. ffmpeg video transcode, local Ollama, headless blender) are truthfully declared.
 
 ### Decision 04: Purge of Substring Slug Routing (`slug.includes`)

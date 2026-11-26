@@ -30,7 +30,7 @@ console.log('EMI 10L @ 9% 60m:', emiRes);
 const { runToolEngine } = jiti(path.resolve(rootDir, 'packages/tool-engines/src/core/runner-framework.ts'));
 jiti(path.resolve(rootDir, 'packages/tool-engines/src/engines/definitions/index.ts'));
 
-const qrRes = await runToolEngine('qr-code-generator', { text: 'https://banaobuzz.com' });
+const qrRes = await runToolEngine('qr-code-generator', { text: 'https://banao-buzz.com' });
 console.log('QR Code resultView:', qrRes.success, qrRes.resultView);
 
 

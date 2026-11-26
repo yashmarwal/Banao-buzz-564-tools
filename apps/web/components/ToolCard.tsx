@@ -96,7 +96,7 @@ export function ToolCard({ tool, isFavorite = false, onToggleFavorite, rank }: T
               <Heart className={`h-4 w-4 ${isFavorite ? 'fill-pop-coral' : ''}`} />
             </button>
           )}
-          <ArrowUpRight className="h-4 w-4 text-text-muted transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" />
+          <ArrowUpRight className="h-4 w-4 text-text-muted transition-[transform,color] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" />
         </div>
       </div>
 

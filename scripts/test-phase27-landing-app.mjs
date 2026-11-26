@@ -125,3 +125,57 @@ describe('Phase 27 — picture sizing', () => {
     assert.deepEqual(fitWithin(0, 0, 1000), { width: 1, height: 1 });
   });
 });
+
+describe('Phase 27 — addresses: xyz.banao-buzz.com', () => {
+  const { slugProblem, slugFromHost } = lib('landing-rules');
+  const { landingAddresses, rootDomainFor } = lib('landing-url');
+
+  it('a page lives at <name>.banao-buzz.com, and the old /s/<name> way in still works', () => {
+    const a = landingAddresses('asha-bakery', { origin: 'https://banao-buzz.com', rootDomain: 'banao-buzz.com' });
+    assert.equal(a.subdomain, 'https://asha-bakery.banao-buzz.com');
+    assert.equal(a.primary, 'https://asha-bakery.banao-buzz.com');
+    assert.equal(a.path, 'https://banao-buzz.com/s/asha-bakery');
+  });
+
+  it('while trying it on a computer or a test copy (not on banao-buzz.com), the /s/ address is the main one', () => {
+    for (const origin of ['http://localhost:3400', 'http://127.0.0.1:3300', 'https://my-branch.vercel.app']) {
+      const a = landingAddresses('shop', { origin, rootDomain: 'banao-buzz.com' });
+      assert.equal(a.subdomain, null, origin);
+      assert.equal(a.primary, `${origin}/s/shop`);
+    }
+  });
+
+  it('from a visit through www or through a page\'s own address, the main address is still the page\'s subdomain', () => {
+    for (const origin of ['https://www.banao-buzz.com', 'https://other.banao-buzz.com']) {
+      assert.equal(landingAddresses('shop', { origin, rootDomain: 'banao-buzz.com' }).primary, 'https://shop.banao-buzz.com');
+    }
+  });
+
+  it('the root domain is the one that was set, else the site address\'s own domain, and none on localhost', () => {
+    assert.equal(rootDomainFor({ explicit: 'example.in', siteUrl: 'https://banao-buzz.com' }), 'example.in');
+    assert.equal(rootDomainFor({ explicit: undefined, siteUrl: 'https://banao-buzz.com' }), 'banao-buzz.com');
+    assert.equal(rootDomainFor({ explicit: undefined, siteUrl: 'http://localhost:3400' }), null);
+    assert.equal(rootDomainFor({ explicit: '', siteUrl: 'https://www.banao-buzz.com/' }), 'banao-buzz.com');
+  });
+
+  it('a request for xyz.banao-buzz.com is read as the page "xyz"; the site itself, www and our own names are not pages', () => {
+    const roots = ['banao-buzz.com', 'localhost'];
+    assert.equal(slugFromHost('asha-bakery.banao-buzz.com', roots), 'asha-bakery');
+    assert.equal(slugFromHost('ASHA-Bakery.Banao-Buzz.com:443', roots), 'asha-bakery');
+    for (const host of ['banao-buzz.com', 'www.banao-buzz.com', 'app.banao-buzz.com', 'banao-buzz.banao-buzz.com', 'phaseline.banao-buzz.com', 'a.b.banao-buzz.com', 'evilbanao-buzz.com', 'banao-buzz.com.evil.example']) {
+      assert.equal(slugFromHost(host, roots), null, host);
+    }
+  });
+
+  it('the screen refuses our own names the same way the database does', () => {
+    for (const s of ['banao-buzz', 'phaseline', 'banao-sweets', 'my-banao', 'phaseline-labs']) assert.equal(slugProblem(s), 'reserved', s);
+    for (const s of ['banana-shop', 'buzzfeed-fan', 'phase-line']) assert.equal(slugProblem(s), null, s);
+  });
+
+  it('the middleware reads the root domain from the same place as everything else (default banao-buzz.com)', async () => {
+    const fs = await import('node:fs');
+    const mw = fs.readFileSync(path.resolve(rootDir, 'apps/web/middleware.ts'), 'utf8');
+    assert.match(mw, /ROOT_DOMAIN/);
+    assert.ok(!/banaobuzz\.in/.test(mw));
+  });
+});

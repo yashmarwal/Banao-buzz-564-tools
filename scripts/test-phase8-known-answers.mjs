@@ -154,7 +154,7 @@ describe('Section 7: Exact Known-Answer Test (KAT) Vectors', () => {
   });
 
   it('18. QR Code: encodes to valid SVG and PNG data URL without errors', async () => {
-    const res = await runToolEngine('qr-code-generator', { text: 'https://banaobuzz.com' });
+    const res = await runToolEngine('qr-code-generator', { text: 'https://banao-buzz.com' });
     assert.ok(res.success);
     assert.ok(res.resultView.svg && res.resultView.svg.startsWith('<svg'));
   });

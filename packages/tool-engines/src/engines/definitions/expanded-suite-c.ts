@@ -21,9 +21,9 @@ export const contributingGuideTool = defineTool({
   status: 'ready',
   inputs: [
     { id: 'projectName', label: 'Project Name', type: 'text', defaultValue: 'Banao Buzz', required: true },
-    { id: 'contactEmail', label: 'Conduct Enforcement Email', type: 'text', defaultValue: 'conduct@banaobuzz.com', required: true }
+    { id: 'contactEmail', label: 'Conduct Enforcement Email', type: 'text', defaultValue: 'conduct@banao-buzz.com', required: true }
   ],
-  examples: [{ label: 'CONTRIBUTING.md for Banao Buzz', values: { projectName: 'Banao Buzz', contactEmail: 'conduct@banaobuzz.com' } }],
+  examples: [{ label: 'CONTRIBUTING.md for Banao Buzz', values: { projectName: 'Banao Buzz', contactEmail: 'conduct@banao-buzz.com' } }],
   run(inputs) {
     const proj = String(inputs.projectName || 'Project');
     const email = String(inputs.contactEmail || 'team@example.com');
@@ -113,9 +113,9 @@ export const accessibilityStatementTool = defineTool({
   status: 'ready',
   inputs: [
     { id: 'siteName', label: 'Website / App Name', type: 'text', defaultValue: 'Banao Buzz', required: true },
-    { id: 'email', label: 'Accessibility Feedback Email', type: 'text', defaultValue: 'a11y@banaobuzz.com', required: true }
+    { id: 'email', label: 'Accessibility Feedback Email', type: 'text', defaultValue: 'a11y@banao-buzz.com', required: true }
   ],
-  examples: [{ label: 'Accessibility statement for Banao Buzz', values: { siteName: 'Banao Buzz', email: 'a11y@banaobuzz.com' } }],
+  examples: [{ label: 'Accessibility statement for Banao Buzz', values: { siteName: 'Banao Buzz', email: 'a11y@banao-buzz.com' } }],
   run(inputs) {
     const site = String(inputs.siteName || 'App');
     const email = String(inputs.email || 'a11y@example.com');
@@ -142,10 +142,10 @@ export const securityMdBuilderTool = defineTool({
   categoryId: 'legal-compliance-privacy-open-source-governance',
   status: 'ready',
   inputs: [
-    { id: 'securityEmail', label: 'Security Team Email', type: 'text', defaultValue: 'security@banaobuzz.com', required: true },
+    { id: 'securityEmail', label: 'Security Team Email', type: 'text', defaultValue: 'security@banao-buzz.com', required: true },
     { id: 'responseDays', label: 'Guaranteed Response Window (Days)', type: 'number', defaultValue: 3, unit: 'days' }
   ],
-  examples: [{ label: 'Standard SECURITY.md policy', values: { securityEmail: 'security@banaobuzz.com', responseDays: 3 } }],
+  examples: [{ label: 'Standard SECURITY.md policy', values: { securityEmail: 'security@banao-buzz.com', responseDays: 3 } }],
   run(inputs) {
     const email = String(inputs.securityEmail || 'security@example.com');
     const days = Number(inputs.responseDays ?? 3);

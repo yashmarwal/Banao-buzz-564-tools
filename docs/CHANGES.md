@@ -65,7 +65,7 @@ This record documents all architectural repairs, banned-pattern purges, engine i
 
 ## 3. Final Tool Audit Status
 
-Every catalog entry is audited and recorded in `banao-buzz-564-tool-audit.csv`:
+Every catalog entry is audited and recorded in `docs/tools.csv`:
 - **Total Catalog Tools**: 584
 - **Ready Tools**: 51 (100% verified genuine engines, 0 fake stubs, 1:1 registry mapping)
 - **Hidden Tools**: 533 (Safely hidden from public UI until certified)

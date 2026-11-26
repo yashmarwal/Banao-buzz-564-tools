@@ -344,16 +344,16 @@ export const schemaOrgJsonLdTool = defineTool({
       ]
     },
     { id: 'name', label: 'Item Name / Brand', type: 'text', defaultValue: 'Banao Buzz', required: true },
-    { id: 'url', label: 'Canonical URL', type: 'text', defaultValue: 'https://banaobuzz.com' },
+    { id: 'url', label: 'Canonical URL', type: 'text', defaultValue: 'https://banao-buzz.com' },
     { id: 'description', label: 'Description', type: 'text', defaultValue: 'Fast, deterministic browser tools running locally on your device.' }
   ],
   examples: [
-    { label: 'SoftwareApplication snippet', values: { schemaType: 'SoftwareApplication', name: 'Banao Buzz', url: 'https://banaobuzz.com' } }
+    { label: 'SoftwareApplication snippet', values: { schemaType: 'SoftwareApplication', name: 'Banao Buzz', url: 'https://banao-buzz.com' } }
   ],
   run(inputs) {
     const type = String(inputs.schemaType || 'SoftwareApplication');
     const name = String(inputs.name || 'Banao Buzz');
-    const url = String(inputs.url || 'https://banaobuzz.com');
+    const url = String(inputs.url || 'https://banao-buzz.com');
     const desc = String(inputs.description || '');
 
     const jsonLd = {

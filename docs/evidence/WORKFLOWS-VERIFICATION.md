@@ -14,7 +14,7 @@
 | 2 | **Image Compressor** | **PASSED** | Binary reduction with `sample.jpg`, client canvas/RAM compression, download payload generated |
 | 3 | **PDF Merger** | **PASSED** | Client buffer combining with `sample-5page.pdf`, `%PDF-` magic header check passed |
 | 4 | **Mortgage & EMI Calculator** | **PASSED** | Exact **$1,896.20** monthly payment for $300k, 6.5%, 30yr |
-| 5 | **QR Code Generator** | **PASSED** | Vector SVG barcode preview generated for `https://banaobuzz.com` |
+| 5 | **QR Code Generator** | **PASSED** | Vector SVG barcode preview generated for `https://banao-buzz.com` |
 | 6 | **Navigation & 6-Category Home** | **PASSED** | PDF, Image, Converter, Calculator, Professional, Fun present; 385 ready tools |
 | 7 | **Typo-Tolerant Search** | **PASSED** | Tolerates typos and synonyms ("emi", "compress photo", "pdf join") |
 | 8 | **Offline PWA Capability** | **PASSED** | `offline.html` compiled, Service Worker active, 4 icons, 3 shortcuts |

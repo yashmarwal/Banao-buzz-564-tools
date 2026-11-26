@@ -174,7 +174,7 @@ export function ColorPaletteViewer({ data }: { data: ColorPaletteResult }) {
     <div className="space-y-5">
       {/* Big Hero Color Swatch */}
       <div
-        className="h-32 rounded-xl border border-[#E2E5EB] dark:border-[#2B3242] flex flex-col justify-end p-4 shadow-sm relative overflow-hidden transition-all"
+        className="h-32 rounded-xl border border-[#E2E5EB] dark:border-[#2B3242] flex flex-col justify-end p-4 shadow-sm relative overflow-hidden transition-colors"
         style={{ backgroundColor: data.hex }}
       >
         <div className="bg-black/60 backdrop-blur-md rounded-lg p-2.5 text-white flex items-center justify-between">
@@ -417,7 +417,7 @@ export function QRCodeViewer({ data }: { data: any }) {
         <div className="mt-4 space-y-1">
           <span className="text-xs font-mono uppercase tracking-wider text-[#6B7280] block">Encoded Content</span>
           <p className="text-xs font-mono font-semibold text-[#111827] dark:text-white max-w-sm truncate">
-            {data.encodedText || 'https://banaobuzz.com'}
+            {data.encodedText || 'https://banao-buzz.com'}
           </p>
         </div>
 
@@ -1653,7 +1653,7 @@ export function CountdownTimerViewer({ data }: { data: CountdownTimerData | any 
               strokeDashoffset={strokeDashoffset}
               strokeLinecap="round"
               fill="transparent"
-              className={`transition-all duration-500 ${
+              className={`transition-[stroke-dashoffset,color] duration-500 ${
                 isCompleted 
                   ? 'text-rose-600 animate-pulse' 
                   : progressRatio < 0.15 
@@ -1711,7 +1711,7 @@ export function CountdownTimerViewer({ data }: { data: CountdownTimerData | any 
               setIsRunning(!isRunning);
               setIsCompleted(false);
             }}
-            className={`h-12 px-8 rounded-xl text-white text-xs font-mono uppercase tracking-wider font-bold flex items-center gap-2 shadow-enterprise active:scale-[0.98] transition-all cursor-pointer ${
+            className={`h-12 px-8 rounded-xl text-white text-xs font-mono uppercase tracking-wider font-bold flex items-center gap-2 shadow-enterprise active:scale-[0.98] transition-[color,background-color,border-color,box-shadow,transform] cursor-pointer ${
               isRunning ? 'bg-amber-600 hover:bg-amber-700' : 'bg-[#0F62FE] hover:bg-[#0043CE]'
             }`}
           >
@@ -1721,7 +1721,7 @@ export function CountdownTimerViewer({ data }: { data: CountdownTimerData | any 
 
           <button
             onClick={handleReset}
-            className="h-12 px-5 rounded-xl bg-white dark:bg-[#1C2029] hover:bg-[#F8F9FA] dark:hover:bg-[#252B37] text-[#4B5563] dark:text-zinc-300 border border-[#CBD5E1] dark:border-[#2B3242] text-xs font-mono font-bold flex items-center gap-1.5 active:scale-[0.98] transition-all cursor-pointer"
+            className="h-12 px-5 rounded-xl bg-white dark:bg-[#1C2029] hover:bg-[#F8F9FA] dark:hover:bg-[#252B37] text-[#4B5563] dark:text-zinc-300 border border-[#CBD5E1] dark:border-[#2B3242] text-xs font-mono font-bold flex items-center gap-1.5 active:scale-[0.98] transition-[color,background-color,border-color,box-shadow,transform] cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" />
             <span>Reset</span>

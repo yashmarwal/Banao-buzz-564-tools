@@ -262,7 +262,7 @@ export const regexTesterTool = defineTool({
       id: 'testString',
       label: 'Test String',
       type: 'textarea',
-      defaultValue: 'Contact us at team@banaobuzz.com or support@example.org for assistance.',
+      defaultValue: 'Contact us at team@banao-buzz.com or support@example.org for assistance.',
       required: true
     }
   ],
@@ -272,7 +272,7 @@ export const regexTesterTool = defineTool({
       values: {
         pattern: '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}',
         flags: 'g',
-        testString: 'Contact us at team@banaobuzz.com or support@example.org for assistance.'
+        testString: 'Contact us at team@banao-buzz.com or support@example.org for assistance.'
       }
     }
   ],
@@ -357,7 +357,7 @@ export const urlEncoderDecoderTool = defineTool({
       id: 'input',
       label: 'URL or Query String',
       type: 'textarea',
-      defaultValue: 'https://banaobuzz.com/search?q=open source utility suite&lang=en',
+      defaultValue: 'https://banao-buzz.com/search?q=open source utility suite&lang=en',
       required: true
     },
     {
@@ -372,8 +372,8 @@ export const urlEncoderDecoderTool = defineTool({
     }
   ],
   examples: [
-    { label: 'Encode URL with Spaces', values: { input: 'https://banaobuzz.com/search?q=open source tools', mode: 'encode' } },
-    { label: 'Decode Percent Encoded', values: { input: 'https%3A%2F%2Fbanaobuzz.com%2Fsearch%3Fq%3Dopen%20source%20tools', mode: 'decode' } }
+    { label: 'Encode URL with Spaces', values: { input: 'https://banao-buzz.com/search?q=open source tools', mode: 'encode' } },
+    { label: 'Decode Percent Encoded', values: { input: 'https%3A%2F%2Fbanao-buzz.com%2Fsearch%3Fq%3Dopen%20source%20tools', mode: 'decode' } }
   ],
   run(inputs) {
     const raw = String(inputs.input ?? '').trim();

@@ -5786,13 +5786,13 @@ export const ALL_TOOLS: ToolItem[] = [
     "engineType": "canvas-graphics",
     "outputType": "canvas",
     "inputType": "textarea",
-    "defaultSampleInput": "https://banaobuzz.com",
+    "defaultSampleInput": "https://banao-buzz.com",
     "parameters": [
       {
         "id": "input",
         "label": "Primary Input / Data",
         "type": "textarea",
-        "defaultValue": "https://banaobuzz.com",
+        "defaultValue": "https://banao-buzz.com",
         "placeholder": "Enter values, text, or parameters..."
       }
     ],
@@ -5801,7 +5801,7 @@ export const ALL_TOOLS: ToolItem[] = [
         "id": "input",
         "label": "Primary Input / Data",
         "type": "textarea",
-        "defaultValue": "https://banaobuzz.com",
+        "defaultValue": "https://banao-buzz.com",
         "placeholder": "Enter values, text, or parameters..."
       }
     ]
@@ -5830,13 +5830,13 @@ export const ALL_TOOLS: ToolItem[] = [
     "engineType": "canvas-graphics",
     "outputType": "canvas",
     "inputType": "textarea",
-    "defaultSampleInput": "https://banaobuzz.com",
+    "defaultSampleInput": "https://banao-buzz.com",
     "parameters": [
       {
         "id": "input",
         "label": "Primary Input / Data",
         "type": "textarea",
-        "defaultValue": "https://banaobuzz.com",
+        "defaultValue": "https://banao-buzz.com",
         "placeholder": "Enter values, text, or parameters..."
       }
     ],
@@ -5845,7 +5845,7 @@ export const ALL_TOOLS: ToolItem[] = [
         "id": "input",
         "label": "Primary Input / Data",
         "type": "textarea",
-        "defaultValue": "https://banaobuzz.com",
+        "defaultValue": "https://banao-buzz.com",
         "placeholder": "Enter values, text, or parameters..."
       }
     ]
@@ -6047,13 +6047,13 @@ export const ALL_TOOLS: ToolItem[] = [
     "engineType": "canvas-graphics",
     "outputType": "canvas",
     "inputType": "textarea",
-    "defaultSampleInput": "https://banaobuzz.com",
+    "defaultSampleInput": "https://banao-buzz.com",
     "parameters": [
       {
         "id": "input",
         "label": "Primary Input / Data",
         "type": "textarea",
-        "defaultValue": "https://banaobuzz.com",
+        "defaultValue": "https://banao-buzz.com",
         "placeholder": "Enter values, text, or parameters..."
       }
     ],
@@ -6062,7 +6062,7 @@ export const ALL_TOOLS: ToolItem[] = [
         "id": "input",
         "label": "Primary Input / Data",
         "type": "textarea",
-        "defaultValue": "https://banaobuzz.com",
+        "defaultValue": "https://banao-buzz.com",
         "placeholder": "Enter values, text, or parameters..."
       }
     ]
@@ -6136,13 +6136,13 @@ export const ALL_TOOLS: ToolItem[] = [
     "engineType": "canvas-graphics",
     "outputType": "canvas",
     "inputType": "textarea",
-    "defaultSampleInput": "https://banaobuzz.com",
+    "defaultSampleInput": "https://banao-buzz.com",
     "parameters": [
       {
         "id": "input",
         "label": "Primary Input / Data",
         "type": "textarea",
-        "defaultValue": "https://banaobuzz.com",
+        "defaultValue": "https://banao-buzz.com",
         "placeholder": "Enter values, text, or parameters..."
       }
     ],
@@ -6151,7 +6151,7 @@ export const ALL_TOOLS: ToolItem[] = [
         "id": "input",
         "label": "Primary Input / Data",
         "type": "textarea",
-        "defaultValue": "https://banaobuzz.com",
+        "defaultValue": "https://banao-buzz.com",
         "placeholder": "Enter values, text, or parameters..."
       }
     ]

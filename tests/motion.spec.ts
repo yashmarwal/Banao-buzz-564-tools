@@ -119,12 +119,12 @@ test.describe('desktop motion', () => {
     await expect(drawer.locator('li')).toHaveCount(0);
   });
 
-  test('a newly opened tab pops in and the panel fades up', async ({ page }) => {
+  test('a newly opened tab pops in, and switching tabs does not animate the panel (done many times a day)', async ({ page }) => {
     await page.goto('/studio?tool=percentage-calculator');
     const tab = page.getByRole('tab', { name: 'Percentage Calculator' });
     expect(await tab.locator('xpath=..').evaluate((el) => getComputedStyle(el).animationName)).toBe('pop-in');
     const panel = page.getByRole('tabpanel').first();
-    expect(await panel.evaluate((el) => getComputedStyle(el).animationName)).toBe('view-in');
+    expect(await panel.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
   });
 });
 
@@ -172,7 +172,9 @@ test.describe('website motion (desktop)', () => {
       await page.keyboard.press('Control+k');
       await expect(palette).toBeVisible({ timeout: 700 });
     }).toPass({ timeout: 10000 });
-    expect(await palette.evaluate((el) => getComputedStyle(el).animationName)).toBe('modal-in');
+    // opened many times a day: a quick fade only, no movement
+    expect(await palette.evaluate((el) => getComputedStyle(el).animationName)).toBe('palette-in');
+    expect(await palette.evaluate((el) => parseFloat(getComputedStyle(el).animationDuration) <= 0.12)).toBe(true);
   });
 
   test('related tools arrive one after another', async ({ page }) => {

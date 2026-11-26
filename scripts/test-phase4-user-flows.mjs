@@ -161,7 +161,7 @@ describe('Phase 4 — Scripted User Flow 4: Calculate an EMI', () => {
 describe('Phase 4 — Scripted User Flow 5: QR Code Generator', () => {
   it('generates compliant QR Code with SVG and DataURL', async () => {
     const res = await runToolEngine('qr-code-generator', {
-      text: 'https://banaobuzz.com'
+      text: 'https://banao-buzz.com'
     });
 
     assert.equal(res.success, true);

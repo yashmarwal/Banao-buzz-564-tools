@@ -50,9 +50,10 @@ describe('Phase 19 — shared building blocks', () => {
 
 describe('Phase 19 — places that used to snap now animate', () => {
   it('dialogs fade and pop open and close (the dead animate-in classes are gone)', () => {
-    for (const f of ['AuthModal', 'RequestToolModal', 'CommandPalette']) {
+    // The search palette is opened many times a day, so it only fades quickly (palette-in/out); the occasional dialogs pop.
+    for (const [f, inClass, outClass] of [['AuthModal', 'modal-in', 'modal-out'], ['RequestToolModal', 'modal-in', 'modal-out'], ['CommandPalette', 'palette-in', 'palette-out']]) {
       const src = read(`${web}/components/${f}.tsx`);
-      for (const s of ['useDelayedUnmount', 'modal-in', 'modal-out', 'backdrop-in', 'backdrop-out', 'inert={closing}']) has(src, s);
+      for (const s of ['useDelayedUnmount', inClass, outClass, 'backdrop-in', 'backdrop-out', 'inert={closing}']) has(src, s);
       lacks(src, 'animate-in');
     }
   });

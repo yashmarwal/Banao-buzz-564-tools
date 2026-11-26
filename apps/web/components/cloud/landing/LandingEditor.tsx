@@ -6,6 +6,8 @@ import { CLOUD_LIMITS as L } from '@/lib/cloud/limits';
 import { checkLandingDraft, landing, normalizeSlug, slugProblem, type LandingField, type MyLanding } from '@/lib/cloud/landing';
 import { CloudError, toCloudError } from '@/lib/cloud/errors';
 import { shrinkImage } from '@/lib/cloud/image';
+import { landingAddresses } from '@/lib/cloud/landing-url';
+import { ROOT_DOMAIN } from '@/lib/site';
 import { useCloudQuery } from '@/hooks/useCloudQuery';
 import { CloudGate, CloudShell } from '../CloudShell';
 import { Badge, CopyLink, CountedField, ErrorNotice, Panel, PrimaryButton, SecondaryButton } from '../ui';
@@ -23,9 +25,7 @@ export function LandingEditor() {
 }
 
 function pageUrls(slug: string) {
-  const origin = typeof window === 'undefined' ? '' : window.location.origin;
-  const root = process.env.NEXT_PUBLIC_ROOT_DOMAIN;
-  return { path: `${origin}/s/${slug}`, subdomain: root ? `https://${slug}.${root}` : null };
+  return landingAddresses(slug, { origin: typeof window === 'undefined' ? '' : window.location.origin, rootDomain: ROOT_DOMAIN });
 }
 
 function Inner() {
@@ -111,10 +111,10 @@ function Editor({ current, onSaved, saved, setSaved }: { current: MyLanding | nu
             <h2 className="mr-auto font-display text-base font-extrabold">{current.status === 'live' ? 'Your page is live' : 'Your page is hidden'}</h2>
             <Badge tone={current.status === 'live' ? 'mint' : 'coral'}>{current.status === 'live' ? 'Live' : 'Hidden'}</Badge>
           </div>
-          <CopyLink url={urls.path} />
-          {urls.subdomain && <CopyLink url={urls.subdomain} label="Copy web address" />}
+          <CopyLink url={urls.primary} />
+          {urls.subdomain && <CopyLink url={urls.path} label="Copy short link" />}
           {current.status === 'live'
-            ? <a href={`/s/${current.slug}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border-2 border-pop-ink bg-pop-sun px-4 text-[13px] font-extrabold text-pop-ink shadow-toon-sm dark:border-black"><Globe className="h-4 w-4" aria-hidden="true" /> View my page</a>
+            ? <a href={urls.primary} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border-2 border-pop-ink bg-pop-sun px-4 text-[13px] font-extrabold text-pop-ink shadow-toon-sm dark:border-black"><Globe className="h-4 w-4" aria-hidden="true" /> View my page</a>
             : <p className="text-[13px] font-semibold">Visitors see &ldquo;not found&rdquo; until you show it again.</p>}
         </Panel>
       )}
@@ -124,8 +124,9 @@ function Editor({ current, onSaved, saved, setSaved }: { current: MyLanding | nu
           <div className="space-y-1.5">
             <label htmlFor="landing-slug" className="block text-[13px] font-bold">Web address</label>
             <div className="flex items-center gap-2">
-              <span className="shrink-0 text-[13px] font-semibold text-text-muted">…/s/</span>
+              <span className="shrink-0 text-[13px] font-semibold text-text-muted">{ROOT_DOMAIN ? 'https://' : '…/s/'}</span>
               <input id="landing-slug" value={slug} onChange={(e) => setSlug(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-invalid={availability === 'taken' || availability === 'reserved' || availability === 'invalid'} aria-describedby="landing-slug-status" className="min-h-[44px] w-full rounded-xl border border-border-subtle bg-canvas px-3.5 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent-light" placeholder="my-shop" />
+              {ROOT_DOMAIN && <span className="shrink-0 text-[13px] font-semibold text-text-muted">.{ROOT_DOMAIN}</span>}
             </div>
             <p id="landing-slug-status" role="status" className={`text-[12px] font-semibold ${availability === 'free' ? 'text-emerald-700' : availability === null || availability === 'checking' ? 'text-text-muted' : 'text-pop-coral'}`}>
               {availability === 'free' && 'That address is available.'}

@@ -35,7 +35,7 @@ describe('Phase 36 — what the pages promise matches the code', () => {
   it('the contact email is the one the feedback form and the request box use', () => {
     assert.equal(LEGAL.email, FEEDBACK_EMAIL);
     for (const name of ['privacy', 'terms', 'acceptable-use']) assert.match(page(name), /LEGAL\.email/, `${name} must show the contact email`);
-    assert.ok(!read('apps/web/components/RequestToolModal.tsx').includes('banaobuzz.com'), 'no other email address in the request box');
+    assert.ok(!read('apps/web/components/RequestToolModal.tsx').includes('banaobuzz.com'), 'no placeholder email address in the request box');
   });
 
   it('the retention times on the pages are the real ones the database enforces', () => {
@@ -71,11 +71,43 @@ describe('Phase 36 — what the pages promise matches the code', () => {
     }
   });
 
-  it('what the database keeps for ever is exactly what the privacy page says: profile, star rating, landing page', () => {
+  it('what the database keeps for ever is exactly what the privacy page says: profile, star rating, landing page, tool-use totals', () => {
     const privacy = page('privacy');
-    assert.match(privacy, /three kinds of lasting data/i);
-    for (const word of ['Your profile', 'Star rating', 'Landing page']) assert.ok(privacy.includes(word), word);
+    assert.match(privacy, /four kinds of lasting data/i);
+    for (const word of ['Your profile', 'Star rating', 'Landing page', 'Tool use totals']) assert.ok(privacy.includes(word), word);
     assert.ok(!/user_feature_usage|usage counters? (are|is) (stored|kept) online/i.test(privacy));
+    // and the database agrees: exactly those four tables are permanent
+    const migrations = fs.readdirSync(path.resolve(root, 'supabase/migrations')).map((f) => read(`supabase/migrations/${f}`)).join(' ');
+    assert.match(migrations, /CREATE TABLE IF NOT EXISTS public\.tool_usage/);
+    assert.match(read('supabase/verify.sql'), /permanent\(name\) as \(values \('profiles'\), \('reviews'\), \('cloud_landings'\), \('tool_usage'\)\)/);
+  });
+
+  it('sign-in is by Google only, and every page says so the same way', () => {
+    const privacy = page('privacy');
+    const terms = page('terms');
+    assert.match(privacy, /sign in with your Google account only/i);
+    assert.match(terms, /Google account only/i);
+    for (const [name, text] of [['privacy', privacy], ['terms', terms], ['cookies', page('cookies')]]) {
+      assert.ok(!/email address and password|with a password|password accounts|sign up with a password|forgot/i.test(text.replace(/passwords, payment card/gi, '').replace(/never record passwords/gi, '').replace(/never receive your Google password|never see your Google password/gi, '').replace(/no passwords/gi, '')), `${name} must not describe password accounts`);
+    }
+    const modal = read('apps/web/components/AuthModal.tsx');
+    assert.ok(!modal.includes('type="password"'));
+  });
+
+  it('what Google receives and what we receive is stated, with where to withdraw, and nothing else from Google is used', () => {
+    const privacy = page('privacy');
+    for (const needle of [/name, email address and profile picture|email address, name, profile picture address/, /never receive your Google password/, /independent controller/, /myaccount\.google\.com\/permissions/, /after you press/, /No Google Fonts|no Google Fonts/, /reCAPTCHA/, /United States/]) assert.match(privacy, needle, String(needle));
+    assert.match(page('cookies'), /Google may set its own cookies on accounts\.google\.com/);
+    assert.match(read('apps/web/components/AuthModal.tsx'), /name, email address and profile picture/);
+  });
+
+  it('there is no Google Fonts, Analytics, Tag Manager, reCAPTCHA or Maps anywhere in the code (the fonts are stored on our own server)', () => {
+    const files = [];
+    const walk = (dir) => { for (const e of fs.readdirSync(dir, { withFileTypes: true })) { if (['node_modules', '.next', '.next-cloud', '.next-dev'].includes(e.name)) continue; const f = path.join(dir, e.name); if (e.isDirectory()) walk(f); else if (/\.(ts|tsx|css|js)$/.test(e.name)) files.push(f); } };
+    walk(path.resolve(root, 'apps/web'));
+    const text = files.map((f) => fs.readFileSync(f, 'utf8')).join(' ');
+    for (const bad of ['fonts.googleapis.com', 'fonts.gstatic.com', 'googletagmanager', 'google-analytics', 'gtag(', 'recaptcha', 'maps.googleapis', 'accounts.google.com/gsi']) assert.ok(!text.includes(bad), `${bad} must not be used`);
+    assert.ok(fs.existsSync(path.resolve(root, 'apps/web/public/fonts/baloo-2-800.woff2')), 'the fonts are our own files');
   });
 });
 

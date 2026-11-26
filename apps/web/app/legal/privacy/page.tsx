@@ -61,15 +61,16 @@ export default function PrivacyPage() {
           <div className="p-4 rounded-xl bg-canvas border border-border-subtle space-y-2">
             <h3 className="font-bold text-text-primary text-sm">B. For Authenticated (Signed-In) Users:</h3>
             <p>
-              A free account is required to run tools. You sign in through Supabase with Google or with an email address and password. Our database keeps only <strong className="text-text-primary">three kinds of lasting data</strong>:
+              A free account is required to run tools. <strong className="text-text-primary">You sign in with your Google account only</strong>: there are no passwords and no separate sign-up. The first time you sign in with Google, your account is made. The sign-in itself is handled for us by Supabase. Our database keeps only <strong className="text-text-primary">four kinds of lasting data</strong>:
             </p>
             <ul className="list-disc pl-5 space-y-1 text-text-muted">
-              <li><strong className="text-text-primary">Your profile:</strong> your verified email address, a user ID, your display name and avatar picture address (from Google, if you used it). If you sign up with a password, only a salted hash of it is kept by our authentication provider; we never see the password itself.</li>
+              <li><strong className="text-text-primary">Your profile:</strong> what Google shares when you sign in: your verified email address, your name, your profile picture address, and Google&apos;s ID for your account. We never receive your Google password, and we do not ask for your contacts, Drive, Gmail, calendar or anything else.</li>
               <li><strong className="text-text-primary">Star rating (optional):</strong> if you rate the site, one number from 1 to 5 is kept in your profile, and a small counter of how many people gave 1, 2, 3, 4 or 5 stars goes up by one. The counter holds no names and no text. You can change your rating, and deleting your account removes it from the count.</li>
               <li><strong className="text-text-primary">Landing page (only if you make one):</strong> the business name, tagline, description, one small picture, email address and WhatsApp number you enter, and the web address you choose. <strong className="text-text-primary">All of it is public</strong>: anyone who opens your page, signed in or not, can see it. The contact form on the page keeps nothing and sends nothing to us: it opens the visitor&apos;s own WhatsApp or email app with their message. Your page stays until you hide or delete it, and is deleted if you delete your account or use <em>Delete everything I made</em>.</li>
+              <li><strong className="text-text-primary">Tool use totals:</strong> for each tool we keep one number: how many times it has been used, by everyone together. It holds only the tool&apos;s address (like <Code>pdf-merger</Code>) and a total, so we can see which features are used most. It is not linked to you, to your account or to anything you typed, and it stays when an account is deleted because it was never about one person. One account can add at most 300 to the totals in a day.</li>
             </ul>
             <p>
-              Besides these, the Share &amp; Play features keep short-lived data that is deleted automatically (section 7). The tools you use are <strong className="text-text-primary">not</strong> recorded online.
+              Besides these, the Share &amp; Play features keep short-lived data that is deleted automatically (section 7). Which tools <em>you</em> use is not recorded against you: your own recent tools stay on your device.
             </p>
           </div>
 
@@ -91,7 +92,7 @@ export default function PrivacyPage() {
           <p>&bull; We never upload or inspect your PDF files, images, or documents.</p>
           <p>&bull; We never log your calculation numbers, loan parameters, tax details, or salary data.</p>
           <p>&bull; We never record passwords, cryptographic keys, or generated hashes.</p>
-          <p>&bull; We use no advertising, no analytics trackers and no behavioural profiling, and we do not record which tools you use.</p>
+          <p>&bull; We use no advertising, no analytics trackers and no behavioural profiling. We do not record which tools <em>you</em> use: the site only adds one to a total for that tool, for everyone together, with nothing that points to you.</p>
           <p>&bull; We never sell, rent, or share user data with advertisers, data brokers, or marketing networks.</p>
         </div>
       </section>
@@ -99,9 +100,10 @@ export default function PrivacyPage() {
       <section className="space-y-3">
         <H2>5. Why We Use Your Data (Legal Basis)</H2>
         <ul className="list-disc pl-5 space-y-1.5 text-xs">
-          <li><strong className="text-text-primary">To give you an account and let you sign in</strong> (profile). India: your consent, given when you create the account and read this notice (DPDP Act, section 6). EU/UK: performing our contract with you (GDPR Art. 6(1)(b)).</li>
+          <li><strong className="text-text-primary">To give you an account and let you sign in with Google</strong> (profile). India: your consent, given when you press <em>Continue with Google</em> after reading the notice in the sign-in window (DPDP Act, section 6). EU/UK: performing our contract with you (GDPR Art. 6(1)(b)).</li>
           <li><strong className="text-text-primary">To run what you ask for</strong> (a landing page, forms, polls, trips, game rooms). Same bases as above; you ask for these features and we process only what you put into them.</li>
           <li><strong className="text-text-primary">To count star ratings</strong>, only if you choose to rate. Your consent (DPDP Act s.6; GDPR Art. 6(1)(a)); you can withdraw it by changing or deleting your account.</li>
+          <li><strong className="text-text-primary">To count how much each tool is used</strong> (tool use totals). We keep only an anonymous total per tool, so it is not personal data once added. EU/UK: our legitimate interest in knowing which features to improve (Art. 6(1)(f)); India: a legitimate use.</li>
           <li><strong className="text-text-primary">To keep the service safe and working</strong> (limits per account, spotting abuse, fixing faults). EU/UK: our legitimate interests (Art. 6(1)(f)); India: a legitimate use (DPDP Act, section 7).</li>
           <li><strong className="text-text-primary">To answer you and meet legal duties</strong> (replying to emails and complaints, responding to lawful orders). Legal obligation or legitimate use.</li>
         </ul>
@@ -118,7 +120,7 @@ export default function PrivacyPage() {
             <strong className="text-text-primary">Supabase (supabase.co):</strong> our authentication and database provider. It holds your profile, star rating, landing page and the short-lived Share &amp; Play data. Its servers are in the cloud region we selected when we created the project, which may be outside your country.
           </li>
           <li>
-            <strong className="text-text-primary">Google OAuth (accounts.google.com):</strong> used only if you choose &quot;Continue with Google&quot;. Google tells us your verified email, name and picture address; its own privacy policy governs what Google does.
+            <strong className="text-text-primary">Google (accounts.google.com), for signing in:</strong> the only way into an account. Nothing is loaded from Google when you simply visit the site; Google is contacted only <em>after you press</em> <em>Continue with Google</em>. Google then acts on its own account as an independent controller under its own <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>, and learns that you signed in to Banao Buzz, along with the usual technical details such as your IP address. It sends us only your verified email address, name, profile picture address and Google account ID. Google may process data in the United States and other countries. You can stop Banao Buzz using your Google account at any time at <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">myaccount.google.com/permissions</a>.
           </li>
           <li>
             <strong className="text-text-primary">Exchange Rate Public APIs:</strong> contacted only by the currency converter, to fetch market rates. They receive the request for rates and the usual connection details (such as your IP address), not your amounts.
@@ -129,6 +131,9 @@ export default function PrivacyPage() {
         </ul>
         <p className="text-xs">
           <strong className="text-text-primary">Transfers across borders.</strong> The DPDP Act allows transfers except to countries the Indian Government restricts. For people in the EU and UK, our providers use approved safeguards such as the Standard Contractual Clauses.
+        </p>
+        <p className="text-xs">
+          <strong className="text-text-primary">What we do not use from Google (or anyone like it):</strong> no Google Fonts (our fonts are stored on our own server, so a page visit sends nothing to Google), no Google Analytics or Tag Manager, no reCAPTCHA, no Google Maps, no embedded YouTube or other video, no advertising or social-media buttons that load scripts. A <em>link</em> to YouTube or WhatsApp does nothing until you click it. A test checks that opening our pages makes no request to any other company.
         </p>
         <p className="text-xs">
           <strong className="text-text-primary">Legal disclosures.</strong> We may share data when a court or competent authority lawfully requires it, or to protect people from serious harm. We tell you first where the law lets us.
@@ -173,13 +178,14 @@ export default function PrivacyPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border-subtle">
-              <tr><td className="py-2 px-3">Profile</td><td className="py-2 px-3">Until you delete your account</td></tr>
+              <tr><td className="py-2 px-3">Profile and Google sign-in record</td><td className="py-2 px-3">Until you delete your account</td></tr>
               <tr><td className="py-2 px-3">Star rating and its place in the count</td><td className="py-2 px-3">Until you change it or delete your account</td></tr>
               <tr><td className="py-2 px-3">Landing page</td><td className="py-2 px-3">Until you hide or delete it, or delete your account</td></tr>
               <tr><td className="py-2 px-3">Forms / Polls</td><td className="py-2 px-3">{k.forms} days / {k.polls} days after you make them</td></tr>
               <tr><td className="py-2 px-3">Trips</td><td className="py-2 px-3">{k.trips} days after the last change</td></tr>
               <tr><td className="py-2 px-3">Game rooms</td><td className="py-2 px-3">{k.gameHours} hours after the last move</td></tr>
               <tr><td className="py-2 px-3">Emails you send us</td><td className="py-2 px-3">As long as needed to reply and improve; deleted when you ask</td></tr>
+              <tr><td className="py-2 px-3">Tool use totals (one number per tool, not about anyone)</td><td className="py-2 px-3">Kept; they hold no personal data, so deleting an account does not change them</td></tr>
               <tr><td className="py-2 px-3">Hosting logs (Vercel)</td><td className="py-2 px-3">Kept by the host for a short period under its own policy</td></tr>
             </tbody>
           </table>
@@ -207,7 +213,7 @@ export default function PrivacyPage() {
         <ul className="list-disc pl-5 space-y-1.5 text-xs">
           <li><strong className="text-text-primary">Know and get a copy</strong> of the personal data we hold about you and who we share it with.</li>
           <li><strong className="text-text-primary">Correct or complete</strong> anything wrong (you can edit your landing page yourself at any time).</li>
-          <li><strong className="text-text-primary">Delete</strong> your data yourself, any time. The <Link href="/account">Account page</Link> has a <em>Delete my account</em> button that removes, at once and for good, your sign-in, profile, star rating (it leaves the count), landing page, everything you made, and your places in other people&apos;s forms, polls, trips and games. <em>Delete everything I made</em> on the Share &amp; Play page removes what you made but keeps the account. You can also email us and we will do it for you.</li>
+          <li><strong className="text-text-primary">Delete</strong> your data yourself, any time. The <Link href="/account">Account page</Link> has a <em>Delete my account</em> button that removes, at once and for good, your sign-in and profile, star rating (it leaves the count), landing page, everything you made, and your places in other people&apos;s forms, polls, trips and games. This does not delete your Google account, which belongs to Google: to stop Banao Buzz using it, remove access at <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">myaccount.google.com/permissions</a>. <em>Delete everything I made</em> on the Share &amp; Play page removes what you made but keeps the account. You can also email us and we will do it for you.</li>
           <li><strong className="text-text-primary">Withdraw consent</strong>, object to processing, restrict it, or receive your data in a portable format (GDPR Arts. 15 to 22).</li>
           <li><strong className="text-text-primary">Nominate</strong> another person to use your rights if you die or cannot act (DPDP Act, section 14).</li>
           <li><strong className="text-text-primary">Complain.</strong> Write to our Grievance Officer first (section 14); we aim to acknowledge within {LEGAL.acknowledgeHours} hours and resolve within {LEGAL.resolveDays} days. If you are not satisfied, you may approach the Data Protection Board of India once it is operating, or, if you are in the EU or UK, your local data protection authority.</li>

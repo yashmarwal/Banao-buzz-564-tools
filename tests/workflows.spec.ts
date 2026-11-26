@@ -99,7 +99,7 @@ test.describe('11 Critical User Workflows (Verified in Real Browser)', () => {
     await page.goto('/tool/qr-code-generator');
 
     const textInput = page.locator('input[id="text"], textarea[id="text"]').first();
-    await textInput.fill('https://banaobuzz.com');
+    await textInput.fill('https://banao-buzz.com');
 
     const genBtn = page.getByRole('button', { name: RUN_ACTION }).first();
     await genBtn.click();

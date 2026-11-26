@@ -60,7 +60,7 @@ export function CloudGate({ children }: { children: React.ReactNode }) {
       <Panel className="max-w-xl">
         <h2 className="font-display text-lg font-extrabold">Sign in to continue</h2>
         <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">It is free. Signing in keeps it to one person, one vote or answer, and lets you find your own things again.</p>
-        <PrimaryButton className="mt-4" onClick={openAuthModal}><LogIn className="h-4 w-4" aria-hidden="true" /> Sign in or create an account</PrimaryButton>
+        <PrimaryButton className="mt-4" onClick={openAuthModal}><LogIn className="h-4 w-4" aria-hidden="true" /> Sign in with Google</PrimaryButton>
       </Panel>
     );
   }

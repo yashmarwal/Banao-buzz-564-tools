@@ -7,7 +7,7 @@ This comprehensive forensic report documents the complete remediation, architect
 
 ## 1. Tool Counts & Categorization
 
-The entire 584-tool catalog has been forensically audited and classified in [`docs/AUDIT.csv`](file:///c:/Users/yash/Desktop/banao%20buzz%20564/docs/AUDIT.csv) and [`banao-buzz-564-LAUNCH-SET.csv`](file:///c:/Users/yash/Desktop/banao%20buzz%20564/banao-buzz-564-LAUNCH-SET.csv).
+The entire 584-tool catalog has been forensically audited and classified in `docs/tools.csv` and [`docs/tools.csv`](file:///c:/Users/yash/Desktop/banao%20buzz%20564/`docs/tools.csv`).
 
 - **Total Catalog Tools**: **584**
 - **Ready Tools**: **385** (100% genuine in-browser engines, verified with 1,561 known-answer tests; exceeds directive threshold of $\ge 380$)
@@ -50,7 +50,7 @@ All 11 critical workflows specified in the directive were tested and verified ag
 2. **Image Compressor**: Tested with real binary fixture `tests/fixtures/sample.jpg`. Verified client-side reduction, progress notifications, and download generation.
 3. **PDF Merger**: Tested with `tests/fixtures/sample-5page.pdf`. Verified multi-buffer merging using `pdf-lib` in client RAM with `%PDF-` magic header integrity.
 4. **Mortgage & EMI Calculator**: Tested with $300,000 principal at 6.5% interest for 30 years. Verified exact mathematical result: **$1,896.20/month** and $382,633.47 total interest.
-5. **QR Code Generator**: Encoded `https://banaobuzz.com` using authentic ISO/IEC 18004 Galois Field GF(256) Reed-Solomon engine. Verified vector SVG preview.
+5. **QR Code Generator**: Encoded `https://banao-buzz.com` using authentic ISO/IEC 18004 Galois Field GF(256) Reed-Solomon engine. Verified vector SVG preview.
 6. **Navigation & 6-Category Home View**: Verified homepage renders all 6 primary categories (PDF, Image, Converter, Calculator, Professional, Fun) with dynamic counts matching `READY_TOOLS.length` (385).
 7. **Typo-Tolerant Search (Cmd/Ctrl+K)**: Verified search palette with everyday synonyms ("emi" $\rightarrow$ mortgage/loan; "compress photo" $\rightarrow$ image compressor; "pdf join" $\rightarrow$ pdf merger).
 8. **Offline PWA Capability**: Verified `/offline` fallback page, `manifest.json` (4 icons, 3 shortcuts), and versioned `sw.js` cache-first strategies.
