@@ -53,6 +53,7 @@ export default function PrivacyPage() {
               <li><Code>banao_theme_v1</Code>: Your light or dark appearance choice.</li>
               <li><Code>banao_studio_rail_v1</Code>: Whether the Studio side panel is open or collapsed.</li>
               <li><Code>banao_tool_requests_v1</Code>: Tool requests you type into the &quot;Request a tool&quot; box, kept on this device only.</li>
+              <li><Code>banao_avatar_v1</Code>: Which cartoon avatar you picked, on this device only.</li>
               <li><Code>banao_review_v1</Code>: The day the star-rating pop-up was last shown, so it asks at most once a day.</li>
               <li><Code>banao_tray_v1</Code> (browser database): results you choose to send to the Studio Tray, including files. They stay on this device only, are deleted automatically {k.trayHours} hours after you add them, and are cleared when you sign out. Remove them any time from the Tray.</li>
             </ul>

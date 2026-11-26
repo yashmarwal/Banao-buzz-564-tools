@@ -12,6 +12,8 @@ import { BanaoBuzzLogo } from '@/components/BanaoBuzzLogo';
 import { CommandPalette } from '@/components/CommandPalette';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { useInstallApp } from '@/hooks/useInstallApp';
+import { showQuickRow } from '@/lib/nav';
+import { UserMenu } from '@/components/UserMenu';
 import { Collapse } from '@/components/ui/Collapse';
 import { ToolItem } from '@banao/shared-types';
 
@@ -122,31 +124,7 @@ export function Navbar({ onSelectTool }: NavbarProps = {}) {
             <span className="mx-1 hidden h-5 w-px bg-border-subtle sm:block" aria-hidden="true" />
 
             {user ? (
-              <div className="flex items-center gap-1">
-                <Link
-                  href="/studio"
-                  className="hidden h-9 items-center gap-1.5 rounded-lg border border-border-subtle bg-surface px-3 text-[13px] font-medium text-text-primary transition-colors hover:border-border-strong xl:flex"
-                >
-                  <LayoutDashboard className="h-3.5 w-3.5 text-text-muted" />
-                  <span className="max-w-[110px] truncate">{user.displayName || 'Workspace'}</span>
-                </Link>
-                <Link
-                  href="/account"
-                  className="flex h-9 w-9 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-canvas hover:text-text-primary"
-                  title="Your account"
-                  aria-label="Your account"
-                >
-                  <UserRound className="h-4 w-4" />
-                </Link>
-                <button
-                  onClick={() => signOut()}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-canvas hover:text-red-500"
-                  title="Sign out"
-                  aria-label="Sign out"
-                >
-                  <LogOut className="h-4 w-4" />
-                </button>
-              </div>
+              <UserMenu />
             ) : (
               <button
                 onClick={openAuthModal}
@@ -200,8 +178,8 @@ export function Navbar({ onSelectTool }: NavbarProps = {}) {
       </header>
 
       {/* Phones: the two things that used to hide in the menu sit right under the header and scroll away with the page.
-          The Studio has its own phone navigation and the home page has the floating dock, so neither gets this row. */}
-      {!pathname.startsWith('/studio') && pathname !== '/' && (
+          It is only on tool and category pages (see lib/nav.ts). */}
+      {showQuickRow(pathname) && (
         <nav aria-label="Quick links" className="border-b border-border-subtle bg-canvas lg:hidden">
           <div className="container-page flex gap-2 overflow-x-auto py-2 no-scrollbar">
             {NAV_LINKS.filter((link) => link.href === '/share').map((link) => {

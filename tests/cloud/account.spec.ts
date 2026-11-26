@@ -82,11 +82,47 @@ test('the account link is in the header only when signed in', async ({ browser }
   const me = await person(browser, 'me');
   await me.page.setViewportSize({ width: 1280, height: 720 });
   await me.page.goto('/');
-  await expect(me.page.getByRole('banner').getByRole('link', { name: 'Your account' })).toBeVisible();
+  await me.page.getByRole('banner').getByRole('button', { name: /^Your account menu/ }).click(); // the avatar opens the menu
+  await expect(me.page.getByRole('menuitem', { name: 'Your account' })).toBeVisible();
+  await expect(me.page.getByRole('menuitem', { name: 'Sign out' })).toBeVisible();
   await closeAll([me]);
   const ghost = await person(browser, 'ghost', { signedIn: false });
   await ghost.page.setViewportSize({ width: 1280, height: 720 });
   await ghost.page.goto('/');
   await expect(ghost.page.getByRole('link', { name: 'Your account' })).toHaveCount(0);
+  await expect(ghost.page.getByRole('button', { name: /^Your account menu/ })).toHaveCount(0);
   await closeAll([ghost]);
 });
+
+test('you can pick an avatar: it is remembered after a reload and shown in the account menu', async ({ browser }) => {
+  const me = await person(browser, 'me');
+  await me.page.setViewportSize({ width: 1280, height: 720 });
+  await me.page.goto('/account#avatar');
+  await me.page.getByRole('radio', { name: 'Frog' }).click();
+  await expect(me.page.getByRole('radio', { name: 'Frog' })).toHaveAttribute('aria-checked', 'true');
+  await me.page.reload();
+  await expect(me.page.getByRole('radio', { name: 'Frog' })).toHaveAttribute('aria-checked', 'true');
+  await me.page.getByRole('banner').getByRole('button', { name: /^Your account menu/ }).click();
+  await expect(me.page.getByRole('menuitem', { name: /Change avatar/ })).toContainText('Frog');
+  await me.page.keyboard.press('Escape');
+  await expect(me.page.getByRole('menuitem', { name: 'Sign out' })).toHaveCount(0);
+  await closeAll([me]);
+});
+
+test('on a phone the signed-in header is search, avatar and menu, and nothing spills sideways', async ({ browser }) => {
+  const me = await person(browser, 'me', { viewport: { width: 360, height: 700 } });
+  await me.page.goto('/');
+  const header = me.page.getByRole('banner');
+  await expect(header.getByRole('button', { name: /^Your account menu/ })).toBeVisible();
+  await expect(header.getByRole('button', { name: 'Search tools' })).toBeVisible();
+  await expect(header.getByRole('button', { name: 'Toggle navigation menu' })).toBeVisible();
+  await header.getByRole('button', { name: /^Your account menu/ }).click();
+  const menu = me.page.getByRole('menu', { name: 'Your account' });
+  await expect(menu).toBeVisible();
+  const box = (await menu.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(360);
+  expect(await me.page.evaluate(() => document.documentElement.scrollWidth - (window.visualViewport?.width ?? window.innerWidth))).toBeLessThanOrEqual(1);
+  await closeAll([me]);
+});
+

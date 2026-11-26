@@ -41,7 +41,8 @@ test.describe('signing in for the online features', () => {
     await page.getByRole('button', { name: 'Create form' }).click();
     await expect(page.getByRole('heading', { name: 'Made after signing in' })).toBeVisible();
 
-    await page.getByRole('button', { name: /sign out|log out/i }).first().click();
+    await page.getByRole('banner').getByRole('button', { name: /^Your account menu/ }).click(); // the avatar opens the menu
+    await page.getByRole('menuitem', { name: 'Sign out' }).click();
     await expect(page.getByRole('heading', { name: 'Sign in to continue' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Sign in with Google' }).click();

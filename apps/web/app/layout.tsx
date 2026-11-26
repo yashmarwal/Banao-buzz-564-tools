@@ -5,6 +5,7 @@ import { AuthModalHost } from '@/components/AuthModal';
 import { DevAuthBanner } from '@/components/DevAuthBanner';
 import { ClientErrorBoundary } from '@/components/ClientErrorBoundary';
 import { ServiceWorkerUpdateBanner } from '@/components/ServiceWorkerUpdateBanner';
+import { RouteProgress } from '@/components/RouteProgress';
 import { MotionRoot } from '@/components/motion/MotionRoot';
 import { ReviewPrompt } from '@/components/feedback/ReviewPrompt';
 import { SITE_NAME, SITE_TAGLINE, SITE_URL } from '@/lib/site';
@@ -64,6 +65,7 @@ export default function RootLayout({
       </head>
               <body className="min-h-screen bg-canvas text-text-primary flex flex-col antialiased selection:bg-accent selection:text-white transition-colors duration-150">
         <ClientErrorBoundary>
+          <RouteProgress />
           <AuthProvider>
             <MotionRoot>
               {children}

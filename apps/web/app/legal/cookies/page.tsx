@@ -101,6 +101,12 @@ export default function CookiePolicyPage() {
                 <td className="py-2.5 px-3 font-semibold text-emerald-600">No (Device Only)</td>
               </tr>
               <tr>
+                <td className="py-2.5 px-3 font-mono text-[11px] text-accent">banao_avatar_v1</td>
+                <td className="py-2.5 px-3">Local Storage</td>
+                <td className="py-2.5 px-3">Remembers which cartoon avatar you picked for your account on this device.</td>
+                <td className="py-2.5 px-3 font-semibold text-emerald-600">No (Device Only)</td>
+              </tr>
+              <tr>
                 <td className="py-2.5 px-3 font-mono text-[11px] text-accent">banao_review_v1</td>
                 <td className="py-2.5 px-3">Local Storage</td>
                 <td className="py-2.5 px-3">Remembers the day the star-rating pop-up was last shown (and the day you sent a review), so it asks at most once a day.</td>

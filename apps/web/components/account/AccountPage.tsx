@@ -8,6 +8,7 @@ import { account, DELETE_PHRASE } from '@/lib/cloud/account';
 import { CloudError, toCloudError } from '@/lib/cloud/errors';
 import { CloudGate, CloudShell } from '@/components/cloud/CloudShell';
 import { ErrorNotice, Panel, PrimaryButton, SecondaryButton } from '@/components/cloud/ui';
+import { Avatar, AVATARS, useAvatarChoice } from '@/components/Avatar';
 
 /** Forget everything this site saved on this device (preferences, recents, the review reminder). */
 function clearDevice() {
@@ -42,6 +43,7 @@ function Inner({ onDeleted }: { onDeleted: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<CloudError | null>(null);
   const ready = typed.trim().toLowerCase() === DELETE_PHRASE;
+  const [avatar, chooseAvatar] = useAvatarChoice(user?.id);
 
   const remove = async () => {
     if (!ready) return;
@@ -60,10 +62,30 @@ function Inner({ onDeleted }: { onDeleted: () => void }) {
 
   return (
     <div className="max-w-2xl space-y-5 [overflow-wrap:anywhere]">
-      <Panel className="space-y-2">
+      <Panel className="space-y-3">
         <h2 className="font-display text-base font-extrabold">Signed in as</h2>
-        <p className="text-sm font-bold">{user?.displayName || 'You'}</p>
-        <p className="text-[13px] text-text-secondary">{user?.email}</p>
+        <div className="flex items-center gap-3">
+          <Avatar index={avatar} size={56} className="shrink-0" />
+          <div className="min-w-0">
+            <p className="text-sm font-bold">{user?.displayName || 'You'}</p>
+            <p className="text-[13px] text-text-secondary">{user?.email}</p>
+          </div>
+        </div>
+      </Panel>
+
+      <Panel id="avatar" className="scroll-mt-20 space-y-3">
+        <h2 className="font-display text-base font-extrabold">Your avatar</h2>
+        <p className="text-[13px] text-text-secondary">Pick the face that shows next to your name. It is saved on this device only.</p>
+        <div role="radiogroup" aria-label="Choose your avatar" className="grid grid-cols-4 gap-3 sm:grid-cols-8">
+          {AVATARS.map((face, i) => (
+            <button
+              key={face.name} type="button" role="radio" aria-checked={avatar === i} aria-label={face.name} onClick={() => chooseAvatar(i)}
+              className={`flex min-h-[56px] items-center justify-center rounded-2xl border-2 p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${avatar === i ? 'border-pop-ink bg-pop-sun shadow-toon-sm dark:border-black' : 'border-transparent'}`}
+            >
+              <Avatar index={i} size={48} />
+            </button>
+          ))}
+        </div>
       </Panel>
 
       <Panel className="space-y-2">
