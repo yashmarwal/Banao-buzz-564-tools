@@ -6,6 +6,7 @@ import { ShieldCheck, WifiOff, Lock } from 'lucide-react';
 import { BanaoBuzzLogo } from '@/components/BanaoBuzzLogo';
 import { USER_CATEGORIES } from '@banao/tool-registry';
 import { FeedbackStrip } from '@/components/feedback/FeedbackStrip';
+import PhaselineCredit from '@/components/PhaselineCredit';
 
 const POPULAR = [
   { href: '/tool/image-compressor', label: 'Image Compressor' },
@@ -98,12 +99,15 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t-2 border-dashed border-white/15 pt-6 text-[11px] font-semibold text-white/50 sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} Banao Buzz. Free for personal and commercial use.</p>
-          <p className="flex items-center gap-2">
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            All systems run locally
-          </p>
+        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t-2 border-dashed border-white/15 pt-6 text-[11px] font-semibold text-white/50 sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="flex flex-col gap-2">
+            <p>© {new Date().getFullYear()} Banao Buzz. Free for personal and commercial use.</p>
+            <p className="flex items-center gap-2">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              All systems run locally
+            </p>
+          </div>
+          <PhaselineCredit />
         </div>
       </div>
     </footer>
