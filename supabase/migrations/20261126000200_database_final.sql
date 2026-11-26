@@ -165,3 +165,14 @@ BEGIN
 END;
 $$;
 SELECT cloud.expose('public.record_tool_use(text)'::regprocedure);
+
+-- 5. Supabase's own helper -------------------------------------------------------------------------------------------
+-- Every Supabase project comes with public.rls_auto_enable(), which switches row-level security on for new tables. It is
+-- meant to be run by the database itself, never by a visitor, but it is open to everybody by default. Close it. (The
+-- database still runs it when a table is created: that check is made when the trigger is set up, not each time.)
+DO $$
+BEGIN
+  IF to_regprocedure('public.rls_auto_enable()') IS NOT NULL THEN
+    REVOKE ALL ON FUNCTION public.rls_auto_enable() FROM PUBLIC, anon, authenticated;
+  END IF;
+END $$;
