@@ -1,7 +1,7 @@
 import React from 'react';
-import Link from 'next/link';
 import { Mail, MessageCircle } from 'lucide-react';
 import type { PublicLanding } from '@/lib/cloud/landing';
+import { absoluteUrl } from '@/lib/site';
 import { ContactForm } from './ContactForm';
 
 const BUTTON = 'inline-flex min-h-[44px] items-center justify-center rounded-full px-6 text-[13px] font-extrabold uppercase tracking-[0.12em] transition-colors duration-150';
@@ -86,9 +86,10 @@ export function LandingPageView({ page }: { page: PublicLanding }) {
       </main>
 
       <footer className="bg-pop-ink px-5 py-6 text-center text-[12.5px] font-semibold text-white/75">
-        Made with <Link href="/" className="font-extrabold text-white underline">Banao Buzz</Link>
+        {/* Plain links to the main site: on a name like shop.banao-buzz.com a "/" link would just show this page again. */}
+        Made with <a href={absoluteUrl('/')} className="font-extrabold text-white underline">Banao Buzz</a>
         {' · '}
-        <Link href="/share/landing" className="font-extrabold text-white underline">Make your own page</Link>
+        <a href={absoluteUrl('/share/landing')} className="font-extrabold text-white underline">Make your own page</a>
       </footer>
     </div>
   );

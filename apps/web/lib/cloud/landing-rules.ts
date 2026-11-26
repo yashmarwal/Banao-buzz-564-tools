@@ -77,3 +77,31 @@ export function slugFromHost(host: string | null | undefined, roots: (string | n
   }
   return null;
 }
+
+export type SubdomainAction =
+  | { kind: 'none' }
+  | { kind: 'rewrite'; slug: string }
+  | { kind: 'redirect'; root: string };
+
+/**
+ * What to do with a request, from its host and path. A name under our domain (shop.example.com) is only for the
+ * landing page at its front page: that is shown, and every other path (the Studio, the tools, the API) sends people
+ * to the same path on the main site, so a made-up name never shows the whole app. Names that can never be a page
+ * (app, banao-sweets, a.b) also go to the main site. The main site, www and any other host are left alone.
+ */
+export function subdomainAction(host: string | null | undefined, pathname: string, roots: (string | null | undefined)[]): SubdomainAction {
+  if (!host) return { kind: 'none' };
+  const hostname = host.toLowerCase().replace(/:\d+$/, '');
+  for (const root of roots) {
+    if (!root) continue;
+    const r = root.toLowerCase().replace(/:\d+$/, '');
+    if (hostname.length <= r.length + 1 || !hostname.endsWith(`.${r}`)) continue;
+    if (hostname.slice(0, -(r.length + 1)) === 'www') return { kind: 'none' }; // the host redirects www to the main site
+    if (pathname === '/') {
+      const slug = slugFromHost(host, roots);
+      if (slug) return { kind: 'rewrite', slug };
+    }
+    return { kind: 'redirect', root: r };
+  }
+  return { kind: 'none' };
+}

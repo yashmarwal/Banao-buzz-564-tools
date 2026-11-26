@@ -179,3 +179,48 @@ describe('Phase 27 — addresses: xyz.banao-buzz.com', () => {
     assert.ok(!/banaobuzz\.in/.test(mw));
   });
 });
+
+describe('Phase 27 — a landing address shows only the landing page', () => {
+  const { subdomainAction } = lib('landing-rules');
+  const roots = ['banao-buzz.com', 'localhost'];
+
+  it('the front page of a live-looking name is the landing page; every other page sends people to the main site', () => {
+    assert.deepEqual(subdomainAction('asha-bakery.banao-buzz.com', '/', roots), { kind: 'rewrite', slug: 'asha-bakery' });
+    for (const p of ['/studio', '/tool/pdf-merger', '/share/landing', '/s/asha-bakery', '/api/health', '/account']) {
+      assert.deepEqual(subdomainAction('asha-bakery.banao-buzz.com', p, roots), { kind: 'redirect', root: 'banao-buzz.com' }, p);
+    }
+  });
+
+  it('names that can never be pages, and deeper names, also go to the main site instead of showing the app', () => {
+    for (const host of ['app.banao-buzz.com', 'banao-sweets.banao-buzz.com', 'a.b.banao-buzz.com']) {
+      assert.deepEqual(subdomainAction(host, '/', roots), { kind: 'redirect', root: 'banao-buzz.com' }, host);
+      assert.deepEqual(subdomainAction(host, '/studio', roots), { kind: 'redirect', root: 'banao-buzz.com' }, host);
+    }
+  });
+
+  it('the main site, www and look-alike hosts are left alone', () => {
+    for (const host of ['banao-buzz.com', 'www.banao-buzz.com', 'evilbanao-buzz.com', 'banao-buzz.com.evil.example', 'my-app.vercel.app', null]) {
+      for (const p of ['/', '/studio']) assert.deepEqual(subdomainAction(host, p, roots), { kind: 'none' }, `${host} ${p}`);
+    }
+  });
+
+  it('trying it on a computer works the same way (shop.localhost:3300)', () => {
+    assert.deepEqual(subdomainAction('shop.localhost:3300', '/', roots), { kind: 'rewrite', slug: 'shop' });
+    assert.deepEqual(subdomainAction('shop.localhost:3300', '/studio', roots), { kind: 'redirect', root: 'localhost' });
+  });
+
+  it('the middleware keeps page files (pictures, fonts, scripts, robots) out of the redirect so the landing page can load', async () => {
+    const fs = await import('node:fs');
+    const mw = fs.readFileSync(path.resolve(rootDir, 'apps/web/middleware.ts'), 'utf8');
+    // the value the program really gets (a backslash in a quoted string means something), not the raw text of the file
+    const literal = /matcher:\s*\[('(?:[^'\\]|\\.)*')\]/.exec(mw)?.[1];
+    assert.ok(literal, 'a matcher is declared');
+    const source = new Function(`return ${literal}`)();
+    assert.ok(source, 'a matcher is declared');
+    const inner = /^\/\((.*)\)$/.exec(source)?.[1];
+    assert.ok(inner, 'matcher is "everything except ..."');
+    const re = new RegExp(`^/(${inner})$`);
+    for (const p of ['/', '/studio', '/tool/pdf-merger', '/s/x', '/api/health']) assert.ok(re.test(p), `${p} should go through the middleware`);
+    for (const p of ['/_next/static/chunks/a.js', '/fonts/nunito-400.woff2', '/brand/mark.svg', '/robots.txt', '/sitemap.xml', '/sw.js', '/icon.svg', '/manifest.json']) assert.ok(!re.test(p), `${p} must not be redirected`);
+  });
+});
