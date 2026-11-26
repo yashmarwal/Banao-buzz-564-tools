@@ -92,4 +92,9 @@ describe('Phase 42 — the lazy animation setup is never bypassed', () => {
     const hits = sources(path.resolve(root, 'apps/web')).filter((f) => /<\/?motion\.[a-z]/.test(fs.readFileSync(f, 'utf8'))).map((f) => path.relative(root, f));
     assert.deepEqual(hits, []);
   });
+
+  it('the page fade releases the page when it ends, so fixed things (dock, banners) stay on the screen', () => {
+    const rule = /\.page-in \{[^}]*\}/.exec(css)?.[0] ?? '';
+    assert.ok(/backwards/.test(rule) && !/(both|forwards)/.test(rule), rule);
+  });
 });

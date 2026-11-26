@@ -228,7 +228,7 @@ export function Navbar({ onSelectTool }: NavbarProps = {}) {
       {!pathname.startsWith('/studio') && (
         <nav aria-label="Quick links" className="border-b border-border-subtle bg-canvas lg:hidden">
           <div className="container-page flex gap-2 overflow-x-auto py-2 no-scrollbar">
-            {NAV_LINKS.filter((link) => link.href === '/studio' || link.href === '/share').map((link) => {
+            {NAV_LINKS.filter((link) => link.href === '/share').map((link) => {
               const active = link.match(pathname);
               return (
                 <Link

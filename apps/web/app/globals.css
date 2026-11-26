@@ -614,7 +614,9 @@ button:active:not(:disabled),
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
-.page-in { animation: page-in 160ms var(--ease-out) both; }
+/* "backwards", not "both": a finished animation that keeps its end state keeps a transform on the page wrapper, and a
+   transformed wrapper pins every position:fixed thing inside it (dock, banners) to the page instead of the screen. */
+.page-in { animation: page-in 160ms var(--ease-out) backwards; }
 
 /* A dialog opening and closing (the dim background uses .backdrop-in / .backdrop-out) */
 @keyframes modal-in {

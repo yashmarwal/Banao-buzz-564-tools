@@ -106,7 +106,7 @@ export function HomeScreen({
         </button>
       </header>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-28">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-24">
         <button
           type="button"
           onClick={onSearch}
@@ -149,7 +149,7 @@ export function HomeScreen({
 
       {/* The dock: the built-in apps, always in the same place */}
       <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center px-3">
-        <div role="group" aria-label="Dock" className="dock pointer-events-auto grid w-full max-w-sm grid-cols-4 gap-1 rounded-3xl border-2 border-pop-ink bg-surface p-1.5 shadow-toon dark:border-black">
+        <div role="group" aria-label="Dock" className="dock pointer-events-auto grid w-full max-w-xs grid-cols-4 gap-0.5 rounded-2xl border border-pop-ink/20 bg-surface p-1 shadow-[0_8px_24px_rgba(23,19,38,0.16)] dark:border-white/15">
           <AppIcon dock label="Tray" Glyph={Inbox} colourKey="tray" onOpen={onOpenTray} badge={trayCount} attention={trayAttention} />
           <AppIcon dock label="Recipes" Glyph={Workflow} colourKey="recipes" onOpen={onOpenRecipes} running={recipesRunning} />
           <AppIcon dock label="Search" Glyph={Search} colourKey="search" onOpen={onSearch} />

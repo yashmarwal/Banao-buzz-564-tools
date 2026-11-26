@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
+import { MobileDock } from '@/components/MobileDock';
 import { Reveal } from '@/components/motion/Reveal';
 import { ToolCard, CATEGORY_TILE } from '@/components/ToolCard';
 import { getToolGlyph } from '@/components/ToolGlyph';
@@ -282,8 +283,8 @@ export default function HomePage() {
             aria-hidden="true"
           />
 
-          <div className="container-page relative grid gap-10 py-10 sm:py-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-16 lg:py-20">
-            <div>
+          <div className="container-page relative grid gap-10 py-7 sm:py-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-16 lg:py-20">
+            <div className="min-w-0">
               <m.div
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -413,9 +414,23 @@ export default function HomePage() {
                 </AnimatePresence>
               </div>
 
+              {/* One scrolling row on phones (it never wraps into three lines); wraps normally on wider screens. */}
+              <div className="no-scrollbar -mx-4 mt-4 flex items-center gap-2 overflow-x-auto px-4 pb-2 pt-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+                <span className="shrink-0 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-text-muted">Popular</span>
+                {shelfTools.slice(0, 4).map((tool, chipIndex) => (
+                  <Link
+                    key={tool.id}
+                    href={`/tool/${tool.slug}`}
+                    className={`shrink-0 whitespace-nowrap rounded-full border-2 border-pop-ink px-3 py-1.5 text-[11.5px] font-bold text-[#171326] shadow-toon-sm transition-transform hover:-translate-y-0.5 dark:border-black ${['bg-[#FFE0D6]', 'bg-[#D9EEFF]', 'bg-[#D6F7E7]', 'bg-[#EDE2FF]'][chipIndex % 4]
+                      }`}
+                  >
+                    {SHORT_LABELS[tool.slug] || tool.title}
+                  </Link>
+                ))}
+              </div>
               <Link
                 href="/studio"
-                className="toon mt-5 flex items-center gap-3 rounded-2xl bg-pop-lilac px-3 py-2.5 text-pop-ink transition-transform hover:-translate-y-0.5"
+                className="toon mt-3 flex items-center gap-3 rounded-2xl bg-pop-lilac px-3 py-2 sm:mt-5 sm:py-2.5 text-pop-ink transition-transform hover:-translate-y-0.5"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-pop-ink bg-surface">
                   <Sparkles className="h-4 w-4" strokeWidth={2.5} />
@@ -424,26 +439,13 @@ export default function HomePage() {
                   <span className="block font-display text-[13px] font-extrabold leading-tight">
                     Buzz Studio — chain the tools
                   </span>
-                  <span className="block text-[11px] font-bold leading-snug text-[#3B2F5C]">
+                  <span className="hidden text-[11px] font-bold leading-snug text-[#3B2F5C] sm:block">
                     One brief runs quote → invoice → receipt. Or plan and split with friends.
                   </span>
                 </span>
                 <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={2.6} />
               </Link>
 
-              <div className="mt-5 flex flex-wrap items-center gap-2">
-                <span className="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-text-muted">Popular</span>
-                {shelfTools.slice(0, 4).map((tool, chipIndex) => (
-                  <Link
-                    key={tool.id}
-                    href={`/tool/${tool.slug}`}
-                    className={`rounded-full border-2 border-pop-ink px-3 py-1.5 text-[11.5px] font-bold text-[#171326] shadow-toon-sm transition-transform hover:-translate-y-0.5 dark:border-black ${['bg-[#FFE0D6]', 'bg-[#D9EEFF]', 'bg-[#D6F7E7]', 'bg-[#EDE2FF]'][chipIndex % 4]
-                      }`}
-                  >
-                    {SHORT_LABELS[tool.slug] || tool.title}
-                  </Link>
-                ))}
-              </div>
             </div>
 
             {/* Desktop product preview */}
@@ -1009,6 +1011,13 @@ export default function HomePage() {
       </main>
 
       <Footer />
+
+      <MobileDock
+        saved={activeTab === 'saved'}
+        onHome={() => window.scrollTo({ top: 0, behavior: shouldReduceMotion ? 'auto' : 'smooth' })}
+        onBrowse={() => { setActiveTab('all'); scrollToDirectory(); }}
+        onSaved={() => { setActiveTab('saved'); setSelectedCategory('all'); scrollToDirectory(); }}
+      />
 
       <RequestToolModal
         isOpen={isRequestModalOpen}

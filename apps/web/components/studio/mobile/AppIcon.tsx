@@ -28,12 +28,12 @@ export function AppIcon({ label, Glyph, colourKey, onOpen, running = false, badg
       type="button"
       onClick={onOpen}
       aria-label={`${label}${running ? ', open' : ''}${badge ? `, ${badge}` : ''}${attention ? ', items will be deleted soon' : ''}`}
-      className={`group flex w-full flex-col items-center rounded-2xl p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${dock ? 'min-h-[84px] gap-1' : 'min-h-[92px] gap-1.5'}`}
+      className={`group flex w-full flex-col items-center rounded-2xl p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${dock ? 'min-h-[62px] gap-0.5 p-0.5' : 'min-h-[92px] gap-1.5'}`}
     >
       <span
-        className={`relative flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-pop-ink text-pop-ink shadow-toon-sm transition-transform duration-150 group-active:scale-90 dark:border-black ${tileColour(colourKey)}`}
+        className={`relative flex items-center justify-center border-pop-ink text-pop-ink transition-transform ${dock ? 'h-10 w-10 rounded-xl border-[1.5px]' : 'h-14 w-14 rounded-2xl border-2 shadow-toon-sm'} duration-150 group-active:scale-90 dark:border-black ${tileColour(colourKey)}`}
       >
-        <Glyph className="h-7 w-7" aria-hidden="true" />
+        <Glyph className={dock ? 'h-5 w-5' : 'h-7 w-7'} aria-hidden="true" />
         {badge !== undefined && badge > 0 && (
           <span
             key={badge}
@@ -46,7 +46,7 @@ export function AppIcon({ label, Glyph, colourKey, onOpen, running = false, badg
         {attention && <span aria-hidden="true" className="soft-pulse absolute -left-1 -top-1 h-3.5 w-3.5 rounded-full border-2 border-pop-ink bg-pop-sun dark:border-black" />}
         {running && <span aria-hidden="true" className="absolute -bottom-1.5 left-1/2 h-1.5 w-4 -translate-x-1/2 rounded-full bg-pop-ink dark:bg-text-primary" />}
       </span>
-      <span className={`line-clamp-2 w-full break-words text-center font-bold leading-tight text-text-primary ${dock ? 'text-[10.5px]' : 'text-[11.5px]'}`}>{label}</span>
+      <span className={`line-clamp-2 w-full break-words text-center font-bold leading-tight text-text-primary ${dock ? 'text-[10px]' : 'text-[11.5px]'}`}>{label}</span>
     </button>
   );
 }
