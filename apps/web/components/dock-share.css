@@ -1,0 +1,117 @@
+/*
+ * From Uiverse.io by Creatlydev - https://uiverse.io/Creatlydev/fresh-goose-83
+ * MIT License, Copyright (c) Creatlydev (Samir Yangua Ruiz)
+ *
+ * Adapted for the phone dock (sized to fit it). Every class starts with dock-share so it cannot collide with other styles.
+ */
+
+.dock-share-link {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 1rem;
+  color: var(--text-primary, #171326);
+}
+
+/* The slot is the same height as the other dock icons, so the labels line up. The ring and the button are drawn over it. */
+.dock-share {
+  position: relative;
+  width: 36px;
+  height: 22px;
+}
+
+/* the lettering goes round the button; each letter is turned into its place on the ring */
+.dock-share-ring {
+  position: absolute;
+  left: 0;
+  top: -7px;
+  width: 36px;
+  height: 36px;
+  animation: dock-share-spin 9s linear infinite;
+}
+
+.dock-share-ring > span {
+  position: absolute;
+  inset: 0;
+  font-size: 5.5px;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  transform: rotate(calc(30deg * var(--index)));
+  padding-top: 0.5px;
+}
+
+.dock-share-circle {
+  position: absolute;
+  left: 5px;
+  top: -2px;
+  display: flex;
+  width: 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: #7808d0;
+  color: #fff;
+  transition: transform 200ms;
+}
+
+.dock-share-icon {
+  width: 13px;
+  height: 13px;
+  color: #fff;
+}
+
+.dock-share-icon-copy {
+  position: absolute;
+  transform: translate(-150%, 150%);
+}
+
+/* pressing swaps the icons: the first flies out, the second flies in (as in the original) */
+.dock-share-link:active .dock-share-circle {
+  transform: scale(0.92);
+}
+
+.dock-share-link:active .dock-share-icon:not(.dock-share-icon-copy) {
+  transition: transform 0.3s ease-in-out;
+  transform: translate(150%, -150%);
+}
+
+.dock-share-link:active .dock-share-icon-copy {
+  transition: transform 0.3s ease-in-out 0.1s;
+  transform: translate(0);
+}
+
+@media (hover: hover) {
+  .dock-share-link:hover .dock-share-icon:not(.dock-share-icon-copy) {
+    transition: transform 0.3s ease-in-out;
+    transform: translate(150%, -150%);
+  }
+  .dock-share-link:hover .dock-share-icon-copy {
+    transition: transform 0.3s ease-in-out 0.1s;
+    transform: translate(0);
+  }
+}
+
+.dock-share-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+@keyframes dock-share-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock-share-ring {
+    animation: none;
+  }
+}

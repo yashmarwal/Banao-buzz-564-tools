@@ -5,6 +5,7 @@ import { AuthModalHost } from '@/components/AuthModal';
 import { DevAuthBanner } from '@/components/DevAuthBanner';
 import { ClientErrorBoundary } from '@/components/ClientErrorBoundary';
 import { ServiceWorkerUpdateBanner } from '@/components/ServiceWorkerUpdateBanner';
+import { ScrollMemory } from '@/components/ScrollMemory';
 import { RouteProgress } from '@/components/RouteProgress';
 import { MotionRoot } from '@/components/motion/MotionRoot';
 import { ReviewPrompt } from '@/components/feedback/ReviewPrompt';
@@ -75,6 +76,7 @@ export default function RootLayout({
             </MotionRoot>
           </AuthProvider>
         </ClientErrorBoundary>
+        <ScrollMemory />
         <ServiceWorkerUpdateBanner />
         <script
           dangerouslySetInnerHTML={{

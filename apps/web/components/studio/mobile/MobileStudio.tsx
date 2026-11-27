@@ -6,7 +6,7 @@ import type { ToolItem } from '@banao/shared-types';
 import { RECIPES_TAB, type StudioTab } from '@/lib/studio/workspace';
 import { openableTool } from '@/lib/studio/registry';
 import { expiringSoon } from '@/lib/studio/tray';
-import { PHONE_START, canGoBack, phoneNavReducer } from '@/lib/studio/phoneNav';
+import { PHONE_START, canGoBack, phoneNavReducer, sameNav, type PhoneNav } from '@/lib/studio/phoneNav';
 import { useStudioWorkspace } from '@/hooks/useStudioWorkspace';
 import { FavouriteButton } from '@/app/tool/[slug]/FavouriteButton';
 import { StudioActionsContext, type StudioActions } from '@/components/studio/StudioActions';
@@ -42,9 +42,42 @@ export function MobileStudio({ initialToolSlug, initialCategory }: MobileStudioP
   const { tabs, activeId } = state;
 
   // A deep link to a tool opens that app; anything else starts at Home.
+  // A deep link to a tool opens that app; anything else starts at Home (a reload starts at Home too).
   const [nav, dispatchNav] = useReducer(phoneNavReducer, initialToolSlug, (slug) =>
     slug && openableTool(slug) ? { screen: 'app' as const, from: 'home' as const } : PHONE_START
   );
+
+  // Keep the browser history in step with the Studio's screens, so Back (the button or the device's) returns to the
+  // screen before. Moving between Tray and Settings replaces the step rather than adding one: Back from Settings goes to
+  // where you started, not to Tray. A reload starts over at Home, so this page's first step is always written fresh.
+  const firstStep = useRef(true);
+  useEffect(() => {
+    const h = window.history;
+    if (firstStep.current) {
+      firstStep.current = false;
+      if (nav.screen !== 'home') {
+        h.replaceState({ ...h.state, phoneNav: PHONE_START }, '');
+        h.pushState({ ...h.state, phoneNav: nav }, '');
+      } else {
+        h.replaceState({ ...h.state, phoneNav: nav }, '');
+      }
+      return;
+    }
+    const here = (h.state as { phoneNav?: PhoneNav } | null)?.phoneNav;
+    if (sameNav(here, nav)) return;
+    const overlay = (s: PhoneNav) => s.screen === 'tray' || s.screen === 'settings';
+    if (here && overlay(here) && overlay(nav)) h.replaceState({ ...h.state, phoneNav: nav }, '');
+    else h.pushState({ ...h.state, phoneNav: nav }, '');
+  }, [nav]);
+
+  useEffect(() => {
+    const onPop = (e: PopStateEvent) => {
+      const saved = (e.state as { phoneNav?: PhoneNav } | null)?.phoneNav;
+      if (saved) dispatchNav({ type: 'restore', nav: saved });
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
   const [controlOpen, setControlOpen] = useState(false);
   const [folder, setFolder] = useState<{ id: string; name: string } | null>(null);
   // A ?category= link with nothing open lands in search with that category expanded.
@@ -99,7 +132,9 @@ export function MobileStudio({ initialToolSlug, initialCategory }: MobileStudioP
   const goBack = () => {
     // an app gets the first go: a tool showing its Result goes back to its Inputs before the phone goes Home
     if (nav.screen === 'app' && activeId && backHandlers.current[activeId]?.()) return;
-    dispatchNav({ type: 'back' });
+    if (!canGoBack(nav)) return;
+    // Back is the browser's back: the screen it returns to is the one saved in the step before (see above)
+    window.history.back();
   };
 
   const titleFor = (tab: StudioTab) => (tab.kind === 'recipes' ? 'Recipes' : openableTool(tab.slug || '')?.title ?? tab.slug ?? 'Tool');

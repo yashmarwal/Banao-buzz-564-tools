@@ -29,6 +29,8 @@ type Tool = 'select' | 'text' | 'highlight' | 'underline' | 'strike' | 'redact';
 const BTN = 'inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl border-2 px-3 text-[13px] font-extrabold focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40';
 const IDLE = 'border-border-subtle bg-surface text-text-primary hover:border-pop-ink';
 const ACTIVE = 'border-pop-ink bg-pop-sun text-pop-ink shadow-toon-sm dark:border-black';
+/** The buttons inside the page and zoom pills: compact, so both pills fit side by side on a phone. */
+const VIEW_BTN = 'inline-flex h-10 min-w-[36px] shrink-0 items-center justify-center rounded-xl border-2 border-border-subtle bg-surface px-1.5 text-text-primary hover:border-pop-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40';
 
 interface Drag {
   mode: 'move' | 'resize' | 'rotate' | 'draw';
@@ -89,6 +91,7 @@ export function PdfEditor() {
   const measureCtx = useRef<CanvasRenderingContext2D | null>(null);
 
   const baseRef = useRef<HTMLCanvasElement>(null);
+  const currentDraw = useRef<any>(null);
   const overlayRef = useRef<HTMLCanvasElement>(null);
   const areaRef = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -202,9 +205,12 @@ export function PdfEditor() {
     const canvas = baseRef.current;
     if (!pdf || !canvas || !file) return undefined;
     let alive = true;
-    let task: any;
     (async () => {
+      // A canvas can only be drawn into by one draw at a time: wait for the one before (cancelled) to finish first.
+      try { await currentDraw.current?.promise; } catch { /* a cancelled draw ends with an error: that is expected */ }
+      if (!alive) return;
       const page = await pdf.getPage(pageIndex + 1);
+      if (!alive) return;
       const viewport = page.getViewport({ scale: scale * dpr });
       canvas.width = Math.ceil(viewport.width);
       canvas.height = Math.ceil(viewport.height);
@@ -213,10 +219,11 @@ export function PdfEditor() {
       const ctx = canvas.getContext('2d')!;
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      task = page.render({ canvasContext: ctx, viewport });
+      const task = page.render({ canvasContext: ctx, viewport });
+      currentDraw.current = task;
       await task.promise;
     })().catch((e) => { if (alive && e?.name !== 'RenderingCancelledException') setError(friendly(e)); });
-    return () => { alive = false; task?.cancel?.(); };
+    return () => { alive = false; currentDraw.current?.cancel?.(); };
   }, [file, pageIndex, scale, dpr, pageSize]);
 
   // pictures used by the edits must be loaded before they can be drawn
@@ -578,8 +585,8 @@ export function PdfEditor() {
   return (
     <div data-testid="pdf-editor" className="space-y-3" onKeyDown={onKeyDown}>
       {/* the controls stay in view while you work on a big screen */}
-      <div className="space-y-2 lg:sticky lg:top-[68px] lg:z-30 lg:-mx-1 lg:bg-canvas lg:px-1 lg:pb-2 lg:pt-1">
-      {/* toolbar */}
+      <div className="space-y-3">
+      {/* the tools */}
       <div role="toolbar" aria-label="PDF editing tools" className="toon -mx-1 flex gap-2 overflow-x-auto rounded-2xl bg-surface p-2 sm:mx-0 sm:flex-wrap">
         {toolBtn('select', 'Select', MousePointer2)}
         {toolBtn('text', 'Text', Type)}
@@ -591,23 +598,32 @@ export function PdfEditor() {
         <button type="button" className={`${BTN} ${IDLE}`} onClick={() => setShowSign(true)}><PenLine className="h-4 w-4" aria-hidden="true" /> Sign</button>
         <button type="button" className={`${BTN} ${IDLE}`} onClick={addTextWatermark}><Stamp className="h-4 w-4" aria-hidden="true" /> Text watermark</button>
         <button type="button" className={`${BTN} ${IDLE}`} onClick={() => markInput.current?.click()}><Stamp className="h-4 w-4" aria-hidden="true" /> Logo watermark</button>
-        <span className="mx-1 hidden w-px self-stretch bg-border-subtle sm:block" aria-hidden="true" />
-        <button type="button" className={`${BTN} ${IDLE}`} onClick={undo} disabled={!history.current.canUndo} aria-label="Undo"><Undo2 className="h-4 w-4" aria-hidden="true" /></button>
-        <button type="button" className={`${BTN} ${IDLE}`} onClick={redo} disabled={!history.current.canRedo} aria-label="Redo"><Redo2 className="h-4 w-4" aria-hidden="true" /></button>
         <input ref={logoInput} type="file" accept="image/*" className="sr-only" aria-label="Logo or picture file" onChange={(e) => { void onLogoFile(e.target.files, false); e.target.value = ''; }} />
         <input ref={markInput} type="file" accept="image/*" className="sr-only" aria-label="Logo watermark file" onChange={(e) => { void onLogoFile(e.target.files, true); e.target.value = ''; }} />
       </div>
 
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Pages and zoom">
-        <button type="button" className={`${BTN} ${IDLE}`} onClick={() => setPageIndex((p) => Math.max(0, p - 1))} disabled={pageIndex === 0} aria-label="Previous page"><ChevronLeft className="h-4 w-4" aria-hidden="true" /></button>
-        <span className="min-w-[110px] text-center text-[13px] font-bold text-text-primary" aria-live="polite">Page {pageIndex + 1} of {pageCount}</span>
-        <button type="button" className={`${BTN} ${IDLE}`} onClick={() => setPageIndex((p) => Math.min(pageCount - 1, p + 1))} disabled={pageIndex >= pageCount - 1} aria-label="Next page"><ChevronRight className="h-4 w-4" aria-hidden="true" /></button>
-        <span className="mx-1 hidden w-px self-stretch bg-border-subtle sm:block" aria-hidden="true" />
-        <button type="button" className={`${BTN} ${IDLE}`} onClick={() => setZoom((z) => Math.max(0.4, Math.round((z - 0.2) * 10) / 10))} aria-label="Zoom out"><ZoomOut className="h-4 w-4" aria-hidden="true" /></button>
-        <span className="min-w-[52px] text-center text-[13px] font-bold text-text-primary">{Math.round(zoom * 100)}%</span>
-        <button type="button" className={`${BTN} ${IDLE}`} onClick={() => setZoom((z) => Math.min(3, Math.round((z + 0.2) * 10) / 10))} aria-label="Zoom in"><ZoomIn className="h-4 w-4" aria-hidden="true" /></button>
-        <button type="button" className={`${BTN} ${IDLE}`} onClick={() => setZoom(1)}>Fit</button>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+      {/* the view: pages and zoom, side by side on a phone; each is its own small pill */}
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-between">
+        <div role="group" aria-label="Pages" className="toon flex items-center justify-between gap-1 rounded-2xl bg-surface p-1">
+          <button type="button" className={VIEW_BTN} onClick={() => setPageIndex((p) => Math.max(0, p - 1))} disabled={pageIndex === 0} aria-label="Previous page"><ChevronLeft className="h-4 w-4" aria-hidden="true" /></button>
+          <span className="px-1 text-center text-[13px] font-bold whitespace-nowrap text-text-primary" aria-live="polite">Page {pageIndex + 1} of {pageCount}</span>
+          <button type="button" className={VIEW_BTN} onClick={() => setPageIndex((p) => Math.min(pageCount - 1, p + 1))} disabled={pageIndex >= pageCount - 1} aria-label="Next page"><ChevronRight className="h-4 w-4" aria-hidden="true" /></button>
+        </div>
+        <div role="group" aria-label="Zoom" className="toon flex items-center justify-between gap-1 rounded-2xl bg-surface p-1">
+          <button type="button" className={VIEW_BTN} onClick={() => setZoom((z) => Math.max(0.4, Math.round((z - 0.2) * 10) / 10))} aria-label="Zoom out"><ZoomOut className="h-4 w-4" aria-hidden="true" /></button>
+          <span className="min-w-[40px] text-center text-[13px] font-bold text-text-primary">{Math.round(zoom * 100)}%</span>
+          <button type="button" className={VIEW_BTN} onClick={() => setZoom((z) => Math.min(3, Math.round((z + 0.2) * 10) / 10))} aria-label="Zoom in"><ZoomIn className="h-4 w-4" aria-hidden="true" /></button>
+          <button type="button" className={`${VIEW_BTN} px-2.5 text-[12.5px]`} onClick={() => setZoom(1)}>Fit</button>
+        </div>
+      </div>
+
+      {/* the actions: undo and redo on their own, then open and download */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div role="group" aria-label="Undo and redo" className="flex items-center gap-2">
+          <button type="button" className={`${BTN} ${IDLE}`} onClick={undo} disabled={!history.current.canUndo} aria-label="Undo"><Undo2 className="h-4 w-4" aria-hidden="true" /> Undo</button>
+          <button type="button" className={`${BTN} ${IDLE}`} onClick={redo} disabled={!history.current.canRedo} aria-label="Redo"><Redo2 className="h-4 w-4" aria-hidden="true" /> Redo</button>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
           {confirmOpen ? (
             <>
               <span className="text-[12.5px] font-bold text-text-secondary">Discard your edits and open another PDF?</span>

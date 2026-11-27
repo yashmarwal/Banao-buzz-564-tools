@@ -2,7 +2,8 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Home, Sparkles, LayoutGrid, Heart, Users, Download, Gamepad2 } from 'lucide-react';
+import { Home, Sparkles, LayoutGrid, Heart, Download, Gamepad2 } from 'lucide-react';
+import { DockShare } from '@/components/DockShare';
 import { useInstallApp } from '@/hooks/useInstallApp';
 
 type Where = 'home' | 'browse' | 'saved';
@@ -78,10 +79,7 @@ export function MobileDock({ saved, onHome, onBrowse, onSaved }: MobileDockProps
           <Sparkles className={ICON} aria-hidden="true" />
           Studio
         </Link>
-        <Link href="/share" aria-label="Share & Play" className={`${ITEM} ${look(false)}`}>
-          <Users className={ICON} aria-hidden="true" />
-          Share
-        </Link>
+        <DockShare className="h-14" />
         {installed ? (
           <Link href="/share/games" className={`${ITEM} ${look(false)}`}>
             <Gamepad2 className={ICON} aria-hidden="true" />

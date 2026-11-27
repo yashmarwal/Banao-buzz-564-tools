@@ -26,6 +26,8 @@ export type PhoneNavAction =
   | { type: 'tray' }
   | { type: 'settings' }
   | { type: 'back' }
+  /** Browser back or forward: show the screen that was saved in that history step. */
+  | { type: 'restore'; nav: PhoneNav }
   /** The last open app was closed. */
   | { type: 'tabsEmptied' };
 
@@ -50,10 +52,15 @@ export function phoneNavReducer(state: PhoneNav, action: PhoneNavAction): PhoneN
       if (state.screen === 'home') return state;
       if (state.screen === 'app') return PHONE_START;
       return { screen: isOverlayScreen(state.from) ? 'home' : state.from, from: 'home' };
+    case 'restore':
+      return action.nav;
     case 'tabsEmptied':
       return state.screen === 'app' ? PHONE_START : state;
   }
 }
+
+/** The same screen, ignoring how it was reached. */
+export const sameNav = (a: PhoneNav | null | undefined, b: PhoneNav): boolean => !!a && a.screen === b.screen && a.from === b.from;
 
 /** Is there anywhere for Back to go? (On Home there is not.) */
 export const canGoBack = (state: PhoneNav): boolean => state.screen !== 'home';
