@@ -722,3 +722,26 @@ button:active:not(:disabled),
   .reveal, .collapse-grid, .lift { transition: none !important; }
   .reveal[data-reveal="pending"] { opacity: 1; transform: none; }
 }
+
+/* The phone dock's Together icon: two people taking turns to bob, as if they are talking. Off for reduced motion. */
+@keyframes together-talk {
+  0%, 100% { transform: translateY(0); }
+  12%, 30% { transform: translateY(-1.5px); }
+  42%, 100% { transform: translateY(0); }
+}
+
+.together-person {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: together-talk 3.2s ease-in-out infinite;
+}
+
+.together-person-b {
+  animation-delay: 1.6s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .together-person {
+    animation: none;
+  }
+}
