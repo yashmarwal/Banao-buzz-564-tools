@@ -1,33 +1,20 @@
-/*
- * From Uiverse.io by Creatlydev - https://uiverse.io/Creatlydev/fresh-goose-83
- * MIT License, Copyright (c) Creatlydev (Samir Yangua Ruiz)
- *
- * Adapted for the phone dock: the same spinning lettering around a round button, and the same icon swap on press, sized
- * to sit in the dock. Class names are prefixed (dock-share-) so they cannot collide with other styles; see dock-share.css.
- */
 import React from 'react';
 import Link from 'next/link';
-import { Send, Users } from 'lucide-react';
-import './dock-share.css';
+import { Users } from 'lucide-react';
 
-const RING = ['S', 'H', 'A', 'R', 'E', ' ', '&', ' ', 'P', 'L', 'A', 'Y'];
-
-/** The "Share & Play" entry in the phone dock: a spinning ring of letters around a button that swaps its icon on press. */
+/**
+ * "Together" in the phone dock: the online features for doing things with other people (trips, games, polls, forms,
+ * your own page). A plain lilac tile with the icon and the name, sized like the other dock items.
+ */
 export function DockShare({ className = '' }: { className?: string }) {
   return (
-    <Link href="/share" aria-label="Share & Play" className={`dock-share-link ${className}`}>
-      <span className="dock-share" aria-hidden="true">
-        <span className="dock-share-ring">
-          {RING.map((letter, i) => (
-            <span key={i} style={{ ['--index' as string]: i }}>{letter}</span>
-          ))}
-        </span>
-        <span className="dock-share-circle">
-          <Users className="dock-share-icon" />
-          <Send className="dock-share-icon dock-share-icon-copy" />
-        </span>
-      </span>
-      <span className="dock-share-label">Share</span>
+    <Link
+      href="/share"
+      aria-label="Together: plan trips, play games, polls, forms and your own page"
+      className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl bg-[#ede2ff] text-[10.5px] font-extrabold leading-none text-[#5b21b6] ${className}`}
+    >
+      <Users className="h-[22px] w-[22px] shrink-0" aria-hidden="true" />
+      Together
     </Link>
   );
 }

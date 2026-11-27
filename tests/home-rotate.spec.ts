@@ -1,5 +1,11 @@
 import { test, expect, type Page } from '@playwright/test';
 
+/** Freeze the page's clock before it loads, so the list only moves when the test moves time forward. */
+async function freeze(page: Page) {
+  await page.clock.install({ time: new Date('2026-01-01T10:00:00') });
+  await page.clock.pauseAt(new Date('2026-01-01T10:00:00'));
+}
+
 /**
  * "Most searched": 24 ranked tools, 8 at a time. Every 5 seconds the next 8 appear (09-16, then 17-24, then back to
  * 01-08). It stops while it is pointed at, can be paused, and does not move by itself for people who ask for less motion.
@@ -10,7 +16,7 @@ const range = (from: number, to: number) => Array.from({ length: to - from + 1 }
 
 test('every 5 seconds the list shows the next 8 tools, and starts over after the last', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.clock.install();
+  await freeze(page);
   await page.goto('/');
   await expect(rows(page)).toHaveCount(8);
   expect(await ranks(page)).toEqual(range(1, 8));
@@ -34,7 +40,7 @@ test('every 5 seconds the list shows the next 8 tools, and starts over after the
 
 test('pause stops it, resume carries on, and pointing at the list holds it still', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.clock.install();
+  await freeze(page);
   await page.goto('/');
   await expect(rows(page)).toHaveCount(8);
 
@@ -57,7 +63,7 @@ test('pause stops it, resume carries on, and pointing at the list holds it still
 
 test('with reduced motion nothing changes by itself, and "next" shows the next 8', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.clock.install();
+  await freeze(page);
   await page.goto('/');
   await expect(rows(page)).toHaveCount(8);
   await page.clock.runFor(20000);
