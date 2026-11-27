@@ -3,7 +3,7 @@ import { CLOUD_LIMITS } from './limits';
 /** What the database says when it refuses something. Each is a short code it raises on purpose. */
 export type CloudErrorCode =
   | 'not_signed_in' | 'not_found' | 'forbidden' | 'limit_reached' | 'closed' | 'already_done'
-  | 'invalid' | 'full' | 'own_form' | 'slug_taken' | 'slug_reserved' | 'started' | 'not_ready' | 'not_started' | 'bad_seq' | 'in_use' | 'network' | 'unavailable' | 'unknown';
+  | 'invalid' | 'full' | 'own_form' | 'slug_taken' | 'slug_reserved' | 'started' | 'not_ready' | 'not_started' | 'not_over' | 'bad_seq' | 'in_use' | 'network' | 'unavailable' | 'unknown';
 
 export class CloudError extends Error {
   code: CloudErrorCode;
@@ -16,7 +16,7 @@ export class CloudError extends Error {
   }
 }
 
-const KNOWN = new Set<string>(['not_signed_in', 'not_found', 'forbidden', 'limit_reached', 'closed', 'already_done', 'invalid', 'full', 'own_form', 'slug_taken', 'slug_reserved', 'started', 'not_ready', 'not_started', 'bad_seq', 'in_use']);
+const KNOWN = new Set<string>(['not_signed_in', 'not_found', 'forbidden', 'limit_reached', 'closed', 'already_done', 'invalid', 'full', 'own_form', 'slug_taken', 'slug_reserved', 'started', 'not_ready', 'not_started', 'not_over', 'bad_seq', 'in_use']);
 
 /** Whatever Supabase's client gives back becomes a CloudError with a code we understand. */
 export function toCloudError(err: unknown): CloudError {
@@ -106,6 +106,8 @@ export function describeCloudError(e: CloudError): { title: string; message: str
       return { title: 'Waiting for players', message: 'A game needs at least two players. Share the link and wait for someone to join.' };
     case 'not_started':
       return { title: 'Not started yet', message: 'The host has not started the game yet.' };
+    case 'not_over':
+      return { title: 'The game is still going', message: 'Finish this game (or resign) before you start another one.' };
     case 'bad_seq':
       return { title: 'The game moved on', message: 'Someone else moved at the same moment. Look at the board and try again.' };
     case 'slug_taken':

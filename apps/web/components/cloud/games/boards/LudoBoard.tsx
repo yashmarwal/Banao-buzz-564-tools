@@ -102,7 +102,8 @@ export function LudoBoard({ state, seat, names, outcome, canAct, busy, act, roll
         ))}
       </ul>
 
-      <DiceBox value={last && last.kind !== 'move' ? last.v : state.roll} canRoll={canAct && state.phase === 'roll' && !outcome.done} busy={busy} onRoll={roll} hint={hint} />
+      {/* the die keeps showing the last roll, also after the token has moved (a move's v is the roll it used) */}
+      <DiceBox value={last ? last.v : null} canRoll={canAct && state.phase === 'roll' && !outcome.done} busy={busy} onRoll={roll} hint={hint} />
 
       {choosing && (
         <div role="group" aria-label="Choose a token to move" className="flex flex-wrap gap-2">

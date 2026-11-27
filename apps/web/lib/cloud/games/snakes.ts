@@ -1,9 +1,9 @@
 import { isInt, NOT_DONE, type Engine, type LogEntry, type Outcome } from './types';
+import { layoutFor, LAYOUTS, type SnakesLayout } from './snakes-layouts';
 
-/** Snake head -> tail. */
-export const SNAKES: Record<number, number> = { 16: 6, 47: 26, 49: 11, 56: 53, 62: 19, 64: 60, 87: 24, 93: 73, 95: 75, 98: 78 };
-/** Ladder foot -> top. */
-export const LADDERS: Record<number, number> = { 4: 14, 9: 31, 21: 42, 28: 84, 36: 44, 51: 67, 71: 91, 80: 100 };
+/** The classic board's jumps, for the tests and anything that wants a fixed board. Games use their own (see layoutFor). */
+export const SNAKES: Record<number, number> = LAYOUTS[0].snakes;
+export const LADDERS: Record<number, number> = LAYOUTS[0].ladders;
 
 /** Where square n (1 to 100) is drawn on a 10 x 10 board: square 1 bottom left, the rows zig-zag, 100 top left. */
 export function cellCenter(n: number): { col: number; row: number } {
@@ -15,6 +15,8 @@ export function cellCenter(n: number): { col: number; row: number } {
 
 export interface SnakesState {
   players: number;
+  /** The board this game is played on. */
+  layout: SnakesLayout;
   /** Square each player is on (0 = not on the board yet). */
   pos: number[];
   turn: number;
@@ -38,7 +40,9 @@ export const snakes: Engine<SnakesState> = {
   minPlayers: 2,
   maxPlayers: 4,
 
-  init: (players) => ({ players, pos: Array(players).fill(0), turn: 0, out: Array(players).fill(false), winner: null, reason: null, last: null }),
+  init: (players, seed = 0) => ({
+    players, layout: layoutFor(seed), pos: Array(players).fill(0), turn: 0, out: Array(players).fill(false), winner: null, reason: null, last: null
+  }),
 
   apply(state, entry: LogEntry) {
     if (state.winner !== null) return null;
@@ -62,11 +66,11 @@ export const snakes: Engine<SnakesState> = {
     let jump: 'snake' | 'ladder' | null = null;
     if (to > 100) {
       to = from; // you have to land on 100 exactly
-    } else if (SNAKES[to] !== undefined) {
-      to = SNAKES[to];
+    } else if (state.layout.snakes[to] !== undefined) {
+      to = state.layout.snakes[to];
       jump = 'snake';
-    } else if (LADDERS[to] !== undefined) {
-      to = LADDERS[to];
+    } else if (state.layout.ladders[to] !== undefined) {
+      to = state.layout.ladders[to];
       jump = 'ladder';
     }
     const pos = state.pos.slice();

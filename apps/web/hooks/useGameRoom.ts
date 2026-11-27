@@ -9,6 +9,7 @@ import { CloudError, toCloudError } from '@/lib/cloud/errors';
 import { useCloudQuery } from './useCloudQuery';
 
 const MOVE_POLL_MS = 1500;
+const OVER_POLL_MS = 3000;
 const LOBBY_POLL_MS = 2000;
 
 /**
@@ -36,7 +37,8 @@ export function useGameRoom(code: string) {
   const [busy, setBusy] = useState(false);
   const inflight = useRef(false);
   const again = useRef(false);
-  const endSent = useRef(false);
+  // The number of the game (its start entry) whose end has been sent to the server. Each game in a room sends its own.
+  const endedGame = useRef<number | null>(null);
 
   const inGame = Boolean(room && room.my_seat !== null && room.status !== 'waiting');
   const players = room?.players.length ?? 0;
@@ -44,9 +46,15 @@ export function useGameRoom(code: string) {
   // A different room or a different number of players is a different game.
   useEffect(() => {
     sessionRef.current = null;
-    endSent.current = false;
+    endedGame.current = null;
     setVersion((v) => v + 1);
   }, [code, room?.game, players, inGame]);
+
+  // The room's own status is read once in a while; when the log says a rematch has started (or a game has ended) and the
+  // room says otherwise, read the room again so the screens agree.
+  useEffect(() => {
+    if (serverStatus && room && serverStatus !== room.status) void roomQ.reload();
+  }, [serverStatus, room?.status]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const fetchMoves = useCallback(async (): Promise<void> => {
     if (!room || !inGame) return;
@@ -61,10 +69,10 @@ export function useGameRoom(code: string) {
         setServerStatus(result.status);
         setPollError(null);
         setVersion((v) => v + 1);
-        // When the rules say the game is over, tell the server once so the room closes (and its host may host again).
+        // When the rules say this game is over, tell the server once so the room can be played again (or closed).
         const outcome: Outcome = ENGINES[room.game].outcome(session.state);
-        if (outcome.done && result.status === 'playing' && !endSent.current) {
-          endSent.current = true;
+        if (outcome.done && result.status === 'playing' && session.startSeq !== null && endedGame.current !== session.startSeq) {
+          endedGame.current = session.startSeq;
           rooms.submit(code, session.lastSeq + 1, 'end', { winner: outcome.winner }).catch(() => { /* someone else closed it first */ });
         }
       } while (again.current);
@@ -81,9 +89,10 @@ export function useGameRoom(code: string) {
   useEffect(() => {
     if (!inGame) return;
     void fetchMoves();
-    if (finished && gameOver) return; // nothing more will happen
+    // Once the game is over, keep looking, more slowly: someone may start a rematch in this room, and it shows up in the log.
+    const every = finished && gameOver ? OVER_POLL_MS : MOVE_POLL_MS;
     const tick = () => { if (document.visibilityState === 'visible') void fetchMoves(); };
-    const timer = setInterval(tick, MOVE_POLL_MS);
+    const timer = setInterval(tick, every);
     document.addEventListener('visibilitychange', tick);
     return () => { clearInterval(timer); document.removeEventListener('visibilitychange', tick); };
   }, [inGame, fetchMoves, finished, gameOver]);
@@ -105,6 +114,20 @@ export function useGameRoom(code: string) {
     }
   }, [code, busy, fetchMoves]);
 
+  /** Play again in this room: the finished game stays in the log, and a new game starts from an empty board. */
+  const restart = useCallback(async () => {
+    if (busy) return;
+    setBusy(true); setActionError(null); setNotice(null);
+    try {
+      roomQ.setData(await rooms.restart(code));
+      await fetchMoves();
+    } catch (err) {
+      setActionError(toCloudError(err));
+    } finally {
+      setBusy(false);
+    }
+  }, [code, busy, fetchMoves, roomQ.setData]); // eslint-disable-line react-hooks/exhaustive-deps
+
   /** Ask the server to roll the die for this player. */
   const roll = useCallback(async () => {
     const session = sessionRef.current;
@@ -124,6 +147,6 @@ export function useGameRoom(code: string) {
 
   return {
     room, loading: roomQ.loading, error: roomQ.error, reloadRoom: roomQ.reload, setRoom: roomQ.setData,
-    session: sessionRef.current, version, serverStatus, pollError, actionError, notice, busy, act, roll
+    session: sessionRef.current, version, serverStatus, pollError, actionError, notice, busy, act, roll, restart
   };
 }

@@ -723,6 +723,34 @@ button:active:not(:disabled),
   .reveal[data-reveal="pending"] { opacity: 1; transform: none; }
 }
 
+/* Games: the dice tumble while a roll is on its way and land with a bounce; the winner's banner pops. */
+@keyframes dice-tumble {
+  0% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-14deg) scale(1.06); }
+  50% { transform: rotate(12deg) scale(0.97); }
+  75% { transform: rotate(-7deg) scale(1.03); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+.dice-tumble { animation: dice-tumble 0.34s ease-in-out infinite; }
+
+@keyframes dice-land {
+  0% { transform: translateY(-16px) rotate(-20deg) scale(0.9); }
+  60% { transform: translateY(2px) rotate(3deg) scale(1.04); }
+  100% { transform: none; }
+}
+.dice-land { animation: dice-land 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes win-pop {
+  0% { transform: scale(0.94); }
+  50% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+.win-pop { animation: win-pop 0.6s cubic-bezier(0.22, 1, 0.36, 1) 2; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dice-tumble, .dice-land, .win-pop { animation: none !important; }
+}
+
 /* The phone dock's Together icon: a small, slow nudge now and then. Off for people who ask for less motion. */
 @keyframes together-nudge {
   0%, 84%, 100% { transform: translateY(0); }

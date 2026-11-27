@@ -41,8 +41,10 @@ test.describe('snakes & ladders', () => {
     const { code, people: [host, guest] } = await startedRoom(browser, 'Snakes & Ladders');
     await expect(guest.page.getByRole('group', { name: 'Snakes and ladders board' })).toBeVisible({ timeout: 8000 });
     // work out a real game with the same rules: the host rolls whatever gets closest to 100, the guest always rolls a 1
+    // the board is picked from the game's seed, so the simulation starts from the same seed the room stored
+    const seed = Number((await sql("select payload->>'seed' as s from cloud_room_moves where room_id = $1 and kind = 'start' order by seq desc limit 1", [code]))[0].s);
     const sim = new GameSession(snakes, 2);
-    sim.ingest([{ seq: 0, seat: null, kind: 'start', payload: {} }]);
+    sim.ingest([{ seq: 0, seat: null, kind: 'start', payload: { seed } }]);
     const rolls: { seat: number; v: number }[] = [];
     while (snakes.turn(sim.state) !== null && rolls.length < 400) {
       const seat = snakes.turn(sim.state)!;
@@ -66,6 +68,14 @@ test.describe('snakes & ladders', () => {
     await expect(guest.page.getByText(/Host won.*reached 100/)).toBeVisible({ timeout: 12000 });
     await expect(host.page.getByRole('button', { name: 'Roll the dice' })).toBeDisabled();
     await expect(host.page.getByRole('list', { name: 'Where everyone is' })).toContainText('Host: square 100');
+
+    // play again in the same room: a new game from an empty board, with the same two people, on every screen
+    await host.page.getByRole('button', { name: 'Play again' }).click();
+    await expect(host.page.getByRole('button', { name: 'Play again' })).toHaveCount(0, { timeout: 8000 });
+    await expect(host.page.getByRole('list', { name: 'Where everyone is' })).toContainText('Host: not on the board yet', { timeout: 8000 });
+    await expect(guest.page.getByRole('list', { name: 'Where everyone is' })).toContainText('Host: not on the board yet', { timeout: 8000 });
+    await expect(guest.page.getByText('Waiting for Host…')).toBeVisible({ timeout: 8000 });
+    await expect(host.page.getByRole('button', { name: 'Roll the dice' })).toBeEnabled();
     await closeAll([host, guest]);
   });
 

@@ -29,7 +29,8 @@ export interface Engine<S> {
   name: string;
   minPlayers: number;
   maxPlayers: number;
-  init(players: number): S;
+  /** The starting position. `seed` comes from the game's start entry (the database makes it), so it is the same for everyone. */
+  init(players: number, seed?: number): S;
   apply(state: S, entry: LogEntry): S | null;
   outcome(state: S): Outcome;
   /** The seat whose action is expected next, or null when the game is over. */

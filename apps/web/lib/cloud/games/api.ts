@@ -26,6 +26,7 @@ export const rooms = {
   join: (code: string, name: string) => callCloud<RoomView>('join_room', { p_code: code, p_name: name }),
   leave: (code: string) => callCloud<{ ok: true }>('leave_room', { p_code: code }),
   start: (code: string) => callCloud<RoomView>('start_room', { p_code: code }),
+  restart: (code: string) => callCloud<RoomView>('restart_room', { p_code: code }),
   moves: (code: string, after: number) => callCloud<MovesResult>('get_moves', { p_code: code, p_after: after }),
   submit: (code: string, seq: number, kind: Exclude<EntryKind, 'start' | 'roll'>, payload: Record<string, unknown> = {}) =>
     callCloud<{ seq: number }>('submit_move', { p_code: code, p_seq: seq, p_kind: kind, p_payload: payload }),

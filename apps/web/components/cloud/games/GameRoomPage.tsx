@@ -207,7 +207,7 @@ function Playing({ g, room }: { g: ReturnType<typeof useGameRoom>; room: RoomVie
         })}
       </ul>
 
-      <p role="status" aria-live="polite" className={`rounded-xl border-2 px-3.5 py-2.5 text-[14px] font-extrabold ${outcome.done ? (outcome.winner === seat ? 'border-pop-ink bg-[#E9FBF3]' : 'border-pop-ink bg-[#FFF3C4] text-pop-ink') : myTurn ? 'border-pop-ink bg-[#FFF3C4] text-pop-ink' : 'border-border-strong bg-canvas'}`}>{status}</p>
+      <p role="status" aria-live="polite" className={`rounded-xl border-2 px-3.5 py-2.5 text-[14px] font-extrabold ${outcome.done ? (outcome.winner === seat ? 'win-pop border-pop-ink bg-[#E9FBF3]' : 'border-pop-ink bg-[#FFF3C4] text-pop-ink') : myTurn ? 'border-pop-ink bg-[#FFF3C4] text-pop-ink' : 'border-border-strong bg-canvas'}`}>{status}</p>
 
       {g.pollError && g.pollError.code === 'network' && <p role="status" className="text-[12.5px] font-semibold text-pop-coral">Connection trouble. Trying again…</p>}
       {g.notice && <p role="status" className="text-[13px] font-bold text-text-primary">{g.notice}</p>}
@@ -218,7 +218,8 @@ function Playing({ g, room }: { g: ReturnType<typeof useGameRoom>; room: RoomVie
       <div className="flex flex-wrap items-center gap-3 pt-1">
         {outcome.done ? (
           <>
-            <Link href="/share/games" className="inline-flex min-h-[44px] items-center rounded-xl border-2 border-pop-ink bg-pop-sun px-4 text-[13px] font-extrabold text-pop-ink shadow-toon-sm focus-ring dark:border-black"><Crown className="mr-2 h-4 w-4" aria-hidden="true" /> Back to games</Link>
+            <PrimaryButton busy={g.busy} onClick={() => g.restart()}><Play className="h-4 w-4" aria-hidden="true" /> Play again</PrimaryButton>
+            <Link href="/share/games" className="inline-flex min-h-[44px] items-center rounded-xl border-2 border-pop-ink bg-canvas px-4 text-[13px] font-extrabold text-pop-ink shadow-toon-sm focus-ring dark:border-black"><Crown className="mr-2 h-4 w-4" aria-hidden="true" /> Back to games</Link>
             {room.is_host && <SecondaryButton onClick={async () => { try { await rooms.remove(room.code); } catch { /* it will expire */ } router.push('/share/games'); }}>Delete this game</SecondaryButton>}
           </>
         ) : confirming ? (
