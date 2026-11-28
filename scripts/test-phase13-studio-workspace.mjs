@@ -201,7 +201,8 @@ describe('Phase 13 — Task 3: Studio shell skeleton', () => {
   });
 
   it('StudioToolPanel gives only the active tab the Ctrl+Enter shortcut', () => {
-    has(read('apps/web/components/studio/StudioToolPanel.tsx'), 'useToolSession(tool, { shortcut: active })');
+    // a live tool has no Run step, so it gets no shortcut at all (see phase 47)
+    has(read('apps/web/components/studio/StudioToolPanel.tsx'), 'useToolSession(tool, { shortcut: active && !live })');
   });
 
   it('TabStrip is a real tablist with keyboard navigation and labelled close buttons', () => {

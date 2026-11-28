@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Send } from 'lucide-react';
 import { compatibleTools, type ToolLike, type TrayItem } from '@/lib/studio/tray';
 
@@ -72,7 +73,8 @@ export function SendToMenu({ items, tools, excludeSlug, onPick, compact = true }
       return;
     }
     const onPointerDown = (e: MouseEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+      const target = e.target as Node;
+      if (!rootRef.current?.contains(target) && !popoverRef.current?.contains(target)) setOpen(false);
     };
     // A fixed popover would drift away from its button when the page moves, so follow the button.
     // Never close just because something scrolled: after a run the result is smooth-scrolled into view,
@@ -163,7 +165,8 @@ export function SendToMenu({ items, tools, excludeSlug, onPick, compact = true }
         <span>Send to…</span>
       </button>
 
-      {open && placement && (
+      {/* Drawn at the top of the page (a portal), so no ancestor with a transform or animation can move it off-screen. */}
+      {open && placement && createPortal(
         <div
           ref={popoverRef}
           style={{
@@ -230,7 +233,8 @@ export function SendToMenu({ items, tools, excludeSlug, onPick, compact = true }
               )}
             </div>
           )}
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

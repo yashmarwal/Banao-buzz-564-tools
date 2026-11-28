@@ -6,7 +6,7 @@ import type { ToolItem } from '@banao/shared-types';
 import { RECIPES_TAB, type StudioTab } from '@/lib/studio/workspace';
 import { openableTool } from '@/lib/studio/registry';
 import { expiringSoon } from '@/lib/studio/tray';
-import { PHONE_START, canGoBack, phoneNavReducer, sameNav, type PhoneNav } from '@/lib/studio/phoneNav';
+import { PHONE_START, canGoBack, phoneNavReducer, sameNav, type PhoneNav, type RecentPreview } from '@/lib/studio/phoneNav';
 import { useStudioWorkspace } from '@/hooks/useStudioWorkspace';
 import { FavouriteButton } from '@/app/tool/[slug]/FavouriteButton';
 import { StudioActionsContext, type StudioActions } from '@/components/studio/StudioActions';
@@ -85,11 +85,12 @@ export function MobileStudio({ initialToolSlug, initialCategory }: MobileStudioP
   const overlayOpen = controlOpen || folder !== null || searchOpen;
 
   // What running apps tell the phone: a line for their Recents card, and who handles Back first.
-  const [statuses, setStatuses] = useState<Record<string, string | null>>({});
+  const [statuses, setStatuses] = useState<Record<string, RecentPreview | null>>({});
   const backHandlers = useRef<Record<string, () => boolean>>({});
   const runtime: PhoneRuntime = useMemo(
     () => ({
-      setStatus: (tabId, text) => setStatuses((prev) => (prev[tabId] === text ? prev : { ...prev, [tabId]: text })),
+      setStatus: (tabId, preview) =>
+        setStatuses((prev) => (JSON.stringify(prev[tabId] ?? null) === JSON.stringify(preview) ? prev : { ...prev, [tabId]: preview })),
       registerBack: (tabId, handler) => {
         if (handler) backHandlers.current[tabId] = handler;
         else delete backHandlers.current[tabId];

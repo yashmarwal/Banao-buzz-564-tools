@@ -543,3 +543,25 @@ test.describe('Close all, with motion on', () => {
     await expect(page.getByText('No recent apps')).toBeVisible({ timeout: 4000 });
   });
 });
+
+test.describe('Phone Studio: Recents previews and live tools', () => {
+  test('Recents shows what each app did: its answer on the card, not just a name', async ({ page }) => {
+    await freshStudio(page, '?tool=percentage-calculator');
+    await page.getByRole('button', { name: '15% of 200' }).first().click();
+    await run(page).click();
+    await expect(page.getByText(PERCENT_RESULT).first()).toBeVisible();
+
+    await recentsButton(page).click();
+    // the card names its answer, and shows the formula that produced it
+    const card = page.getByRole('button', { name: /^Percentage Calculator\. Result: 30\. Open$/ });
+    await expect(card).toBeVisible();
+    await expect(card).toContainText('Calculation Formula: 15% of 200 is 30');
+  });
+
+  test('a live timer is on screen as soon as it opens: no Run step and no result tab', async ({ page }) => {
+    await freshStudio(page, '?tool=countdown-timer-with-alarm-presets');
+    await expect(page.getByText('05:00').first()).toBeVisible();
+    await expect(resultTab(page)).toHaveCount(0);
+    await expect(run(page)).toHaveCount(0);
+  });
+});

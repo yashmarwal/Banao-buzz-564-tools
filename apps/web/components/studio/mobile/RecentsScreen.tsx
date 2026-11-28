@@ -9,6 +9,7 @@ import { shouldDismissRecent } from '@/lib/studio/phoneNav';
 import { SPRING } from '@/lib/motion';
 import { tileColour } from '@/lib/ui/tileColour';
 import type { StudioTab } from '@/lib/studio/workspace';
+import type { RecentPreview } from '@/lib/studio/phoneNav';
 
 const CARD_OUT_MS = 280;
 const CARD_STAGGER_MS = 70;
@@ -20,7 +21,7 @@ interface RecentsScreenProps {
   categoryFor: (tab: StudioTab) => string;
   toolFor: (tab: StudioTab) => ToolItem | null;
   /** One line each app has said about itself (its result so far). */
-  statuses: Record<string, string | null>;
+  statuses: Record<string, RecentPreview | null>;
   onOpen: (id: string) => void;
   onClose: (id: string) => void;
   onCloseAll: () => void;
@@ -84,7 +85,7 @@ export function RecentsScreen({ tabs, activeId, titleFor, categoryFor, toolFor, 
                 const tool = toolFor(tab);
                 const Glyph = tool ? getToolGlyph(tool) : Workflow;
                 const title = titleFor(tab);
-                const status = statuses[tab.id];
+                const preview = statuses[tab.id] ?? null;
                 return (
                   <m.li
                     key={tab.id}
@@ -119,7 +120,7 @@ export function RecentsScreen({ tabs, activeId, titleFor, categoryFor, toolFor, 
                         if (!justDragged.current) onOpen(tab.id);
                       }}
                       aria-current={active ? 'true' : undefined}
-                      aria-label={`${title}. ${status ?? 'Not run yet'}. Open`}
+                      aria-label={`${title}. ${preview ? preview.headline : 'Not run yet'}. Open`}
                       className={`flex h-full w-full flex-col rounded-3xl border-2 bg-surface p-4 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                         active ? 'border-pop-ink shadow-toon dark:border-black' : 'border-border-strong'
                       }`}
@@ -134,12 +135,30 @@ export function RecentsScreen({ tabs, activeId, titleFor, categoryFor, toolFor, 
                         </span>
                       </span>
 
-                      <span className="mt-4 flex min-h-0 flex-1 flex-col items-center justify-center gap-3 rounded-2xl bg-canvas p-4 text-center">
-                        <Glyph className="h-16 w-16 text-text-muted opacity-30" aria-hidden="true" />
-                        {status ? (
-                          <span className="line-clamp-3 break-words rounded-xl border-2 border-border-strong bg-surface px-3 py-2 text-[13px] font-bold leading-snug text-text-primary">{status}</span>
+                      {/* The preview of what this app did: its answer, the settings behind it, the text or picture it made. */}
+                      <span className="mt-4 flex min-h-0 flex-1 flex-col items-stretch justify-center gap-2.5 overflow-hidden rounded-2xl bg-canvas p-3.5">
+                        {preview ? (
+                          <>
+                            {preview.image && (
+                              <img src={preview.image} alt="" className="mx-auto min-h-0 max-h-[38%] w-auto max-w-full rounded-xl border-2 border-border-strong bg-surface object-contain p-1" />
+                            )}
+                            <span className="line-clamp-3 break-words text-center text-[15px] font-extrabold leading-snug text-text-primary">{preview.headline}</span>
+                            {preview.details.length > 0 && (
+                              <span className="flex flex-col gap-0.5 text-center text-[12px] font-semibold text-text-secondary">
+                                {preview.details.map((line) => (
+                                  <span key={line} className="truncate">{line}</span>
+                                ))}
+                              </span>
+                            )}
+                            {preview.text && (
+                              <span className="line-clamp-4 break-words rounded-xl border-2 border-border-strong bg-surface px-3 py-2 font-mono text-[11.5px] leading-snug text-text-primary">{preview.text}</span>
+                            )}
+                          </>
                         ) : (
-                          <span className="text-[13px] font-semibold text-text-muted">Not run yet</span>
+                          <>
+                            <Glyph className="mx-auto h-16 w-16 text-text-muted opacity-30" aria-hidden="true" />
+                            <span className="text-center text-[13px] font-semibold text-text-muted">Not run yet</span>
+                          </>
                         )}
                       </span>
 

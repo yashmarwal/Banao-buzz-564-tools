@@ -13,7 +13,10 @@ import { CurrencySelect } from '@/components/CurrencySelect';
 import { AnimatedCheck } from '@/components/motion/AnimatedCheck';
 import { canCopyResult } from '@/lib/tool/session';
 import { nextViewAfterRun, type MobileView } from '@/lib/studio/mobileView';
-import { recentStatus } from '@/lib/studio/phoneNav';
+import { attentionPreview, recentPreview, type RecentPreview } from '@/lib/studio/phoneNav';
+import { isLiveTool } from '@/lib/studio/liveTools';
+import { LiveToolSurface } from '@/components/tool/LiveToolSurface';
+import type { ResultView } from '@banao/tool-engines';
 import { SPRING } from '@/lib/motion';
 import { useStudioActions } from '@/components/studio/StudioActions';
 import { SendSheet } from './SendSheet';
@@ -37,7 +40,9 @@ const barButton =
  * within thumb reach (menu button, then the main action). Same session, form and result components as desktop.
  */
 export function MobileToolPanel({ tool, active, prefill, onPrefillApplied, tabId: appId }: MobileToolPanelProps) {
-  const session = useToolSession(tool, { shortcut: active, scrollToResult: false });
+  // A live tool (a timer, a tester) works in place: no tabs, no Run bar, no result page.
+  const live = isLiveTool(tool);
+  const session = useToolSession(tool, { shortcut: active && !live, scrollToResult: false });
   const {
     showCurrencyPicker, resultRef, inputs, setInputs, fieldErrors, output, setOutput,
     errorDetails, setErrorDetails, executing, executionTime, copied,
@@ -54,6 +59,8 @@ export function MobileToolPanel({ tool, active, prefill, onPrefillApplied, tabId
   const scrollRef = useRef<HTMLDivElement>(null);
   const runtime = usePhoneRuntime();
   const viewRef = useRef<MobileView>('input');
+  // what a live tool currently shows, for its Recents card
+  const [liveView, setLiveView] = useState<ResultView | null>(null);
   viewRef.current = view;
 
   const hasResult = output !== null || errorDetails !== null;
@@ -80,8 +87,11 @@ export function MobileToolPanel({ tool, active, prefill, onPrefillApplied, tabId
 
   // Tell Recents what this app has to show.
   useEffect(() => {
-    runtime.setStatus(appId, errorDetails ? 'Needs attention' : output !== null ? recentStatus(output) : null);
-  }, [runtime, appId, output, errorDetails]);
+    const preview: RecentPreview | null = live
+      ? recentPreview(liveView)
+      : errorDetails ? attentionPreview() : recentPreview(output);
+    runtime.setStatus(appId, preview);
+  }, [runtime, appId, live, liveView, output, errorDetails]);
 
   // Back from a Result goes to the Inputs first; only then does the phone go Home.
   useEffect(() => {
@@ -104,6 +114,21 @@ export function MobileToolPanel({ tool, active, prefill, onPrefillApplied, tabId
 
   const tabId = (v: MobileView) => `m-${tool.slug}-${v}`;
   const showActions = view === 'result' && succeeded;
+
+  if (live) {
+    return (
+      <div className="flex h-full min-h-0 flex-col">
+        <div ref={scrollRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-3 pb-4 pt-3">
+          <div className="rounded-2xl border-2 border-border-strong bg-surface p-3.5">
+            <ToolInputPane tool={tool} session={session} hideActions />
+          </div>
+          <div className="rounded-2xl border-2 border-border-strong bg-surface p-3.5">
+            <LiveToolSurface tool={tool} inputs={inputs} onView={setLiveView} />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-full min-h-0 flex-col">

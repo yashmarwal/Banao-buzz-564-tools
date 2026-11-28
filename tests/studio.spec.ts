@@ -244,8 +244,7 @@ test.describe('Studio workspace', () => {
 
   test('a hidden 2048 tab does not swallow the arrow keys used in other tabs', async ({ page }) => {
     await freshStudio(page);
-    await openFromRail(page, '2048', '2048 Offline Puzzle Game');
-    await page.keyboard.press('Control+Enter');
+    await openFromRail(page, '2048', '2048 Offline Puzzle Game'); // a live game: it is on screen as soon as it opens
     await expect(page.getByRole('region', { name: '2048 Offline Puzzle Game result' })).not.toContainText('Your result will appear here');
 
     await openFromRail(page, 'qr code', 'QR Code Generator'); // the game tab is now hidden but still mounted
@@ -441,5 +440,15 @@ test.describe('Studio Tray and Send to', () => {
 
     await trayDrawer(page).getByRole('button', { name: 'Close Tray' }).click();
     await expect(trayToggle(page)).toBeFocused();
+  });
+});
+
+test.describe('Studio: live tools', () => {
+  test('a live timer is on screen as soon as it opens, with no Run step', async ({ page }) => {
+    await freshStudio(page);
+    await openFromRail(page, 'countdown', 'Countdown Timer with Alarm Presets');
+    const screen = page.getByRole('region', { name: 'Countdown Timer with Alarm Presets result' });
+    await expect(screen).toContainText('05:00');
+    await expect(page.getByRole('region', { name: 'Countdown Timer with Alarm Presets inputs' }).getByRole('button', { name: 'Calculate' })).toHaveCount(0);
   });
 });

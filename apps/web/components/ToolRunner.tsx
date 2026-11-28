@@ -8,13 +8,17 @@ import { useToolSession } from '@/hooks/useToolSession';
 import { ToolInputPane, getActionButtonLabel } from './tool/ToolInputPane';
 import { ResultPanel } from './tool/ResultPanel';
 import { CurrencySelect } from './CurrencySelect';
+import { LiveToolSurface } from './tool/LiveToolSurface';
+import { isLiveTool } from '@/lib/studio/liveTools';
 
 interface ToolRunnerProps {
   tool: ToolItem;
 }
 
 function FormToolRunner({ tool }: ToolRunnerProps) {
-  const session = useToolSession(tool);
+  // a live tool (a timer, a tester) works in place: no Run step, so no keyboard run either
+  const live = isLiveTool(tool);
+  const session = useToolSession(tool, { shortcut: !live });
   const {
     showCurrencyPicker, resultRef, inputs, setInputs, output, setOutput,
     errorDetails, setErrorDetails, executing, executionTime, copied,
@@ -71,10 +75,10 @@ function FormToolRunner({ tool }: ToolRunnerProps) {
 
       {/* Main Interactive Tool Card */}
       <div className="toon rounded-2xl bg-surface p-4 space-y-6 sm:p-6">
-        <ToolInputPane tool={tool} session={session} />
+        <ToolInputPane tool={tool} session={session} hideActions={live} />
 
-
-        {/* Output Presentation Box */}
+        {live ? <LiveToolSurface tool={tool} inputs={inputs} /> : (
+        /* Output Presentation Box */
         <ResultPanel
           tool={tool}
           inputs={inputs}
@@ -92,10 +96,11 @@ function FormToolRunner({ tool }: ToolRunnerProps) {
             setOutput(null);
           }}
         />
+        )}
       </div>
 
       {/* Sticky Bottom Run Bar on Mobile Devices */}
-      <div role="toolbar" aria-label="Tool actions" className="sm:hidden fixed bottom-0 left-0 right-0 p-3 bg-canvas border-t-2 border-pop-ink z-30 flex items-center gap-2 pb-safe dark:border-black">
+      {!live && <div role="toolbar" aria-label="Tool actions" className="sm:hidden fixed bottom-0 left-0 right-0 p-3 bg-canvas border-t-2 border-pop-ink z-30 flex items-center gap-2 pb-safe dark:border-black">
         <button
           type="button"
           onClick={handleReset}
@@ -113,7 +118,7 @@ function FormToolRunner({ tool }: ToolRunnerProps) {
           <Play className="w-4 h-4 fill-white" />
           <span>{inputs.__reading ? 'Reading file…' : getActionButtonLabel(tool, executing)}</span>
         </button>
-      </div>
+      </div>}
     </div>
   );
 }

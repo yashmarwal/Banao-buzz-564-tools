@@ -10,6 +10,8 @@ import { newId, useSendableItems } from '@/hooks/useSendableItems';
 import { ToolInputPane, getActionButtonLabel } from '@/components/tool/ToolInputPane';
 import { ResultPanel } from '@/components/tool/ResultPanel';
 import { CurrencySelect } from '@/components/CurrencySelect';
+import { LiveToolSurface } from '@/components/tool/LiveToolSurface';
+import { isLiveTool } from '@/lib/studio/liveTools';
 import { FavouriteButton } from '@/app/tool/[slug]/FavouriteButton';
 import { useStudioActions } from './StudioActions';
 import { SendToMenu } from './SendToMenu';
@@ -26,7 +28,9 @@ interface StudioToolPanelProps {
 
 /** One open tool inside the desktop Studio: inputs on the left, result on the right. */
 export function StudioToolPanel({ tool, active, prefill, onPrefillApplied }: StudioToolPanelProps) {
-  const session = useToolSession(tool, { shortcut: active });
+  // A live tool (a timer, a tester) works in place: it has no Run step and no result page.
+  const live = isLiveTool(tool);
+  const session = useToolSession(tool, { shortcut: active && !live });
   const {
     showCurrencyPicker, resultRef, inputs, setInputs, output, setOutput,
     errorDetails, setErrorDetails, executing, executionTime, copied,
@@ -86,11 +90,13 @@ export function StudioToolPanel({ tool, active, prefill, onPrefillApplied }: Stu
 
       <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto p-4 lg:grid-cols-2 lg:overflow-hidden">
         <section aria-label={`${tool.title} inputs`} className="min-h-0 rounded-2xl border-2 border-border-strong bg-surface p-4 lg:overflow-y-auto">
-          <ToolInputPane tool={tool} session={session} />
+          <ToolInputPane tool={tool} session={session} hideActions={live} />
         </section>
 
         <section aria-label={`${tool.title} result`} className="min-h-0 rounded-2xl border-2 border-border-strong bg-surface p-4 lg:overflow-y-auto">
-          {hasResult ? (
+          {live ? (
+            <LiveToolSurface tool={tool} inputs={inputs} />
+          ) : hasResult ? (
             <ResultPanel
               tool={tool}
               inputs={inputs}

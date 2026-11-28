@@ -83,3 +83,58 @@ export function recentStatus(output: unknown): string | null {
   }
   return 'Result ready';
 }
+
+/**
+ * What a Recents card shows of its app: the outcome, so you can see what was done without opening the app. Every part
+ * is optional and cut short to fit a card.
+ */
+export interface RecentPreview {
+  /** The one big answer ("15% of 200 is 30"), or a plain line such as "Result ready". */
+  headline: string;
+  /** Up to two "label: value" lines: the settings used, or the first figures of the result. */
+  details: string[];
+  /** The start of the text the tool produced, if it produced text. */
+  text: string | null;
+  /** A picture the tool made (a QR code, an image), as an address the browser can show, if it made one. */
+  image: string | null;
+}
+
+const PREVIEW_TEXT_MAX = 140;
+const PREVIEW_DETAIL_MAX = 60;
+const PREVIEW_DETAILS = 2;
+
+const cut = (s: string, max: number): string => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
+const tidy = (s: string): string => s.replace(/\s+/g, ' ').trim();
+
+/** The preview of a finished result (or of a live screen's current view). Null when there is nothing to show. */
+export function recentPreview(view: unknown): RecentPreview | null {
+  if (view === null || view === undefined || typeof view !== 'object') return null;
+  const v = view as Record<string, unknown>;
+
+  const headline = typeof v.headline === 'string' && v.headline.trim() ? cut(tidy(v.headline), STATUS_MAX) : 'Result ready';
+
+  const details = Array.isArray(v.details)
+    ? v.details
+        .filter((d): d is { label: unknown; value: unknown } => !!d && typeof d === 'object')
+        .map((d) => `${tidy(String(d.label ?? ''))}: ${tidy(String(d.value ?? ''))}`)
+        .filter((line) => line.length > 2)
+        .slice(0, PREVIEW_DETAILS)
+        .map((line) => cut(line, PREVIEW_DETAIL_MAX))
+    : [];
+
+  const textSource = typeof v.textResult === 'string' ? v.textResult : typeof v.copyText === 'string' ? v.copyText : '';
+  const text = textSource.trim() ? cut(textSource.trim(), PREVIEW_TEXT_MAX) : null;
+
+  let image: string | null = null;
+  const preview = v.preview as { type?: unknown; dataUrl?: unknown; svgContent?: unknown } | undefined;
+  if (preview?.type === 'image' && typeof preview.dataUrl === 'string' && preview.dataUrl.startsWith('data:image/')) {
+    image = preview.dataUrl;
+  } else if (typeof v.dataUrl === 'string' && v.dataUrl.startsWith('data:image/')) {
+    image = v.dataUrl;
+  }
+
+  return { headline, details, text, image };
+}
+
+/** The Recents card of an app that could not finish its last run. */
+export const attentionPreview = (): RecentPreview => ({ headline: 'Needs attention', details: [], text: null, image: null });

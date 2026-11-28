@@ -12,9 +12,10 @@ test.use({ viewport: { width: 1280, height: 900 } });
 const fixture = (name: string) => path.join(__dirname, 'fixtures', name);
 const runButton = (page: Page) => page.locator('xpath=//button[normalize-space()="Reset"]/preceding-sibling::button[1]');
 
-async function openTool(page: Page, slug: string) {
+async function openTool(page: Page, slug: string, { live = false }: { live?: boolean } = {}) {
   await page.goto(`/tool/${slug}`);
-  await expect(runButton(page)).toBeVisible();
+  // a live tool (a timer, a clock) has no Run button: its screen is there as soon as it opens
+  await expect(live ? page.getByRole('heading', { level: 1 }) : runButton(page)).toBeVisible();
 }
 
 async function upload(page: Page, files: string[]) {
@@ -266,8 +267,7 @@ test.describe('Tools that were not what they said', () => {
   // The five tools that were hidden for pretending are rebuilt and tested in tests/rebuilt-tools.spec.ts.
 
   test('the Pomodoro timer actually counts down and moves to a break', async ({ page }) => {
-    await openTool(page, 'pomodoro-focus-timer');
-    await runButton(page).click();
+    await openTool(page, 'pomodoro-focus-timer', { live: true });
     const timer = page.getByRole('timer');
     await expect(timer).toContainText('25:00');
     await page.getByRole('button', { name: 'Start focus' }).click();
@@ -278,8 +278,7 @@ test.describe('Tools that were not what they said', () => {
   });
 
   test('the chess clock runs, hands over on tap, and shows whose move it is', async ({ page }) => {
-    await openTool(page, 'chess-clock-multi-player-turn-timer');
-    await runButton(page).click();
+    await openTool(page, 'chess-clock-multi-player-turn-timer', { live: true });
     const white = page.getByRole('button', { name: /^White clock/ });
     const black = page.getByRole('button', { name: /^Black clock/ });
     await expect(white).toContainText('10:00');

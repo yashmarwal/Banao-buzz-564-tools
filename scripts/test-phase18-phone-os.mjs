@@ -141,7 +141,8 @@ describe('Phase 18 — the phone shell is wired like a phone', () => {
     const rt = read(`${dir}/PhoneRuntime.tsx`);
     for (const s of ['registerBack', 'setStatus', 'PhoneRuntimeContext']) has(rt, s);
     const panel = read(`${dir}/MobileToolPanel.tsx`);
-    for (const s of ['registerBack', 'setStatus', 'recentStatus']) has(panel, s);
+    // Recents gets a preview of the result (headline, settings, text or picture), see phase 47
+    for (const s of ['registerBack', 'setStatus', 'recentPreview']) has(panel, s);
     lacks(panel, 'SwitcherButton');
   });
 });
