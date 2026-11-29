@@ -9,6 +9,7 @@ import { ScrollMemory } from '@/components/ScrollMemory';
 import { RouteProgress } from '@/components/RouteProgress';
 import { MotionRoot } from '@/components/motion/MotionRoot';
 import { ReviewPrompt } from '@/components/feedback/ReviewPrompt';
+import { IosInstallSteps } from '@/components/IosInstallSteps';
 import { SITE_NAME, SITE_TAGLINE, SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -73,6 +74,7 @@ export default function RootLayout({
               <AuthModalHost />
               <DevAuthBanner />
               <ReviewPrompt />
+              <IosInstallSteps />
             </MotionRoot>
           </AuthProvider>
         </ClientErrorBoundary>
