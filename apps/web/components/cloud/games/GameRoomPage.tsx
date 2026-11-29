@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { feedbackOn, onFeedbackChange, setFeedbackOn, unlockFeedback } from '@/lib/cloud/games/feedback';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { Crown, LogIn, Play, Trash2, Users } from 'lucide-react';
+import { Crown, LogIn, Play, Trash2, Users, Volume2, VolumeX } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { gameInfo, ENGINES, SEAT_COLOURS, seatColour } from '@/lib/cloud/games/registry';
 import { rooms, type RoomView } from '@/lib/cloud/games/api';
@@ -163,6 +164,15 @@ function Waiting({ room, onChanged }: { room: RoomView; onChanged: () => Promise
 function Playing({ g, room }: { g: ReturnType<typeof useGameRoom>; room: RoomView }) {
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
+  // Sound and buzz: on by default, remembered on this device. The first tap on the game unlocks sound for the browser.
+  const [feedback, setFeedback] = useState(true);
+  useEffect(() => {
+    setFeedback(feedbackOn());
+    const off = onFeedbackChange(setFeedback);
+    const unlock = () => unlockFeedback();
+    window.addEventListener('pointerdown', unlock, { once: true });
+    return () => { off(); window.removeEventListener('pointerdown', unlock); };
+  }, []);
   const info = gameInfo(room.game);
   const engine = ENGINES[room.game];
   const Board = BOARDS[room.game];
@@ -190,6 +200,15 @@ function Playing({ g, room }: { g: ReturnType<typeof useGameRoom>; room: RoomVie
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="mr-auto font-display text-xl font-extrabold">{info.title}</h2>
         <Badge>Code {room.code.toUpperCase()}</Badge>
+        <button
+          type="button"
+          aria-pressed={feedback}
+          onClick={() => setFeedbackOn(!feedback)}
+          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border-2 border-border-strong bg-canvas px-3 text-[12px] font-bold text-text-secondary focus-ring"
+        >
+          {feedback ? <Volume2 className="h-3.5 w-3.5" aria-hidden="true" /> : <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />}
+          Sound and buzz {feedback ? 'on' : 'off'}
+        </button>
       </div>
 
       <ul className="flex flex-wrap gap-2" aria-label="Players">

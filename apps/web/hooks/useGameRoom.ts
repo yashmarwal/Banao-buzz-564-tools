@@ -6,6 +6,7 @@ import { ENGINES } from '@/lib/cloud/games/registry';
 import { GameSession } from '@/lib/cloud/games/session';
 import type { Outcome } from '@/lib/cloud/games/types';
 import { CloudError, toCloudError } from '@/lib/cloud/errors';
+import { cuesFor, playCue, turnCameToMe, unlockFeedback, vibrateTurn } from '@/lib/cloud/games/feedback';
 import { useCloudQuery } from './useCloudQuery';
 
 const MOVE_POLL_MS = 1500;
@@ -39,6 +40,8 @@ export function useGameRoom(code: string) {
   const again = useRef(false);
   // The number of the game (its start entry) whose end has been sent to the server. Each game in a room sends its own.
   const endedGame = useRef<number | null>(null);
+  // What the sound and the buzz compare against. Silent until the first read, so joining a game in progress is quiet.
+  const announce = useRef<{ ready: boolean; turn: number | null; done: boolean }>({ ready: false, turn: null, done: false });
 
   const inGame = Boolean(room && room.my_seat !== null && room.status !== 'waiting');
   const players = room?.players.length ?? 0;
@@ -47,6 +50,7 @@ export function useGameRoom(code: string) {
   useEffect(() => {
     sessionRef.current = null;
     endedGame.current = null;
+    announce.current = { ready: false, turn: null, done: false };
     setVersion((v) => v + 1);
   }, [code, room?.game, players, inGame]);
 
@@ -64,13 +68,30 @@ export function useGameRoom(code: string) {
       do {
         again.current = false;
         const session = (sessionRef.current ??= new GameSession(ENGINES[room.game], players));
-        const result = await rooms.moves(code, session.lastSeq);
+        const engine = ENGINES[room.game];
+        const before = session.lastSeq;
+        const result = await rooms.moves(code, before);
         session.ingest(result.moves);
         setServerStatus(result.status);
         setPollError(null);
         setVersion((v) => v + 1);
+        const outcome: Outcome = engine.outcome(session.state);
+        const turn = engine.turn(session.state);
+        // Sound and buzz for what is new. The first read only remembers where things are.
+        const a = announce.current;
+        if (a.ready) {
+          const fresh = result.moves.filter((m) => m.seq > before && m.seq <= session.lastSeq);
+          const mine = room.my_seat ?? -1;
+          const ended = !a.done && outcome.done ? { winner: outcome.winner, draw: outcome.draw } : null;
+          const last = (session.state as { last?: { jump?: string | null; captured?: number } | null }).last ?? null;
+          cuesFor(room.game, fresh, last, ended, mine).forEach(playCue);
+          if (turnCameToMe(a.turn, turn, mine, outcome.done)) {
+            vibrateTurn();
+            playCue('turn');
+          }
+        }
+        announce.current = { ready: true, turn, done: outcome.done };
         // When the rules say this game is over, tell the server once so the room can be played again (or closed).
-        const outcome: Outcome = ENGINES[room.game].outcome(session.state);
         if (outcome.done && result.status === 'playing' && session.startSeq !== null && endedGame.current !== session.startSeq) {
           endedGame.current = session.startSeq;
           rooms.submit(code, session.lastSeq + 1, 'end', { winner: outcome.winner }).catch(() => { /* someone else closed it first */ });
@@ -101,6 +122,7 @@ export function useGameRoom(code: string) {
   const act = useCallback(async (kind: 'move' | 'resign' | 'offer_draw' | 'accept_draw', payload: Record<string, unknown> = {}) => {
     const session = sessionRef.current;
     if (!session || busy) return;
+    unlockFeedback(); // a press: from now on the game may make sound
     setBusy(true); setActionError(null); setNotice(null);
     try {
       await rooms.submit(code, session.lastSeq + 1, kind, payload);
@@ -132,6 +154,7 @@ export function useGameRoom(code: string) {
   const roll = useCallback(async () => {
     const session = sessionRef.current;
     if (!session || busy) return;
+    unlockFeedback();
     setBusy(true); setActionError(null); setNotice(null);
     try {
       await rooms.roll(code, session.lastSeq + 1);
