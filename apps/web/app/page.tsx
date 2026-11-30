@@ -17,6 +17,7 @@ import { Reveal } from '@/components/motion/Reveal';
 import { ToolCard, CATEGORY_TILE } from '@/components/ToolCard';
 import { getToolGlyph } from '@/components/ToolGlyph';
 import { RequestToolModal } from '@/components/RequestToolModal';
+import { DiscoverPill } from '@/components/discover/DiscoverPill';
 import {
   READY_TOOLS,
   ACTIVE_USER_CATEGORIES,
@@ -484,6 +485,7 @@ export default function HomePage() {
                 </span>
                 <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={2.6} />
               </Link>
+              <DiscoverPill />
 
             </div>
 

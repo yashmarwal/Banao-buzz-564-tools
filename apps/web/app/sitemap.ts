@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const core: MetadataRoute.Sitemap = [
     { url: absoluteUrl('/'), changeFrequency: 'weekly', priority: 1.0 },
     { url: absoluteUrl('/studio'), changeFrequency: 'monthly', priority: 0.7 },
+    { url: absoluteUrl('/discover'), changeFrequency: 'daily', priority: 0.6 },
     { url: absoluteUrl('/legal/data-guarantee'), changeFrequency: 'yearly', priority: 0.4 },
     { url: absoluteUrl('/legal/privacy'), changeFrequency: 'yearly', priority: 0.3 },
     { url: absoluteUrl('/legal/terms'), changeFrequency: 'yearly', priority: 0.3 },

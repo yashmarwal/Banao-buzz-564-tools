@@ -3,6 +3,7 @@
 import React from 'react';
 import { Layers } from 'lucide-react';
 import { PlaybookStudio } from './PlaybookStudio';
+import { ChainBuilder } from './chains/ChainBuilder';
 
 const EXPLAINERS = [
   {
@@ -35,6 +36,10 @@ export function RecipesPanel() {
           </p>
         </header>
 
+        {/* Your own chains first: saved to your account, run in order. The ready-made playbooks follow as examples. */}
+        <ChainBuilder />
+
+        <h3 className="mb-3 mt-10 font-display text-[18px] font-extrabold text-text-primary">Ready-made playbooks</h3>
         <PlaybookStudio />
 
         <section className="mt-8 grid gap-3 sm:grid-cols-3">

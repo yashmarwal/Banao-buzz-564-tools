@@ -23,6 +23,7 @@ const NAV_LINKS = [
   { href: '/studio', label: 'Studio', bar: true, match: (p: string) => p.startsWith('/studio') },
   { href: '/share', label: 'Share & Play', bar: true, match: (p: string) => /^\/(share|f|v|s|t|g)(\/|$)/.test(p) },
   { href: '/#categories', label: 'Categories', bar: true, match: () => false },
+  { href: '/discover', label: 'Daily open-source report', bar: false, match: (p: string) => p.startsWith('/discover') },
   { href: '/legal/data-guarantee', label: 'Privacy', bar: false, match: (p: string) => p.startsWith('/legal') }
 ];
 

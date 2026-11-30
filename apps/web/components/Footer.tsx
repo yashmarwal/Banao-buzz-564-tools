@@ -14,7 +14,8 @@ const POPULAR = [
   { href: '/tool/mortgage-amortization-calculator', label: 'Mortgage Calculator' },
   { href: '/tool/miles-kilometers-converter', label: 'Unit Converter' },
   { href: '/tool/qr-code-generator', label: 'QR Code Generator' },
-  { href: '/tool/word-character-counter', label: 'Word Counter' }
+  { href: '/tool/word-character-counter', label: 'Word Counter' },
+  { href: '/discover', label: 'Daily open-source report' }
 ];
 
 const LEGAL = [
