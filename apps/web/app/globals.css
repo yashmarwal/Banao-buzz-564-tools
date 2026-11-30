@@ -766,3 +766,16 @@ button:active:not(:disabled),
     animation: none;
   }
 }
+
+/* The open-source picks pill (components/discover/DiscoverPill.tsx): a striped strip that scrolls repo names
+   automatically, like a marquee. The names are written twice, so moving the track by half its width joins the two
+   copies and the loop has no jump. CSS only. Under reduced motion the strip stops on its first names. */
+.odp-marquee { position: relative; display: flex; align-items: center; flex-shrink: 0; width: 140px; height: 40px; overflow: hidden; border-radius: 12px; border: 2px solid var(--pop-ink); background: repeating-linear-gradient(-45deg, #FFD23F 0 6px, #FFE58A 6px 12px); }
+@media (min-width: 640px) { .odp-marquee { width: 150px; } }
+.odp-track { display: flex; align-items: center; white-space: nowrap; animation: odp-scroll 9s linear infinite; will-change: transform; }
+.odp-chip { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; height: 26px; margin: 0 5px; padding: 0 10px; border: 2px solid var(--pop-ink); border-radius: 9999px; background: #fff; font-size: 11px; font-weight: 800; color: var(--pop-ink); }
+.odp-star { flex-shrink: 0; color: #B45309; }
+@keyframes odp-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .odp-track { animation: none; }
+}

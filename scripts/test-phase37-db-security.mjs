@@ -12,7 +12,8 @@ before(async () => { h = await createDb(); });
 after(async () => { await h.close(); });
 
 /** The only functions a visitor who is not signed in may call: reading a public landing page. */
-const ANONYMOUS_OK = new Set(['get_landing']);
+// The only reads open to visitors who are not signed in: a public landing page, and the public open-source report (it holds no one's data).
+const ANONYMOUS_OK = new Set(['get_landing', 'get_discovery']);
 /** Functions Supabase or Postgres define in `public` themselves (not ours). */
 const NOT_OURS = new Set([]);
 
@@ -55,7 +56,7 @@ describe('Phase 37 — functions', () => {
     assert.deepEqual(open.map((f) => `${f.proname}(${f.args})`), []);
   });
 
-  it('only reading a public landing page is open to visitors who are not signed in', async () => {
+  it('only reading a public landing page or the public report is open to visitors who are not signed in', async () => {
     const anon = (await load()).filter((f) => f.anon_can).map((f) => f.proname);
     for (const name of anon) assert.ok(ANONYMOUS_OK.has(name), `${name} can be called by anyone, signed in or not`);
     for (const name of ANONYMOUS_OK) assert.ok(anon.includes(name), `${name} should be public`);

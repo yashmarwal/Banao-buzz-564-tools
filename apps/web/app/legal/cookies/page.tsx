@@ -10,7 +10,7 @@ export default function CookiePolicyPage() {
     <article className="space-y-6 text-text-secondary leading-relaxed">
       <div className="border-b border-border-subtle pb-4">
         <h1 className="text-2xl font-bold tracking-tight text-text-primary mb-2">Cookie &amp; Local Storage Disclosure</h1>
-        <p className="text-xs font-semibold text-text-muted uppercase">Last Updated: November 26, 2026</p>
+        <p className="text-xs font-semibold text-text-muted uppercase">Last Updated: December 1, 2026</p>
       </div>
 
       <section className="space-y-3">
@@ -73,7 +73,7 @@ export default function CookiePolicyPage() {
               <tr>
                 <td className="py-2.5 px-3 font-mono text-[11px] text-accent">banao_currency_v1</td>
                 <td className="py-2.5 px-3">Local Storage</td>
-                <td className="py-2.5 px-3">Remembers your interface appearance (light, dark, or system).</td>
+                <td className="py-2.5 px-3">Remembers the currency you chose for the Currency Converter and price displays.</td>
                 <td className="py-2.5 px-3 font-semibold text-emerald-600">No (Device Only)</td>
               </tr>
               <tr>
@@ -110,6 +110,12 @@ export default function CookiePolicyPage() {
                 <td className="py-2.5 px-3 font-mono text-[11px] text-accent">banao_review_v1</td>
                 <td className="py-2.5 px-3">Local Storage</td>
                 <td className="py-2.5 px-3">Remembers the day the star-rating pop-up was last shown (and the day you sent a review), so it asks at most once a day.</td>
+                <td className="py-2.5 px-3 font-semibold text-emerald-600">No (Device Only)</td>
+              </tr>
+              <tr>
+                <td className="py-2.5 px-3 font-mono text-[11px] text-accent">banao_game_feedback</td>
+                <td className="py-2.5 px-3">Local Storage</td>
+                <td className="py-2.5 px-3">Remembers whether game sounds and the turn buzz are on or off.</td>
                 <td className="py-2.5 px-3 font-semibold text-emerald-600">No (Device Only)</td>
               </tr>
               <tr>

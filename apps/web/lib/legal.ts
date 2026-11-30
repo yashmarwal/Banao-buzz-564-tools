@@ -11,7 +11,7 @@ export const LEGAL = {
   grievanceOfficerTitle: 'Grievance Officer',
   grievanceOfficerName: '',
   postalAddress: '',
-  updated: 'November 26, 2026',
+  updated: 'December 1, 2026',
   /** How long things we keep for a short time are kept (see the privacy policy, section 7). */
   keep: { forms: 14, polls: 7, trips: 60, gameHours: 24, trayHours: 24 },
   /** The time we aim for when someone writes to us about their data. */

@@ -115,6 +115,9 @@ export default function TermsPage() {
         <p className="text-xs">
           The {LEGAL.brand} name, logo, design and our own code belong to us or our licensors; these terms do not give you any of them. Parts of the Service use open-source software under their own licences, listed on the <Link href="/legal/open-source">Open-Source &amp; Attribution</Link> page. Your results from the tools are yours.
         </p>
+        <p className="text-xs" id="third-party-projects">
+          <strong>Projects in the daily open-source report.</strong> The report on <Link href="/discover">/discover</Link> lists projects that other people made and host on GitHub, in fields including software, AI, video, business, health, education and more. We do not write, own, test, host or support them, and a listing is not an endorsement or a promise that a project is safe, legal for you, or suitable for your purpose. The descriptions, scores, industries and &quot;hidden gem&quot; picks are written by an AI model from public GitHub information and may be wrong or out of date. Stars, licences and dates are taken from GitHub and can change. Before you install, use or rely on any project, read its own licence, terms and security notes. We are not responsible for any project, for anything you do with the report, or for loss or damage from using a listed project, to the extent section 13 and section 14 allow. Nothing here takes away rights you have under the law that cannot be waived.
+        </p>
       </section>
 
       <section className="space-y-3" id="intermediary">
