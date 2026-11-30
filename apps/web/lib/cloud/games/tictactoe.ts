@@ -30,6 +30,8 @@ export const tictactoe: Engine<TicTacToeState> = {
     if (entry.seat !== 0 && entry.seat !== 1) return null;
 
     if (entry.kind === 'resign') return { ...state, winner: 1 - entry.seat, reason: 'resigned' };
+    // in a two-player game, leaving ends it for the other player, the same as resigning
+    if (entry.kind === 'leave') return { ...state, winner: 1 - entry.seat, reason: 'the other player left the game' };
     if (entry.kind !== 'move' || entry.seat !== state.turn) return null;
 
     const cell = entry.payload?.cell;

@@ -58,6 +58,8 @@ export const chess: Engine<ChessState> & { fromFen(fen: string): ChessState; leg
     if (seat !== 0 && seat !== 1) return null;
 
     if (entry.kind === 'resign') return { ...state, result: { winner: 1 - seat, draw: false, reason: 'resigned' } };
+    // in a two-player game, leaving ends it for the other player, the same as resigning
+    if (entry.kind === 'leave') return { ...state, result: { winner: 1 - seat, draw: false, reason: 'the other player left the game' } };
 
     if (entry.kind === 'offer_draw') return state.drawOffer === null ? { ...state, drawOffer: seat } : null;
     if (entry.kind === 'accept_draw') {

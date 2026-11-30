@@ -21,6 +21,8 @@ export interface SnakesState {
   pos: number[];
   turn: number;
   out: boolean[];
+  /** Players who have left the room: their pieces are taken off the board. */
+  gone: boolean[];
   winner: number | null;
   reason: string | null;
   last: { seat: number; v: number; from: number; to: number; jump: 'snake' | 'ladder' | null } | null;
@@ -41,7 +43,8 @@ export const snakes: Engine<SnakesState> = {
   maxPlayers: 4,
 
   init: (players, seed = 0) => ({
-    players, layout: layoutFor(seed), pos: Array(players).fill(0), turn: 0, out: Array(players).fill(false), winner: null, reason: null, last: null
+    players, layout: layoutFor(seed), pos: Array(players).fill(0), turn: 0, out: Array(players).fill(false), gone: Array(players).fill(false),
+    winner: null, reason: null, last: null
   }),
 
   apply(state, entry: LogEntry) {
@@ -49,12 +52,15 @@ export const snakes: Engine<SnakesState> = {
     const seat = entry.seat;
     if (!isInt(seat, 0, state.players - 1) || state.out[seat]) return null;
 
-    if (entry.kind === 'resign') {
+    if (entry.kind === 'resign' || entry.kind === 'leave') {
       const out = state.out.slice();
       out[seat] = true;
+      const gone = entry.kind === 'leave' ? state.gone.map((g, i) => g || i === seat) : state.gone;
       const left = out.map((o, i) => (o ? -1 : i)).filter((i) => i >= 0);
-      if (left.length === 1) return { ...state, out, winner: left[0], reason: 'everyone else resigned' };
-      return { ...state, out, turn: state.turn === seat ? nextSeat(out, seat) : state.turn };
+      if (left.length === 1) {
+        return { ...state, out, gone, winner: left[0], reason: entry.kind === 'leave' ? 'the others left the game' : 'everyone else resigned' };
+      }
+      return { ...state, out, gone, turn: state.turn === seat ? nextSeat(out, seat) : state.turn };
     }
 
     if (entry.kind !== 'roll' || seat !== state.turn) return null;

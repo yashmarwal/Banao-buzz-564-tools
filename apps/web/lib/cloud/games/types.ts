@@ -1,7 +1,7 @@
 export type GameId = 'tictactoe' | 'snakes' | 'ludo' | 'chess';
 
 /** What the database stores for each step of a game. `start` is entry 0; `roll` entries come from the database's dice. */
-export type EntryKind = 'start' | 'move' | 'roll' | 'resign' | 'offer_draw' | 'accept_draw' | 'end';
+export type EntryKind = 'start' | 'move' | 'roll' | 'resign' | 'leave' | 'offer_draw' | 'accept_draw' | 'end';
 
 export interface LogEntry {
   seq: number;

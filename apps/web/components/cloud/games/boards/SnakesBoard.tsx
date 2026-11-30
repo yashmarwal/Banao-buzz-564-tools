@@ -126,7 +126,7 @@ export function SnakesBoard({ state, names, outcome, canAct, busy, roll }: Board
     onSquare.set(p, [...(onSquare.get(p) ?? []), s]);
   });
   const pieces = shown.map((p, s) => {
-    if (p === 0) return null;
+    if (p === 0 || state.gone[s]) return null; // someone who has left has no pieces on the board
     const sharing = onSquare.get(p)!;
     const [ox, oy] = spread(sharing.indexOf(s), sharing.length);
     const c = centre(p);
@@ -164,7 +164,7 @@ export function SnakesBoard({ state, names, outcome, canAct, busy, roll }: Board
         {state.pos.map((p, s) => (
           <li key={s} className="flex items-center gap-1.5 rounded-full border-2 border-border-strong bg-canvas px-2.5 py-1">
             <span className="h-3 w-3 rounded-full border border-pop-ink" style={{ background: SEAT_COLOURS[s] }} aria-hidden="true" />
-            {names[s]}: {p === 0 ? 'not on the board yet' : `square ${p}`}{state.out[s] ? ' (resigned)' : ''}
+            {names[s]}: {state.gone[s] ? 'has left the game' : p === 0 ? 'not on the board yet' : `square ${p}`}{state.out[s] && !state.gone[s] ? ' (resigned)' : ''}
           </li>
         ))}
       </ul>

@@ -37,6 +37,7 @@ export function LudoBoard({ state, seat, names, outcome, canAct, busy, act, roll
   const placed: { s: number; t: number; x: number; y: number; progress: number }[] = [];
   const seen = new Map<string, number>();
   state.tokens.forEach((row, s) => row.forEach((progress, t) => {
+    if (state.gone[s]) return; // someone who has left has no tokens on the board
     const p = tokenPoint(colours[s], progress, t);
     const k = `${p.x.toFixed(2)},${p.y.toFixed(2)}`;
     const n = seen.get(k) ?? 0;
@@ -97,7 +98,7 @@ export function LudoBoard({ state, seat, names, outcome, canAct, busy, act, roll
         {state.tokens.map((row, s) => (
           <li key={s} className="flex items-center gap-1.5 rounded-full border-2 border-border-strong bg-canvas px-2.5 py-1">
             <span className="h-3 w-3 rounded-full border border-pop-ink" style={{ background: SEAT_COLOURS[colours[s]] }} aria-hidden="true" />
-            {names[s]}: {row.filter((p) => p === HOME).length} of 4 home{state.out[s] ? ' (resigned)' : ''}
+            {names[s]}: {state.gone[s] ? 'has left the game' : `${row.filter((p) => p === HOME).length} of 4 home`}{state.out[s] && !state.gone[s] ? ' (resigned)' : ''}
           </li>
         ))}
       </ul>

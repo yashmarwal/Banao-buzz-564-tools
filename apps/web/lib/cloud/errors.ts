@@ -107,7 +107,7 @@ export function describeCloudError(e: CloudError): { title: string; message: str
     case 'not_started':
       return { title: 'Not started yet', message: 'The host has not started the game yet.' };
     case 'away':
-      return { title: 'Someone has left', message: 'Play again needs everyone in the room. Ask them to come back, or start a new room.' };
+      return { title: 'Not enough people here', message: 'Play again needs at least two people still in the room. Ask someone to come back, or start a new room.' };
     case 'not_over':
       return { title: 'The game is still going', message: 'Finish this game (or resign) before you start another one.' };
     case 'bad_seq':

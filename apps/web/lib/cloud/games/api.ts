@@ -30,7 +30,9 @@ export const rooms = {
   start: (code: string) => callCloud<RoomView>('start_room', { p_code: code }),
   restart: (code: string) => callCloud<RoomView>('restart_room', { p_code: code }),
   moves: (code: string, after: number) => callCloud<MovesResult>('get_moves', { p_code: code, p_after: after }),
-  submit: (code: string, seq: number, kind: Exclude<EntryKind, 'start' | 'roll'>, payload: Record<string, unknown> = {}) =>
+  /** Write a player out of the game in progress (their own seat, or one that has been away for a while). */
+  leaveGame: (code: string, seq: number, seat: number) => callCloud<{ seq: number }>('leave_game', { p_code: code, p_seq: seq, p_seat: seat }),
+  submit: (code: string, seq: number, kind: Exclude<EntryKind, 'start' | 'roll' | 'leave'>, payload: Record<string, unknown> = {}) =>
     callCloud<{ seq: number }>('submit_move', { p_code: code, p_seq: seq, p_kind: kind, p_payload: payload }),
   roll: (code: string, seq: number) => callCloud<{ seq: number; v: number }>('roll_dice', { p_code: code, p_seq: seq }),
   remove: (code: string) => callCloud<{ ok: true }>('delete_room', { p_code: code }),

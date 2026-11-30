@@ -34,6 +34,11 @@ export function useGameRoom(code: string) {
   const [serverStatus, setServerStatus] = useState<RoomView['status'] | null>(null);
   // The seats of the players in the room right now, as the last read of the log said.
   const [present, setPresent] = useState<number[]>([]);
+  // The seats that have left the game being played, in the order the log says. A rematch clears them.
+  const [leftSeats, setLeftSeats] = useState<number[]>([]);
+  const leftRef = useRef<Set<number>>(new Set());
+  // For each seat we have asked to be written out, the entry number we asked with (one ask per entry).
+  const leaveAsked = useRef<Map<number, number>>(new Map());
   const [pollError, setPollError] = useState<CloudError | null>(null);
   const [actionError, setActionError] = useState<CloudError | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -53,6 +58,9 @@ export function useGameRoom(code: string) {
     sessionRef.current = null;
     endedGame.current = null;
     announce.current = { ready: false, turn: null, done: false };
+    leftRef.current = new Set();
+    leaveAsked.current = new Map();
+    setLeftSeats([]);
     setVersion((v) => v + 1);
   }, [code, room?.game, players, inGame]);
 
@@ -94,6 +102,31 @@ export function useGameRoom(code: string) {
           }
         }
         announce.current = { ready: true, turn, done: outcome.done };
+
+        // Who has left: each leave in the log takes that seat out. The first read stays silent, as above.
+        const leftBefore = leftRef.current.size;
+        for (const m of result.moves) {
+          if (m.kind === 'start') leftRef.current.clear();
+          if (m.kind === 'leave' && m.seat !== null) {
+            leftRef.current.add(m.seat);
+            if (a.ready && m.seq > before) {
+              const who = room.players.find((p) => p.seat === m.seat)?.name ?? 'Someone';
+              setNotice(`${who} has left the game. Their pieces are taken off the board.`);
+            }
+          }
+        }
+        if (leftRef.current.size !== leftBefore || result.moves.some((m) => m.kind === 'start')) setLeftSeats([...leftRef.current]);
+
+        // Someone who has been away too long is written out of the game, so the others carry on. One ask per entry; the
+        // server refuses it if the person has come back, and only one of the people still here gets the entry in.
+        if (result.status === 'playing' && !outcome.done && room.my_seat !== null) {
+          for (const p of room.players) {
+            if (p.seat === room.my_seat || result.present.includes(p.seat) || leftRef.current.has(p.seat)) continue;
+            if (leaveAsked.current.get(p.seat) === session.lastSeq) continue;
+            leaveAsked.current.set(p.seat, session.lastSeq);
+            rooms.leaveGame(code, session.lastSeq + 1, p.seat).catch(() => { /* they came back, or someone else wrote it first */ });
+          }
+        }
         // When the rules say this game is over, tell the server once so the room can be played again (or closed).
         if (outcome.done && result.status === 'playing' && session.startSeq !== null && endedGame.current !== session.startSeq) {
           endedGame.current = session.startSeq;
@@ -173,6 +206,6 @@ export function useGameRoom(code: string) {
 
   return {
     room, loading: roomQ.loading, error: roomQ.error, reloadRoom: roomQ.reload, setRoom: roomQ.setData,
-    session: sessionRef.current, version, serverStatus, present, pollError, actionError, notice, busy, act, roll, restart
+    session: sessionRef.current, version, serverStatus, present, leftSeats, pollError, actionError, notice, busy, act, roll, restart
   };
 }

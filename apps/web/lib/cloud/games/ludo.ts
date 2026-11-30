@@ -36,6 +36,8 @@ export interface LudoState {
   roll: number | null;
   sixes: number;
   out: boolean[];
+  /** Players who have left the room: their tokens are taken off the board. */
+  gone: boolean[];
   winner: number | null;
   reason: string | null;
   last: { seat: number; kind: 'roll' | 'move' | 'pass'; v: number; token: number | null; captured: number; reason?: 'three_sixes' | 'no_move' } | null;
@@ -96,7 +98,7 @@ export const ludo: Engine<LudoState> = {
 
   init: (players) => ({
     players, tokens: Array.from({ length: players }, () => [IN_YARD, IN_YARD, IN_YARD, IN_YARD]), turn: 0, phase: 'roll', roll: null, sixes: 0,
-    out: Array(players).fill(false), winner: null, reason: null, last: null
+    out: Array(players).fill(false), gone: Array(players).fill(false), winner: null, reason: null, last: null
   }),
 
   apply(state, entry: LogEntry) {
@@ -104,13 +106,16 @@ export const ludo: Engine<LudoState> = {
     const seat = entry.seat;
     if (!isInt(seat, 0, state.players - 1) || state.out[seat]) return null;
 
-    if (entry.kind === 'resign') {
+    if (entry.kind === 'resign' || entry.kind === 'leave') {
       const out = state.out.slice();
       out[seat] = true;
+      const gone = entry.kind === 'leave' ? state.gone.map((g, i) => g || i === seat) : state.gone;
       const left = out.map((o, i) => (o ? -1 : i)).filter((i) => i >= 0);
-      if (left.length === 1) return { ...state, out, winner: left[0], reason: 'everyone else resigned' };
-      if (state.turn !== seat) return { ...state, out };
-      return { ...state, out, phase: 'roll', roll: null, sixes: 0, turn: nextSeat(out, seat) };
+      if (left.length === 1) {
+        return { ...state, out, gone, winner: left[0], reason: entry.kind === 'leave' ? 'the others left the game' : 'everyone else resigned' };
+      }
+      if (state.turn !== seat) return { ...state, out, gone };
+      return { ...state, out, gone, phase: 'roll', roll: null, sixes: 0, turn: nextSeat(out, seat) };
     }
     if (seat !== state.turn) return null;
 

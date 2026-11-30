@@ -187,12 +187,20 @@ function Playing({ g, room }: { g: ReturnType<typeof useGameRoom>; room: RoomVie
   const turnSeat = engine.turn(state);
   const names = room.players.map((p) => p.name);
   const myTurn = !outcome.done && turnSeat === seat;
-  // A rematch needs everyone still in the room; the room says who is here, from the last read of the log.
-  const absent = room.players.filter((p) => !g.present.includes(p.seat));
+  // Who is still here: seated, seen recently, and not left the game. The room says who is here, from the last read.
+  const leftSet = new Set(g.leftSeats);
+  const stillHere = room.players.filter((p) => g.present.includes(p.seat) && !leftSet.has(p.seat));
+  const away = room.players.filter((p) => !stillHere.includes(p) && !leftSet.has(p.seat));
+  const iLeft = leftSet.has(seat);
+  const ended = room.status === 'finished' && !outcome.done; // everyone left before the game was decided
 
   let status: string;
   if (outcome.done) {
     status = outcome.draw ? `It is a draw${outcome.reason ? ` (${outcome.reason})` : ''}.` : outcome.winner === seat ? `You won!${outcome.reason ? ` (${outcome.reason})` : ''}` : `${names[outcome.winner!]} won${outcome.reason ? ` (${outcome.reason})` : ''}.`;
+  } else if (ended) {
+    status = 'Everyone has left this game, so it has ended.';
+  } else if (iLeft) {
+    status = 'You have left this game.';
   } else {
     status = myTurn ? 'Your turn' : `Waiting for ${names[turnSeat ?? 0] ?? 'the other player'}…`;
   }
@@ -222,7 +230,7 @@ function Playing({ g, room }: { g: ReturnType<typeof useGameRoom>; room: RoomVie
               {p.name}{p.seat === seat ? ' (you)' : ''}
               {room.game === 'tictactoe' ? <span className="text-text-muted">· {p.seat === 0 ? 'X' : 'O'}</span> : null}
               {room.game === 'chess' ? <span className="text-text-muted">· {p.seat === 0 ? 'White' : 'Black'}</span> : null}
-              {(state as any).out?.[p.seat] ? <span className="text-text-muted">· resigned</span> : null}
+              {leftSet.has(p.seat) ? <span className="text-pop-coral">· left</span> : (state as any).out?.[p.seat] ? <span className="text-text-muted">· resigned</span> : null}
             </li>
           );
         })}
@@ -239,11 +247,14 @@ function Playing({ g, room }: { g: ReturnType<typeof useGameRoom>; room: RoomVie
       <div className="flex flex-wrap items-center gap-3 pt-1">
         {outcome.done ? (
           <>
-            {absent.length === 0 ? (
+            {stillHere.length >= 2 ? (
               <PrimaryButton busy={g.busy} onClick={() => g.restart()}><Play className="h-4 w-4" aria-hidden="true" /> Play again</PrimaryButton>
             ) : (
-              <p role="status" className="text-[13px] font-semibold text-text-secondary">
-                {absent.map((p) => p.name).join(', ')} {absent.length === 1 ? 'has' : 'have'} left this game, so there is no one to play again with.
+              <p role="status" className="text-[13px] font-semibold text-text-secondary">Play again needs at least two people still in the room.</p>
+            )}
+            {stillHere.length >= 2 && away.length > 0 && (
+              <p className="basis-full text-[12.5px] font-semibold text-text-muted">
+                {away.map((p) => p.name).join(', ')} {away.length === 1 ? 'is' : 'are'} not here, so they will be taken out of the room when you play again.
               </p>
             )}
             <Link href="/share/games" className="inline-flex min-h-[44px] items-center rounded-xl border-2 border-pop-ink bg-canvas px-4 text-[13px] font-extrabold text-pop-ink shadow-toon-sm focus-ring dark:border-black"><Crown className="mr-2 h-4 w-4" aria-hidden="true" /> Back to games</Link>
@@ -255,7 +266,7 @@ function Playing({ g, room }: { g: ReturnType<typeof useGameRoom>; room: RoomVie
             <SecondaryButton danger onClick={() => { setConfirming(false); g.act('resign'); }}>Yes, resign</SecondaryButton>
             <SecondaryButton onClick={() => setConfirming(false)}>Keep playing</SecondaryButton>
           </div>
-        ) : (
+        ) : iLeft || ended ? null : (
           <SecondaryButton danger onClick={() => setConfirming(true)}>Resign</SecondaryButton>
         )}
       </div>
