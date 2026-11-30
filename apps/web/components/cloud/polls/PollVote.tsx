@@ -3,6 +3,10 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { Download, FileText } from 'lucide-react';
+import { pollResultsPdf } from '@banao/tool-engines';
+import { saveFile } from '@/lib/tool/saveFile';
+import { toCsv } from '@/lib/cloud/csv';
 import { CLOUD_LIMITS as L } from '@/lib/cloud/limits';
 import { percentOf, polls, type PollView } from '@/lib/cloud/polls';
 import { CloudError, toCloudError } from '@/lib/cloud/errors';
@@ -111,6 +115,36 @@ function Results({ poll }: { poll: PollView }) {
         })}
       </ul>
       <p className="text-[12.5px] font-semibold text-text-muted">{results.total} {results.total === 1 ? 'vote' : 'votes'} so far</p>
+      <PollExports poll={poll} />
+    </div>
+  );
+}
+
+/** The results as a spreadsheet or a PDF: the same numbers as on screen. */
+function PollExports({ poll }: { poll: PollView }) {
+  const results = poll.results!;
+  const fileName = `${poll.question.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'poll'}-results`;
+  const downloadCsv = () => {
+    const rows = poll.options.map((option, i) => {
+      const count = results.counts[i] ?? 0;
+      return [option, String(count), `${percentOf(count, results.total)}%`];
+    });
+    saveFile({ filename: `${fileName}.csv`, mimeType: 'text/csv;charset=utf-8', content: toCsv(['Option', 'Votes', 'Share'], rows) });
+  };
+  const downloadPdf = async () => {
+    const bytes = await pollResultsPdf({
+      question: poll.question,
+      status: poll.status,
+      options: poll.options,
+      counts: poll.options.map((_, i) => results.counts[i] ?? 0),
+      total: results.total
+    });
+    saveFile({ filename: `${fileName}.pdf`, mimeType: 'application/pdf', content: bytes });
+  };
+  return (
+    <div className="flex flex-wrap gap-2 pt-1">
+      <SecondaryButton onClick={downloadCsv}><Download className="h-4 w-4" aria-hidden="true" /> Download as spreadsheet</SecondaryButton>
+      <SecondaryButton onClick={() => void downloadPdf()}><FileText className="h-4 w-4" aria-hidden="true" /> Download as PDF</SecondaryButton>
     </div>
   );
 }

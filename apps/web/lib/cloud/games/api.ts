@@ -15,6 +15,8 @@ export interface RoomView {
 export interface MovesResult {
   status: RoomView['status'];
   last_seq: number;
+  /** The seats of the players who are in the room right now (seen in the last couple of minutes). */
+  present: number[];
   moves: LogEntry[];
 }
 

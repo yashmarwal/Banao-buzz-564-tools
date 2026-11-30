@@ -69,3 +69,32 @@ describe('Phase 46 — play again', () => {
     await rejects(h.rpc(p2, 'submit_move', { p_code: code, p_seq: 3, p_kind: 'move', p_payload: { cell: 0 } }), 'bad_seq');
   });
 });
+
+describe('Phase 46 — play again needs everyone still in the room', () => {
+  const awayFor = (user, code, minutes) =>
+    h.sql("update cloud_room_players set last_seen = now() - make_interval(mins => $3) where room_id = $1 and user_id = $2", [code, user, minutes]);
+
+  it('the room says who is present: everyone who has looked at the game recently', async () => {
+    const code = await startedRoom();
+    const { present } = await h.rpc(host, 'get_moves', { p_code: code, p_after: -1 });
+    assert.deepEqual(present, [0, 1]);
+  });
+
+  it('a rematch is refused while a player has been away too long, and says why', async () => {
+    const code = await startedRoom();
+    await h.rpc(host, 'submit_move', { p_code: code, p_seq: 1, p_kind: 'end', p_payload: { winner: 0 } });
+    await awayFor(p2, code, 10);
+    await rejects(h.rpc(host, 'restart_room', { p_code: code }), 'away');
+    const { present } = await h.rpc(host, 'get_moves', { p_code: code, p_after: -1 });
+    assert.deepEqual(present, [0], 'the player who left is no longer present');
+  });
+
+  it('a player coming back (reading the game again) makes the rematch possible', async () => {
+    const code = await startedRoom();
+    await h.rpc(host, 'submit_move', { p_code: code, p_seq: 1, p_kind: 'end', p_payload: { winner: 0 } });
+    await awayFor(p2, code, 10);
+    await h.rpc(p2, 'get_moves', { p_code: code, p_after: -1 });
+    const view = await h.rpc(host, 'restart_room', { p_code: code });
+    assert.equal(view.status, 'playing');
+  });
+});

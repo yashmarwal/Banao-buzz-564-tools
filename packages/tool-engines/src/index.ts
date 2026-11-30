@@ -1,5 +1,7 @@
 export * from './engines/calculators';
 export * from './engines/pdf';
+export { formAnswersPdf, pollResultsPdf, tripPlanPdf } from './reports';
+export type { FormAnswersReport, PollResultsReport, TripPlanReport } from './reports';
 export * from './engines/image-design';
 export * from './engines/developer';
 export * from './engines/security';

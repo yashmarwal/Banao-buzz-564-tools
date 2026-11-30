@@ -2,19 +2,29 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { LogIn } from 'lucide-react';
+import { FileText, LogIn } from 'lucide-react';
+import { tripPlanPdf } from '@banao/tool-engines';
+import { saveFile } from '@/lib/tool/saveFile';
+import { tripPlanData } from '@/lib/cloud/trip-report';
 import { CLOUD_LIMITS as L } from '@/lib/cloud/limits';
 import { isFull, trips, type TripFull, type TripPeek } from '@/lib/cloud/trips';
 import { CloudError, toCloudError } from '@/lib/cloud/errors';
 import { useCloudQuery } from '@/hooks/useCloudQuery';
 import { useAuth } from '@/context/AuthContext';
 import { CloudGate, CloudShell } from '../CloudShell';
-import { Badge, CountedField, ErrorNotice, Panel, PrimaryButton, daysLeft } from '../ui';
+import { Badge, CountedField, ErrorNotice, Panel, PrimaryButton, SecondaryButton, daysLeft } from '../ui';
 import { prettyDate, useAct } from './shared';
 import { PlanTab } from './PlanTab';
 import { PackingTab } from './PackingTab';
 import { ExpensesTab } from './ExpensesTab';
 import { PeopleTab } from './PeopleTab';
+
+/** The whole plan as a PDF: itinerary, packing list and money, built from what the trip holds right now. */
+async function downloadPlan(trip: TripFull) {
+  const bytes = await tripPlanPdf(tripPlanData(trip));
+  const name = trip.title.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'trip';
+  saveFile({ filename: `${name}-plan.pdf`, mimeType: 'application/pdf', content: bytes });
+}
 
 export function TripRoom() {
   const { code } = useParams<{ code: string }>();
@@ -111,6 +121,9 @@ function Room({ trip, reload, refreshError }: { trip: TripFull; reload: () => Pr
           <Badge>{trip.days} {trip.days === 1 ? 'day' : 'days'}</Badge>
           <Badge>{trip.members.length} {trip.members.length === 1 ? 'person' : 'people'}</Badge>
           <Badge>Deleted in {daysLeft(trip.expires_at)} days if nobody changes it</Badge>
+        </div>
+        <div className="flex flex-wrap gap-2 pt-1">
+          <SecondaryButton onClick={() => void downloadPlan(trip)}><FileText className="h-4 w-4" aria-hidden="true" /> Download the plan as PDF</SecondaryButton>
         </div>
       </div>
 

@@ -2,7 +2,9 @@
 
 import React, { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { Download } from 'lucide-react';
+import { Download, FileText } from 'lucide-react';
+import { formAnswersPdf } from '@banao/tool-engines';
+import { saveFile } from '@/lib/tool/saveFile';
 import { forms } from '@/lib/cloud/forms';
 import { toCsv } from '@/lib/cloud/csv';
 import { CloudError, toCloudError } from '@/lib/cloud/errors';
@@ -37,14 +39,19 @@ function Inner({ id }: { id: string }) {
     try { await action(); then ? then() : await reload(); } catch (err) { setActionError(toCloudError(err)); } finally { setBusy(false); }
   };
 
+  const fileName = `${data.title.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'form'}-answers`;
   const download = () => {
     const csv = toCsv(['#', 'Received', ...data.questions.map((q) => q.q)], data.answers.map((a) => [String(a.n), new Date(a.at).toISOString(), ...a.a]));
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${data.title.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'form'}-answers.csv`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    saveFile({ filename: `${fileName}.csv`, mimeType: 'text/csv;charset=utf-8', content: csv });
+  };
+  const downloadPdf = async () => {
+    const bytes = await formAnswersPdf({
+      title: data.title,
+      status: data.status,
+      questions: data.questions.map((q) => q.q),
+      answers: data.answers.map((a) => ({ n: a.n, received: new Date(a.at).toISOString().replace('T', ' ').slice(0, 16) + ' UTC', answers: a.a }))
+    });
+    saveFile({ filename: `${fileName}.pdf`, mimeType: 'application/pdf', content: bytes });
   };
 
   return (
@@ -67,6 +74,7 @@ function Inner({ id }: { id: string }) {
         ) : (
           <div className="flex flex-wrap gap-2">
             <PrimaryButton disabled={data.answers.length === 0} onClick={download}><Download className="h-4 w-4" aria-hidden="true" /> Download as spreadsheet</PrimaryButton>
+            <SecondaryButton disabled={data.answers.length === 0} onClick={() => void downloadPdf()}><FileText className="h-4 w-4" aria-hidden="true" /> Download as PDF</SecondaryButton>
             <SecondaryButton disabled={busy} onClick={() => run(() => forms.setClosed(id, data.status === 'open'))}>{data.status === 'open' ? 'Close it' : 'Reopen it'}</SecondaryButton>
             <SecondaryButton danger onClick={() => setConfirming(true)}>Delete</SecondaryButton>
           </div>

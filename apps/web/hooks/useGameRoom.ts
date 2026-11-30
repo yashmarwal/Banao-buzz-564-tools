@@ -32,6 +32,8 @@ export function useGameRoom(code: string) {
   const sessionRef = useRef<GameSession<any> | null>(null);
   const [version, setVersion] = useState(0);
   const [serverStatus, setServerStatus] = useState<RoomView['status'] | null>(null);
+  // The seats of the players in the room right now, as the last read of the log said.
+  const [present, setPresent] = useState<number[]>([]);
   const [pollError, setPollError] = useState<CloudError | null>(null);
   const [actionError, setActionError] = useState<CloudError | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -73,6 +75,7 @@ export function useGameRoom(code: string) {
         const result = await rooms.moves(code, before);
         session.ingest(result.moves);
         setServerStatus(result.status);
+        setPresent(result.present);
         setPollError(null);
         setVersion((v) => v + 1);
         const outcome: Outcome = engine.outcome(session.state);
@@ -170,6 +173,6 @@ export function useGameRoom(code: string) {
 
   return {
     room, loading: roomQ.loading, error: roomQ.error, reloadRoom: roomQ.reload, setRoom: roomQ.setData,
-    session: sessionRef.current, version, serverStatus, pollError, actionError, notice, busy, act, roll, restart
+    session: sessionRef.current, version, serverStatus, present, pollError, actionError, notice, busy, act, roll, restart
   };
 }

@@ -187,6 +187,8 @@ function Playing({ g, room }: { g: ReturnType<typeof useGameRoom>; room: RoomVie
   const turnSeat = engine.turn(state);
   const names = room.players.map((p) => p.name);
   const myTurn = !outcome.done && turnSeat === seat;
+  // A rematch needs everyone still in the room; the room says who is here, from the last read of the log.
+  const absent = room.players.filter((p) => !g.present.includes(p.seat));
 
   let status: string;
   if (outcome.done) {
@@ -237,7 +239,13 @@ function Playing({ g, room }: { g: ReturnType<typeof useGameRoom>; room: RoomVie
       <div className="flex flex-wrap items-center gap-3 pt-1">
         {outcome.done ? (
           <>
-            <PrimaryButton busy={g.busy} onClick={() => g.restart()}><Play className="h-4 w-4" aria-hidden="true" /> Play again</PrimaryButton>
+            {absent.length === 0 ? (
+              <PrimaryButton busy={g.busy} onClick={() => g.restart()}><Play className="h-4 w-4" aria-hidden="true" /> Play again</PrimaryButton>
+            ) : (
+              <p role="status" className="text-[13px] font-semibold text-text-secondary">
+                {absent.map((p) => p.name).join(', ')} {absent.length === 1 ? 'has' : 'have'} left this game, so there is no one to play again with.
+              </p>
+            )}
             <Link href="/share/games" className="inline-flex min-h-[44px] items-center rounded-xl border-2 border-pop-ink bg-canvas px-4 text-[13px] font-extrabold text-pop-ink shadow-toon-sm focus-ring dark:border-black"><Crown className="mr-2 h-4 w-4" aria-hidden="true" /> Back to games</Link>
             {room.is_host && <SecondaryButton onClick={async () => { try { await rooms.remove(room.code); } catch { /* it will expire */ } router.push('/share/games'); }}>Delete this game</SecondaryButton>}
           </>
