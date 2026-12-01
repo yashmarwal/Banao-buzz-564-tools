@@ -738,14 +738,14 @@ button:active:not(:disabled),
   60% { transform: translateY(2px) rotate(3deg) scale(1.04); }
   100% { transform: none; }
 }
-.dice-land { animation: dice-land 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.dice-land { animation: dice-land 0.5s var(--ease-out) both; }
 
 @keyframes win-pop {
   0% { transform: scale(0.94); }
   50% { transform: scale(1.03); }
   100% { transform: scale(1); }
 }
-.win-pop { animation: win-pop 0.6s cubic-bezier(0.22, 1, 0.36, 1) 2; }
+.win-pop { animation: win-pop 0.6s var(--ease-out) 2; }
 
 @media (prefers-reduced-motion: reduce) {
   .dice-tumble, .dice-land, .win-pop { animation: none !important; }

@@ -4,9 +4,9 @@
  * Normal-user UX: instant downloadable documents, zero server dependency.
  */
 
-import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
+import { PDFDocument, rgb, StandardFonts, type PDFFont } from 'pdf-lib';
 import { defineTool, ToolDefinition, ToolUserError } from '../../core/define-tool';
-import { pdfCurrencyLabel, formatMoney, CURRENCY_OPTIONS } from '../../currency';
+import { pdfCurrencyLabel, currencySymbol, formatMoney, CURRENCY_OPTIONS } from '../../currency';
 import { fitText, parseInvoiceLines, printable, readNumber } from './pdf-safe';
 
 const money = (amount: number, currency?: string, min = 0, max = 2) =>
@@ -22,6 +22,19 @@ function uint8ArrayToDataUrl(bytes: Uint8Array, mime = 'application/pdf'): strin
 }
 
 // 1. GST / VAT Invoice Generator (Real PDF)
+/** The four looks of the invoice sheet. The PDF keeps its own layout for now. */
+/** A money amount as people read it on a screen: grouped thousands, two decimals. */
+function shownMoney(symbol: string, n: number) {
+  return `${symbol}${Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+export const INVOICE_TEMPLATES = [
+  { value: 'modern', label: 'Modern: blue accents' },
+  { value: 'classic', label: 'Classic: serif, ruled' },
+  { value: 'minimal', label: 'Minimal: plain grey' },
+  { value: 'bold', label: 'Bold: dark header' }
+];
+
 export const gstVatInvoiceGeneratorTool = defineTool({
   id: 'gst-vat-invoice-generator',
   slug: 'gst-vat-invoice-generator',
@@ -67,6 +80,13 @@ export const gstVatInvoiceGeneratorTool = defineTool({
       type: 'select',
       defaultValue: 'INR',
       options: CURRENCY_OPTIONS
+    },
+    {
+      id: 'template',
+      label: 'Look of the invoice',
+      type: 'select',
+      defaultValue: 'modern',
+      options: INVOICE_TEMPLATES.map((t) => ({ label: t.label, value: t.value }))
     },
     {
       id: 'items',
@@ -157,15 +177,32 @@ export const gstVatInvoiceGeneratorTool = defineTool({
       cgst,
       sgst,
       grandTotal,
+      symbol,
+      displaySymbol: currencySymbol(inputs.currency),
       dataUrl,
       downloadFilename: `${invNo}.pdf`
     };
   },
   present(output) {
     return {
-      headline: `Grand Total: ${money(output.grandTotal, output.currency, 2, 2)}`,
-      subheadline: `Invoice ${output.invoiceNumber} • Subtotal: ${money(output.subtotal, output.currency, 2, 2)} • Tax: ${money(output.taxAmount, output.currency, 2, 2)}`,
+      headline: `Grand Total: ${shownMoney(output.displaySymbol, output.grandTotal)}`,
+      subheadline: `Invoice ${output.invoiceNumber} • Subtotal: ${shownMoney(output.displaySymbol, output.subtotal)} • Tax: ${shownMoney(output.displaySymbol, output.taxAmount)}`,
       badge: 'Invoice PDF',
+      // The result is the invoice itself, laid out as a sheet (see InvoiceSheetViewer); the PDF is still the download.
+      customViewer: 'invoice-sheet',
+      customData: {
+        invoiceNumber: output.invoiceNumber,
+        symbol: output.displaySymbol,
+        seller: output.seller,
+        buyer: output.buyer,
+        items: output.items,
+        subtotal: output.subtotal,
+        taxRate: output.taxRate,
+        taxAmount: output.taxAmount,
+        cgst: output.cgst,
+        sgst: output.sgst,
+        grandTotal: output.grandTotal
+      },
       preview: {
         type: 'pdf',
         dataUrl: output.dataUrl
@@ -183,8 +220,39 @@ export const gstVatInvoiceGeneratorTool = defineTool({
         { label: `Tax (${output.taxRate}%)`, value: money(output.taxAmount, output.currency, 2, 2) },
         { label: 'Grand Total', value: money(output.grandTotal, output.currency, 2, 2) }
       ],
-      copyText: `Invoice ${output.invoiceNumber}: Total ${money(output.grandTotal, output.currency, 2, 2)}`
+      copyText: `Invoice ${output.invoiceNumber}: Total ${shownMoney(output.displaySymbol, output.grandTotal)}`
     };
+  },
+  /** The invoice as it will read, computed as the person types: no PDF, so it is instant. Null while the form is incomplete. */
+  livePreview(inputs: Record<string, any>) {
+    // the PDF font is only needed to check characters; a stand-in lets a half-typed form show what it can
+    const stand_in = { encodeText: (t: string) => t, widthOfTextAtSize: (t: string) => t.length * 5 } as unknown as PDFFont;
+    try {
+      const lines = parseInvoiceLines(String(inputs.items || ''), stand_in);
+      const taxRate = readNumber(inputs.taxPercent ?? 18, 'The GST / VAT rate', { min: 0, max: 100, fieldId: 'taxPercent' });
+      const subtotal = Math.round(lines.reduce((sum, item) => sum + item.total, 0) * 100) / 100;
+      const taxAmount = (subtotal * taxRate) / 100;
+      const grandTotal = subtotal + taxAmount;
+      return {
+        customViewer: 'invoice-sheet',
+        customData: {
+          template: INVOICE_TEMPLATES.some((t) => t.value === inputs.template) ? inputs.template : 'modern',
+          invoiceNumber: String(inputs.invoiceNumber || 'INV-001'),
+          symbol: currencySymbol(inputs.currency),
+          seller: { name: String(inputs.sellerName || 'Acme Solutions') },
+          buyer: { name: String(inputs.buyerName || 'Apex Enterprises') },
+          items: lines,
+          subtotal,
+          taxRate,
+          taxAmount,
+          cgst: taxAmount / 2,
+          sgst: taxAmount / 2,
+          grandTotal
+        }
+      };
+    } catch {
+      return null;
+    }
   }
 });
 

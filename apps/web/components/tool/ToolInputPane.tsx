@@ -28,10 +28,12 @@ interface ToolInputPaneProps {
   session: ToolSession;
   /** Leave out the Run/Reset buttons so a host (the phone Studio) can show its own larger, always-visible ones. */
   hideActions?: boolean;
+  /** A line about what the run will do, shown above the buttons (for example the size after compression). */
+  estimateLine?: React.ReactNode;
 }
 
 /** The tool's form plus the Run / Reset buttons. Shared by the tool page and Studio tabs. */
-export function ToolInputPane({ tool, session, hideActions = false }: ToolInputPaneProps) {
+export function ToolInputPane({ tool, session, hideActions = false, estimateLine }: ToolInputPaneProps) {
   const {
     toolDef, inputs, setInputs, fieldErrors, setFieldErrors,
     isDragOver, setIsDragOver, handleFileDrop, executing, handleExecute, handleReset
@@ -90,6 +92,10 @@ export function ToolInputPane({ tool, session, hideActions = false }: ToolInputP
             isDragOver={isDragOver}
             setIsDragOver={setIsDragOver}
           />
+        )}
+
+        {estimateLine && (
+          <p className="text-[13px] font-semibold text-text-secondary" aria-live="polite">{estimateLine}</p>
         )}
 
         {/* Action Controls: Primary Action + Reset */}

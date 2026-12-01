@@ -40,7 +40,8 @@ describe('Phase 11 — Task 1: auth core', () => {
   it('e2e test builds can opt in via NEXT_PUBLIC_E2E_AUTH_BYPASS, still only when Supabase is unconfigured', () => {
     const line = env.slice(env.indexOf('export const devAuthBypass'));
     assert.match(line, /NEXT_PUBLIC_E2E_AUTH_BYPASS\s*===\s*'1'/);
-    assert.match(line, /&&\s*!isSupabaseConfigured/, 'bypass must never apply once Supabase is configured');
+    // once Supabase is configured the bypass applies only in development, and only with the explicit local switch
+    assert.match(line, /NODE_ENV\s*===\s*'development'\s*&&\s*process\.env\.NEXT_PUBLIC_DEV_SKIP_SIGNIN\s*===\s*'1'/, 'with Supabase configured, the bypass needs development mode and the local switch');
     assert.match(read('playwright.config.ts'), /NEXT_PUBLIC_E2E_AUTH_BYPASS/);
   });
 

@@ -56,5 +56,8 @@ export const isLocalBackend = Boolean(env.supabaseUrl && /^http:\/\/(localhost|1
  * made with NEXT_PUBLIC_E2E_AUTH_BYPASS=1 for Playwright. Either way it is never
  * true once Supabase is configured.
  */
+// NEXT_PUBLIC_DEV_SKIP_SIGNIN=1 (in apps/web/.env.local) skips sign-in for local testing. It only works in the
+// development server, so a production build is never affected.
 export const devAuthBypass =
-  (process.env.NODE_ENV === 'development' || process.env.NEXT_PUBLIC_E2E_AUTH_BYPASS === '1') && !isSupabaseConfigured;
+  (process.env.NODE_ENV === 'development' || process.env.NEXT_PUBLIC_E2E_AUTH_BYPASS === '1') &&
+  (!isSupabaseConfigured || (process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_DEV_SKIP_SIGNIN === '1'));

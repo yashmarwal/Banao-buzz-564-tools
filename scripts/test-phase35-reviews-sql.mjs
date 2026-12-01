@@ -135,7 +135,8 @@ describe('Phase 35 — only four kinds of permanent data', () => {
   });
 
   it('every table in the database is the profile, a landing page, the review counts, the tool totals, or temporary data that is deleted automatically', async () => {
-    const PERMANENT = new Set(['profiles', 'reviews', 'cloud_landings', 'tool_usage']);
+    // cloud_chains: a person's saved Studio chains, shown on the privacy page and deleted with the account
+    const PERMANENT = new Set(['profiles', 'reviews', 'cloud_landings', 'tool_usage', 'cloud_chains']);
     const tables = (await h.sql("select table_name from information_schema.tables where table_schema='public' and table_type='BASE TABLE'")).map((r) => r.table_name);
     const expiring = new Set((await h.sql('select tbl::text as t from cloud.expiring')).map((r) => r.t.replace(/^public\./, '')));
     // a child table is deleted along with its parent (foreign key with ON DELETE CASCADE)
@@ -143,6 +144,8 @@ describe('Phase 35 — only four kinds of permanent data', () => {
       select c.conrelid::regclass::text as child, c.confrelid::regclass::text as parent
       from pg_constraint c where c.contype = 'f' and c.confdeltype = 'c' and c.connamespace = 'public'::regnamespace`);
     const temporary = new Set(expiring);
+    // the public daily report: a week of reports and repeat history, deleted by purge_discovery (not by cloud.expiring)
+    for (const t of ['oss_reports', 'oss_repo_history']) temporary.add(t);
     let grew = true;
     while (grew) {
       grew = false;

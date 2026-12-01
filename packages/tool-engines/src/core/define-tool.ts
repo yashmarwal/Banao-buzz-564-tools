@@ -142,6 +142,10 @@ export interface ToolDefinition<I = any, O = any> {
   validate?: (values: Record<string, unknown>) => { ok: true; value: any } | { ok: false; errors: Record<string, string> };
   run: (value: any, ctx: RunContext) => Promise<any> | any;
   present?: (output: any) => ResultView;
+  /** Optional: the result as the person types, with no run (no file made). Null while the form is incomplete. */
+  livePreview?: (inputs: Record<string, any>) => ResultView | null;
+  /** Optional: what the result will be before the person presses the button (for example a file size). */
+  estimate?: (inputs: Record<string, any>, ctx?: any) => Promise<{ text: string; [key: string]: any } | null>;
   [key: string]: any;
 }
 

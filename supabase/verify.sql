@@ -9,7 +9,7 @@ tbl as (
   from pg_class c join pg_namespace n on n.oid = c.relnamespace
   where n.nspname = 'public' and c.relkind = 'r'
 ),
-permanent(name) as (values ('profiles'), ('reviews'), ('cloud_landings'), ('tool_usage')),
+permanent(name) as (values ('profiles'), ('reviews'), ('cloud_landings'), ('tool_usage'), ('cloud_chains')),
 -- tables that are deleted automatically: the ones with an expiry date, and anything that is deleted along with them
 temp_tables(name) as (
   with recursive t(oid) as (
@@ -36,8 +36,8 @@ checks(n, label, ok, detail) as (
     not exists (select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'S' and (has_sequence_privilege('anon', c.oid, 'USAGE') or has_sequence_privilege('authenticated', c.oid, 'USAGE'))),
     'sequences checked'
   union all
-  select 5, 'Visitors can call only one function: reading a public landing page',
-    coalesce((select array_agg(p.proname::text order by p.proname) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prokind = 'f' and has_function_privilege('anon', p.oid, 'execute')), '{}') = array['get_landing'],
+  select 5, 'Visitors can call only two functions: reading a public landing page, and reading the public daily report',
+    coalesce((select array_agg(p.proname::text order by p.proname) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prokind = 'f' and has_function_privilege('anon', p.oid, 'execute')), '{}') = array['get_discovery', 'get_landing'],
     coalesce((select string_agg(p.proname, ', ') from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prokind = 'f' and has_function_privilege('anon', p.oid, 'execute')), 'none')
   union all
   select 6, 'No function is open to everybody by default',
@@ -56,9 +56,9 @@ checks(n, label, ok, detail) as (
     (select array_agg(stars order by stars) from public.reviews) = array[1, 2, 3, 4, 5]::smallint[],
     coalesce((select string_agg(stars || ' stars: ' || total, ', ' order by stars) from public.reviews), 'missing')
   union all
-  select 10, 'Only four kinds of data are kept for ever: profiles, landing pages, star counts and tool-use totals',
-    not exists (select 1 from tbl where relname not in (select name from permanent) and relname not in (select name from temp_tables)),
-    coalesce((select string_agg(relname, ', ') from tbl where relname not in (select name from permanent) and relname not in (select name from temp_tables)), 'everything else is deleted automatically')
+  select 10, 'Only these kinds of data are kept for ever: profiles, landing pages, star counts, tool-use totals and saved chains',
+    not exists (select 1 from tbl where relname not in (select name from permanent) and relname not in (select name from temp_tables) and relname not in ('oss_reports', 'oss_repo_history')),
+    coalesce((select string_agg(relname, ', ') from tbl where relname not in (select name from permanent) and relname not in (select name from temp_tables) and relname not in ('oss_reports', 'oss_repo_history')), 'everything else is deleted automatically')
   union all
   select 11, 'Everyone who has an account has a profile',
     not exists (select 1 from auth.users u where not exists (select 1 from public.profiles p where p.id = u.id)),

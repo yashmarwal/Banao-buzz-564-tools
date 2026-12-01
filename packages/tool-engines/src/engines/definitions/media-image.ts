@@ -40,8 +40,9 @@ export const imageCompressorTool = defineTool({
     }
   ],
   examples: [
-    { label: '75% Quality WebP', values: { quality: 75, format: 'image/webp' } },
-    { label: '60% Quality JPEG', values: { quality: 60, format: 'image/jpeg' } }
+    { label: 'Best quality (92%)', values: { quality: 92, format: 'image/webp' } },
+    { label: 'Recommended (75%)', values: { quality: 75, format: 'image/webp' } },
+    { label: 'Smallest file (50%)', values: { quality: 50, format: 'image/webp' } }
   ],
   async run(inputs, ctx) {
     const quality = Math.max(0.1, Math.min(1.0, (Number(inputs.quality) || 75) / 100));
@@ -107,12 +108,35 @@ export const imageCompressorTool = defineTool({
       format: mime === 'image/webp' ? 'WebP' : 'JPEG',
       keptOriginal,
       recompressedBytes,
+      originalPreview: typeof file?.dataUrl === 'string' ? file.dataUrl : null,
       preview: { type: 'image', dataUrl: keptOriginal ? originalUrl! : processed.dataUrl },
       download: {
         filename,
         mimeType: outMime,
         content: keptOriginal ? originalUrl! : processed.dataUrl
       }
+    };
+  },
+  /** What the compression will come to, before the person presses the button. Null when there is no file. */
+  async estimate(inputs: Record<string, any>, ctx?: any) {
+    const file = ctx?.files?.[0] || inputs.file;
+    if (!file) return null;
+    const out = await imageCompressorTool.run(inputs, ctx);
+    if (out.noFile) return null;
+    const kbOf = (b: number) => `${(b / 1024).toFixed(1)} KB`;
+    if (out.keptOriginal) {
+      return {
+        originalSizeBytes: out.originalSizeBytes,
+        estimatedBytes: out.originalSizeBytes,
+        savedPercent: 0,
+        text: `Already as small as it can get (${kbOf(out.originalSizeBytes)})`
+      };
+    }
+    return {
+      originalSizeBytes: out.originalSizeBytes,
+      estimatedBytes: out.compressedSizeBytes,
+      savedPercent: out.savedPercent,
+      text: `Estimated ${kbOf(out.compressedSizeBytes)} after compression, ${out.savedPercent}% smaller`
     };
   },
   present(output) {
@@ -153,6 +177,14 @@ export const imageCompressorTool = defineTool({
       headline: `Reduced by ${output.savedPercent}% (${origKb} KB → ${compKb} KB)`,
       subheadline: `Saved ${savedKb} KB with ${output.qualityPercent}% quality in ${output.format} format.`,
       badge: `-${output.savedPercent}%`,
+      // the before and after pictures side by side (see CompareViewer)
+      customViewer: 'compare',
+      customData: {
+        before: { label: 'Original', dataUrl: output.originalPreview ?? null, bytes: output.originalSizeBytes },
+        after: { label: 'Compressed', dataUrl: output.preview?.dataUrl ?? null, bytes: output.compressedSizeBytes, format: output.format },
+        savedPercent: output.savedPercent,
+        qualityPercent: output.qualityPercent
+      },
       preview: output.preview,
       download: output.download,
       details: [
@@ -213,9 +245,13 @@ export const imageResizerTool = defineTool({
     const maintain = Boolean(inputs.maintainAspect);
 
     const file = ctx?.files?.[0] || inputs.file;
+    let srcW = 0;
+    let srcH = 0;
     const processed = await processImageInBrowser(
       file,
       (canvas, ctx2d, img) => {
+        srcW = img.naturalWidth || 0;
+        srcH = img.naturalHeight || 0;
         let drawW = w;
         let drawH = h;
         if (maintain && img.naturalWidth && img.naturalHeight) {
@@ -242,6 +278,12 @@ export const imageResizerTool = defineTool({
       targetHeight: finalH,
       maintainAspectRatio: maintain,
       aspectRatio: `${(finalW / finalH).toFixed(2)}:1`,
+      // the original picture and sizes, so the result can show before and after
+      originalPreview: typeof file?.dataUrl === 'string' ? file.dataUrl : null,
+      originalBytes: Number(file?.size || file?.bytes?.byteLength || 0),
+      originalWidth: srcW,
+      originalHeight: srcH,
+      resizedBytes: Math.floor(((processed.dataUrl.split(',')[1] || '').length * 3) / 4),
       preview: { type: 'image', dataUrl: processed.dataUrl },
       download: {
         filename,
@@ -260,6 +302,16 @@ export const imageResizerTool = defineTool({
   present(output) {
     return {
       headline: `Resized to ${output.targetWidth} x ${output.targetHeight} px`,
+      // before and after side by side (see CompareViewer); a resize saves no bytes, so it says what changed instead
+      ...(output.originalPreview ? {
+        customViewer: 'compare',
+        customData: {
+          before: { label: 'Original', dataUrl: output.originalPreview, bytes: null, caption: output.originalWidth ? `${output.originalWidth} × ${output.originalHeight} px` : 'Size unknown' },
+          after: { label: 'Resized', dataUrl: output.preview?.dataUrl ?? null, bytes: null, caption: `${output.targetWidth} × ${output.targetHeight} px` },
+          savedPercent: null,
+          summaryText: `Resized to ${output.targetWidth} × ${output.targetHeight} px${output.maintainAspectRatio ? ' (aspect ratio kept)' : ' (stretched to the size you chose)'}`
+        }
+      } : {}),
       subheadline: `Aspect ratio ${output.aspectRatio} • ${output.maintainAspectRatio ? 'Aspect ratio preserved' : 'Custom stretched'}`,
       badge: `${output.targetWidth}x${output.targetHeight}`,
       preview: output.preview,

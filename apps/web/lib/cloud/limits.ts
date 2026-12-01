@@ -35,6 +35,12 @@ export const CLOUD_LIMITS = {
   room_payload_chars: 1000,
   room_name_chars: 30,
   room_min_players: 2,
+  room_away_seconds: 120,
+  // Saved chains (Studio)
+  chains_total: 20,
+  chain_name_chars: 60,
+  chain_steps_max: 10,
+  chain_settings_chars: 4000,
   // Trip planner
   trips_total: 2,
   trip_members: 10,
