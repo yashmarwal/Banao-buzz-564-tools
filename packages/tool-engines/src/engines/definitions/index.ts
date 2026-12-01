@@ -96,6 +96,7 @@ import {
   loremIpsumGeneratorTool,
   game2048Tool
 } from './design-games';
+import { moodPaletteTool } from './mood-palette';
 
 import {
   htmlCssJsMinifierTool,
@@ -512,6 +513,7 @@ export const CORE_TOOL_DEFINITIONS: ToolDefinition[] = [
   dateDistanceTool,
   timeZoneConverterTool,
   colorPaletteGeneratorTool,
+  moodPaletteTool,
   cssGradientGeneratorTool,
   loremIpsumGeneratorTool,
   game2048Tool,
@@ -810,6 +812,7 @@ registerTool(htmlEmailSignatureGeneratorTool, ['html-email-signature-generator',
 registerTool(countdownTimerTool, ['countdown-timer-with-alarm-presets', 'countdown-timer']);
 registerTool(pomodoroFocusTimerTool, ['pomodoro-focus-timer', 'pomodoro-timer']);
 registerTool(colorPaletteGeneratorTool, ['color-palette-generator', 'palette-generator']);
+registerTool(moodPaletteTool, ['mood-palette-generator', 'mood-palette']);
 registerTool(cssGradientGeneratorTool, ['css-linear-radial-conic-gradient-generator', 'css-gradient-generator']);
 registerTool(loremIpsumGeneratorTool, ['lorem-ipsum-generator', 'lorem-ipsum']);
 registerTool(game2048Tool, ['2048-offline-puzzle-game', '2048-game']);
@@ -916,6 +919,7 @@ daysUntilDateTool,
 dateDistanceTool,
 timeZoneConverterTool,
 colorPaletteGeneratorTool,
+moodPaletteTool,
 cssGradientGeneratorTool,
 loremIpsumGeneratorTool,
 game2048Tool,

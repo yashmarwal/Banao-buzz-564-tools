@@ -196,17 +196,28 @@ export const cssGradientGeneratorTool = defineTool({
     };
   },
   present(output) {
+    // The result is the gradient itself: a live swatch, with its CSS underneath (see GradientViewer).
+    const background = output.css.replace(/^background:\s*/, '').replace(/;$/, '');
+    const kinds: Record<string, string> = { linear: 'Linear', radial: 'Radial', conic: 'Conic' };
+    const kind = kinds[output.type] ?? 'Linear';
+    const subheadline = output.type === 'radial'
+      ? 'Radiates out from the centre'
+      : `Starts at ${output.angle}°`;
     return {
-      headline: output.css,
-      subheadline: `${output.type.toUpperCase()} • ${output.color1} to ${output.color2}`,
+      headline: `${kind} gradient: ${output.color1} to ${output.color2}`,
+      subheadline,
       badge: output.type.toUpperCase(),
-      textResult: output.css,
+      customViewer: 'gradient',
+      customData: {
+        background,
+        css: output.css,
+        type: output.type,
+        color1: output.color1,
+        color2: output.color2,
+        angle: output.angle
+      },
       copyText: output.css,
-      details: [
-        { label: 'CSS Property', value: output.css },
-        { label: 'Color 1', value: output.color1 },
-        { label: 'Color 2', value: output.color2 }
-      ]
+      textResult: output.css
     };
   }
 });

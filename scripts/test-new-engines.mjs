@@ -25,15 +25,18 @@ async function testEngines() {
   console.log('✓ Color Palette Engine PASS: hex =', colorRes.hex, 'complementary =', colorRes.complementary);
 
   // 3. Invoice Generator
-  const invTool = getToolBySlug('invoice-generator') || ALL_TOOLS.find(t => t.id.includes('invoice'));
+  const invTool = getToolBySlug('gst-vat-invoice-generator') || ALL_TOOLS.find(t => t.id.includes('invoice'));
   console.log('Testing Invoice Tool:', invTool?.title);
   const invRes = (await executeTool(invTool, {
-    seller: { name: 'Acme Corp' },
-    buyer: { name: 'Beta LLC' },
-    items: [{ description: 'Dev Services', quantity: 1, unitPrice: 1500 }]
+    sellerName: 'Acme Corp',
+    buyerName: 'Beta LLC',
+    invoiceNumber: 'INV-TEST-1',
+    taxPercent: 18,
+    currency: 'INR',
+    items: 'Dev Services, 1, 1500'
   })).data;
-  if (!invRes.invoiceNumber || !invRes.total) throw new Error('Invoice engine failed: ' + JSON.stringify(invRes));
-  console.log('✓ Invoice Engine PASS: invoiceNumber =', invRes.invoiceNumber, 'total =', invRes.total);
+  if (!invRes || !invRes.invoiceNumber || !invRes.grandTotal) throw new Error('Invoice engine failed: ' + JSON.stringify(invRes));
+  console.log('✓ Invoice Engine PASS: invoiceNumber =', invRes.invoiceNumber, 'grandTotal =', invRes.grandTotal);
 
   // 4. QR Code Generator
   const qrTool = getToolBySlug('qr-code-generator') || ALL_TOOLS.find(t => t.id.includes('qr-code'));
@@ -61,14 +64,15 @@ async function testEngines() {
   const contrastTool = getToolBySlug('color-contrast-checker') || ALL_TOOLS.find(t => t.id.includes('contrast'));
   console.log('Testing Contrast Tool:', contrastTool?.title);
   const contrastRes = (await executeTool(contrastTool, { fg: '#000000', bg: '#ffffff' })).data;
-  if (!contrastRes.ratioString || !contrastRes.normalTextAA) throw new Error('Contrast engine failed: ' + JSON.stringify(contrastRes));
+  if (!contrastRes.ratioString || !contrastRes.aaNormal) throw new Error('Contrast engine failed: ' + JSON.stringify(contrastRes));
   console.log('✓ Contrast Engine PASS: ratio =', contrastRes.ratioString);
 
   // 8. Aspect Ratio Calculator
-  const ratioTool = getToolBySlug('aspect-ratio-calculator') || ALL_TOOLS.find(t => t.id.includes('aspect-ratio'));
-  console.log('Testing Aspect Ratio Tool:', ratioTool?.title);
-  const ratioRes = (await executeTool(ratioTool, { width: 1920, height: 1080 })).data;
-  if (ratioRes.ratioString !== '16:9') throw new Error('Aspect ratio engine failed: ' + JSON.stringify(ratioRes));
+  // The engine is registered by its own address (it is not in the public catalogue, so it is run directly).
+  const { runToolEngine } = jiti('../packages/tool-engines/src/core/runner-framework.ts');
+  const ratioRun = await runToolEngine('aspect-ratio-letterbox-pillarbox-calculator', { width: 1920, height: 1080 }, {});
+  const ratioRes = ratioRun.success ? ratioRun.rawOutput : { error: ratioRun.error?.message };
+  if (!ratioRun.success || ratioRes.ratioString !== '16:9') throw new Error('Aspect ratio engine failed: ' + JSON.stringify(ratioRes));
   console.log('✓ Aspect Ratio Engine PASS: ratio =', ratioRes.ratioString, 'name =', ratioRes.commonName);
 
   // 9. Email Signature Generator

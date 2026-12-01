@@ -76,10 +76,10 @@ describe('Phase 36 — what the pages promise matches the code', () => {
     assert.match(privacy, /four kinds of lasting data/i);
     for (const word of ['Your profile', 'Star rating', 'Landing page', 'Tool use totals']) assert.ok(privacy.includes(word), word);
     assert.ok(!/user_feature_usage|usage counters? (are|is) (stored|kept) online/i.test(privacy));
-    // and the database agrees: exactly those four tables are permanent
+    // and the database agrees: exactly those five tables are permanent (saved chains are the fifth, shown on the privacy page)
     const migrations = fs.readdirSync(path.resolve(root, 'supabase/migrations')).map((f) => read(`supabase/migrations/${f}`)).join(' ');
     assert.match(migrations, /CREATE TABLE IF NOT EXISTS public\.tool_usage/);
-    assert.match(read('supabase/verify.sql'), /permanent\(name\) as \(values \('profiles'\), \('reviews'\), \('cloud_landings'\), \('tool_usage'\)\)/);
+    assert.match(read('supabase/verify.sql'), /permanent\(name\) as \(values \('profiles'\), \('reviews'\), \('cloud_landings'\), \('tool_usage'\), \('cloud_chains'\)\)/);
   });
 
   it('sign-in is by Google only, and every page says so the same way', () => {

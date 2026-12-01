@@ -10,6 +10,8 @@ import { ResultPanel } from './tool/ResultPanel';
 import { CurrencySelect } from './CurrencySelect';
 import { LiveToolSurface } from './tool/LiveToolSurface';
 import { isLiveTool } from '@/lib/studio/liveTools';
+import { getToolDefinition } from '@banao/tool-engines';
+import { LivePreviewPanel } from './tool/LivePreviewPanel';
 
 interface ToolRunnerProps {
   tool: ToolItem;
@@ -24,6 +26,29 @@ function FormToolRunner({ tool }: ToolRunnerProps) {
     errorDetails, setErrorDetails, executing, executionTime, copied,
     handleExecute, handleCopy, handleReset, handleDownload
   } = session;
+
+  // A tool that can show its result as the person types (for example an invoice) shows it beside the form.
+  const preview = !live && getToolDefinition(tool.slug)?.livePreview ? getToolDefinition(tool.slug)!.livePreview!(inputs) : null;
+
+  // A tool that can say what its result will be shows that line before the run. It waits a moment after each change,
+  // so a slider or a typed value does not start a new estimate on every key.
+  const estimator = !live ? getToolDefinition(tool.slug)?.estimate : undefined;
+  const uploaded = Array.isArray(inputs.__uploadedFiles) ? inputs.__uploadedFiles : [];
+  const [estimate, setEstimate] = React.useState<{ text: string } | null>(null);
+  React.useEffect(() => {
+    if (!estimator || uploaded.length === 0) {
+      setEstimate(null);
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      estimator(inputs, { files: uploaded })
+        .then((result) => { if (!cancelled) setEstimate(result); })
+        .catch(() => { if (!cancelled) setEstimate(null); });
+    }, 400);
+    return () => { cancelled = true; window.clearTimeout(timer); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inputs.quality, inputs.format, inputs.__uploadedFiles]);
 
   return (
     <div className="w-full space-y-5">
@@ -75,7 +100,16 @@ function FormToolRunner({ tool }: ToolRunnerProps) {
 
       {/* Main Interactive Tool Card */}
       <div className="toon rounded-2xl bg-surface p-4 space-y-6 sm:p-6">
-        <ToolInputPane tool={tool} session={session} hideActions={live} />
+        {preview ? (
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start">
+            <div className="min-w-0">
+              <ToolInputPane tool={tool} session={session} hideActions={live} estimateLine={estimate?.text} />
+            </div>
+            <LivePreviewPanel view={preview} toolTitle={tool.title} onCreate={handleExecute} executing={executing} />
+          </div>
+        ) : (
+          <ToolInputPane tool={tool} session={session} hideActions={live} estimateLine={estimate?.text} />
+        )}
 
         {live ? <LiveToolSurface tool={tool} inputs={inputs} /> : (
         /* Output Presentation Box */

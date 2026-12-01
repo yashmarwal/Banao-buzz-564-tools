@@ -2907,6 +2907,8 @@ CREATE TABLE IF NOT EXISTS public.oss_repo_history (
 ALTER TABLE public.oss_reports ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.oss_repo_history ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.oss_reports, public.oss_repo_history FROM PUBLIC, anon, authenticated;
+-- the report's counter is a sequence, and a table's rights do not cover it: close it too
+REVOKE ALL ON SEQUENCE public.oss_reports_id_seq FROM PUBLIC, anon, authenticated;
 
 -- The latest report and the dates of the last few, for everyone (no sign-in needed).
 CREATE OR REPLACE FUNCTION public.get_discovery()

@@ -1146,6 +1146,41 @@ export const ALL_TOOLS: ToolItem[] = [
     ]
   },
   {
+    "id": "mood-palette-generator",
+    "slug": "mood-palette-generator",
+    "status": "ready",
+    "title": "Mood Color Palette Generator",
+    "name": "Mood Color Palette Generator",
+    "description": "Pick a base colour and a mood (comic, corporate, professional, minimal and more) to get a complete palette with readable text.",
+    "part": 1,
+    "category": "Image & Media",
+    "categoryId": "image",
+    "tags": ["color", "palette", "mood", "comic", "corporate", "minimal", "professional", "design"],
+    "isOnline": false,
+    "engineType": "canvas-graphics",
+    "outputType": "canvas",
+    "inputType": "textarea",
+    "defaultSampleInput": "#0F62FE",
+    "parameters": [
+      {
+        "id": "input",
+        "label": "Primary Input / Data",
+        "type": "textarea",
+        "defaultValue": "#0F62FE",
+        "placeholder": "Enter values, text, or parameters..."
+      }
+    ],
+    "inputs": [
+      {
+        "id": "input",
+        "label": "Primary Input / Data",
+        "type": "textarea",
+        "defaultValue": "#0F62FE",
+        "placeholder": "Enter values, text, or parameters..."
+      }
+    ]
+  },
+  {
     "id": "gif-maker-from-images",
     "slug": "gif-maker-from-images",
     "status": "ready",

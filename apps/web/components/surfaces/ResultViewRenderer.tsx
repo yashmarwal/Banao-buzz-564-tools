@@ -26,6 +26,11 @@ import {
   TimestampViewer,
   DiscountTipViewer
 } from './InteractiveToolViewers';
+import { GradientViewer } from './GradientViewer';
+import { InvoiceSheetViewer } from './InvoiceSheetViewer';
+import { MoodPaletteViewer } from './MoodPaletteViewer';
+import { CompareViewer } from './CompareViewer';
+import { DocumentSheetViewer } from './DocumentSheetViewer';
 import {
   Game2048Viewer,
   MousePollingRateViewer,
@@ -57,6 +62,25 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
     setDownloadSuccess(true);
     setTimeout(() => setDownloadSuccess(false), 2500);
   };
+
+  if (view.customViewer === 'gradient' && view.customData) {
+    return <GradientViewer data={view.customData} />;
+  }
+  if (view.customViewer === 'document-sheet' && view.customData) {
+    const pdf = view.download;
+    return <DocumentSheetViewer data={view.customData} onDownload={pdf ? () => handleDownload(pdf) : undefined} />;
+  }
+  if (view.customViewer === 'compare' && view.customData) {
+    const file = view.download;
+    return <CompareViewer data={view.customData} onDownload={file ? () => handleDownload(file) : undefined} />;
+  }
+  if (view.customViewer === 'mood-palette' && view.customData) {
+    return <MoodPaletteViewer data={view.customData} />;
+  }
+  if (view.customViewer === 'invoice-sheet' && view.customData) {
+    const pdf = view.download;
+    return <InvoiceSheetViewer data={view.customData} onDownload={pdf ? () => handleDownload(pdf) : undefined} />;
+  }
 
   // If a specialized interactive widget is requested (countdown, pomodoro, etc.)
   // These timers keep their settings at the top of the result, so use it when there is no separate customData.
