@@ -68,10 +68,11 @@ async function testEngines() {
   console.log('✓ Contrast Engine PASS: ratio =', contrastRes.ratioString);
 
   // 8. Aspect Ratio Calculator
-  const ratioTool = getToolBySlug('aspect-ratio-letterbox-pillarbox-calculator') || ALL_TOOLS.find(t => t.id.includes('aspect-ratio'));
-  console.log('Testing Aspect Ratio Tool:', ratioTool?.title);
-  const ratioRes = (await executeTool(ratioTool, { width: 1920, height: 1080 })).data;
-  if (ratioRes.ratioString !== '16:9') throw new Error('Aspect ratio engine failed: ' + JSON.stringify(ratioRes));
+  // The engine is registered by its own address (it is not in the public catalogue, so it is run directly).
+  const { runToolEngine } = jiti('../packages/tool-engines/src/core/runner-framework.ts');
+  const ratioRun = await runToolEngine('aspect-ratio-letterbox-pillarbox-calculator', { width: 1920, height: 1080 }, {});
+  const ratioRes = ratioRun.success ? ratioRun.rawOutput : { error: ratioRun.error?.message };
+  if (!ratioRun.success || ratioRes.ratioString !== '16:9') throw new Error('Aspect ratio engine failed: ' + JSON.stringify(ratioRes));
   console.log('✓ Aspect Ratio Engine PASS: ratio =', ratioRes.ratioString, 'name =', ratioRes.commonName);
 
   // 9. Email Signature Generator
