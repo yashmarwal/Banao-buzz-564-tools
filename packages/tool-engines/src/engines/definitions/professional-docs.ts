@@ -257,6 +257,23 @@ export const gstVatInvoiceGeneratorTool = defineTool({
 });
 
 // 2. Payment Receipt Generator (with PAID Stamp)
+/** The receipt as a document: the same shape the preview and the finished result both use. */
+function receiptDocument(d: { receiptNo: string; payer: string; amount: number; method: string; purpose: string; symbol: string }) {
+  return {
+    customViewer: 'document-sheet',
+    customData: {
+      title: 'RECEIPT',
+      stamp: 'PAID',
+      number: d.receiptNo,
+      symbol: d.symbol,
+      parties: [{ label: 'Received from', name: d.payer }],
+      meta: [{ label: 'Payment method', value: d.method }],
+      lines: [{ description: d.purpose, amount: d.amount }],
+      totals: [{ label: 'Amount received', value: d.amount, strong: true }]
+    }
+  };
+}
+
 export const paymentReceiptGeneratorTool = defineTool({
   id: 'payment-receipt-generator-with-paid-stamp',
   slug: 'payment-receipt-generator-with-paid-stamp',
@@ -360,9 +377,25 @@ export const paymentReceiptGeneratorTool = defineTool({
       downloadFilename: `${recNo}.pdf`
     };
   },
+  livePreview(inputs: Record<string, any>) {
+    try {
+      const amount = readNumber(inputs.amount ?? 450, 'The amount', { min: 0, max: 1_000_000_000_000, fieldId: 'amount' });
+      return receiptDocument({
+        receiptNo: String(inputs.receiptNo || 'REC-001'),
+        payer: String(inputs.receivedFrom || 'Customer'),
+        amount,
+        method: String(inputs.paymentMethod || 'Credit Card'),
+        purpose: String(inputs.purpose || 'Services Rendered'),
+        symbol: currencySymbol(inputs.currency)
+      });
+    } catch {
+      return null;
+    }
+  },
   present(output) {
     return {
       headline: `Payment Received: ${money(output.amount, output.currency, 2, 2)} (PAID)`,
+      ...receiptDocument({ receiptNo: output.receiptNo, payer: output.payer, amount: output.amount, method: output.method, purpose: output.purpose, symbol: currencySymbol(output.currency) }),
       subheadline: `Receipt #${output.receiptNo} • ${output.payer} • ${output.method}`,
       badge: 'PAID',
       preview: {
@@ -488,9 +521,49 @@ export const payStubGeneratorTool = defineTool({
       downloadFilename: `paystub-${employee.toLowerCase().replace(/\s+/g, '-')}.pdf`
     };
   },
+  livePreview(inputs: Record<string, any>) {
+    try {
+      const gross = readNumber(inputs.grossSalary ?? 3500, 'The gross pay', { min: 0, max: 1_000_000_000_000, fieldId: 'grossSalary' });
+      const rate = readNumber(inputs.fedTaxPercent ?? 12, 'The tax rate', { min: 0, max: 100, fieldId: 'fedTaxPercent' }) / 100;
+      const fed = gross * rate;
+      const soc = gross * 0.062;
+      const medi = gross * 0.0145;
+      const net = Math.max(0, gross - (fed + soc + medi));
+      return {
+        customViewer: 'document-sheet',
+        customData: {
+          title: 'EARNINGS STATEMENT (PAY STUB)',
+          symbol: currencySymbol(inputs.currency),
+          parties: [{ label: 'Company', name: String(inputs.employer || 'Employer Corp') }, { label: 'Employee', name: String(inputs.employee || 'Employee') }],
+          meta: [],
+          lines: [{ description: 'Gross earnings', amount: gross }],
+          totals: [
+            { label: 'Federal income tax', value: -fed },
+            { label: 'Social Security (6.2%)', value: -soc },
+            { label: 'Medicare (1.45%)', value: -medi },
+            { label: 'Net take-home', value: net, strong: true }
+          ]
+        }
+      };
+    } catch {
+      return null;
+    }
+  },
   present(output) {
     return {
       headline: `Net Take-Home Pay: ${money(output.netPay, output.currency, 2, 2)}`,
+      customViewer: 'document-sheet',
+      customData: {
+        title: 'EARNINGS STATEMENT (PAY STUB)',
+        symbol: currencySymbol(output.currency),
+        parties: [{ label: 'Company', name: output.employer }, { label: 'Employee', name: output.employee }],
+        meta: [],
+        lines: [{ description: 'Gross earnings', amount: output.gross }],
+        totals: [
+          { label: 'Total deductions', value: -output.deductions },
+          { label: 'Net take-home', value: output.netPay, strong: true }
+        ]
+      },
       subheadline: `Gross: ${money(output.gross, output.currency, 2, 2)} • Total Deductions: ${money(output.deductions, output.currency, 2, 2)}`,
       badge: 'Pay Stub',
       preview: {

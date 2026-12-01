@@ -30,6 +30,7 @@ import { GradientViewer } from './GradientViewer';
 import { InvoiceSheetViewer } from './InvoiceSheetViewer';
 import { MoodPaletteViewer } from './MoodPaletteViewer';
 import { CompareViewer } from './CompareViewer';
+import { DocumentSheetViewer } from './DocumentSheetViewer';
 import {
   Game2048Viewer,
   MousePollingRateViewer,
@@ -64,6 +65,10 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
 
   if (view.customViewer === 'gradient' && view.customData) {
     return <GradientViewer data={view.customData} />;
+  }
+  if (view.customViewer === 'document-sheet' && view.customData) {
+    const pdf = view.download;
+    return <DocumentSheetViewer data={view.customData} onDownload={pdf ? () => handleDownload(pdf) : undefined} />;
   }
   if (view.customViewer === 'compare' && view.customData) {
     const file = view.download;

@@ -40,7 +40,10 @@ export function CompareViewer({ data, onDownload }: { data: CompareResult; onDow
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={side.dataUrl} alt={`${side.label} picture`} className="max-h-full max-w-full object-contain" />
               ) : (
-                <span className="text-[12px] font-semibold text-text-muted">No preview for this file</span>
+                <div className="text-center">
+                  <p className="font-display text-[30px] font-extrabold text-text-primary">{side.caption ?? (side.bytes ? kb(side.bytes) : '')}</p>
+                  <p className="mt-1 text-[12px] font-semibold text-text-muted">file size</p>
+                </div>
               )}
             </div>
             <figcaption className="flex items-center justify-between gap-2 border-t-2 border-pop-ink bg-surface px-3 py-2 dark:border-black">

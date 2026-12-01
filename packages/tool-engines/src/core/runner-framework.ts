@@ -5,6 +5,7 @@
  * Produces structured ResultView for human display.
  */
 
+import { addFileComparison } from './file-compare';
 import {
   type ToolDefinition,
   type ResultView,
@@ -177,7 +178,8 @@ export async function runToolEngine(
       }
     }
 
-    const resultView = typeof tool.present === 'function' ? tool.present(output) : output;
+    // A file tool that changed a file shows before and after (see file-compare.ts).
+    const resultView = addFileComparison(typeof tool.present === 'function' ? tool.present(output) : output, tool.slug, ctx.files);
 
     // Defense in depth: anything the React layer injects as raw markup is cleaned
     // here, so a single engine that forgets to escape user input cannot become XSS.
