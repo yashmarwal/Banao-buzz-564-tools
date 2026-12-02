@@ -12,6 +12,9 @@ import { askModel, type ModelEnv } from '@/lib/discovery/model';
  */
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+// The run checks GitHub and asks Gemini; 60 seconds is the longest every Vercel plan allows. Past it, Vercel stops the run
+// before anything is saved, so the work is kept well inside it (searches and checks run a few at a time).
+export const maxDuration = 60;
 
 function missing(): string[] {
   const out = ['NEXT_PUBLIC_SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'].filter((name) => !process.env[name]);
