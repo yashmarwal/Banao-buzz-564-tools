@@ -144,18 +144,43 @@ const githubHeaders = (token: string | undefined): Record<string, string> => ({
 });
 
 /**
+ * Runs `fn` over every item, at most `limit` at a time, and returns the results in the items' order. The daily job runs
+ * many GitHub calls; one after another they take longer than a serverless function is allowed to run.
+ */
+export async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+  const out: R[] = new Array(items.length);
+  let next = 0;
+  const worker = async (): Promise<void> => {
+    while (next < items.length) {
+      const i = next++;
+      out[i] = await fn(items[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return out;
+}
+
+/** How many GitHub searches run at once (GitHub allows a steady pace, so keep this modest). */
+export const SEARCH_CONCURRENCY = 6;
+
+/**
  * New or freshly updated projects, across every topic, with the small-but-useful ones kept. One search per topic: a
  * repository created in the window is also pushed in it, so "pushed since" finds new and updated projects alike.
  */
 export async function searchCandidates(fetchFn: Fetch, token: string | undefined, since: Date, topics: string[] = TOPICS): Promise<Candidate[]> {
   const when = since.toISOString().slice(0, 19) + 'Z';
   const seen = new Map<string, Candidate>();
-  for (const topic of topics) {
+  const pages = await mapLimit(topics, SEARCH_CONCURRENCY, async (topic) => {
     const q = `topic:${topic} pushed:>=${when} fork:false archived:false`;
-    const res = await fetchFn(`https://api.github.com/search/repositories?q=${encodeURIComponent(q)}&sort=stars&order=desc&per_page=10`, { headers: githubHeaders(token) });
-    if (!res.ok) continue;
-    const body = await res.json();
-    for (const item of body.items ?? []) {
+    try {
+      const res = await fetchFn(`https://api.github.com/search/repositories?q=${encodeURIComponent(q)}&sort=stars&order=desc&per_page=10`, { headers: githubHeaders(token) });
+      return { topic, body: res.ok ? await res.json() : null };
+    } catch {
+      return { topic, body: null }; // one failed search does not stop the others
+    }
+  });
+  for (const { topic, body } of pages) {
+    for (const item of body?.items ?? []) {
       const c = toCandidate(item);
       if (c && c.stars >= MIN_STARS && !seen.has(keyOf(c.url))) seen.set(keyOf(c.url), { ...c, found_under: topic });
     }

@@ -5,7 +5,7 @@
  * A link found in a post is only a lead. Each one is checked against GitHub before it can be considered, so a
  * post cannot put a project in the report that GitHub does not confirm.
  */
-import { canonicalUrl, keyOf, searchCandidates, verifyRepo, MIN_STARS, type Candidate, type Fetch } from './discovery';
+import { canonicalUrl, keyOf, mapLimit, searchCandidates, verifyRepo, MIN_STARS, type Candidate, type Fetch } from './discovery';
 
 /** Every GitHub repository address mentioned in a piece of text, canonical and without repeats. */
 export function githubLinksIn(text: string): string[] {
@@ -78,11 +78,11 @@ export async function collectCandidates(fetchFn: Fetch, token: string | undefine
   const fromGithub = await searchCandidates(fetchFn, token, since);
   const leads = [...(await hackerNewsLinks(fetchFn, since)), ...(await redditLinks(fetchFn))];
   const seen = new Map(fromGithub.map((c) => [keyOf(c.url), c]));
-  // Each link costs one GitHub request, so a day's leads are capped.
-  for (const link of [...new Set(leads.map(keyOf))].slice(0, MAX_LEADS)) {
-    if (seen.has(link)) continue;
-    const verified = await verifyRepo(fetchFn, token, link);
-    if (verified && verified.stars >= MIN_STARS) seen.set(link, verified);
-  }
+  // Each link costs one GitHub request, so a day's leads are capped. The checks run a few at a time.
+  const toCheck = [...new Set(leads.map(keyOf))].filter((link) => !seen.has(link)).slice(0, MAX_LEADS);
+  const verified = await mapLimit(toCheck, 8, (link) => verifyRepo(fetchFn, token, link).catch(() => null));
+  verified.forEach((c, i) => {
+    if (c && c.stars >= MIN_STARS) seen.set(toCheck[i], c);
+  });
   return [...seen.values()].sort((a, b) => b.stars - a.stars);
 }
