@@ -45,7 +45,7 @@ export function MobileToolPanel({ tool, active, prefill, onPrefillApplied, tabId
   const session = useToolSession(tool, { shortcut: active && !live, scrollToResult: false });
   const {
     showCurrencyPicker, resultRef, inputs, setInputs, fieldErrors, output, setOutput,
-    errorDetails, setErrorDetails, executing, executionTime, copied,
+    errorDetails, setErrorDetails, executing, progressText, executionTime, copied,
     handleExecute, handleCopy, handleDownload, handleReset
   } = session;
 
@@ -110,7 +110,7 @@ export function MobileToolPanel({ tool, active, prefill, onPrefillApplied, tabId
 
   const keepInTray = () => addToTray(sendable.map((item) => ({ ...item, id: newId(), createdAt: Date.now() })));
   const busy = executing || Boolean(inputs.__reading);
-  const runLabel = inputs.__reading ? 'Reading file…' : getActionButtonLabel(tool, executing);
+  const runLabel = inputs.__reading ? 'Reading file…' : getActionButtonLabel(tool, executing, progressText);
 
   const tabId = (v: MobileView) => `m-${tool.slug}-${v}`;
   const showActions = view === 'result' && succeeded;
@@ -206,7 +206,7 @@ export function MobileToolPanel({ tool, active, prefill, onPrefillApplied, tabId
           ) : (
             <div className="flex min-h-[40vh] flex-col items-center justify-center gap-1 px-6 text-center">
               <p className="font-display text-[17px] font-extrabold text-text-primary">
-                {executing ? 'Working on it…' : 'Your result will appear here'}
+                {executing ? (progressText || 'Working on it…') : 'Your result will appear here'}
               </p>
               <p className="text-[13px] font-semibold leading-relaxed text-text-muted">
                 Fill in the fields, then tap {getActionButtonLabel(tool, false)}.

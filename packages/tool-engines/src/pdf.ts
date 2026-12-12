@@ -1,4 +1,5 @@
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
+import { bytesToDataUrl } from './core/base64';
 
 export interface PDFFileInfo {
   name: string;
@@ -131,13 +132,7 @@ export async function mergePDFs(files: PDFFileInfo[], outputName = 'merged-docum
   const mergedPdfBytes = await mergedDoc.save();
   
   // Convert to base64 Data URL for client download and embedded preview
-  let binary = '';
-  const len = mergedPdfBytes.byteLength;
-  for (let i = 0; i < len; i++) {
-    binary += String.fromCharCode(mergedPdfBytes[i]);
-  }
-  const base64 = btoa(binary);
-  const dataUrl = `data:application/pdf;base64,${base64}`;
+  const dataUrl = bytesToDataUrl(mergedPdfBytes, 'application/pdf');
 
   return {
     fileName: outputName,

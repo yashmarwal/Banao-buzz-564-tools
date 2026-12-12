@@ -33,7 +33,7 @@ export function StudioToolPanel({ tool, active, prefill, onPrefillApplied }: Stu
   const session = useToolSession(tool, { shortcut: active && !live });
   const {
     showCurrencyPicker, resultRef, inputs, setInputs, output, setOutput,
-    errorDetails, setErrorDetails, executing, executionTime, copied,
+    errorDetails, setErrorDetails, executing, progressText, executionTime, copied,
     handleCopy, handleDownload, handleReset
   } = session;
 
@@ -118,7 +118,7 @@ export function StudioToolPanel({ tool, active, prefill, onPrefillApplied }: Stu
           ) : (
             <div className="flex h-full min-h-[200px] flex-col items-center justify-center gap-1 px-6 text-center">
               <p className="font-display text-[15px] font-extrabold text-text-primary">
-                {executing ? 'Working on it…' : 'Your result will appear here'}
+                {executing ? (progressText || 'Working on it…') : 'Your result will appear here'}
               </p>
               <p className="max-w-xs text-[12.5px] font-semibold leading-relaxed text-text-muted">
                 Fill in the fields, then press {getActionButtonLabel(tool, false)} or Ctrl+Enter.

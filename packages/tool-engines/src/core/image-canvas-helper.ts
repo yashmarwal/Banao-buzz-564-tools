@@ -5,6 +5,7 @@
  */
 
 import { ToolUserError } from './define-tool';
+import { bytesToDataUrl } from './base64';
 
 export function unreadableImageError(name?: string): ToolUserError {
   return new ToolUserError(
@@ -27,12 +28,7 @@ export function sniffImageType(b: Uint8Array): string {
   return 'application/octet-stream';
 }
 
-export function bytesToDataUrl(bytes: Uint8Array, mime: string): string {
-  let binary = '';
-  const chunk = 32768;
-  for (let i = 0; i < bytes.length; i += chunk) binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk) as unknown as number[]);
-  return `data:${mime};base64,${btoa(binary)}`;
-}
+export { bytesToDataUrl };
 
 /** Bytes from whatever a tool is handed: raw bytes, an uploaded-file record, or a data URL. */
 export function imageBytesOf(source: any): Uint8Array | null {
@@ -120,22 +116,11 @@ export async function processImageInBrowser(
       sourceDataUrl = fileOrBytes;
     } else if (fileOrBytes instanceof Uint8Array || fileOrBytes instanceof ArrayBuffer) {
       const bytes = fileOrBytes instanceof Uint8Array ? fileOrBytes : new Uint8Array(fileOrBytes);
-      let binary = '';
-      const chunkSize = 32768;
-      for (let i = 0; i < bytes.length; i += chunkSize) {
-        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize) as unknown as number[]);
-      }
-      sourceDataUrl = `data:${mime};base64,${btoa(binary)}`;
+      sourceDataUrl = bytesToDataUrl(bytes, mime);
     } else if (fileOrBytes?.dataUrl) {
       sourceDataUrl = fileOrBytes.dataUrl;
     } else if (fileOrBytes?.bytes) {
-      const bytes = fileOrBytes.bytes;
-      let binary = '';
-      const chunkSize = 32768;
-      for (let i = 0; i < bytes.length; i += chunkSize) {
-        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize) as unknown as number[]);
-      }
-      sourceDataUrl = `data:${fileOrBytes.type || mime};base64,${btoa(binary)}`;
+      sourceDataUrl = bytesToDataUrl(fileOrBytes.bytes, fileOrBytes.type || mime);
     }
 
     if (sourceDataUrl) {

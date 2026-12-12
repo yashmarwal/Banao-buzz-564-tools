@@ -51,20 +51,42 @@ export function detectFileType(data: Uint8Array | ArrayBuffer): DetectedFileType
   return null;
 }
 
+/**
+ * How big a file may be. Nothing is uploaded, so the only real limit is the memory of the person's own device.
+ * Documents are what people bring big (scans, brochures), so they get the most room; a picture is decoded into
+ * pixels, which costs far more memory than its file size suggests, so it gets less.
+ */
+export function defaultMaxMb(accept?: string): number {
+  const a = (accept || '').toLowerCase();
+  if (a.includes('pdf') && !a.includes('image')) return 500;
+  if (a.includes('image') && !a.includes('pdf')) return 100;
+  return 300;
+}
+
+/** A file size the way people read it: 850 KB, 12.4 MB, 1.2 GB. */
+export function formatFileSize(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 KB';
+  if (bytes < 1024) return `${Math.round(bytes)} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(bytes < 10 * 1024 ? 1 : 0)} KB`;
+  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+}
+
 export function validateFile(
   fileName: string,
   fileSize: number,
   bytes?: Uint8Array,
   options?: { accept?: string; maxSizeMb?: number }
 ): { ok: true } | { ok: false; error: string; suggestion: string } {
-  const maxMb = options?.maxSizeMb || 50;
+  const maxMb = options?.maxSizeMb || defaultMaxMb(options?.accept);
   const maxBytes = maxMb * 1024 * 1024;
 
   if (fileSize > maxBytes) {
+    const sizeMb = fileSize / (1024 * 1024);
     return {
       ok: false,
-      error: `File size exceeds ${maxMb} MB limit (${(fileSize / (1024 * 1024)).toFixed(1)} MB).`,
-      suggestion: `Please choose a file smaller than ${maxMb} MB for client-side processing.`
+      error: `"${fileName}" is ${sizeMb >= 1000 ? `${(sizeMb / 1024).toFixed(1)} GB` : `${Math.round(sizeMb)} MB`}. Files up to ${maxMb} MB work here.`,
+      suggestion: 'Everything runs on your own device, so very large files can run out of memory. Split the file into parts and do them one at a time.'
     };
   }
 

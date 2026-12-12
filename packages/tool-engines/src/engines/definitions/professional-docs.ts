@@ -8,18 +8,12 @@ import { PDFDocument, rgb, StandardFonts, type PDFFont } from 'pdf-lib';
 import { defineTool, ToolDefinition, ToolUserError } from '../../core/define-tool';
 import { pdfCurrencyLabel, currencySymbol, formatMoney, CURRENCY_OPTIONS } from '../../currency';
 import { fitText, parseInvoiceLines, printable, readNumber } from './pdf-safe';
+import { bytesToDataUrl } from '../../core/base64';
 
 const money = (amount: number, currency?: string, min = 0, max = 2) =>
   formatMoney(amount, currency, { minimumFractionDigits: min, maximumFractionDigits: max });
 
-function uint8ArrayToDataUrl(bytes: Uint8Array, mime = 'application/pdf'): string {
-  let binary = '';
-  const len = bytes.byteLength;
-  for (let i = 0; i < len; i++) {
-    binary += String.fromCharCode(bytes[i]);
-  }
-  return `data:${mime};base64,${btoa(binary)}`;
-}
+const uint8ArrayToDataUrl = (bytes: Uint8Array, mime = 'application/pdf'): string => bytesToDataUrl(bytes, mime);
 
 // 1. GST / VAT Invoice Generator (Real PDF)
 /** The four looks of the invoice sheet. The PDF keeps its own layout for now. */

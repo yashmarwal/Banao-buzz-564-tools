@@ -91,7 +91,7 @@ describe('Phase 16 — PDF Compressor never returns a bigger file', () => {
     const body = src.slice(src.indexOf("id: 'pdf-compressor'"), src.indexOf('// 2. Reorder PDF Pages'));
     assert.ok(body.includes('compressedBytes.length >= originalSize'));
     assert.ok(body.includes("value: 'smallest'"));
-    assert.ok(body.includes('rebuildPdfFromImages'));
+    assert.ok(body.includes('flattenPdfToImages'));
   });
 });
 

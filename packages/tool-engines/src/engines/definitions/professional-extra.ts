@@ -6,14 +6,7 @@
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
 import { defineTool, ToolDefinition, ToolUserError } from '../../core/define-tool';
 
-function uint8ArrayToDataUrl(bytes: Uint8Array, mime: string): string {
-  let binary = '';
-  const len = bytes.byteLength;
-  for (let i = 0; i < len; i++) {
-    binary += String.fromCharCode(bytes[i]);
-  }
-  return `data:${mime};base64,${btoa(binary)}`;
-}
+import { bytesToDataUrl as uint8ArrayToDataUrl } from '../../core/base64';
 
 // 1. ATS-Friendly Resume Builder
 export const resumeBuilderTool = defineTool({

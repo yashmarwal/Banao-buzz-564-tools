@@ -29,6 +29,7 @@ function pickedImages(inputs: any, ctx: any): Picked[] {
   return picked;
 }
 
+export const pickedImagesOf = pickedImages;
 const stem = (name: string) => name.replace(/\.[^.\\/]+$/, '').replace(/[\\/:*?"<>|]+/g, '-').trim() || 'image';
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
@@ -46,6 +47,71 @@ function newCanvas(width: number, height: number): { canvas: HTMLCanvasElement; 
   const c2d = canvas.getContext('2d', { willReadFrequently: true });
   if (!c2d) throw new ToolUserError('Your browser cannot edit images', 'The drawing surface needed to edit pictures is not available.', 'Try a current version of Chrome, Edge, Firefox or Safari.');
   return { canvas, c2d };
+}
+
+/**
+ * Image Compressor with many files: each picture is re-encoded, a picture that would come out bigger keeps its original,
+ * and everything is delivered as one ZIP with a per-file table. One file keeps the single-picture path in media-image.ts.
+ */
+export async function compressManyImages(files: { bytes: Uint8Array; name: string }[], mime: string, quality: number, ctx?: any): Promise<any> {
+  if (files.length > 100) {
+    throw new ToolUserError('That is a lot of images', `You added ${files.length} images. The limit is 100 at a time so your browser keeps up.`, 'Compress them in batches of 100 or fewer.', 'file');
+  }
+  const ext = mime === 'image/webp' ? 'webp' : 'jpg';
+  const used = new Set<string>();
+  const unique = (name: string) => { let n = name, i = 2; while (used.has(n)) n = name.replace(/(\.[^.]+)$/, `-${i++}$1`); used.add(n); return n; };
+  const done: { name: string; bytes: Uint8Array; before: number; kept: boolean }[] = [];
+  const skipped: { name: string; reason: string }[] = [];
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    ctx?.onProgress?.(i / files.length, `Compressing ${i + 1} of ${files.length}`);
+    try {
+      const { img, width, height } = await decodeImage(f.bytes, f.name);
+      const { canvas, c2d } = newCanvas(width, height);
+      if (mime === 'image/jpeg') { c2d.fillStyle = '#ffffff'; c2d.fillRect(0, 0, width, height); }
+      c2d.drawImage(img, 0, 0);
+      const bytes = await canvasToBytes(canvas, mime, quality);
+      const kept = bytes.length >= f.bytes.length;
+      done.push(kept
+        ? { name: unique(f.name), bytes: f.bytes, before: f.bytes.length, kept: true }
+        : { name: unique(`${stem(f.name)}.${ext}`), bytes, before: f.bytes.length, kept: false });
+    } catch (err) {
+      if (err instanceof ToolUserError && err.title.startsWith('This browser cannot save')) throw err;
+      skipped.push({ name: f.name, reason: err instanceof ToolUserError ? err.message : 'It could not be read as an image.' });
+    }
+    await tick();
+  }
+  if (done.length === 0) {
+    throw new ToolUserError('No image could be compressed', skipped.map((s) => s.reason).join(' '), 'Check that the files are pictures (JPG, PNG, WebP or GIF).', 'file');
+  }
+  const before = done.reduce((n, d) => n + d.before, 0);
+  const after = done.reduce((n, d) => n + d.bytes.length, 0);
+  const pct = Math.round(((before - after) / before) * 100);
+  const outName = 'compressed-images.zip';
+  const outUrl = bytesToDataUrl(createZip(done.map((d) => ({ name: d.name, data: d.bytes }))), 'application/zip');
+  const details = [
+    { label: 'Compressed', value: `${done.length} of ${files.length} images` },
+    { label: 'Size before → after', value: `${formatBytes(before)} → ${formatBytes(after)}` }
+  ];
+  if (skipped.length) details.push({ label: 'Skipped', value: skipped.map((s) => `${s.name} (${s.reason})`).join('; ') });
+  return {
+    batch: true,
+    view: {
+      headline: `${done.length} images: ${formatBytes(before)} → ${formatBytes(after)}${pct > 0 ? ` (${pct}% smaller)` : ''}`,
+      subheadline: 'Pictures that could not get smaller are kept exactly as they were.',
+      badge: pct > 0 ? `-${pct}%` : 'No change',
+      details,
+      table: {
+        headers: ['File', 'Before', 'After'],
+        rows: done.map((d) => [d.name, formatBytes(d.before), d.kept ? `${formatBytes(d.bytes.length)} (kept)` : formatBytes(d.bytes.length)]),
+        collapsible: true,
+        defaultExpanded: done.length <= 8
+      },
+      download: { filename: outName, mimeType: 'application/zip', content: outUrl },
+      files: [{ name: outName, mimeType: 'application/zip', dataUrl: outUrl }],
+      copyText: `Compressed ${done.length} images from ${formatBytes(before)} to ${formatBytes(after)}.`
+    }
+  };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

@@ -6,6 +6,7 @@
 import { defineTool, ToolUserError } from '../../core/define-tool';
 import { mergePdfBuffers } from '../pdf';
 import { convertCases } from '../../core/archetypes';
+import { bytesToDataUrl } from '../../core/base64';
 
 // 15. Real PDF Merger
 export const pdfMergerTool = defineTool({
@@ -76,12 +77,7 @@ export const pdfMergerTool = defineTool({
     ctx?.onProgress?.(100, 'Complete');
 
     // Encode to data URL
-    let binary = '';
-    const len = mergedBytes.byteLength;
-    for (let i = 0; i < len; i++) {
-      binary += String.fromCharCode(mergedBytes[i]);
-    }
-    const dataUrl = `data:application/pdf;base64,${btoa(binary)}`;
+    const dataUrl = bytesToDataUrl(mergedBytes, 'application/pdf');
 
     return {
       mergedBytes,

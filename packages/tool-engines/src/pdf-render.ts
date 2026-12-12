@@ -38,6 +38,11 @@ export interface RenderPdfOptions {
   /** Called after each page is drawn: (pages done, pages in total). */
   onPage?: (done: number, total: number) => void;
   /**
+   * Gets each page as soon as it is drawn, and the page is then NOT kept in the returned list. For a long document this keeps
+   * only one page in memory at a time instead of all of them.
+   */
+  onRendered?: (page: RenderedPdfPage) => void | Promise<void>;
+  /**
    * Boxes to paint solid black INTO the page pixels before the image is encoded (canvas pixels, origin top-left).
    * Because they are burned into the pixels, whatever lay beneath cannot be recovered from the output.
    */
@@ -193,6 +198,7 @@ export async function renderPdfPages(
 
     const base = sanitizeBaseName(sourceName, 'document');
     const rendered: RenderedPdfPage[] = [];
+    let doneCount = 0;
 
     for (const pageNumber of pageNumbers) {
       const page = await doc.getPage(pageNumber);
@@ -240,7 +246,7 @@ export async function renderPdfPages(
       canvas.width = 0;
       canvas.height = 0;
 
-      rendered.push({
+      const finished: RenderedPdfPage = {
         pageNumber,
         width,
         height,
@@ -249,9 +255,12 @@ export async function renderPdfPages(
         mimeType,
         dataUrl,
         filename: `${base}-page-${pageNumber}.${format === 'png' ? 'png' : 'jpg'}`
-      });
+      };
       page.cleanup();
-      options.onPage?.(rendered.length, pageNumbers.length);
+      if (options.onRendered) await options.onRendered(finished);
+      else rendered.push(finished);
+      doneCount++;
+      options.onPage?.(doneCount, pageNumbers.length);
     }
 
     return rendered;

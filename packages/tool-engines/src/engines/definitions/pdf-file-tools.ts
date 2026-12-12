@@ -3,44 +3,18 @@
  * 100% In-Browser Memory, Zero Network Dependencies.
  */
 
-import { PDFDocument, rgb, degrees, StandardFonts } from 'pdf-lib';
+import { PDFDocument, EncryptedPDFError, rgb, degrees, StandardFonts } from 'pdf-lib';
 import { defineTool, ToolDefinition, ToolUserError } from '../../core/define-tool';
 import { renderPdfPages, extractPdfText, getPdfPageInfo, type RenderedPdfPage } from '../../pdf-render';
 import { processImageInBrowser } from '../../core/image-canvas-helper';
+import { bytesToDataUrl, dataUrlToBytes } from '../../core/base64';
+import { formatFileSize } from '../../core/file-layer';
+import { parsePageList } from '../../core/page-list';
+import { squeezePdfImages, dropPageThumbnails, extractPdfPictures, canCompressInBackground, compressInBackground } from '../../pdf-compress';
+import { createZip } from '../../core/zip';
+import { ocrPdfPages, canReadScans } from '../../pdf-ocr';
 
-function dataUrlToBytes(dataUrl: string): Uint8Array {
-  const base64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
-  const binary = atob(base64);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-  return bytes;
-}
-
-/** Build a new PDF whose pages are nothing but the given page images, at their original size. */
-async function rebuildPdfFromImages(pages: RenderedPdfPage[]): Promise<Uint8Array> {
-  const out = await PDFDocument.create();
-  for (const p of pages) {
-    const bytes = dataUrlToBytes(p.dataUrl);
-    const image = p.mimeType === 'image/png' ? await out.embedPng(bytes) : await out.embedJpg(bytes);
-    const page = out.addPage([p.pointsWidth, p.pointsHeight]);
-    page.drawImage(image, { x: 0, y: 0, width: p.pointsWidth, height: p.pointsHeight });
-  }
-  out.setProducer('Banao Buzz');
-  out.setCreator('Banao Buzz');
-  return out.save();
-}
-
-function uint8ArrayToDataUrl(bytes: Uint8Array, mime: string): string {
-  if (typeof Buffer !== 'undefined') {
-    return `data:${mime};base64,${Buffer.from(bytes).toString('base64')}`;
-  }
-  let binary = '';
-  const len = bytes.byteLength;
-  for (let i = 0; i < len; i++) {
-    binary += String.fromCharCode(bytes[i]);
-  }
-  return `data:${mime};base64,${btoa(binary)}`;
-}
+const uint8ArrayToDataUrl = bytesToDataUrl;
 
 function toUint8Array(file?: any): Uint8Array | null {
   if (!file) return null;
@@ -80,12 +54,44 @@ async function getSampleDoc(): Promise<Uint8Array> {
   return cachedSampleDoc.slice();
 }
 
-// 1. PDF Compressor (Re-save + Strip Metadata + Measure Savings)
+// 1. PDF Compressor: shrinks the pictures inside (where a big PDF's size really is), keeps the text, and says plainly what it did
+const SQUEEZE_BY_LEVEL: Record<string, { maxSide: number; quality: number }> = {
+  recommended: { maxSide: 2200, quality: 0.72 },
+  maximum: { maxSide: 1600, quality: 0.55 },
+  smallest: { maxSide: 1400, quality: 0.5 }
+};
+
+/** Turns every page into one compressed picture, one page at a time (so a long document never sits in memory whole). */
+async function flattenPdfToImages(pdfBytes: Uint8Array, onPage: (done: number, total: number) => void): Promise<{ bytes: Uint8Array; pages: number }> {
+  const out = await PDFDocument.create();
+  try {
+    await renderPdfPages(pdfBytes, {
+      dpi: 110,
+      format: 'jpeg',
+      quality: 0.6,
+      onPage,
+      onRendered: async (p: RenderedPdfPage) => {
+        const image = await out.embedJpg(dataUrlToBytes(p.dataUrl));
+        const page = out.addPage([p.pointsWidth, p.pointsHeight]);
+        page.drawImage(image, { x: 0, y: 0, width: p.pointsWidth, height: p.pointsHeight });
+      }
+    });
+  } catch (err: any) {
+    if (err?.name === 'PasswordException' || /password/i.test(String(err?.message || ''))) {
+      throw new ToolUserError('This PDF needs a password', 'It is locked, and cannot be opened without its password.', 'Open it in a PDF viewer, save an unlocked copy, then try again.');
+    }
+    throw err;
+  }
+  out.setProducer('Banao Buzz');
+  out.setCreator('Banao Buzz');
+  return { bytes: await out.save(), pages: out.getPageCount() };
+}
+
 export const pdfCompressorTool = defineTool({
   id: 'pdf-compressor',
   slug: 'pdf-compressor',
   title: 'PDF Compressor',
-  summary: 'Shrinks a PDF on your device and shows the measured before/after size. Lossless cleanup keeps text; "Smallest" turns pages into compressed images.',
+  summary: 'Makes a PDF smaller on your device, even a big one. It shrinks the pictures inside (where the size really is) and keeps your text selectable. Shows the real size before and after.',
   category: 'PDF & Documents',
   categoryId: 'pdf-documents',
   status: 'ready',
@@ -93,70 +99,123 @@ export const pdfCompressorTool = defineTool({
   inputs: [
     {
       id: 'level',
-      label: 'Compression Optimization Level',
+      label: 'How small?',
       type: 'select',
       defaultValue: 'recommended',
       options: [
-        { label: 'Recommended (Lossless Object Cleanup & Stream Deflate)', value: 'recommended' },
-        { label: 'Maximum (also strips title, author and other metadata)', value: 'maximum' },
-        { label: 'Smallest (pages become compressed images: best for scans, text is no longer selectable)', value: 'smallest' }
+        { label: 'Balanced: smaller pictures, still sharp (best for most files)', value: 'recommended' },
+        { label: 'Strong: much smaller, pictures a little softer', value: 'maximum' },
+        { label: 'Smallest: turns pages into pictures (text can no longer be selected)', value: 'smallest' }
       ],
-      required: true
+      required: true,
+      help: 'Start with Balanced. If the file is still too big, try Strong, and then Smallest.'
     }
   ],
   examples: [
-    { label: 'Recommended Optimization', values: { level: 'recommended' } }
+    { label: 'Balanced', values: { level: 'recommended' } }
   ],
   async run(inputs, ctx) {
     let pdfBytes = toUint8Array(ctx?.files?.[0]);
     if (!pdfBytes) pdfBytes = await getSampleDoc();
-
     const originalSize = pdfBytes.length;
-    const doc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
+    const level = typeof inputs.level === 'string' && SQUEEZE_BY_LEVEL[inputs.level] ? inputs.level : 'recommended';
+    const say = (fraction: number, text: string) => ctx?.onProgress?.(Math.max(0, Math.min(1, fraction)), text);
 
-    if (inputs.level === 'maximum') {
-      doc.setTitle('');
-      doc.setAuthor('');
-      doc.setSubject('');
-      doc.setKeywords([]);
-      doc.setProducer('Banao Buzz In-Browser PDF Engine');
-      doc.setCreator('Banao Buzz Client');
-    }
+    say(0.02, 'Opening the PDF');
+    let best: Uint8Array | null = null;
+    let method = '';
+    let pageCount = 0;
+    let picturesShrunk = 0;
+    // False for a PDF locked against editing (no password to open it): it cannot be rewritten in place, only rebuilt from its pages.
+    let editable = true;
+    const describe = (found: number, replaced: number) => replaced > 0
+      ? `Shrank ${replaced} of ${found} pictures; text stays selectable`
+      : found > 0 ? 'Cleaned up the file (its pictures were already small)' : 'Cleaned up the file (it has no pictures to shrink)';
+    const stripInfo = level !== 'recommended';
 
-    let compressedBytes = await doc.save({ useObjectStreams: true });
-    let method = inputs.level === 'maximum' ? 'Lossless cleanup, metadata removed' : 'Lossless cleanup';
-    if (inputs.level === 'smallest') {
-      const pages = await renderPdfPages(pdfBytes, { dpi: 110, format: 'jpeg', quality: 0.6 });
-      const flattened = await rebuildPdfFromImages(pages);
-      if (flattened.length < compressedBytes.length) {
-        compressedBytes = flattened;
-        method = 'Pages converted to compressed images';
+    // The heavy part runs in a background worker so the page stays smooth; if the browser cannot, it runs right here.
+    const background = canCompressInBackground()
+      ? await compressInBackground(pdfBytes, { ...SQUEEZE_BY_LEVEL[level], stripInfo }, (phase, done, total) =>
+        phase === 'saving' ? say(0.7, 'Saving the smaller file') : say(0.05 + 0.6 * (done / Math.max(1, total)), `Shrinking pictures: ${Math.min(done + 1, total)} of ${total}`))
+      : null;
+
+    if (background?.kind === 'done') {
+      best = background.bytes;
+      pageCount = background.pageCount;
+      picturesShrunk = background.replaced;
+      method = describe(background.found, background.replaced);
+    } else if (background?.kind === 'locked') {
+      editable = false;
+    } else {
+      let doc: PDFDocument | null = null;
+      try {
+        doc = await PDFDocument.load(pdfBytes, { updateMetadata: false });
+      } catch (err) {
+        if (!(err instanceof EncryptedPDFError)) throw err;
+      }
+      if (doc) {
+        pageCount = doc.getPageCount();
+        if (stripInfo) {
+          doc.setTitle('');
+          doc.setAuthor('');
+          doc.setSubject('');
+          doc.setKeywords([]);
+          doc.setProducer('Banao Buzz');
+          doc.setCreator('Banao Buzz');
+        }
+        dropPageThumbnails(doc);
+        const squeezed = await squeezePdfImages(doc, {
+          ...SQUEEZE_BY_LEVEL[level],
+          onProgress: (done, total) => say(0.05 + 0.6 * (done / Math.max(1, total)), `Shrinking pictures: ${Math.min(done + 1, total)} of ${total}`)
+        });
+        picturesShrunk = squeezed.replaced;
+        say(0.7, 'Saving the smaller file');
+        best = await doc.save({ useObjectStreams: true });
+        method = describe(squeezed.found, squeezed.replaced);
       } else {
-        method = 'Lossless cleanup (image conversion would have made it bigger)';
+        editable = false;
       }
     }
+
+    if (level === 'smallest' || !editable) {
+      const flat = await flattenPdfToImages(pdfBytes, (done, total) => say(0.7 + 0.28 * (done / Math.max(1, total)), `Turning pages into pictures: ${done} of ${total}`));
+      pageCount = pageCount || flat.pages;
+      if (!best || flat.bytes.length < best.length) {
+        best = flat.bytes;
+        method = editable ? 'Pages turned into compressed pictures (text can no longer be selected)' : 'This PDF was locked, so its pages were turned into compressed pictures (text can no longer be selected)';
+      }
+    }
+
     // A "compressor" must never hand back something bigger than what it was given.
+    let compressedBytes = best as Uint8Array;
+    let alreadySmall = false;
     if (compressedBytes.length >= originalSize) {
       compressedBytes = pdfBytes;
+      alreadySmall = true;
       method = 'Already as small as it can get without losing quality';
     }
     const finalSize = compressedBytes.length;
     const diff = originalSize - finalSize;
-    const pctSavings = originalSize > 0 ? ((diff / originalSize) * 100).toFixed(1) : '0';
-
+    const pctSavings = originalSize > 0 ? Math.round((diff / originalSize) * 100) : 0;
+    say(0.99, 'Getting your file ready');
     const dataUrl = uint8ArrayToDataUrl(compressedBytes, 'application/pdf');
 
     return {
       type: 'document',
-      title: 'PDF Compression Complete',
-      headline: diff > 0 ? `Reduced size by ${pctSavings}% (${(diff / 1024).toFixed(1)} KB saved)` : `Optimized PDF structure (${(finalSize / 1024).toFixed(1)} KB)`,
+      title: alreadySmall ? 'This PDF is already compact' : 'PDF Compression Complete',
+      headline: alreadySmall
+        ? (level === 'smallest'
+          ? `Nothing more to save: this PDF is already ${formatFileSize(originalSize)}`
+          : `This PDF is already compact (${formatFileSize(originalSize)}). Try ${level === 'recommended' ? 'Strong or Smallest' : 'Smallest'} for a smaller file.`)
+        : `${pctSavings}% smaller: ${formatFileSize(originalSize)} → ${formatFileSize(finalSize)}`,
       badge: { label: '100% Private', color: 'green' },
       data: {
-        originalSizeKb: `${(originalSize / 1024).toFixed(1)} KB`,
-        compressedSizeKb: `${(finalSize / 1024).toFixed(1)} KB`,
-        savingsPercentage: `${pctSavings}%`,
+        originalSize: formatFileSize(originalSize),
+        newSize: formatFileSize(finalSize),
+        saved: alreadySmall ? 'Nothing' : `${pctSavings}% (${formatFileSize(diff)})`,
         method,
-        pageCount: doc.getPageCount()
+        pageCount,
+        ...(picturesShrunk > 0 ? { picturesShrunk } : {})
       },
       files: [
         {
@@ -186,12 +245,12 @@ export const pdfPageReorderTool = defineTool({
   inputs: [
     {
       id: 'pageSequence',
-      label: 'New Page Order (1-based indices)',
+      label: 'New page order',
       type: 'text',
       defaultValue: '3, 2, 1',
-      placeholder: 'e.g. 3, 2, 1 or 1, 1, 2',
+      placeholder: 'e.g. 3, 2, 1   or   1, 1, 2   or   5-1',
       required: true,
-      help: 'Specify page order separated by commas. You can repeat numbers to duplicate pages.'
+      help: 'The pages in the order you want them. Repeat a number to copy that page. 5-1 means 5, 4, 3, 2, 1. Pages you leave out are not in the new PDF.'
     }
   ],
   examples: [
@@ -202,23 +261,12 @@ export const pdfPageReorderTool = defineTool({
     let pdfBytes = toUint8Array(ctx?.files?.[0]);
     if (!pdfBytes) pdfBytes = await getSampleDoc();
 
-    const srcDoc = await PDFDocument.load(pdfBytes);
+    const srcDoc = await PDFDocument.load(pdfBytes, { updateMetadata: false });
     const totalPages = srcDoc.getPageCount();
-
-    const seqStr = String(inputs.pageSequence || '1');
-    const pageNumbers = seqStr.split(',').map(s => parseInt(s.trim(), 10)).filter(n => !isNaN(n));
-
-    if (pageNumbers.length === 0) {
-      throw new ToolUserError('Invalid Sequence', 'Please provide at least one valid page number.', 'Enter numbers like 1, 2, 3.', 'pageSequence');
-    }
-
-    const invalid = pageNumbers.filter(n => n < 1 || n > totalPages);
-    if (invalid.length > 0) {
-      throw new ToolUserError('Page Out of Range', `Document only has ${totalPages} page(s). Invalid page(s): ${invalid.join(', ')}.`, `Use page numbers from 1 to ${totalPages}.`, 'pageSequence');
-    }
+    const indicesToCopy = parsePageList(inputs.pageSequence, totalPages, { field: 'pageSequence', ordered: true });
+    const pageNumbers = indicesToCopy.map((i) => i + 1);
 
     const newDoc = await PDFDocument.create();
-    const indicesToCopy = pageNumbers.map(n => n - 1);
     const copiedPages = await newDoc.copyPages(srcDoc, indicesToCopy);
     copiedPages.forEach(p => newDoc.addPage(p));
 
@@ -611,6 +659,72 @@ export const emailToPdfConverterTool = defineTool({
   }
 });
 
+/** The three controls shared by the tools that turn a PDF into text. */
+const TEXT_READ_INPUTS: any[] = [
+  {
+    id: 'pages',
+    label: 'Which pages?',
+    type: 'text',
+    defaultValue: 'all',
+    placeholder: 'all, or for example 1-3, 7',
+    required: false,
+    help: 'Leave as "all" for the whole document. A scanned page takes a few seconds to read, so for a long scan you can pick just the pages you need.'
+  },
+  {
+    id: 'readScans',
+    label: 'Read scanned pages (OCR)',
+    type: 'boolean',
+    defaultValue: true,
+    help: 'Pages that are only a picture of text are read for you on this device. Nothing is uploaded.'
+  },
+  {
+    id: 'language',
+    label: 'Language of scanned pages',
+    type: 'select',
+    defaultValue: 'eng',
+    options: [
+      { label: 'English', value: 'eng' },
+      { label: 'Hindi and English', value: 'hin+eng' }
+    ]
+  }
+];
+
+/**
+ * The text of the chosen pages. A page with a real text layer is copied as it is. A page that is only a picture
+ * (a scan) is read with OCR on this device, unless the person turned that off.
+ */
+async function readPdfPageTexts(pdfBytes: Uint8Array, inputs: Record<string, any>, ctx: any) {
+  const { pageCount, pages } = await extractPdfText(pdfBytes);
+  const wanted = parsePageList(inputs.pages, pageCount, { field: 'pages', emptyMeansAll: true });
+  const blank = wanted.filter((i) => !pages[i]?.trim());
+  let ocrPages = 0;
+  if (blank.length > 0 && inputs.readScans !== false && canReadScans()) {
+    const got = await ocrPdfPages(pdfBytes, {
+      pages: blank.map((i) => i + 1),
+      language: inputs.language === 'hin+eng' ? 'hin+eng' : 'eng',
+      onProgress: (done, total) => ctx?.onProgress?.(done / Math.max(1, total), `Reading scanned page ${Math.min(done + 1, total)} of ${total}`)
+    });
+    for (const [number, text] of got) {
+      if (text) { pages[number - 1] = text; ocrPages++; }
+    }
+  }
+  const hasText = wanted.some((i) => pages[i]?.trim());
+  return { pageCount, pages, wanted, ocrPages, hasText, scannedCount: blank.length };
+}
+
+function noTextError(forMarkdown: boolean, ocrTried: boolean): ToolUserError {
+  return new ToolUserError(
+    ocrTried ? 'No readable text found' : 'No selectable text found',
+    ocrTried
+      ? 'These pages were read as pictures but no words could be made out. They may be blank, too blurry or too small.'
+      : `This PDF looks like a scan, so it has no text layer to ${forMarkdown ? 'convert' : 'extract'}.`,
+    ocrTried
+      ? 'Try a sharper scan, or choose the language of the pages.'
+      : 'Turn on "Read scanned pages (OCR)" to read the pictures of text.',
+    'file'
+  );
+}
+
 // 10. PDF to Plain Text Converter
 export const pdfToPlainTextTool = defineTool({
   id: 'pdf-to-plain-text-converter',
@@ -627,7 +741,8 @@ export const pdfToPlainTextTool = defineTool({
       label: 'Include Document Metadata Header',
       type: 'boolean',
       defaultValue: true
-    }
+    },
+    ...TEXT_READ_INPUTS
   ],
   examples: [
     { label: 'Extract Text with Header', values: { includeMetadata: true } }
@@ -640,34 +755,30 @@ export const pdfToPlainTextTool = defineTool({
     const title = doc.getTitle() || 'Untitled Document';
     const author = doc.getAuthor() || 'Unknown Author';
 
-    const { pageCount, pages } = await extractPdfText(pdfBytes);
-    const hasText = pages.some((p) => p.trim().length > 0);
-    if (!hasText) {
-      throw new ToolUserError(
-        'No selectable text found',
-        'This PDF looks like a scan or a picture-only document, so it has no text layer to extract.',
-        'Try a PDF exported from a document editor, or use a dedicated OCR app for scanned pages.',
-        'file'
-      );
-    }
+    const read = await readPdfPageTexts(pdfBytes, inputs, ctx);
+    const { pageCount, pages, wanted } = read;
+    if (!read.hasText) throw noTextError(false, read.ocrPages === 0 && read.scannedCount > 0 && inputs.readScans !== false && canReadScans());
 
     let extracted = '';
     if (inputs.includeMetadata) {
       extracted += `--- DOCUMENT METADATA ---\nTitle: ${title}\nAuthor: ${author}\nPages: ${pageCount}\n-------------------------\n\n`;
     }
-    for (let p = 0; p < pageCount; p++) {
-      extracted += `[Page ${p + 1}]\n${pages[p] || '(no selectable text on this page)'}\n\n`;
+    for (const p of wanted) {
+      extracted += `[Page ${p + 1}]\n${pages[p] || '(no text on this page)'}\n\n`;
     }
 
     return {
       type: 'text',
       title: 'Extracted PDF Text',
-      headline: `Extracted text from ${pageCount} page(s)`,
-      badge: { label: 'Extracted', color: 'green' },
+      headline: read.ocrPages > 0
+        ? `Extracted text from ${wanted.length} page(s), ${read.ocrPages} read from scans`
+        : `Extracted text from ${wanted.length} page(s)`,
+      badge: { label: read.ocrPages > 0 ? 'Scanned pages read' : 'Extracted', color: 'green' },
       content: extracted.trim(),
       format: 'plain',
       details: [
-        { label: 'Pages Scanned', value: String(pageCount) },
+        { label: 'Pages Scanned', value: String(wanted.length) },
+        ...(read.ocrPages > 0 ? [{ label: 'Read from pictures (OCR)', value: `${read.ocrPages} page(s). Check names and numbers, as reading a picture can make small mistakes.` }] : []),
         { label: 'Document Title', value: title },
         { label: 'Words Extracted', value: String(extracted.split(/\s+/).filter(Boolean).length) }
       ],
@@ -688,7 +799,7 @@ export const pdfToMarkdownTool = defineTool({
   categoryId: 'pdf-documents',
   status: 'ready',
   needs: ['file'],
-  inputs: [],
+  inputs: [...TEXT_READ_INPUTS],
   examples: [
     { label: 'Convert to Markdown', values: {} }
   ],
@@ -699,31 +810,25 @@ export const pdfToMarkdownTool = defineTool({
     const doc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
     const title = doc.getTitle() || 'Document Content';
 
-    const { pageCount, pages: pageTexts } = await extractPdfText(pdfBytes);
-    if (!pageTexts.some((p) => p.trim().length > 0)) {
-      throw new ToolUserError(
-        'No selectable text found',
-        'This PDF looks like a scan or a picture-only document, so it has no text layer to convert.',
-        'Try a PDF exported from a document editor, or use a dedicated OCR app for scanned pages.',
-        'file'
-      );
-    }
+    const read = await readPdfPageTexts(pdfBytes, inputs, ctx);
+    const { pages: pageTexts, wanted } = read;
+    if (!read.hasText) throw noTextError(true, read.ocrPages === 0 && read.scannedCount > 0 && inputs.readScans !== false && canReadScans());
 
     let md = `# ${title}\n\n`;
-    for (let p = 0; p < pageCount; p++) {
-      md += `## Section ${p + 1} (Page ${p + 1})\n\n${pageTexts[p] || '_(no selectable text on this page)_'}\n\n`;
+    for (const p of wanted) {
+      md += `## Section ${p + 1} (Page ${p + 1})\n\n${pageTexts[p] || '_(no text on this page)_'}\n\n`;
     }
 
     return {
       type: 'text',
       title: 'Markdown Extracted',
-      headline: `Extracted ${pageCount} section(s) as Markdown`,
+      headline: `Extracted ${wanted.length} section(s) as Markdown${read.ocrPages > 0 ? `, ${read.ocrPages} read from scans` : ''}`,
       badge: { label: 'Markdown', color: 'blue' },
       content: md.trim(),
       format: 'markdown',
       details: [
-        { label: 'Document Pages', value: String(pageCount) },
-        { label: 'Sections Generated', value: String(pageCount) },
+        { label: 'Document Pages', value: String(read.pageCount) },
+        { label: 'Sections Generated', value: String(wanted.length) },
         { label: 'Words Extracted', value: String(md.split(/\s+/).filter(Boolean).length) }
       ],
       actions: [
@@ -733,151 +838,191 @@ export const pdfToMarkdownTool = defineTool({
   }
 });
 
-// 12. PDF Image Extractor
+// 12. PDF Image Extractor: the pictures stored inside the PDF, taken out as files
 export const pdfImageExtractorTool = defineTool({
   id: 'pdf-image-extractor',
   slug: 'pdf-image-extractor',
   title: 'PDF Embedded Image Extractor',
-  summary: 'Extract all embedded graphics, photos, and raster images from PDF documents.',
+  summary: 'Pulls out the photos and pictures stored inside a PDF as separate image files. JPEGs come out exactly as they were stored, with no loss of quality.',
   category: 'PDF & Documents',
   categoryId: 'pdf-documents',
   status: 'ready',
   needs: ['file'],
   inputs: [
     {
-      id: 'format',
-      label: 'Extraction Format',
-      type: 'select',
-      defaultValue: 'png',
-      options: [
-        { label: 'Lossless PNG', value: 'png' },
-        { label: 'High Quality JPEG', value: 'jpeg' }
-      ],
-      required: true
-    },
-    {
-      id: 'page',
-      label: 'Page to Extract',
-      type: 'number',
-      defaultValue: 1,
-      min: 1,
-      step: 1,
-      required: true,
-      help: 'Each page is exported as its own image. Set the page number you need.'
+      id: 'skipTiny',
+      label: 'Skip tiny pictures (icons, bullets, lines)',
+      type: 'boolean',
+      defaultValue: true,
+      help: 'Leave this on to get only the real pictures. Turn it off to take out every single one.'
     }
   ],
   examples: [
-    { label: 'Extract page 1 as PNG', values: { format: 'png', page: 1 } }
+    { label: 'Extract the real pictures', values: { skipTiny: true } }
   ],
   async run(inputs, ctx) {
     const { bytes, name } = getUserFile(inputs, ctx);
     const pdfBytes = bytes || await getSampleDoc();
-    const info = await getPdfPageInfo(pdfBytes);
+    const doc = await PDFDocument.load(pdfBytes, { updateMetadata: false });
 
-    const pageNumber = Math.trunc(Number(inputs.page) || 1);
-    if (pageNumber < 1 || pageNumber > info.pageCount) {
+    const { pictures, skipped, total } = await extractPdfPictures(doc, {
+      minPixels: inputs.skipTiny === false ? 0 : 10_000,
+      onProgress: (done, count) => ctx?.onProgress?.(done / Math.max(1, count), `Taking out pictures: ${Math.min(done + 1, count)} of ${count}`)
+    });
+    if (pictures.length === 0) {
       throw new ToolUserError(
-        'Page out of range',
-        `This PDF has ${info.pageCount} page${info.pageCount === 1 ? '' : 's'}.`,
-        `Choose a page between 1 and ${info.pageCount}.`,
-        'page'
+        total === 0 ? 'No pictures inside this PDF' : 'No pictures could be taken out',
+        total === 0
+          ? 'This PDF holds only text and drawings, so there are no stored pictures to extract.'
+          : `This PDF has ${total} picture${total === 1 ? '' : 's'}, but ${skipped > 0 ? 'they are stored in a format a browser cannot read' : 'they are all tiny icons'}.`,
+        'To get the whole page as a picture instead, use PDF to JPG or PDF to PNG.',
+        'file'
       );
     }
 
-    const format = inputs.format === 'jpeg' ? 'jpeg' : 'png';
-    const [rendered] = await renderPdfPages(pdfBytes, { dpi: 150, format, pages: [pageNumber], quality: 0.95 }, name);
-    const ext = format === 'jpeg' ? 'jpg' : 'png';
+    const single = pictures.length === 1;
+    const totalBytes = pictures.reduce((sum, p) => sum + p.bytes.length, 0);
+    const first = pictures[0];
+    const outBytes = single ? first.bytes : createZip(pictures.map((p) => ({ name: p.name, data: p.bytes })));
+    const outName = single ? first.name : `${stemOf(name, 'pdf')}-pictures.zip`;
+    const outMime = single ? first.mime : 'application/zip';
+    const url = uint8ArrayToDataUrl(outBytes, outMime);
+    const details = [
+      { label: 'Pictures taken out', value: `${pictures.length}` },
+      { label: 'Total size', value: formatFileSize(totalBytes) },
+      { label: 'Kept as stored', value: `${pictures.filter((p) => p.mime === 'image/jpeg').length} JPEG (no quality lost), ${pictures.filter((p) => p.mime === 'image/png').length} PNG` }
+    ];
+    if (skipped > 0) details.push({ label: 'Could not be taken out', value: `${skipped} (stored in a format a browser cannot read)` });
 
     return {
       type: 'image',
-      title: 'Page Image Extracted from PDF',
-      headline: `Extracted page ${pageNumber} of ${info.pageCount} as ${ext.toUpperCase()}`,
-      badge: { label: `${ext.toUpperCase()} Image`, color: 'green' },
-      details: [
-        { label: 'Page', value: `${pageNumber} of ${info.pageCount}` },
-        { label: 'Image Size', value: `${rendered.width} × ${rendered.height} px` },
-        { label: 'Format', value: ext.toUpperCase() },
-        { label: 'Render DPI', value: '150 DPI' }
-      ],
-      preview: { type: 'image', dataUrl: rendered.dataUrl },
-      download: { filename: rendered.filename, mimeType: rendered.mimeType, content: rendered.dataUrl },
-      files: [{ name: rendered.filename, mimeType: rendered.mimeType, dataUrl: rendered.dataUrl }],
-      copyText: `Extracted page ${pageNumber} of ${info.pageCount} from ${name || 'the PDF'} as ${ext.toUpperCase()} (${rendered.width} × ${rendered.height} px).`
+      title: 'Pictures extracted',
+      headline: single ? `1 picture taken out (${first.width} × ${first.height} px)` : `${pictures.length} pictures taken out of your PDF`,
+      badge: { label: single ? first.mime === 'image/png' ? 'PNG' : 'JPG' : 'ZIP', color: 'green' },
+      details,
+      preview: { type: 'image', dataUrl: uint8ArrayToDataUrl(first.bytes, first.mime) },
+      download: { filename: outName, mimeType: outMime, content: url },
+      files: [{ name: outName, mimeType: outMime, dataUrl: url }],
+      copyText: `Took ${pictures.length} picture${pictures.length === 1 ? '' : 's'} out of ${name || 'the PDF'}.`
     };
   }
 });
+
+/** "My Report.pdf" -> "my-report" (for naming the files that come out). */
+function stemOf(name: string | undefined, fallback: string): string {
+  const base = (name || fallback).replace(/\.[^.]+$/, '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase();
+  return (base || fallback).slice(0, 60);
+}
+
+/**
+ * Turns the chosen pages of a PDF into pictures. One page gives that picture; several give a ZIP of them.
+ * Pages are drawn one at a time and kept as files straight away, so a long PDF never holds every page in memory twice.
+ */
+async function pdfPagesToPictures(inputs: any, ctx: any, format: 'jpeg' | 'png') {
+  const { bytes, name } = getUserFile(inputs, ctx);
+  const pdfBytes = bytes || await getSampleDoc();
+  let info;
+  try {
+    info = await getPdfPageInfo(pdfBytes);
+  } catch (err: any) {
+    if (err?.name === 'PasswordException') {
+      throw new ToolUserError('This PDF needs a password', 'It is locked, and cannot be opened without its password.', 'Open it in a PDF viewer, save an unlocked copy, then try again.', 'file');
+    }
+    throw err;
+  }
+  const chosen = parsePageList(inputs.pages ?? inputs.page, info.pageCount, { field: 'pages', emptyMeansAll: true }).map((i) => i + 1);
+  const dpi = Math.min(600, Math.max(36, Number(inputs.dpi) || 150));
+  const ext = format === 'jpeg' ? 'jpg' : 'png';
+  const mime = format === 'jpeg' ? 'image/jpeg' : 'image/png';
+
+  const files: { name: string; data: Uint8Array }[] = [];
+  let firstUrl = '';
+  let firstSize = { width: 0, height: 0 };
+  let totalBytes = 0;
+  await renderPdfPages(pdfBytes, {
+    dpi,
+    format,
+    pages: chosen,
+    quality: 0.92,
+    onPage: (done, total) => ctx?.onProgress?.(done / total, `Page ${done} of ${total}`),
+    onRendered: (page) => {
+      const data = dataUrlToBytes(page.dataUrl);
+      totalBytes += data.length;
+      // Everything is held in memory until the ZIP is made, so say so before a huge job takes the tab down.
+      if (totalBytes > 700 * 1024 * 1024) {
+        throw new ToolUserError('That is too many pictures at once', 'The pictures add up to more than your browser can hold at one time.', 'Choose fewer pages (for example 1-50) or a lower resolution, and do the rest in another run.', 'pages');
+      }
+      if (!firstUrl) { firstUrl = page.dataUrl; firstSize = { width: page.width, height: page.height }; }
+      files.push({ name: page.filename.replace(/-page-(\d+)\./, (_m, n) => `-page-${String(n).padStart(String(info.pageCount).length, '0')}.`), data });
+    }
+  }, name);
+
+  const single = files.length === 1;
+  const outBytes = single ? files[0].data : createZip(files);
+  const outName = single ? files[0].name : `${stemOf(name, 'pdf')}-${ext}-pages.zip`;
+  const outMime = single ? mime : 'application/zip';
+  const url = uint8ArrayToDataUrl(outBytes, outMime);
+  const label = ext.toUpperCase();
+  return {
+    type: 'image',
+    title: single ? `PDF page converted to ${label}` : `${files.length} pages converted to ${label}`,
+    headline: single
+      ? `Page ${chosen[0]} of ${info.pageCount} converted to ${label} at ${dpi} DPI`
+      : `${files.length} pages converted to ${label} at ${dpi} DPI (ZIP)`,
+    badge: { label: `${dpi} DPI ${label}`, color: format === 'png' ? 'blue' : 'green' },
+    details: [
+      { label: 'Pages', value: single ? `${chosen[0]} of ${info.pageCount}` : `${files.length} of ${info.pageCount}` },
+      { label: 'Size of each picture', value: `${firstSize.width} × ${firstSize.height} px` },
+      { label: 'Resolution', value: `${dpi} DPI` },
+      { label: 'Download', value: `${outName} (${formatFileSize(outBytes.length)})` }
+    ],
+    preview: { type: 'image', dataUrl: firstUrl },
+    download: { filename: outName, mimeType: outMime, content: url },
+    files: [{ name: outName, mimeType: outMime, dataUrl: url }],
+    copyText: `Converted ${files.length} page${files.length === 1 ? '' : 's'} of ${name || 'your PDF'} to ${label} at ${dpi} DPI.`
+  };
+}
+
+const PAGES_FIELD = {
+  id: 'pages',
+  label: 'Which pages?',
+  type: 'text' as const,
+  defaultValue: 'all',
+  placeholder: 'all, or e.g. 1-3, 5',
+  help: 'Leave as "all" to convert the whole PDF (you get a ZIP), or list pages like 1-3, 5, or just 1.'
+};
 
 // 14. PDF to JPG Converter
 export const pdfToJpgConverterTool = defineTool({
   id: 'pdf-to-jpg-converter',
   slug: 'pdf-to-jpg-converter',
   title: 'PDF to JPG Converter',
-  summary: 'Render and convert PDF document pages into high-resolution JPG images in browser canvas.',
+  summary: 'Turn the pages of a PDF into JPG pictures: the whole document as a ZIP, or just the pages you pick.',
   category: 'PDF & Documents',
   categoryId: 'pdf-documents',
   status: 'ready',
   needs: ['file'],
   inputs: [
+    PAGES_FIELD,
     {
       id: 'dpi',
-      label: 'Rendering Resolution (DPI)',
+      label: 'Picture quality',
       type: 'select',
       defaultValue: '150',
       options: [
-        { label: 'Standard Web (72 DPI)', value: '72' },
-        { label: 'High Resolution (150 DPI - Recommended)', value: '150' },
-        { label: 'Ultra High Print (300 DPI)', value: '300' }
+        { label: 'Small (72 DPI): for screens and sharing', value: '72' },
+        { label: 'Good (150 DPI): the usual choice', value: '150' },
+        { label: 'Print (300 DPI): large files', value: '300' }
       ],
       required: true
-    },
-    {
-      id: 'page',
-      label: 'Page to Convert',
-      type: 'number',
-      defaultValue: 1,
-      min: 1,
-      step: 1,
-      required: true,
-      help: 'The first page is converted by default. Change this number to convert another page.'
     }
   ],
   examples: [
-    { label: 'High Resolution 150 DPI', values: { dpi: '150', page: 1 } }
+    { label: 'Whole PDF, good quality', values: { pages: 'all', dpi: '150' } },
+    { label: 'First page only', values: { pages: '1', dpi: '150' } }
   ],
   async run(inputs, ctx) {
-    const { bytes, name } = getUserFile(inputs, ctx);
-    const pdfBytes = bytes || await getSampleDoc();
-    const info = await getPdfPageInfo(pdfBytes);
-
-    const pageNumber = Math.trunc(Number(inputs.page) || 1);
-    if (pageNumber < 1 || pageNumber > info.pageCount) {
-      throw new ToolUserError(
-        'Page out of range',
-        `This PDF has ${info.pageCount} page${info.pageCount === 1 ? '' : 's'}.`,
-        `Choose a page between 1 and ${info.pageCount}.`,
-        'page'
-      );
-    }
-
-    const dpi = Math.min(600, Math.max(36, Number(inputs.dpi) || 150));
-    const [page] = await renderPdfPages(pdfBytes, { dpi, format: 'jpeg', pages: [pageNumber], quality: 0.92 }, name);
-
-    return {
-      type: 'image',
-      title: 'PDF Page Converted to JPG',
-      headline: `Page ${pageNumber} of ${info.pageCount} converted to JPG at ${dpi} DPI`,
-      badge: { label: `${dpi} DPI JPG`, color: 'green' },
-      details: [
-        { label: 'Page', value: `${pageNumber} of ${info.pageCount}` },
-        { label: 'Dimensions', value: `${page.width} × ${page.height} px` },
-        { label: 'Resolution', value: `${dpi} DPI` },
-        { label: 'Format', value: 'JPEG (92% quality)' }
-      ],
-      preview: { type: 'image', dataUrl: page.dataUrl },
-      download: { filename: page.filename, mimeType: page.mimeType, content: page.dataUrl },
-      files: [{ name: page.filename, mimeType: page.mimeType, dataUrl: page.dataUrl }],
-      copyText: `Converted page ${pageNumber} of ${info.pageCount} from ${name || 'your PDF'} to JPG at ${dpi} DPI (${page.width} × ${page.height} px).`
-    };
+    return pdfPagesToPictures(inputs, ctx, 'jpeg');
   }
 });
 
@@ -886,71 +1031,31 @@ export const pdfToPngConverterTool = defineTool({
   id: 'pdf-to-png-converter',
   slug: 'pdf-to-png-converter',
   title: 'PDF to PNG Converter',
-  summary: 'Render PDF pages into crystal-clear lossless PNG images with crisp text rendering.',
+  summary: 'Turn the pages of a PDF into sharp PNG pictures: the whole document as a ZIP, or just the pages you pick.',
   category: 'PDF & Documents',
   categoryId: 'pdf-documents',
   status: 'ready',
   needs: ['file'],
   inputs: [
+    PAGES_FIELD,
     {
       id: 'dpi',
-      label: 'PNG Resolution (DPI)',
+      label: 'Picture quality',
       type: 'select',
       defaultValue: '150',
       options: [
-        { label: 'Standard Web (72 DPI)', value: '72' },
-        { label: 'High Definition (150 DPI)', value: '150' },
-        { label: 'Crisp Vector Print (300 DPI)', value: '300' }
+        { label: 'Small (72 DPI): for screens and sharing', value: '72' },
+        { label: 'Good (150 DPI): the usual choice', value: '150' },
+        { label: 'Print (300 DPI): large files', value: '300' }
       ],
       required: true
-    },
-    {
-      id: 'page',
-      label: 'Page to Convert',
-      type: 'number',
-      defaultValue: 1,
-      min: 1,
-      step: 1,
-      required: true,
-      help: 'The first page is converted by default. Change this number to convert another page.'
     }
   ],
   examples: [
-    { label: 'HD PNG (150 DPI)', values: { dpi: '150', page: 1 } }
+    { label: 'Whole PDF, good quality', values: { pages: 'all', dpi: '150' } },
+    { label: 'First page only', values: { pages: '1', dpi: '150' } }
   ],
   async run(inputs, ctx) {
-    const { bytes, name } = getUserFile(inputs, ctx);
-    const pdfBytes = bytes || await getSampleDoc();
-    const info = await getPdfPageInfo(pdfBytes);
-
-    const pageNumber = Math.trunc(Number(inputs.page) || 1);
-    if (pageNumber < 1 || pageNumber > info.pageCount) {
-      throw new ToolUserError(
-        'Page out of range',
-        `This PDF has ${info.pageCount} page${info.pageCount === 1 ? '' : 's'}.`,
-        `Choose a page between 1 and ${info.pageCount}.`,
-        'page'
-      );
-    }
-
-    const dpi = Math.min(600, Math.max(36, Number(inputs.dpi) || 150));
-    const [page] = await renderPdfPages(pdfBytes, { dpi, format: 'png', pages: [pageNumber] }, name);
-
-    return {
-      type: 'image',
-      title: 'PDF Page Converted to PNG',
-      headline: `Page ${pageNumber} of ${info.pageCount} converted to lossless PNG at ${dpi} DPI`,
-      badge: { label: `${dpi} DPI PNG`, color: 'blue' },
-      details: [
-        { label: 'Page', value: `${pageNumber} of ${info.pageCount}` },
-        { label: 'Dimensions', value: `${page.width} × ${page.height} px` },
-        { label: 'Resolution', value: `${dpi} DPI` },
-        { label: 'Format', value: 'Lossless PNG' }
-      ],
-      preview: { type: 'image', dataUrl: page.dataUrl },
-      download: { filename: page.filename, mimeType: page.mimeType, content: page.dataUrl },
-      files: [{ name: page.filename, mimeType: page.mimeType, dataUrl: page.dataUrl }],
-      copyText: `Converted page ${pageNumber} of ${info.pageCount} from ${name || 'your PDF'} to PNG at ${dpi} DPI (${page.width} × ${page.height} px).`
-    };
+    return pdfPagesToPictures(inputs, ctx, 'png');
   }
 });

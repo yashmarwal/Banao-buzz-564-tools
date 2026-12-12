@@ -40,6 +40,8 @@ export function useToolSession(
   const [output, setOutput] = useState<any>(null);
   const [errorDetails, setErrorDetails] = useState<ToolErrorDetails | null>(null);
   const [executing, setExecuting] = useState(false);
+  // What a long job is doing right now ("Shrinking pictures: 12 of 80"), so a big file shows progress and not just a spinner.
+  const [progressText, setProgressText] = useState('');
   const [executionTime, setExecutionTime] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
@@ -137,6 +139,10 @@ export function useToolSession(
         }
 
         const ctx = {
+          onProgress: (progress: number, text?: string) => {
+            const pct = Math.round(Math.max(0, Math.min(1, progress > 1 ? progress / 100 : progress)) * 100);
+            setProgressText(text ? `${text} (${pct}%)` : `Working… ${pct}%`);
+          },
           files: inputs.__uploadedFiles || (inputs.file instanceof Uint8Array ? [{ name: inputs.fileName || 'upload', bytes: inputs.file, data: inputs.file, size: inputs.file.byteLength }] : undefined)
         };
         const res = await runToolEngine(def.slug || def.id, { ...inputs, currency: inputs.currency || getPreferredCurrency() }, ctx);
@@ -183,6 +189,7 @@ export function useToolSession(
     } finally {
       executingRef.current = false;
       setExecuting(false);
+      setProgressText('');
     }
   }, [inputs, tool, slug, scrollToResult, recordToolUsage, requireAuth]);
 
@@ -235,6 +242,7 @@ export function useToolSession(
     output, setOutput,
     errorDetails, setErrorDetails,
     executing,
+    progressText,
     executionTime,
     copied,
     isDragOver, setIsDragOver,

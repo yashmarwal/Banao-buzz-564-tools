@@ -23,7 +23,10 @@ export interface CompareResult {
   summaryText?: string;
 }
 
-const kb = (bytes: number) => `${(bytes / 1024).toFixed(1)} KB`;
+const kb = (bytes: number) =>
+  bytes >= 1024 * 1024 * 1024 ? `${(bytes / 1024 ** 3).toFixed(1)} GB`
+  : bytes >= 1024 * 1024 ? `${(bytes / 1024 ** 2).toFixed(1)} MB`
+  : `${(bytes / 1024).toFixed(1)} KB`;
 
 /** Before and after side by side: the two pictures, their sizes, and how much was saved. */
 export function CompareViewer({ data, onDownload }: { data: CompareResult; onDownload?: () => void }) {

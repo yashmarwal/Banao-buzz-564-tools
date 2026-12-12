@@ -7,6 +7,7 @@
 import { defineTool, ToolUserError } from '../../core/define-tool';
 import { applyEdits, ExportError } from '../../pdf-editor/export';
 import type { EditorElement } from '../../pdf-editor/types';
+import { bytesToDataUrl } from '../../core/base64';
 
 function toBytes(file: any): Uint8Array | null {
   if (!file) return null;
@@ -18,12 +19,7 @@ function toBytes(file: any): Uint8Array | null {
   return null;
 }
 
-function toDataUrl(bytes: Uint8Array): string {
-  if (typeof Buffer !== 'undefined') return `data:application/pdf;base64,${Buffer.from(bytes).toString('base64')}`;
-  let binary = '';
-  for (let i = 0; i < bytes.byteLength; i += 1) binary += String.fromCharCode(bytes[i]);
-  return `data:application/pdf;base64,${btoa(binary)}`;
-}
+const toDataUrl = (bytes: Uint8Array): string => bytesToDataUrl(bytes, 'application/pdf');
 
 export const pdfEditorTool = defineTool({
   id: 'pdf-editor',

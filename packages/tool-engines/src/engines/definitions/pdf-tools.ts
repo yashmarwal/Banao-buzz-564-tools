@@ -6,15 +6,11 @@
 import { PDFDocument, rgb, degrees, StandardFonts } from 'pdf-lib';
 import { defineTool, ToolDefinition, ToolUserError } from '../../core/define-tool';
 import { createSamplePDF } from '../../pdf';
+import { parsePageList } from '../../core/page-list';
+import { createZip } from '../../core/zip';
+import { formatFileSize } from '../../core/file-layer';
 
-function uint8ArrayToDataUrl(bytes: Uint8Array, mime: string): string {
-  let binary = '';
-  const len = bytes.byteLength;
-  for (let i = 0; i < len; i++) {
-    binary += String.fromCharCode(bytes[i]);
-  }
-  return `data:${mime};base64,${btoa(binary)}`;
-}
+import { bytesToDataUrl as uint8ArrayToDataUrl } from '../../core/base64';
 
 function toUint8Array(file?: any): Uint8Array | null {
   if (!file) return null;
@@ -45,7 +41,7 @@ export const pdfSplitterTool = defineTool({
   id: 'pdf-splitter',
   slug: 'pdf-splitter',
   title: 'PDF Page Splitter & Extractor',
-  summary: 'Extract specific pages or page ranges (e.g. 1-3, 5) from any PDF file in browser memory.',
+  summary: 'Pull pages out of a PDF: keep the ones you want in one new PDF, or split it into a separate PDF for every page.',
   category: 'PDF & Documents',
   categoryId: 'pdf-documents',
   status: 'ready',
@@ -53,16 +49,27 @@ export const pdfSplitterTool = defineTool({
   inputs: [
     {
       id: 'pages',
-      label: 'Page Ranges to Extract',
+      label: 'Which pages?',
       type: 'text',
       defaultValue: '1-2',
-      placeholder: 'e.g. 1-3, 5',
+      placeholder: 'e.g. 1-3, 5   or   2-last   or   odd',
       required: true,
-      help: 'Comma-separated page numbers or ranges (1-indexed)'
+      help: 'Page numbers and ranges, separated by commas. "last" means the last page, "5-" means page 5 to the end, "odd" and "even" also work.'
+    },
+    {
+      id: 'output',
+      label: 'Result',
+      type: 'select',
+      defaultValue: 'one',
+      options: [
+        { label: 'One PDF with these pages', value: 'one' },
+        { label: 'A separate PDF for each of these pages (ZIP)', value: 'each' }
+      ]
     }
   ],
   examples: [
-    { label: 'Extract Pages 1-2', values: { pages: '1-2' } }
+    { label: 'Extract Pages 1-2', values: { pages: '1-2', output: 'one' } },
+    { label: 'Every page as its own PDF', values: { pages: 'all', output: 'each' } }
   ],
   async run(inputs, ctx) {
     let pdfBytes: Uint8Array;
@@ -73,66 +80,60 @@ export const pdfSplitterTool = defineTool({
       pdfBytes = await getSample3PageDoc();
     }
 
-    const srcDoc = await PDFDocument.load(pdfBytes);
+    const srcDoc = await PDFDocument.load(pdfBytes, { updateMetadata: false });
     const totalPages = srcDoc.getPageCount();
+    const uniqueIndices = parsePageList(inputs.pages, totalPages, { field: 'pages' });
+    const each = inputs.output === 'each';
 
-    // Parse page ranges (e.g. "1-2, 4")
-    const rangeStr = String(inputs.pages || '1');
-    const pageIndices: number[] = [];
-    const parts = rangeStr.split(',').map(s => s.trim()).filter(Boolean);
-
-    for (const part of parts) {
-      if (part.includes('-')) {
-        const [startStr, endStr] = part.split('-').map(s => s.trim());
-        const start = Math.max(1, parseInt(startStr, 10));
-        const end = Math.min(totalPages, parseInt(endStr, 10));
-        for (let i = start; i <= end; i++) {
-          pageIndices.push(i - 1);
-        }
-      } else {
-        const p = parseInt(part, 10);
-        if (!isNaN(p) && p >= 1 && p <= totalPages) {
-          pageIndices.push(p - 1);
-        }
+    let resultBytes: Uint8Array;
+    if (each) {
+      const width = String(totalPages).length;
+      const files: { name: string; data: Uint8Array }[] = [];
+      for (let n = 0; n < uniqueIndices.length; n++) {
+        const idx = uniqueIndices[n];
+        ctx?.onProgress?.(n / uniqueIndices.length, `Saving page ${idx + 1} (${n + 1} of ${uniqueIndices.length})`);
+        const single = await PDFDocument.create();
+        const [copied] = await single.copyPages(srcDoc, [idx]);
+        single.addPage(copied);
+        files.push({ name: `page-${String(idx + 1).padStart(width, '0')}.pdf`, data: await single.save() });
+        await new Promise((resolve) => setTimeout(resolve, 0));
       }
+      resultBytes = createZip(files);
+    } else {
+      const newDoc = await PDFDocument.create();
+      const copiedPages = await newDoc.copyPages(srcDoc, uniqueIndices);
+      copiedPages.forEach(p => newDoc.addPage(p));
+      resultBytes = await newDoc.save();
     }
-
-    const uniqueIndices = Array.from(new Set(pageIndices)).sort((a, b) => a - b);
-    if (uniqueIndices.length === 0) {
-      throw new ToolUserError('Invalid Page Range', `Selected pages are outside document range (1 to ${totalPages}).`, 'Enter valid page numbers.', 'pages');
-    }
-
-    const newDoc = await PDFDocument.create();
-    const copiedPages = await newDoc.copyPages(srcDoc, uniqueIndices);
-    copiedPages.forEach(p => newDoc.addPage(p));
-
-    const resultBytes = await newDoc.save();
-    const dataUrl = uint8ArrayToDataUrl(resultBytes, 'application/pdf');
+    const dataUrl = uint8ArrayToDataUrl(resultBytes, each ? 'application/zip' : 'application/pdf');
 
     return {
       extractedPagesCount: uniqueIndices.length,
       originalTotalPages: totalPages,
       byteSize: resultBytes.byteLength,
+      each,
       dataUrl,
       resultBytes
     };
   },
   present(output) {
-    const sizeKb = (output.byteSize / 1024).toFixed(1);
+    const size = formatFileSize(output.byteSize);
     return {
-      headline: `Extracted ${output.extractedPagesCount} Pages Ready (${sizeKb} KB)`,
-      subheadline: `Extracted from original ${output.originalTotalPages}-page document.`,
-      badge: 'Extracted PDF',
-      dataUrl: output.dataUrl,
+      headline: output.each
+        ? `${output.extractedPagesCount} separate PDF${output.extractedPagesCount === 1 ? '' : 's'} ready (${size})`
+        : `Extracted ${output.extractedPagesCount} Pages Ready (${size})`,
+      subheadline: `Taken from your ${output.originalTotalPages}-page document.`,
+      badge: output.each ? 'ZIP of PDFs' : 'Extracted PDF',
+      dataUrl: output.each ? undefined : output.dataUrl,
       download: {
-        filename: 'split-pages.pdf',
-        mimeType: 'application/pdf',
+        filename: output.each ? 'split-pages.zip' : 'split-pages.pdf',
+        mimeType: output.each ? 'application/zip' : 'application/pdf',
         content: output.resultBytes
       },
       details: [
         { label: 'Pages Extracted', value: `${output.extractedPagesCount} pages` },
         { label: 'Original Page Count', value: `${output.originalTotalPages} pages` },
-        { label: 'Output File Size', value: `${sizeKb} KB` }
+        { label: 'Output File Size', value: size }
       ],
       copyText: `Extracted ${output.extractedPagesCount} pages from PDF.`
     };
@@ -160,10 +161,18 @@ export const pdfRotatePagesTool = defineTool({
         { label: '180° Half Turn', value: '180' },
         { label: '270° Counter-Clockwise (90° CCW)', value: '270' }
       ]
+    },
+    {
+      id: 'pages',
+      label: 'Which pages?',
+      type: 'text',
+      defaultValue: 'all',
+      placeholder: 'all, or e.g. 2, 4-6',
+      help: 'Leave as "all" to turn every page, or list just the pages that are sideways (for example 2, 4-6, or "even").'
     }
   ],
   examples: [
-    { label: 'Rotate 90° Clockwise', values: { rotation: '90' } }
+    { label: 'Rotate 90° Clockwise', values: { rotation: '90', pages: '1' } }
   ],
   async run(inputs, ctx) {
     let pdfBytes: Uint8Array;
@@ -176,19 +185,20 @@ export const pdfRotatePagesTool = defineTool({
 
     const rawAngle = parseInt(String(inputs.rotation || (inputs as any).input || '90'), 10);
     const angle = (rawAngle === 180 || rawAngle === 270) ? rawAngle : 90;
-    const doc = await PDFDocument.load(pdfBytes);
+    const doc = await PDFDocument.load(pdfBytes, { updateMetadata: false });
     const pages = doc.getPages();
+    const chosen = parsePageList(inputs.pages, pages.length, { field: 'pages', emptyMeansAll: true });
 
-    for (const page of pages) {
-      const current = page.getRotation().angle;
-      page.setRotation(degrees((current + angle) % 360));
+    for (const i of chosen) {
+      const current = pages[i].getRotation().angle;
+      pages[i].setRotation(degrees((current + angle) % 360));
     }
 
     const rotatedBytes = await doc.save();
     const dataUrl = uint8ArrayToDataUrl(rotatedBytes, 'application/pdf');
 
     return {
-      pagesCount: pages.length,
+      pagesCount: chosen.length,
       angle,
       byteSize: rotatedBytes.byteLength,
       dataUrl,
@@ -198,7 +208,7 @@ export const pdfRotatePagesTool = defineTool({
   present(output) {
     return {
       headline: `Rotated ${output.pagesCount} Page(s) by ${output.angle}°`,
-      subheadline: 'All pages rotated successfully in local browser memory.',
+      subheadline: 'Rotated on your device; nothing was uploaded.',
       badge: `${output.angle}° Rotation`,
       dataUrl: output.dataUrl,
       download: {
@@ -228,12 +238,12 @@ export const pdfDeletePagesTool = defineTool({
   inputs: [
     {
       id: 'pagesToDelete',
-      label: 'Page Numbers to Delete (1-indexed)',
+      label: 'Pages to delete',
       type: 'text',
       defaultValue: '2',
-      placeholder: 'e.g. 2, 4',
+      placeholder: 'e.g. 2, 4-6   or   last',
       required: true,
-      help: 'Comma-separated list of page numbers to permanently remove'
+      help: 'Page numbers and ranges, separated by commas ("last" is the last page). Your original file is not changed: you get a new copy without these pages.'
     }
   ],
   examples: [
@@ -248,21 +258,13 @@ export const pdfDeletePagesTool = defineTool({
       pdfBytes = await getSample3PageDoc();
     }
 
-    const doc = await PDFDocument.load(pdfBytes);
+    const doc = await PDFDocument.load(pdfBytes, { updateMetadata: false });
     const totalPages = doc.getPageCount();
 
-    let delList = String(inputs.pagesToDelete || (inputs as any).input || '2')
-      .split(',')
-      .map(s => parseInt(s.trim(), 10))
-      .filter(n => !isNaN(n) && n >= 1 && n <= totalPages)
-      .map(n => n - 1)
-      .sort((a, b) => b - a); // Delete highest index first to avoid index shifting
-
-    if (delList.length === 0 && totalPages > 1) {
-      delList = [1];
-    }
+    // Highest first, so removing one page never shifts the ones still to be removed.
+    const delList = parsePageList(inputs.pagesToDelete ?? (inputs as any).input, totalPages, { field: 'pagesToDelete' }).sort((a, b) => b - a);
     if (delList.length >= totalPages) {
-      throw new ToolUserError('Cannot Delete All Pages', 'A PDF document must retain at least one page.', 'Select fewer pages to delete.', 'pagesToDelete');
+      throw new ToolUserError('That would delete every page', 'A PDF needs at least one page left.', 'Leave at least one page out of the list.', 'pagesToDelete');
     }
 
     for (const idx of delList) {

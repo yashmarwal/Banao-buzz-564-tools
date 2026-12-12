@@ -102,8 +102,8 @@ export const pdfToPowerPointTool = defineTool({
     } catch {
       throw new ToolUserError('This PDF could not be opened', `"${pdf.name}" could not be read. It may be damaged or protected with a password.`, 'Remove the password or try another copy of the file.', 'file');
     }
-    if (pageCount > 150) {
-      throw new ToolUserError('That PDF is long', `It has ${pageCount} pages. A presentation here can have up to 150 slides.`, 'Split the PDF into smaller parts first with the PDF Splitter.', 'file');
+    if (pageCount > 400) {
+      throw new ToolUserError('That PDF is long', `It has ${pageCount} pages. A presentation here can have up to 400 slides.`, 'Split the PDF into smaller parts first with the PDF Splitter.', 'file');
     }
 
     const slides: Slide[] = [];
@@ -120,23 +120,32 @@ export const pdfToPowerPointTool = defineTool({
       pictureFor = pictureFor.filter((p) => !(pageText[p - 1] ?? '').trim());
     }
 
-    const rendered = new Map<number, { dataUrl: string; width: number; height: number }>();
+    // Each page is turned into its picture bytes the moment it is drawn, and the text form of it is thrown away, so a
+    // long PDF holds one copy of each page and not two.
+    const rendered = new Map<number, { bytes: Uint8Array; width: number; height: number }>();
     if (pictureFor.length > 0) {
-      const pages = await renderPdfPages(
+      await renderPdfPages(
         pdf.bytes,
-        { dpi: 130, format: 'jpeg', quality: 0.85, pages: pictureFor, onPage: (done, total) => ctx?.onProgress?.(0.1 + 0.8 * (done / total), `Drawing page ${done} of ${total}`) },
+        {
+          dpi: 130,
+          format: 'jpeg',
+          quality: 0.85,
+          pages: pictureFor,
+          onPage: (done, total) => ctx?.onProgress?.(0.1 + 0.8 * (done / total), `Drawing page ${done} of ${total}`),
+          onRendered: (p) => {
+            rendered.set(p.pageNumber, { bytes: imageBytesOf(p.dataUrl)!, width: p.width, height: p.height });
+            if (!firstPreview) firstPreview = p.dataUrl;
+          }
+        },
         pdf.name
       );
-      for (const p of pages) rendered.set(p.pageNumber, { dataUrl: p.dataUrl, width: p.width, height: p.height });
     }
 
     for (let page = 1; page <= pageCount; page++) {
       const picture = rendered.get(page);
       if (picture) {
-        const bytes = imageBytesOf(picture.dataUrl)!;
-        slides.push({ image: bytes, imageSize: { w: picture.width, h: picture.height }, alt: `Page ${page} of ${pdf.name}` });
+        slides.push({ image: picture.bytes, imageSize: { w: picture.width, h: picture.height }, alt: `Page ${page} of ${pdf.name}` });
         pictureSlides++;
-        if (!firstPreview) firstPreview = picture.dataUrl;
       } else {
         slides.push(...splitIntoSlides(`Page ${page}`, toParagraphs(pageText[page - 1] ?? '')));
         textSlides++;

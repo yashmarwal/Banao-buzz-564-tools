@@ -4,6 +4,8 @@
  * A tool that already has its own comparison keeps it.
  */
 
+import { formatFileSize } from './file-layer';
+
 export const COMPARED_FILE_TOOLS = new Set([
   'jpg-png-converter', 'webp-to-jpg-png-svg-converter', 'png-svg-converter', 'avif-to-jpg-png-converter',
   'heic-to-jpg-png-converter', 'bulk-image-format-converter', 'image-cropper', 'image-flipper-rotator',
@@ -25,12 +27,14 @@ export function dataUrlBytes(url: unknown): number {
   return body.length;
 }
 
-const kb = (bytes: number) => `${(bytes / 1024).toFixed(1)} KB`;
+const kb = formatFileSize;
 
 /** Adds a before-and-after comparison to a result, when it is a file tool that changed a file. */
 export function addFileComparison(view: any, slug: string, files: any[] | undefined): any {
   if (!view || typeof view !== 'object' || view.customViewer || !COMPARED_FILE_TOOLS.has(slug)) return view;
   const list = Array.isArray(files) ? files : [];
+  // Many images in one go have their own per-file table; a before/after of just the first would hide it.
+  if (slug === 'bulk-image-format-converter' && list.length > 1) return view;
   const beforeBytes = list.reduce((sum, file) => sum + bytesOf(file), 0);
   if (list.length === 0 || beforeBytes <= 0) return view;
 

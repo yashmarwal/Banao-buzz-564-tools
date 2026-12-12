@@ -5,6 +5,7 @@
 
 import { defineTool, ToolDefinition, ToolUserError } from '../../core/define-tool';
 import { processImageInBrowser } from '../../core/image-canvas-helper';
+import { compressManyImages, pickedImagesOf } from './image-rebuilt-tools';
 
 export const imageCompressorTool = defineTool({
   id: 'image-compressor',
@@ -16,6 +17,15 @@ export const imageCompressorTool = defineTool({
   status: 'ready',
   needs: ['file'],
   inputs: [
+    {
+      id: 'file',
+      label: 'Upload Images',
+      type: 'file',
+      accept: 'image/*,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif',
+      multiple: true,
+      required: false,
+      help: 'Add one picture or many. Several come back together in one ZIP.'
+    },
     {
       id: 'quality',
       label: 'Compression Quality (10% to 100%)',
@@ -48,7 +58,10 @@ export const imageCompressorTool = defineTool({
     const quality = Math.max(0.1, Math.min(1.0, (Number(inputs.quality) || 75) / 100));
     const mime = String(inputs.format || 'image/jpeg');
 
-    const file = ctx?.files?.[0] || inputs.file;
+    const many = pickedImagesOf(inputs, ctx);
+    if (many.length > 1) return compressManyImages(many, mime, quality, ctx);
+
+    const file = ctx?.files?.[0] || (Array.isArray(inputs.file) ? inputs.file[0] : inputs.file);
     const hasFile = Boolean(
       file && (
         typeof file === 'string'
@@ -119,6 +132,7 @@ export const imageCompressorTool = defineTool({
   },
   /** What the compression will come to, before the person presses the button. Null when there is no file. */
   async estimate(inputs: Record<string, any>, ctx?: any) {
+    if (pickedImagesOf(inputs, ctx).length > 1) return null;
     const file = ctx?.files?.[0] || inputs.file;
     if (!file) return null;
     const out = await imageCompressorTool.run(inputs, ctx);
@@ -140,6 +154,7 @@ export const imageCompressorTool = defineTool({
     };
   },
   present(output) {
+    if (output.batch) return output.view;
     if (output.noFile || !output.originalSizeBytes) {
       return {
         headline: 'Upload an image to compress it',

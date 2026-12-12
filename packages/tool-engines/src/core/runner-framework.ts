@@ -216,14 +216,29 @@ export async function runToolEngine(
     if (err instanceof ToolUserError) {
       return { success: false, error: err, durationMs };
     }
-    return {
-      success: false,
-      error: new ToolUserError(
-        'Calculation Error',
-        err.message || 'An unexpected error occurred during processing.',
-        'Please verify your input values and try again.'
-      ),
-      durationMs
-    };
+    return { success: false, error: friendlyRunError(err, Array.isArray(tool.needs) && tool.needs.includes('file')), durationMs };
   }
+}
+
+/** A failure the person can act on, in their words: not "Invalid array length" or a parser's message. */
+function friendlyRunError(err: any, isFileTool: boolean): ToolUserError {
+  const message = String(err?.message || '');
+  if (err instanceof RangeError || /allocation failed|out of memory|invalid (typed )?array length|invalid string length|Array buffer allocation/i.test(message)) {
+    return new ToolUserError(
+      'This file is too big for your device',
+      'Your device ran out of memory while working on it. Nothing was uploaded and nothing is lost.',
+      'Close other tabs and try again, or split the file into smaller parts and do them one at a time.'
+    );
+  }
+  if (isFileTool && /encrypt|password/i.test(message)) {
+    return new ToolUserError('This file is password-protected', 'It cannot be opened without its password.', 'Open it in a PDF viewer, save a copy without the password, then try again.');
+  }
+  if (isFileTool && /no pdf header|failed to parse|invalid (object|pdf)|unexpected (token|end)|bad xref|corrupt|cannot read properties of undefined/i.test(message)) {
+    return new ToolUserError('This file could not be read', 'It is damaged or is not really a PDF.', 'Open it in a PDF viewer to check it, then choose a working copy.');
+  }
+  return new ToolUserError(
+    isFileTool ? 'This file could not be processed' : 'Calculation Error',
+    message || 'An unexpected error occurred during processing.',
+    isFileTool ? 'Try a different copy of the file.' : 'Please verify your input values and try again.'
+  );
 }

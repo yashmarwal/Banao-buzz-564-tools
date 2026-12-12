@@ -23,7 +23,7 @@ function FormToolRunner({ tool }: ToolRunnerProps) {
   const session = useToolSession(tool, { shortcut: !live });
   const {
     showCurrencyPicker, resultRef, inputs, setInputs, output, setOutput,
-    errorDetails, setErrorDetails, executing, executionTime, copied,
+    errorDetails, setErrorDetails, executing, progressText, executionTime, copied,
     handleExecute, handleCopy, handleReset, handleDownload
   } = session;
 
@@ -150,7 +150,7 @@ function FormToolRunner({ tool }: ToolRunnerProps) {
           className="flex flex-1 items-center justify-center gap-2 rounded-xl border-2 border-pop-ink bg-accent px-4 py-3 font-display text-sm font-extrabold text-white shadow-toon-sm transition-colors hover:bg-accent-hover disabled:opacity-50 dark:border-black"
         >
           <Play className="w-4 h-4 fill-white" />
-          <span>{inputs.__reading ? 'Reading file…' : getActionButtonLabel(tool, executing)}</span>
+          <span>{inputs.__reading ? 'Reading file…' : getActionButtonLabel(tool, executing, progressText)}</span>
         </button>
       </div>}
     </div>
