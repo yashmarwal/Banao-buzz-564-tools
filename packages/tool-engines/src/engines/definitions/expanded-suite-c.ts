@@ -5,6 +5,9 @@
 
 import { defineTool, ToolUserError } from '../../core/define-tool';
 
+
+const monthYear = () => new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
 const LEGAL_DISCLAIMER = 'Notice: Provided for informational purposes only; does not constitute formal legal advice. Consult an attorney for binding legal matters.';
 
 // -------------------------------------------------------------
@@ -57,7 +60,7 @@ export const termsOfServiceTool = defineTool({
   run(inputs) {
     const name = String(inputs.serviceName || 'App');
     const comp = String(inputs.company || 'Company');
-    const tos = `# Terms of Service for ${name}\n\n**Effective Date:** November 2026\n\n1. Acceptance of Terms: By accessing ${name}, you agree to these terms.\n2. Permitted Use: Tools are provided for local lawful execution on your device.\n3. Disclaimer: THE SERVICE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.\n4. Operator: Operated by ${comp}.\n\n---\n*${LEGAL_DISCLAIMER}*`;
+    const tos = `# Terms of Service for ${name}\n\n**Effective Date:** ${monthYear()}\n\n1. Acceptance of Terms: By accessing ${name}, you agree to these terms.\n2. Permitted Use: Tools are provided for local lawful execution on your device.\n3. Disclaimer: THE SERVICE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.\n4. Operator: Operated by ${comp}.\n\n---\n*${LEGAL_DISCLAIMER}*`;
     return { tos, name, disclaimer: LEGAL_DISCLAIMER };
   },
   present(output) {

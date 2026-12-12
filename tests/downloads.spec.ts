@@ -3,7 +3,7 @@ import fs from 'node:fs';
 
 /** A downloaded file is a real file: the invoice PDF that lands on disk starts like a PDF, ends like one, and opens. */
 async function downloadAfterRun(page: Page) {
-  await page.getByRole('button', { name: /^(Run Tool|Generate|Calculate|Create)/ }).first().click();
+  await page.getByTestId('run-tool').first().click();
   const button = page.getByRole('button', { name: /download/i }).first();
   await expect(button).toBeVisible();
   const [download] = await Promise.all([page.waitForEvent('download'), button.click()]);
@@ -35,7 +35,7 @@ test('an invoice typed the way people type it (a description with commas, a pric
 test('an invoice line with no price is refused with a message that names the line, and nothing downloads', async ({ page }) => {
   await page.goto('/tool/gst-vat-invoice-generator');
   await page.getByLabel(/Line Items/).fill('Good line, 1, 100\nConsulting');
-  await page.getByRole('button', { name: /^(Run Tool|Generate|Calculate|Create)/ }).first().click();
+  await page.getByTestId('run-tool').first().click();
   await expect(page.getByText(/Line 2/).first()).toBeVisible();
   await expect(page.getByRole('button', { name: /download/i })).toHaveCount(0);
 });

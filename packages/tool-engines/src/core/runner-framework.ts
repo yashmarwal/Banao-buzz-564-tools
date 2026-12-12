@@ -5,6 +5,7 @@
  * Produces structured ResultView for human display.
  */
 
+import { resolveDateTokens } from './date-tokens';
 import { addFileComparison } from './file-compare';
 import {
   type ToolDefinition,
@@ -138,6 +139,7 @@ export async function runToolEngine(
 }> {
   const startTime = performance.now();
   const tool = getToolDefinition(idOrSlug);
+  rawInputs = resolveDateTokens(rawInputs);
 
   if (!tool) {
     const durationMs = Math.round(performance.now() - startTime);

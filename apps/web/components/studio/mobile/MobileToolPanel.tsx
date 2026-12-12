@@ -252,6 +252,7 @@ export function MobileToolPanel({ tool, active, prefill, onPrefillApplied, tabId
               <RotateCcw className="h-5 w-5" aria-hidden="true" />
             </button>
             <button
+              data-testid="run-tool"
               type="button"
               onClick={handleExecute}
               disabled={busy}

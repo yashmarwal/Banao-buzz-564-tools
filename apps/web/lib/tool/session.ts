@@ -24,6 +24,22 @@ export interface DownloadFile {
 
 const BOOLEAN_TYPES = new Set(['checkbox', 'toggle', 'boolean']);
 
+/** "@today", "@today+30": a date relative to the person's own today (same rule as the engines' date-tokens). */
+export function resolveDateTokens<T extends Record<string, any>>(values: T): T {
+  const out: Record<string, any> = {};
+  const now = new Date();
+  const p = (n: number) => String(n).padStart(2, '0');
+  for (const k of Object.keys(values)) {
+    const v = values[k];
+    const m = typeof v === 'string' ? /^@today([+-]\d+)?$/.exec(v) : null;
+    if (m) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (m[1] ? Number(m[1]) : 0));
+      out[k] = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    } else out[k] = v;
+  }
+  return out as T;
+}
+
 /**
  * Starting values for a tool's form: field defaults, then the first example, then currency.
  * With no definition (legacy tools) the caller's fallback is returned untouched.
@@ -48,7 +64,7 @@ export function initialInputsFor(
   // freshly added photo would otherwise quietly change a corner of it.
   for (const f of def.inputs) if (f.type === 'region') initial[f.id] = '';
   initial.currency = currency;
-  return initial;
+  return resolveDateTokens(initial);
 }
 
 /**

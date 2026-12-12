@@ -1,5 +1,6 @@
 'use client';
 
+import { SpinWheelViewer } from './SpinWheelViewer';
 import { AnimatedCheck } from '@/components/motion/AnimatedCheck';
 import { Collapse } from '@/components/ui/Collapse';
 import { safeSvg } from '@/lib/safeHtml';
@@ -113,6 +114,9 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
   }
   if (view.customViewer === 'jwt' && view.customData) {
     return <JWTViewer data={view.customData} />;
+  }
+  if (view.customViewer === 'spin-wheel') {
+    return <SpinWheelViewer names={Array.isArray(view.customData?.names) ? view.customData.names : []} />;
   }
   if (view.customViewer === '2048' || toolTitle?.includes('2048')) {
     return <Game2048Viewer initialData={view.customData} />;

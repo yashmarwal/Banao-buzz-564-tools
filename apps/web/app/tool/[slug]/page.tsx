@@ -73,7 +73,7 @@ function getToolFaqs(tool: ToolItem) {
 
   return [
     {
-      q: `How does the ${tool.title} calculate results?`,
+      q: `How does the ${tool.title} work?`,
       a: isCalc
         ? `The calculator computes results instantly in your browser using verified standard mathematical and financial formulas. Computations occur entirely on your local device.`
         : isPdf
@@ -104,16 +104,10 @@ function getToolFaqs(tool: ToolItem) {
 }
 
 function getHowItWorks(tool: ToolItem) {
-  if (tool.categoryId.includes('calculator') || tool.engineType === 'calculator') {
-    return `Enter your input values in the designated fields above. The calculator validates each number in real-time and applies official mathematical formulas to compute your results. You can copy the calculated values directly to your clipboard or reset the inputs at any time.`;
-  }
-  if (tool.categoryId.includes('pdf')) {
-    return `Select or drop your PDF documents into the drop zone. The tool inspects your document structure locally in your browser's memory, applies the selected operations, and generates a clean, downloadable PDF file without sending any data over the internet.`;
-  }
-  if (tool.categoryId.includes('image')) {
-    return `Upload or drag-and-drop your image file. The browser processes image pixels locally using HTML5 Canvas and client-side encoding algorithms, allowing you to preview the result and download optimized assets immediately.`;
-  }
-  return `Provide your text, data, or file input in the field above and click run. The tool processes your data client-side in memory and presents clean, human-readable results ready to copy or download.`;
+  // Built from the tool's own description, so it always describes this tool and not a generic one.
+  const what = tool.description.trim().replace(/\s+$/, '');
+  const ending = /[.!?]$/.test(what) ? what : `${what}.`;
+  return `${ending} Add your input above, press the button, then copy or download the result. Everything happens on your device in this browser tab, so your files and text are never uploaded.`;
 }
 
 export default async function ToolDetailPage({ params }: ToolPageProps) {

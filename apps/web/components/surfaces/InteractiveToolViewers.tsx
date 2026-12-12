@@ -24,6 +24,16 @@ import {
 // ============================================================
 // 1. YOUTUBE THUMBNAIL VIEWER
 // ============================================================
+/** "#0F62FE" -> "cmyk(94%, 61%, 0%, 0%)" for swatches whose data carries no CMYK of its own. */
+function cmykOf(hex: string): string {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+  if (!m) return '';
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16) / 255);
+  const k = 1 - Math.max(r, g, b);
+  const c = (v: number) => (k >= 1 ? 0 : Math.round(((1 - v - k) / (1 - k)) * 100));
+  return `cmyk(${c(r)}%, ${c(g)}%, ${c(b)}%, ${Math.round(k * 100)}%)`;
+}
+
 export function YouTubeThumbnailViewer({ data }: { data: YouTubeThumbnailResult }) {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [selectedQuality, setSelectedQuality] = useState<'maxres' | 'standard' | 'high' | 'medium'>('maxres');
@@ -53,8 +63,8 @@ export function YouTubeThumbnailViewer({ data }: { data: YouTubeThumbnailResult 
         <div className="px-4 py-2.5 bg-white dark:bg-[#13161C] border-b border-[#E2E5EB] dark:border-[#2B3242] flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-rose-600" />
-            <span className="text-xs font-bold text-[#111827] dark:text-white font-mono uppercase tracking-wider">
-              YouTube Video ID: {data.videoId}
+            <span className="text-xs font-bold text-[#111827] dark:text-white font-mono tracking-wider">
+              YouTube video ID: {data.videoId}
             </span>
           </div>
           <a
@@ -198,7 +208,7 @@ export function ColorPaletteViewer({ data }: { data: ColorPaletteResult }) {
           { label: 'HEX', value: data.hex },
           { label: 'RGB', value: data.rgb },
           { label: 'HSL', value: data.hsl },
-          { label: 'CMYK', value: data.cmyk }
+          { label: 'CMYK', value: data.cmyk || cmykOf(data.hex) }
         ].map((fmt) => (
           <div
             key={fmt.label}

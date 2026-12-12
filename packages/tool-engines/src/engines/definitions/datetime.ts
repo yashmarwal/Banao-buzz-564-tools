@@ -5,6 +5,7 @@
 
 import { defineTool, ToolDefinition, ToolUserError } from '../../core/define-tool';
 import { calculatePregnancyDueDate } from '../../core/archetypes';
+import { resolveDateToken } from '../../core/date-tokens';
 
 // 1. Pregnancy Due Date & Milestone Calculator
 export const pregnancyDueDateTool = defineTool({
@@ -20,7 +21,7 @@ export const pregnancyDueDateTool = defineTool({
       id: 'lastPeriodDate',
       label: 'First Day of Last Period (LMP)',
       type: 'date',
-      defaultValue: '2026-02-01',
+      defaultValue: '@today-70',
       required: true,
       help: 'The date your last menstrual period began'
     },
@@ -38,8 +39,8 @@ export const pregnancyDueDateTool = defineTool({
     }
   ],
   examples: [
-    { label: 'Standard 28-Day Cycle (Feb 1, 2026)', values: { lastPeriodDate: '2026-02-01', cycleLength: 28 } },
-    { label: 'Longer 32-Day Cycle', values: { lastPeriodDate: '2026-02-01', cycleLength: 32 } }
+    { label: '10 weeks along, 28-day cycle', values: { lastPeriodDate: '@today-70', cycleLength: 28 } },
+    { label: '20 weeks along, 32-day cycle', values: { lastPeriodDate: '@today-140', cycleLength: 32 } }
   ],
   run(inputs) {
     const lmp = String(inputs.lastPeriodDate || '');
@@ -97,25 +98,26 @@ export const daysUntilDateTool = defineTool({
       id: 'targetDate',
       label: 'Target Date',
       type: 'date',
-      defaultValue: '2026-12-31',
+      defaultValue: '@today+30',
       required: true,
       help: 'Date to count down to or measure distance from'
     },
     {
       id: 'startDate',
-      label: 'Start Date (Optional, defaults to Today)',
+      label: 'Count from (leave empty for today)',
       type: 'date',
-      defaultValue: '2026-01-01',
-      help: 'Leave as start of period or today'
+      defaultValue: '',
+      help: 'Empty means today'
     }
   ],
   examples: [
-    { label: 'New Year Countdown', values: { targetDate: '2027-01-01', startDate: '2026-11-20' } },
-    { label: 'Summer Vacation', values: { targetDate: '2026-07-04', startDate: '2026-01-01' } }
+    { label: '30 days from today', values: { targetDate: '@today+30', startDate: '' } },
+    { label: '100 days from today', values: { targetDate: '@today+100', startDate: '' } }
   ],
   run(inputs) {
-    const targetStr = String(inputs.targetDate || '2026-12-31');
-    const startStr = inputs.startDate ? String(inputs.startDate) : new Date().toISOString().slice(0, 10);
+    const todayStr = resolveDateToken('@today') as string;
+    const targetStr = String(inputs.targetDate || todayStr);
+    const startStr = inputs.startDate ? String(inputs.startDate) : todayStr;
     const start = new Date(startStr);
     const target = new Date(targetStr);
 
@@ -163,6 +165,41 @@ export const daysUntilDateTool = defineTool({
 // Alias for date-distance-day-counter
 export const dateDistanceTool = daysUntilDateTool;
 
+
+/** Offset (ms) of a time zone from UTC at a given instant. */
+export function zoneOffsetMs(at: Date, zone: string): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: zone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit'
+  }).formatToParts(at);
+  const g = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+  return Date.UTC(g('year'), g('month') - 1, g('day'), g('hour'), g('minute'), g('second')) - Math.floor(at.getTime() / 1000) * 1000;
+}
+
+/**
+ * The instant at which the wall clock in `zone` reads the typed time. Accepts "15:30" (today in that zone),
+ * "2026-03-01 15:30", "2026-03-01T15:30", or a full ISO stamp with Z / offset (used as is). Null if unreadable.
+ */
+function zonedTimeToDate(text: string, zone: string): Date | null {
+  if (/(Z|[+-]\d{2}:?\d{2})$/i.test(text) && /\d{4}-\d{2}-\d{2}T/.test(text)) {
+    const d = new Date(text);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+  let y: number, mo: number, d: number, h: number, mi: number;
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{1,2}):(\d{2}))?$/.exec(text);
+  const t = /^(\d{1,2}):(\d{2})$/.exec(text);
+  if (m) { [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])]; h = Number(m[4] ?? 0); mi = Number(m[5] ?? 0); }
+  else if (t) {
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: zone }).format(new Date()).split('-').map(Number);
+    [y, mo, d] = today; h = Number(t[1]); mi = Number(t[2]);
+  } else return null;
+  if (h > 23 || mi > 59 || mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  const guess = Date.UTC(y, mo - 1, d, h, mi);
+  let result = guess - zoneOffsetMs(new Date(guess), zone);
+  result = guess - zoneOffsetMs(new Date(result), zone); // second pass settles daylight-saving edges
+  return new Date(result);
+}
+
 // 3. Time Zone Converter & World Clock
 export const timeZoneConverterTool = defineTool({
   id: 'time-zone-converter',
@@ -177,10 +214,9 @@ export const timeZoneConverterTool = defineTool({
       id: 'dateTime',
       label: 'Date & Time',
       type: 'text',
-      defaultValue: '2026-11-20T12:00',
-      required: true,
-      placeholder: 'YYYY-MM-DDTHH:mm',
-      help: 'Local or ISO format'
+      defaultValue: '',
+      placeholder: 'Empty = right now',
+      help: 'The time in the source time zone. Leave empty for right now, or type 15:30, or 2026-03-01 15:30.'
     },
     {
       id: 'sourceZone',
@@ -216,16 +252,15 @@ export const timeZoneConverterTool = defineTool({
     }
   ],
   examples: [
-    { label: 'London 12:00 PM to India', values: { dateTime: '2026-11-20T12:00', sourceZone: 'Europe/London', targetZone: 'Asia/Kolkata' } },
-    { label: 'New York 9:00 AM to Tokyo', values: { dateTime: '2026-11-20T09:00', sourceZone: 'America/New_York', targetZone: 'Asia/Tokyo' } }
+    { label: 'Right now in London, in India', values: { dateTime: '', sourceZone: 'Europe/London', targetZone: 'Asia/Kolkata' } },
+    { label: 'New York 9:00 AM to Tokyo', values: { dateTime: '09:00', sourceZone: 'America/New_York', targetZone: 'Asia/Tokyo' } }
   ],
   run(inputs) {
-    const dt = String(inputs.dateTime || '2026-11-20T12:00');
-    const date = new Date(dt);
-    if (isNaN(date.getTime())) throw new ToolUserError('Invalid Date', 'Please provide a valid ISO or date-time string.', 'Format: YYYY-MM-DDTHH:mm', 'dateTime');
-
     const src = String(inputs.sourceZone || 'UTC');
     const tgt = String(inputs.targetZone || 'Asia/Kolkata');
+    const dt = String(inputs.dateTime || '').trim();
+    const date = dt ? zonedTimeToDate(dt, src) : new Date();
+    if (!date) throw new ToolUserError('Check the time', 'That time is not valid.', 'Try 15:30, or 2026-03-01 15:30, or leave it empty for right now.', 'dateTime');
 
     const srcFmt = new Intl.DateTimeFormat('en-US', {
       timeZone: src,
@@ -242,7 +277,7 @@ export const timeZoneConverterTool = defineTool({
     }).format(date);
 
     return {
-      sourceDate: dt,
+      sourceDate: dt || 'now',
       sourceZone: src,
       sourceFormatted: srcFmt,
       targetZone: tgt,

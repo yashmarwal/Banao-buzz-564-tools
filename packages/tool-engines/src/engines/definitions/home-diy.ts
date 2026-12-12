@@ -574,45 +574,55 @@ export const fuelEconomyTripCostTool = defineTool({
   categoryId: 'home-diy-woodwork-sewing-everyday-life',
   status: 'ready',
   inputs: [
-    { id: 'distance', label: 'Trip Distance (miles)', type: 'number', defaultValue: 350, min: 1, unit: 'mi', required: true },
-    { id: 'mpg', label: 'Fuel Economy (MPG)', type: 'number', defaultValue: 28, min: 5, unit: 'mpg', required: true },
-    { id: 'gasPrice', label: 'Gas Price per Gallon', type: 'number', defaultValue: 3.50, min: 0.5, unit: '₹', required: true },
-    { id: 'passengers', label: 'Number of Travelers to Split', type: 'number', defaultValue: 4, min: 1, unit: 'people' }
+    {
+      id: 'units', label: 'Units', type: 'select', defaultValue: 'metric',
+      options: [
+        { label: 'Kilometres and litres (km, km/L, price per litre)', value: 'metric' },
+        { label: 'Miles and US gallons (mi, MPG, price per gallon)', value: 'us' }
+      ]
+    },
+    { id: 'distance', label: 'Trip distance', type: 'number', defaultValue: 400, min: 1, unit: 'km / mi', required: true, help: 'One way, or the whole round trip: whatever you will drive in total.' },
+    { id: 'economy', label: 'Fuel economy', type: 'number', defaultValue: 15, min: 1, unit: 'km/L or MPG', required: true, help: 'How far the car goes on one litre (km/L) or one gallon (MPG).' },
+    { id: 'gasPrice', label: 'Fuel price', type: 'number', defaultValue: 100, min: 0.1, unit: 'per L / gal', required: true },
+    { id: 'passengers', label: 'People sharing the cost', type: 'number', defaultValue: 4, min: 1, unit: 'people' }
   ],
   examples: [
-    { label: '350 mile road trip with 4 friends', values: { distance: 350, mpg: 28, gasPrice: 3.50, passengers: 4 } }
+    { label: '400 km trip, 15 km/L, 4 people', values: { units: 'metric', distance: 400, economy: 15, gasPrice: 100, passengers: 4 } },
+    { label: '350 mile trip, 28 MPG, 4 people', values: { units: 'us', distance: 350, economy: 28, gasPrice: 3.5, passengers: 4 } }
   ],
   run(inputs) {
-    const dist = Number(inputs.distance ?? 350);
-    const mpg = Number(inputs.mpg ?? 28);
-    const price = Number(inputs.gasPrice ?? 3.50);
+    const us = inputs.units === 'us';
+    const dist = Number(inputs.distance ?? 400);
+    const economy = Number(inputs.economy ?? inputs.mpg ?? 15);
+    const price = Number(inputs.gasPrice ?? 100);
     const pass = Math.max(1, Number(inputs.passengers ?? 4));
 
-    const gallonsUsed = dist / mpg;
-    const totalCost = gallonsUsed * price;
+    const fuelUsed = dist / economy; // litres (metric) or gallons (US)
+    const totalCost = fuelUsed * price;
     const costPerPerson = totalCost / pass;
-
-    // L/100km: 235.215 / MPG
-    const lPer100km = Number((235.215 / mpg).toFixed(1));
+    const lPer100km = us ? Number((235.215 / economy).toFixed(1)) : Number((100 / economy).toFixed(1));
+    const mpg = us ? economy : Number((economy * 2.35215).toFixed(1));
 
     return {
-      gallonsUsed: Number(gallonsUsed.toFixed(1)),
+      fuelUsed: Number(fuelUsed.toFixed(1)),
+      fuelUnit: us ? 'gallons' : 'litres',
       totalCost: Number(totalCost.toFixed(2)),
       costPerPerson: Number(costPerPerson.toFixed(2)),
       lPer100km,
+      mpg,
       pass
     };
   },
   present(output) {
     return {
-      headline: `${money(output.totalCost, output.currency)} Total Fuel (${money(output.costPerPerson, output.currency)} per person)`,
-      subheadline: `${output.gallonsUsed} gallons fuel used • ${output.lPer100km} L/100km`,
+      headline: `${money(output.totalCost, output.currency)} total fuel (${money(output.costPerPerson, output.currency)} per person)`,
+      subheadline: `${output.fuelUsed} ${output.fuelUnit} of fuel`,
       badge: `${money(output.costPerPerson, output.currency)} / person`,
       details: [
-        { label: 'Total Fuel Cost', value: `${money(output.totalCost, output.currency)}` },
-        { label: 'Per Person Split', value: `${money(output.costPerPerson, output.currency)}` },
-        { label: 'Gallons Required', value: `${output.gallonsUsed} gal` },
-        { label: 'Fuel Economy in Metric', value: `${output.lPer100km} L/100km` }
+        { label: 'Total fuel cost', value: `${money(output.totalCost, output.currency)}` },
+        { label: 'Each person pays', value: `${money(output.costPerPerson, output.currency)}` },
+        { label: `Fuel needed`, value: `${output.fuelUsed} ${output.fuelUnit}` },
+        { label: 'Same economy in other units', value: `${output.lPer100km} L/100km = ${output.mpg} MPG` }
       ],
       copyText: `Road trip fuel: ${money(output.totalCost, output.currency)} total (${money(output.costPerPerson, output.currency)} per person for ${output.pass} travelers)`
     };

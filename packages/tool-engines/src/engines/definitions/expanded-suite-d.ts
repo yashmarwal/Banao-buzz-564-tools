@@ -1211,40 +1211,18 @@ ${tableRows || '| - | - | No variables found | - |'}`;
     domain: 'camera-qr-ar-p2p-interactive-micro-apps',
     category: 'camera-qr-ar-p2p-interactive-micro-apps',
     inputs: [
-      { id: 'contestants', label: 'Contestants / Options (one per line)', type: 'text', defaultValue: 'Emma\nLiam\nSophia\nJackson\nOlivia\nNoah\nAva' },
-      { id: 'numberOfWinners', label: 'Number of Winners to Draw', type: 'number', defaultValue: 1, min: 1, max: 20 },
+      { id: 'contestants', label: 'Names or options (one per line)', type: 'textarea', defaultValue: 'Emma\nLiam\nSophia\nJackson\nOlivia\nNoah\nAva' },
     ],
     async run(inputs) {
-      const raw = parseString(inputs.contestants, '');
-      const list = raw.split('\n').map(s => s.trim()).filter(Boolean);
-      const count = Math.min(list.length, Math.max(1, Math.floor(parseNumeric(inputs.numberOfWinners, 1))));
-
-      if (list.length === 0) {
-        return { view: 'stats', headline: 'No contestants provided', stats: [], breakdown: [] };
-      }
-
-      // Fisher-Yates shuffle
-      const shuffled = [...list];
-      for (let i = shuffled.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-      }
-
-      const winners = shuffled.slice(0, count);
-
+      const names = parseString(inputs.contestants, '').split('\n').map((s) => s.trim()).filter(Boolean);
+      // The wheel itself (ResultViewRenderer's spin-wheel viewer) does the drawing, so every spin is a fresh fair pick.
       return {
         view: 'stats',
-        headline: `🎉 Winner: ${winners.join(', ')}`,
-        stats: [
-          { label: 'Selected Winner(s)', value: winners.join(', ') },
-          { label: 'Total Entries', value: `${list.length} participants` },
-          { label: 'Winning Odds', value: `1 in ${list.length} (${((1 / list.length) * 100).toFixed(1)}%)` },
-        ],
-        breakdown: [
-          `Random drawing executed across ${list.length} unique candidates.`,
-          `Winners: ${winners.map((w, idx) => `#${idx + 1}: ${w}`).join(', ')}.`,
-          `Zero bias, uniform distribution verified.`
-        ]
+        headline: `Wheel with ${names.length} ${names.length === 1 ? 'name' : 'names'}`,
+        customViewer: 'spin-wheel',
+        customData: { names },
+        stats: [{ label: 'Names on the wheel', value: names.length }],
+        breakdown: []
       };
     }
   }),
@@ -1258,8 +1236,8 @@ ${tableRows || '| - | - | No variables found | - |'}`;
     domain: 'camera-qr-ar-p2p-interactive-micro-apps',
     category: 'camera-qr-ar-p2p-interactive-micro-apps',
     inputs: [
-      { id: 'teamsList', label: 'Teams / Players (one per line)', type: 'text', defaultValue: 'Tigers\nEagles\nSharks\nWolves\nFalcons\nBears\nLions\nPanthers' },
-      { id: 'bracketType', label: 'Tournament Style', type: 'text', defaultValue: 'Single Elimination' },
+      { id: 'teamsList', label: 'Teams / Players (one per line, best first)', type: 'textarea', defaultValue: 'Tigers\nEagles\nSharks\nWolves\nFalcons\nBears\nLions\nPanthers' },
+      { id: 'bracketType', label: 'Tournament style', type: 'select', defaultValue: 'Single Elimination', options: [{ label: 'Single elimination (lose once and you are out)', value: 'Single Elimination' }, { label: 'Double elimination (lose twice and you are out)', value: 'Double Elimination' }] },
     ],
     async run(inputs) {
       const raw = parseString(inputs.teamsList, '');
@@ -1289,7 +1267,7 @@ ${tableRows || '| - | - | No variables found | - |'}`;
         text: `=== ROUND 1 MATCHUPS ===\n${matchups.join('\n')}`,
         breakdown: [
           `Seeded standard bracket pairings: Seed 1 faces Seed ${bracketSize}.`,
-          `Number of matches to determine champion: ${teams.length - 1}.`
+          style === 'Double Elimination' ? `Matches to find a champion: ${Math.max(0, 2 * teams.length - 2)} or ${Math.max(0, 2 * teams.length - 1)} (a team that loses once drops to the losers' bracket and is out on its second loss).` : `Matches to find a champion: ${Math.max(0, teams.length - 1)}.`
         ]
       };
     }

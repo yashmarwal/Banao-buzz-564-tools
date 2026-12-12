@@ -47,18 +47,10 @@ export function ToolErrorState({
           <AlertCircle className="w-5 h-5" />
         </div>
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-[10px] font-mono font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300">
-              {error.category.replace('_', ' ')}
-            </span>
-            <span className="text-[10px] font-mono text-[#9CA3AF]">
-              {error.code}
-            </span>
-          </div>
-          <h4 className="text-sm font-semibold text-[#111827] dark:text-white leading-tight">
+          <h4 className="text-[15px] font-bold text-[#111827] dark:text-white leading-tight">
             {error.title}
           </h4>
-          <p className="text-xs text-[#4B5563] dark:text-[#94A3B8] mt-1 leading-relaxed">
+          <p className="text-[13px] text-[#4B5563] dark:text-[#94A3B8] mt-1 leading-relaxed">
             {error.message}
           </p>
         </div>
@@ -67,7 +59,7 @@ export function ToolErrorState({
       {/* Helpful Guidance Hint */}
       {error.suggestion && (
         <div className="p-3 rounded-lg bg-[#F8F9FA] dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242] text-xs text-[#4B5563] dark:text-[#CBD5E1] flex items-start gap-2">
-          <span className="font-semibold text-[#0F62FE] dark:text-[#3B82F6] shrink-0 font-mono text-[11px]">HINT:</span>
+          <span className="font-semibold text-[#0F62FE] dark:text-[#3B82F6] shrink-0 text-[12px]">Try this:</span>
           <span>{error.suggestion}</span>
         </div>
       )}
@@ -82,7 +74,7 @@ export function ToolErrorState({
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#0F62FE] hover:bg-[#0043CE] text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Load Verified Sample</span>
+            <span>Try an example</span>
           </button>
         )}
 
@@ -94,7 +86,7 @@ export function ToolErrorState({
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white dark:bg-[#1C2029] border border-[#E2E5EB] dark:border-[#2B3242] text-xs font-medium text-[#4B5563] dark:text-[#CBD5E1] hover:bg-gray-50 dark:hover:bg-[#232834] transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5 text-[#6B7280]" />
-            <span>Reset Inputs</span>
+            <span>Start over</span>
           </button>
         )}
 
@@ -102,10 +94,10 @@ export function ToolErrorState({
         <button
           type="button"
           onClick={() => setShowDetails(!showDetails)}
-          className="ml-auto inline-flex items-center gap-1 text-[11px] font-mono text-[#6B7280] dark:text-[#94A3B8] hover:text-[#111827] dark:hover:text-white transition-colors cursor-pointer"
+          className="ml-auto inline-flex items-center gap-1 text-[12px] font-semibold text-[#6B7280] dark:text-[#94A3B8] hover:text-[#111827] dark:hover:text-white transition-colors cursor-pointer"
         >
           {showDetails ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
-          <span>{showDetails ? 'Hide Diagnostics' : 'Inspect Diagnostics'}</span>
+          <span>{showDetails ? 'Hide technical details' : 'Technical details'}</span>
         </button>
       </div>
 
@@ -116,7 +108,7 @@ export function ToolErrorState({
           className="view-in p-3 rounded-lg bg-[#111827] text-gray-200 text-xs font-mono space-y-2 border border-gray-800"
         >
           <div className="flex items-center justify-between text-[10px] text-gray-400 border-b border-gray-800 pb-1.5">
-            <span>DIAGNOSTIC REPORT</span>
+            <span>TECHNICAL DETAILS (for support)</span>
             <button
               type="button"
               onClick={handleCopyDiagnostics}

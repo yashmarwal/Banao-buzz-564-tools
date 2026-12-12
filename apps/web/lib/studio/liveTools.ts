@@ -10,6 +10,7 @@ export const LIVE_TOOL_IDS: ReadonlySet<string> = new Set([
   'pomodoro-focus-timer',
   'chess-clock-multi-player-turn-timer',
   '2048-offline-puzzle-game',
+  'spin-the-wheel-raffle-picker',
   'mouse-polling-rate-dpi-analyzer',
   'monitor-refresh-rate-frame-skip-tester',
   'keyboard-key-rollover-ghosting-tester',
@@ -19,4 +20,11 @@ export const LIVE_TOOL_IDS: ReadonlySet<string> = new Set([
 /** True when a tool is a live screen (see LIVE_TOOL_IDS). */
 export function isLiveTool(tool: { id: string; slug?: string }): boolean {
   return LIVE_TOOL_IDS.has(tool.slug || tool.id);
+}
+
+/** Live tools whose only "setting" is an engine detail, not something a person would choose (the game is played on its screen). */
+const LIVE_TOOLS_WITHOUT_SETTINGS: ReadonlySet<string> = new Set(['2048-offline-puzzle-game']);
+
+export function hasNoSettings(tool: { id: string; slug?: string }): boolean {
+  return LIVE_TOOLS_WITHOUT_SETTINGS.has(tool.slug || tool.id);
 }

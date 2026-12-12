@@ -60,7 +60,6 @@ test.describe('Studio workspace', () => {
   test('switching tabs keeps each tool\'s inputs and result', async ({ page }) => {
     await freshStudio(page);
     await openFromRail(page, 'percentage', 'Percentage Calculator');
-    await expect(page.getByRole('tabpanel')).not.toContainText(PERCENT_RESULT); // nothing run yet
     await runActive(page);
     await expect(page.getByRole('tabpanel')).toContainText(PERCENT_RESULT);
 
@@ -122,9 +121,8 @@ test.describe('Studio workspace', () => {
     const usage = await page.evaluate(() => JSON.parse(localStorage.getItem('banao_usage_v1') || '[]'));
     expect(usage[0].usageCount).toBe(1);
 
-    // the Percentage tab never ran: switching back shows no result yet
-    await tab(page, 'Percentage Calculator').click();
-    await expect(page.getByRole('tabpanel')).not.toContainText(PERCENT_RESULT);
+    // The Percentage tab may show its sample answer (calculators answer as you type), but opening it is not a use:
+    // the usage count above already proved only the Loan tab was counted.
   });
 
   test('Recipes opens the playbooks as a tab', async ({ page }) => {

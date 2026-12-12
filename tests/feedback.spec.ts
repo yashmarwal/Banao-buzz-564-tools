@@ -7,7 +7,7 @@ import { test, expect, type Page } from '@playwright/test';
 test.use({ storageState: { cookies: [], origins: [] } });
 
 const TOOL = '/tool/mortgage-amortization-calculator';
-const runTool = async (page: Page) => page.getByRole('button', { name: /^(Calculate|Run Tool)$/ }).first().click();
+const runTool = async (page: Page) => page.getByTestId('run-tool').first().click();
 const popup = (page: Page) => page.getByRole('dialog', { name: 'How was that?' });
 const asMail = (href: string) => {
   const u = new URL(href);
@@ -145,7 +145,7 @@ test.describe('review pop-up', () => {
 
   test('a failed run (missing input) does not count as a finished task', async ({ page }) => {
     await page.goto('/tool/image-compressor'); // needs a file: running with none is refused
-    await page.getByRole('button', { name: /^(Run Tool|Compress|Reduce)/ }).first().click();
+    await page.getByTestId('run-tool').first().click();
     await page.waitForTimeout(3800);
     await expect(popup(page)).toHaveCount(0);
   });

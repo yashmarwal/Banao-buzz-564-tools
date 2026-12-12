@@ -4,6 +4,9 @@
 
 import { defineTool, ToolUserError } from '../../core/define-tool';
 
+
+const monthYear = () => new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
 const LEGAL_DISCLAIMER = 'Notice: This template is provided for informational and educational purposes only; it does not constitute formal legal advice. Consult licensed legal counsel for binding contracts.';
 
 // 1. Open-Source License Picker & LICENSE Generator
@@ -89,7 +92,7 @@ export const privacyPolicyGeneratorTool = defineTool({
     const site = String(inputs.siteName || 'Banao Buzz').trim();
     const email = String(inputs.contactEmail || 'privacy@example.com').trim();
 
-    const policy = `# Privacy Policy for ${site}\n\n**Last Updated:** November 2026\n\n## 1. Zero Server-Side File Retention\nAt ${site}, your files and computation remain strictly on your local device. We do not upload, inspect, or store your documents, images, or input data on any external server.\n\n## 2. Local Storage and Cookies\nWe store your theme preferences and bookmarked favorite tools locally in your browser's \`localStorage\`. We do not deploy third-party advertising cookies or cross-site tracking scripts.\n\n## 3. Contact Us\nIf you have any questions regarding privacy practices, please contact us at **${email}**.\n\n---\n*${LEGAL_DISCLAIMER}*`;
+    const policy = `# Privacy Policy for ${site}\n\n**Last Updated:** ${monthYear()}\n\n## 1. Zero Server-Side File Retention\nAt ${site}, your files and computation remain strictly on your local device. We do not upload, inspect, or store your documents, images, or input data on any external server.\n\n## 2. Local Storage and Cookies\nWe store your theme preferences and bookmarked favorite tools locally in your browser's \`localStorage\`. We do not deploy third-party advertising cookies or cross-site tracking scripts.\n\n## 3. Contact Us\nIf you have any questions regarding privacy practices, please contact us at **${email}**.\n\n---\n*${LEGAL_DISCLAIMER}*`;
 
     return {
       policy,
@@ -186,7 +189,7 @@ export const changelogFormatterTool = defineTool({
     const added = String(inputs.added || '').trim().split('\n').filter(Boolean);
     const fixed = String(inputs.fixed || '').trim().split('\n').filter(Boolean);
 
-    let md = `## [${ver}] - 2026-11-20\n\n`;
+    let md = `## [${ver}] - ${new Date().toISOString().slice(0, 10)}\n\n`;
     if (added.length) {
       md += `### Added\n` + added.map(a => `- ${a.trim()}`).join('\n') + '\n\n';
     }

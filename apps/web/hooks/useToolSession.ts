@@ -16,6 +16,7 @@ import { CURRENCY_EVENT, getPreferredCurrency } from '@/components/CurrencySelec
 import { initialInputsFor, resolveCopyText, resolveDownload } from '@/lib/tool/session';
 import { saveFile } from '@/lib/tool/saveFile';
 import { announceTaskDone } from '@/lib/feedback';
+import { isAutoRunTool } from '@/lib/tool/autoRun';
 
 /**
  * Everything needed to run one tool: form values, result, errors, run/reset/copy/download.
@@ -25,7 +26,7 @@ export function useToolSession(
   tool: ToolItem,
   { shortcut = true, scrollToResult = true }: { shortcut?: boolean; scrollToResult?: boolean } = {}
 ) {
-  const { recordToolUsage, requireAuth } = useAuth();
+  const { recordToolUsage, requireAuth, canRun } = useAuth();
   const slug = tool.slug || tool.id;
   const toolDef = getToolDefinition(slug);
   // The currency picker belongs to money tools only, and only when the tool does
@@ -192,6 +193,43 @@ export function useToolSession(
       setProgressText('');
     }
   }, [inputs, tool, slug, scrollToResult, recordToolUsage, requireAuth]);
+
+  // Live answer: tools that are safe to answer as you type (see isAutoRunTool) show their result a moment after the
+  // last change, with no Run press. It is quiet: no scrolling, no sound, and a half-typed value shows its hint
+  // beside the field instead of an error box. The Run button still works.
+  const liveUsageRecorded = useRef(false);
+  // Opening a tool and seeing its sample answer is not using it: usage counts once the person changes something.
+  const firstSeenInputs = useRef<string | null>(null);
+  useEffect(() => { liveUsageRecorded.current = false; firstSeenInputs.current = null; }, [slug]);
+  const autoRun = isAutoRunTool(tool, toolDef);
+  useEffect(() => {
+    if (!autoRun || !canRun || Object.keys(inputs).length === 0 || inputs.__reading) return;
+    let stale = false;
+    const snapshot = JSON.stringify(inputs);
+    if (firstSeenInputs.current === null) firstSeenInputs.current = snapshot;
+    const timer = setTimeout(async () => {
+      if (executingRef.current) return;
+      const res = await runToolEngine(slug, { ...inputs, currency: inputs.currency || getPreferredCurrency() }, {});
+      if (stale || executingRef.current) return;
+      if (res.success) {
+        setOutput(res.resultView);
+        setErrorDetails(null);
+        setFieldErrors({});
+        setExecutionTime(res.durationMs);
+        if (!liveUsageRecorded.current && snapshot !== firstSeenInputs.current) {
+          liveUsageRecorded.current = true;
+          void recordToolUsage(tool.id, tool.categoryId);
+        }
+      } else {
+        setOutput(null);
+        setErrorDetails(null);
+        setFieldErrors(res.error.fieldId ? { [res.error.fieldId]: res.error.message } : {});
+      }
+    }, 350);
+    return () => { stale = true; clearTimeout(timer); };
+    // recordToolUsage and tool are stable for a given tool; the answer follows the inputs
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inputs, autoRun, canRun, slug]);
 
   // Keyboard shortcut: Ctrl/Cmd + Enter to run. Pass { shortcut: false } for background tabs
   // so one key press never runs every open tool.

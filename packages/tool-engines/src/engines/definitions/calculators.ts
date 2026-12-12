@@ -376,8 +376,9 @@ export const tipCalculatorTool = defineTool({
     }
   ],
   examples: [
-    { label: 'Zero Tip ($100, 0% Tip, 1 Person)', values: { billAmount: 100, tipPercent: 0, split: 1 } },
-    { label: 'Dinner for 2 ($80, 18% Tip)', values: { billAmount: 80, tipPercent: 18, split: 2 } }
+    { label: 'Dinner for 2 (80 bill, 18% tip)', values: { billAmount: 80, tipPercent: 18, split: 2 } },
+    { label: 'Dinner for 4 (200 bill, 10% tip)', values: { billAmount: 200, tipPercent: 10, split: 4 } },
+    { label: 'No tip, just split (100 between 3)', values: { billAmount: 100, tipPercent: 0, split: 3 } }
   ],
   run(inputs) {
     const bill = Math.max(0, Number(inputs.billAmount) ?? 0);
@@ -394,7 +395,7 @@ export const tipCalculatorTool = defineTool({
   present(output) {
     return {
       headline: `Each Person Pays: ${money(output.perPerson, output.currency, 2, 2)}`,
-      subheadline: `Total Bill: ${money(output.total, output.currency, 2, 2)} (${money(output.tipAmount, output.currency, 2, 2)} tip for ${output.splitCount} person/people)`,
+      subheadline: `Total bill: ${money(output.total, output.currency, 2, 2)} (${money(output.tipAmount, output.currency, 2, 2)} tip), shared by ${output.splitCount} ${output.splitCount === 1 ? 'person' : 'people'}`,
       badge: `${output.tipPct}% Tip`,
       totalBillFormatted: money(output.total, output.currency, 2, 2),
       details: [

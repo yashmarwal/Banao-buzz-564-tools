@@ -53,7 +53,7 @@ export function ResultPanel({
             {executionTime !== null && (
               <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
                 <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                <span>Calculated</span>
+                <span>Done</span>
               </span>
             )}
           </div>

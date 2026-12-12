@@ -3,6 +3,7 @@
  * Covers Web Design, Security, Business, Health, Travel, Photography, Creator Ops, and DevOps
  */
 
+import { zoneOffsetMs } from './datetime';
 import { defineTool, ToolUserError } from '../../core/define-tool';
 import { formatMoney } from '../../currency';
 
@@ -796,6 +797,23 @@ export const utmCampaignUrlBuilderTool = defineTool({
   }
 });
 
+const WORK_ZONES = [
+  { label: 'San Francisco / Los Angeles', value: 'America/Los_Angeles' },
+  { label: 'New York', value: 'America/New_York' },
+  { label: 'Chicago', value: 'America/Chicago' },
+  { label: 'São Paulo', value: 'America/Sao_Paulo' },
+  { label: 'London', value: 'Europe/London' },
+  { label: 'Paris / Berlin', value: 'Europe/Berlin' },
+  { label: 'Lagos', value: 'Africa/Lagos' },
+  { label: 'Dubai', value: 'Asia/Dubai' },
+  { label: 'India', value: 'Asia/Kolkata' },
+  { label: 'Singapore', value: 'Asia/Singapore' },
+  { label: 'Hong Kong / Shanghai', value: 'Asia/Shanghai' },
+  { label: 'Tokyo', value: 'Asia/Tokyo' },
+  { label: 'Sydney', value: 'Australia/Sydney' },
+  { label: 'Auckland', value: 'Pacific/Auckland' }
+];
+
 export const worldClockOverlappingHoursTool = defineTool({
   id: 'world-clock-overlapping-working-hours-finder',
   slug: 'world-clock-overlapping-working-hours-finder',
@@ -805,24 +823,59 @@ export const worldClockOverlappingHoursTool = defineTool({
   categoryId: 'business-finance-freelance-productivity',
   status: 'ready',
   inputs: [
-    { id: 'tz1', label: 'First Team Timezone (UTC offset)', type: 'number', defaultValue: -7, unit: 'UTC', required: true },
-    { id: 'tz2', label: 'Second Team Timezone (UTC offset)', type: 'number', defaultValue: +1, unit: 'UTC', required: true }
+    { id: 'zone1', label: 'First team is in', type: 'select', defaultValue: 'America/Los_Angeles', options: WORK_ZONES },
+    { id: 'zone2', label: 'Second team is in', type: 'select', defaultValue: 'Europe/London', options: WORK_ZONES },
+    { id: 'dayStart', label: 'Workday starts at (hour)', type: 'number', defaultValue: 9, min: 0, max: 23, unit: ':00' },
+    { id: 'dayEnd', label: 'Workday ends at (hour)', type: 'number', defaultValue: 17, min: 1, max: 24, unit: ':00' }
   ],
-  examples: [{ label: 'SF (UTC-7) and London (UTC+1)', values: { tz1: -7, tz2: 1 } }],
+  examples: [
+    { label: 'San Francisco and London', values: { zone1: 'America/Los_Angeles', zone2: 'Europe/London', dayStart: 9, dayEnd: 17 } },
+    { label: 'India and New York', values: { zone1: 'Asia/Kolkata', zone2: 'America/New_York', dayStart: 9, dayEnd: 18 } }
+  ],
   run(inputs) {
-    const o1 = Number(inputs.tz1 ?? -7);
-    const o2 = Number(inputs.tz2 ?? 1);
-    const diff = Math.abs(o2 - o1);
-    const overlapHours = Math.max(0, 8 - diff);
-    return { diffHours: diff, overlapHours };
+    const z1 = String(inputs.zone1 || 'America/Los_Angeles');
+    const z2 = String(inputs.zone2 || 'Europe/London');
+    const start = Math.min(23, Math.max(0, Number(inputs.dayStart ?? 9)));
+    const end = Math.max(start + 1, Math.min(24, Number(inputs.dayEnd ?? 17)));
+    const now = new Date();
+    // offsets today, so daylight saving is counted
+    const o1 = zoneOffsetMs(now, z1) / 3600000;
+    const o2 = zoneOffsetMs(now, z2) / 3600000;
+    // each team's workday on a UTC clock (hours); the second team's day may sit on the day before or after
+    let best = { len: 0, from: 0, to: 0 };
+    for (const shift of [-24, 0, 24]) {
+      const from = Math.max(start - o1, start - o2 + shift);
+      const to = Math.min(end - o1, end - o2 + shift);
+      if (to - from > best.len) best = { len: to - from, from, to };
+    }
+    const clock = (utcHour: number, offset: number) => {
+      const mins = Math.round(((utcHour + offset) % 24 + 24) % 24 * 60) % 1440;
+      return `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
+    };
+    const diff = Math.abs(o1 - o2);
+    const label = (z: string) => WORK_ZONES.find((w) => w.value === z)?.label.replace(/ \(.*\)$/, '') ?? z;
+    return {
+      diffHours: diff,
+      overlapHours: Number(best.len.toFixed(2)),
+      window1: best.len > 0 ? `${clock(best.from, o1)} to ${clock(best.to, o1)}` : 'none',
+      window2: best.len > 0 ? `${clock(best.from, o2)} to ${clock(best.to, o2)}` : 'none',
+      name1: label(z1),
+      name2: label(z2)
+    };
   },
   present(output) {
+    const hrs = `${output.overlapHours} ${output.overlapHours === 1 ? 'hour' : 'hours'}`;
     return {
-      headline: `${output.overlapHours} Hours Overlap (${output.diffHours}h timezone diff)`,
-      subheadline: output.overlapHours > 0 ? 'Feasible same-day working overlap' : 'Asynchronous communication recommended',
-      badge: `${output.overlapHours}h Overlap`,
-      details: [{ label: 'Timezone Difference', value: `${output.diffHours} hours` }, { label: 'Working Overlap', value: `${output.overlapHours} hours` }],
-      copyText: `Overlap: ${output.overlapHours} hours (difference: ${output.diffHours} hrs)`
+      headline: output.overlapHours > 0 ? `Meet ${output.window1} ${output.name1} = ${output.window2} ${output.name2}` : 'No shared working hours',
+      subheadline: output.overlapHours > 0 ? `${hrs} when both teams are at work (clocks are ${output.diffHours} hours apart)` : `The teams are ${output.diffHours} hours apart: plan on messages and recorded updates, or one side shifts their day`,
+      badge: output.overlapHours > 0 ? `${hrs} overlap` : 'No overlap',
+      details: [
+        { label: `Time in ${output.name1}`, value: output.window1 },
+        { label: `Time in ${output.name2}`, value: output.window2 },
+        { label: 'Clock difference', value: `${output.diffHours} hours` },
+        { label: 'Shared working time', value: hrs }
+      ],
+      copyText: output.overlapHours > 0 ? `Meeting window: ${output.window1} ${output.name1} = ${output.window2} ${output.name2}` : 'No overlapping working hours'
     };
   }
 });
@@ -1228,26 +1281,36 @@ export const travelPackingListTool = defineTool({
   ],
   examples: [{ label: '7-day temperate packing list', values: { tripDays: 7, climate: 'temperate' } }],
   run(inputs) {
-    const days = Number(inputs.tripDays ?? 7);
+    const days = Math.max(1, Math.floor(Number(inputs.tripDays ?? 7)));
     const climate = String(inputs.climate || 'temperate');
-    const items = [
-      `Passport / ID & Travel Insurance`,
-      `Phone Charger & Universal Travel Adapter`,
-      `${days + 1} sets of Underwear & Socks`,
-      `${Math.ceil(days / 2)} Shirts / Tops`,
-      `Toothbrush, Toothpaste & Toiletry Bag`
+    // clothes are packed for about a week and washed on longer trips, not one set per day
+    const sets = Math.min(days + 1, 8);
+    const groups: Array<[string, string[]]> = [
+      ['Documents and money', ['Passport or ID', 'Tickets and booking confirmations (saved offline too)', 'Travel insurance details', 'Cards and some cash']],
+      ['Clothes', [
+        `${sets} sets of underwear and socks`,
+        `${Math.min(Math.ceil(days / 2) + 1, 6)} tops`,
+        `${days > 5 ? 3 : 2} bottoms`,
+        'Sleepwear',
+        ...(climate === 'cold' ? ['Heavy coat', 'Warm layers or thermals', 'Scarf, gloves and hat', 'Waterproof boots'] : []),
+        ...(climate === 'tropical' ? ['Swimsuit', 'Light, quick-dry clothes', 'Hat and sunglasses', 'Sandals'] : []),
+        ...(climate === 'temperate' ? ['Light jacket or sweater', 'Compact umbrella'] : []),
+        'Comfortable walking shoes'
+      ]],
+      ['Toiletries and health', ['Toothbrush and toothpaste', 'Deodorant, soap and shampoo', 'Personal medicines and a basic first-aid kit', ...(climate === 'tropical' ? ['Sunscreen and mosquito repellent'] : []), ...(climate === 'cold' ? ['Lip balm and moisturiser'] : [])]],
+      ['Gadgets', ['Phone and charger', 'Power bank', 'Travel adapter', 'Earphones']],
+      ...(days > 10 ? [['Longer trip', ['Laundry detergent sachets or plan a laundry stop', 'Spare bag or foldable duffel for souvenirs']] as [string, string[]]] : [])
     ];
-    if (climate === 'cold') items.push('Heavy Winter Coat, Scarf & Gloves');
-    if (climate === 'tropical') items.push('Swimsuit, Sunscreen & Sunglasses');
-    return { items, count: items.length, days };
+    const items = groups.flatMap(([, list]) => list);
+    return { groups, items, count: items.length, days };
   },
   present(output) {
     return {
-      headline: `Packing List for ${output.days} Days (${output.count} Items)`,
-      subheadline: output.items.slice(0, 3).join(' • ') + ' ...',
-      badge: `${output.count} Items`,
-      details: output.items.map((it: string, i: number) => ({ label: `Item #${i + 1}`, value: it })),
-      copyText: output.items.map((it: string) => `- [ ] ${it}`).join('\n')
+      headline: `Packing list for ${output.days} ${output.days === 1 ? 'day' : 'days'} (${output.count} items)`,
+      subheadline: output.groups.map(([name]: [string]) => name).join(' • '),
+      badge: `${output.count} items`,
+      details: output.groups.flatMap(([name, list]: [string, string[]]) => list.map((it) => ({ label: name, value: it }))),
+      copyText: output.groups.map(([name, list]: [string, string[]]) => `${name}\n${list.map((it) => `- [ ] ${it}`).join('\n')}`).join('\n\n')
     };
   }
 });
