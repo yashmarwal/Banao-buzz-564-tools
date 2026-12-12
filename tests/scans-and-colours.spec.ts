@@ -105,12 +105,21 @@ for y in range(h):
 img.save(sys.argv[1] + '.cmyk.jpg', quality=95)
 rgb = img.convert('RGB')
 n = w * h
-r = sum(p[0] for p in rgb.getdata()) / n
-g = sum(p[1] for p in rgb.getdata()) / n
-b = sum(p[2] for p in rgb.getdata()) / n
+pixels = list(rgb.get_flattened_data() if hasattr(rgb, 'get_flattened_data') else rgb.getdata())
+r = sum(p[0] for p in pixels) / n
+g = sum(p[1] for p in pixels) / n
+b = sum(p[2] for p in pixels) / n
 rgb.save(sys.argv[1] + '.jp2', quality_mode='rates', quality_layers=[8])
 print(json.dumps({'mean': [r, g, b], 'w': w, 'h': h}))
 `;
+
+/** A Python that has Pillow (it writes the CMYK and JPEG 2000 test pictures), or null on a machine without one. */
+function pythonWithPillow(): string | null {
+  for (const exe of ['python3', 'python']) {
+    try { execFileSync(exe, ['-c', 'import PIL'], { stdio: 'ignore' }); return exe; } catch { /* try the next one */ }
+  }
+  return null;
+}
 
 test.describe('Scans, colours and many images', () => {
   test('a scanned PDF is read with OCR on the device, and turning OCR off says so honestly', async ({ page }) => {
@@ -145,9 +154,11 @@ test.describe('Scans, colours and many images', () => {
   });
 
   test('a CMYK picture is converted to RGB with its colours kept, and a JPEG 2000 picture does not break the compressor', async ({ page }) => {
+    const python = pythonWithPillow();
+    test.skip(!python, 'Needs Python with Pillow to make a CMYK picture (pip install pillow)');
     const base = tmp('banao-colours');
     fs.writeFileSync(tmp('banao-maker.py'), PICTURE_MAKER);
-    const info = JSON.parse(execFileSync('python', [tmp('banao-maker.py'), base], { encoding: 'utf8', maxBuffer: 1 << 26 }));
+    const info = JSON.parse(execFileSync(python!, [tmp('banao-maker.py'), base], { encoding: 'utf8', maxBuffer: 1 << 26 }));
     const cmyk = fs.readFileSync(`${base}.cmyk.jpg`);
     const jp2 = fs.readFileSync(`${base}.jp2`);
 

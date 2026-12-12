@@ -55,6 +55,9 @@ jobs:
           # CI has no Supabase keys; this lets the e2e tests run tools. Ignored whenever Supabase is configured.
           NEXT_PUBLIC_E2E_AUTH_BYPASS: '1'
 
+      - name: Install Pillow (makes the CMYK test picture)
+        run: python3 -m pip install --user pillow
+
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
