@@ -165,8 +165,6 @@ export function DiscoveryReport() {
   return (
     <div className="space-y-6">
       <header className="space-y-1.5">
-        <p className="text-[12px] font-bold uppercase tracking-wide text-text-muted">Open-Source Intelligence Report</p>
-        <h1 className="font-display text-[26px] font-extrabold leading-tight text-text-primary">Useful open-source projects, found for you</h1>
         <p className="text-[13px] font-semibold text-text-secondary">
           {IST(r.run_at)} · looked at the last {r.summary.window_hours} hours · {r.candidates_checked} projects checked · {shown.length} recommended
         </p>

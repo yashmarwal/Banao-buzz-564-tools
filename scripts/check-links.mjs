@@ -60,7 +60,10 @@ test('Footer Navigation Links Integrity', () => {
   const toolsDataCode = fs.readFileSync(toolsDataPath, 'utf-8');
 
   for (const href of hrefMatches) {
-    assert.ok(href.startsWith('/') || href.startsWith('mailto:'), `Footer link must be relative or mailto: ${href}`);
+    // On-site, mailto, or the one social link ("Follow us"), which must open safely in a new tab.
+    const isSocial = href === 'https://www.instagram.com/banaobuzz';
+    assert.ok(href.startsWith('/') || href.startsWith('mailto:') || isSocial, `Footer link must be relative, mailto or the Instagram link: ${href}`);
+    if (isSocial) assert.match(footerContent, /rel="noopener noreferrer"/, 'The external footer link must have rel="noopener noreferrer"');
     
     if (href.startsWith('/tool/')) {
       const slug = href.replace('/tool/', '');
