@@ -479,7 +479,7 @@ export const uuidGeneratorTool = defineTool({
     return {
       headline: `${output.count} UUIDs Generated`,
       subheadline: output.uuids[0],
-      badge: 'RFC 4122 v4',
+      badge: 'Unique IDs',
       textResult: output.text,
       copyText: output.text,
       details: [
@@ -753,8 +753,8 @@ export const colorCodeConverterTool = defineTool({
   inputs: [
     {
       id: 'color',
-      label: 'Color Code (HEX, RGB, or HSL)',
-      type: 'text',
+      label: 'Colour (pick one, or type a HEX, RGB or HSL code)',
+      type: 'color',
       defaultValue: '#0F62FE',
       required: true
     }
@@ -829,7 +829,7 @@ export const colorCodeConverterTool = defineTool({
     return {
       headline: `${output.hex} • ${output.rgb}`,
       subheadline: `${output.hsl} • ${output.cmyk}`,
-      badge: 'Color Codes',
+      badge: 'Converted',
       details: [
         { label: 'HEX Code', value: output.hex },
         { label: 'RGB Code', value: output.rgb },

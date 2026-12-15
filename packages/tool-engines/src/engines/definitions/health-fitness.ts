@@ -251,7 +251,7 @@ export const sleepCyclePlannerTool = defineTool({
   categoryId: 'genetics-bioinformatics-health-fitness-lab',
   status: 'ready',
   inputs: [
-    { id: 'wakeTime', label: 'Desired Wake-Up Time (HH:MM)', type: 'text', defaultValue: '07:00', required: true }
+    { id: 'wakeTime', label: 'I want to wake up at', type: 'time', defaultValue: '07:00', required: true }
   ],
   examples: [
     { label: 'Wake at 07:00 AM', values: { wakeTime: '07:00' } }

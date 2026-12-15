@@ -1,5 +1,6 @@
 'use client';
 
+import { ColorField } from '@/components/ui/ColorField';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Layers, Play, Plus, Save, Trash2 } from 'lucide-react';
 import { getToolDefinition, runToolEngine, type FieldSpec } from '@banao/tool-engines';
@@ -71,10 +72,18 @@ function SettingField({ field, value, onChange }: { field: FieldSpec; value: unk
       </div>
     );
   }
+  if (field.type === 'color') {
+    return (
+      <div>
+        {label}
+        <ColorField id={id} value={String(value ?? '')} onChange={onChange} label={field.label} />
+      </div>
+    );
+  }
   return (
     <div>
       {label}
-      <input id={id} type={field.type === 'date' ? 'date' : 'text'} className={FIELD} value={String(value ?? '')} placeholder={field.placeholder} onChange={(e) => onChange(e.target.value)} />
+      <input id={id} type={field.type === 'date' ? 'date' : field.type === 'time' ? 'time' : field.type === 'datetime' ? 'datetime-local' : 'text'} className={FIELD} value={String(value ?? '')} placeholder={field.placeholder} onChange={(e) => onChange(e.target.value)} />
     </div>
   );
 }

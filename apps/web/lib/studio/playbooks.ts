@@ -8,7 +8,7 @@
 
 import { money } from './money';
 
-export type StudioFieldType = 'text' | 'number' | 'select' | 'textarea' | 'date';
+export type StudioFieldType = 'text' | 'number' | 'select' | 'textarea' | 'date' | 'time' | 'datetime' | 'color';
 
 export interface StudioFieldOption {
   label: string;

@@ -233,7 +233,7 @@ export const cronExpressionTool = defineTool({
     return {
       headline: output.explanation,
       subheadline: `Cron Syntax: ${output.cron}`,
-      badge: 'Cron Schedule',
+      badge: 'Explained',
       details: [
         { label: 'Expression', value: output.cron },
         { label: 'Human Description', value: output.explanation }

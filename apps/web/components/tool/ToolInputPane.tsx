@@ -57,7 +57,7 @@ interface ToolInputPaneProps {
 /** The tool's form plus the Run / Reset buttons. Shared by the tool page and Studio tabs. */
 export function ToolInputPane({ tool, session, hideActions = false, estimateLine }: ToolInputPaneProps) {
   const {
-    toolDef, inputs, setInputs, fieldErrors, setFieldErrors,
+    toolDef, awaitingFile, inputs, setInputs, fieldErrors, setFieldErrors,
     isDragOver, setIsDragOver, handleFileDrop, executing, progressText, handleExecute, handleReset
   } = session;
 
@@ -125,15 +125,16 @@ export function ToolInputPane({ tool, session, hideActions = false, estimateLine
         {/* Action Controls: Primary Action + Reset */}
         {!hideActions && (
         <div className="space-y-3 pt-2">
-          <div className="flex flex-col sm:flex-row items-center gap-3">
+          {/* on a phone the Run bar pinned to the bottom of the screen is the one button, so this row is not shown twice */}
+          <div className="flex flex-col sm:flex-row items-center gap-3 max-sm:hidden">
             <button
               data-testid="run-tool"
               onClick={handleExecute}
-              disabled={executing || Boolean(inputs.__reading)}
+              disabled={executing || Boolean(inputs.__reading) || awaitingFile}
               className={`toon-press flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border-2 border-pop-ink bg-accent px-6 py-3 font-display text-[14px] font-extrabold text-white shadow-toon-sm transition-colors hover:bg-accent-hover disabled:opacity-50 dark:border-black sm:w-auto ${executing ? 'btn-working' : ''}`}
             >
               <Play className="w-4 h-4 fill-white" />
-              <span>{inputs.__reading ? 'Reading file…' : getActionButtonLabel(tool, executing, progressText)}</span>
+              <span>{inputs.__reading ? 'Reading file…' : awaitingFile ? 'Choose a file first' : getActionButtonLabel(tool, executing, progressText)}</span>
             </button>
 
             <button

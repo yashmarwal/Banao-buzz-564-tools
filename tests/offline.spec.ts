@@ -28,7 +28,7 @@ test.describe('PWA Offline Functionality & Tool Execution', () => {
 
     // Click calculate (exact label: a loose /Calculate|Run/ also matches the
     // favourite button's aria-label and never runs the tool).
-    const calculateBtn = page.getByTestId('run-tool').first();
+    const calculateBtn = page.getByTestId('run-tool').filter({ visible: true }).first();
     await calculateBtn.click();
 
     // Verify calculation succeeds offline ($1,896.20 monthly payment)

@@ -132,7 +132,7 @@ export const multiStackGitignoreTool = defineTool({
     return {
       headline: `.gitignore (${output.linesCount} lines generated)`,
       subheadline: 'Includes dependencies, build artifacts, environments, and OS files',
-      badge: 'Git Ready',
+      badge: 'Ready to save',
       details: [
         { label: 'Total Lines', value: String(output.linesCount) }
       ],

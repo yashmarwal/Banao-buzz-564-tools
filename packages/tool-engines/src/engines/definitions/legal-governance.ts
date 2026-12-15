@@ -33,10 +33,10 @@ export const openSourceLicensePickerTool = defineTool({
       ]
     },
     { id: 'year', label: 'Copyright Year', type: 'number', defaultValue: 2026, required: true },
-    { id: 'owner', label: 'Copyright Holder / Company', type: 'text', defaultValue: 'Banao Buzz Team', required: true }
+    { id: 'owner', label: 'Copyright Holder / Company', type: 'text', defaultValue: 'Your name or company', required: true }
   ],
   examples: [
-    { label: 'MIT License for 2026', values: { license: 'MIT', year: 2026, owner: 'Banao Buzz' } }
+    { label: 'MIT License for 2026', values: { license: 'MIT', year: 2026, owner: 'Your name or company' } }
   ],
   run(inputs) {
     const lic = String(inputs.license || 'MIT');
@@ -104,7 +104,7 @@ export const privacyPolicyGeneratorTool = defineTool({
     return {
       headline: `Privacy Policy for ${output.site}`,
       subheadline: output.disclaimer,
-      badge: 'Privacy Policy',
+      badge: 'Draft ready',
       details: [
         { label: 'Target Site', value: output.site },
         { label: 'Legal Status', value: output.disclaimer }
@@ -157,7 +157,7 @@ export const ndaTemplateGeneratorTool = defineTool({
     return {
       headline: `${output.type.toUpperCase()} NDA Template`,
       subheadline: output.disclaimer,
-      badge: 'NDA Template',
+      badge: 'Draft ready',
       details: [
         { label: 'Agreement Type', value: output.type },
         { label: 'Legal Status', value: output.disclaimer }

@@ -20,10 +20,12 @@ interface ToolRunnerProps {
 function FormToolRunner({ tool }: ToolRunnerProps) {
   // a live tool (a timer, a tester) works in place: no Run step, so no keyboard run either
   const live = isLiveTool(tool);
+  // A game clock is used, not set up: the clock comes first and its time settings sit underneath.
+  const clockFirst = live && tool.slug === 'chess-clock-multi-player-turn-timer';
   const session = useToolSession(tool, { shortcut: !live });
   const {
     showCurrencyPicker, resultRef, inputs, setInputs, output, setOutput,
-    errorDetails, setErrorDetails, executing, progressText, executionTime, copied,
+    errorDetails, setErrorDetails, executing, progressText, executionTime, copied, awaitingFile,
     handleExecute, handleCopy, handleReset, handleDownload
   } = session;
 
@@ -99,7 +101,7 @@ function FormToolRunner({ tool }: ToolRunnerProps) {
       </div>
 
       {/* Main Interactive Tool Card */}
-      <div className="toon rounded-2xl bg-surface p-4 space-y-6 sm:p-6">
+      <div className={`toon rounded-2xl bg-surface p-4 sm:p-6 ${clockFirst ? 'flex flex-col gap-6' : 'space-y-6'}`}>
         {preview ? (
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start">
             <div className="min-w-0">
@@ -111,7 +113,7 @@ function FormToolRunner({ tool }: ToolRunnerProps) {
           <ToolInputPane tool={tool} session={session} hideActions={live} estimateLine={estimate?.text} />
         )}
 
-        {live ? <LiveToolSurface tool={tool} inputs={inputs} /> : (
+        {live ? <div className={clockFirst ? 'order-first' : ''}><LiveToolSurface tool={tool} inputs={inputs} /></div> : (
         /* Output Presentation Box */
         <ResultPanel
           tool={tool}
@@ -147,11 +149,11 @@ function FormToolRunner({ tool }: ToolRunnerProps) {
           type="button"
           data-testid="run-tool"
           onClick={handleExecute}
-          disabled={executing || Boolean(inputs.__reading)}
+          disabled={executing || Boolean(inputs.__reading) || awaitingFile}
           className="flex flex-1 items-center justify-center gap-2 rounded-xl border-2 border-pop-ink bg-accent px-4 py-3 font-display text-sm font-extrabold text-white shadow-toon-sm transition-colors hover:bg-accent-hover disabled:opacity-50 dark:border-black"
         >
           <Play className="w-4 h-4 fill-white" />
-          <span>{inputs.__reading ? 'Reading file…' : getActionButtonLabel(tool, executing, progressText)}</span>
+          <span>{inputs.__reading ? 'Reading file…' : awaitingFile ? 'Choose a file first' : getActionButtonLabel(tool, executing, progressText)}</span>
         </button>
       </div>}
     </div>

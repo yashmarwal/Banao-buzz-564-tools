@@ -516,7 +516,7 @@ export const tsvPipeConverterTool = defineTool({
     return {
       headline: `Converted ${output.rowCount} Rows`,
       subheadline: `Delimiter changed successfully`,
-      badge: 'Delimited',
+      badge: 'Converted',
       details: [
         { label: 'Rows', value: String(output.rowCount) }
       ],
@@ -598,7 +598,7 @@ export const jsonSchemaValidatorTool = defineTool({
     return {
       headline: `JSON Schema Inferred (Root: ${output.rootType})`,
       subheadline: 'Valid draft-07 specification',
-      badge: 'draft-07',
+      badge: 'Schema ready',
       details: [
         { label: 'Root Type', value: output.rootType }
       ],

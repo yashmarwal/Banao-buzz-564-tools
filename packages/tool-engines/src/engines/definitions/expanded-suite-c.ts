@@ -67,7 +67,7 @@ export const termsOfServiceTool = defineTool({
     return {
       headline: `Terms of Service: ${output.name}`,
       subheadline: output.disclaimer,
-      badge: 'TOS Template',
+      badge: 'Draft ready',
       details: [{ label: 'Service', value: output.name }],
       copyText: output.tos
     };

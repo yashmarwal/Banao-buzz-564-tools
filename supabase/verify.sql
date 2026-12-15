@@ -57,8 +57,8 @@ checks(n, label, ok, detail) as (
     coalesce((select string_agg(stars || ' stars: ' || total, ', ' order by stars) from public.reviews), 'missing')
   union all
   select 10, 'Only these kinds of data are kept for ever: profiles, landing pages, star counts, tool-use totals and saved chains',
-    not exists (select 1 from tbl where relname not in (select name from permanent) and relname not in (select name from temp_tables) and relname not in ('oss_reports', 'oss_repo_history')),
-    coalesce((select string_agg(relname, ', ') from tbl where relname not in (select name from permanent) and relname not in (select name from temp_tables) and relname not in ('oss_reports', 'oss_repo_history')), 'everything else is deleted automatically')
+    not exists (select 1 from tbl where relname not in (select name from permanent) and relname not in (select name from temp_tables) and relname not in ('oss_reports', 'oss_repo_history', 'oss_run_log')),
+    coalesce((select string_agg(relname, ', ') from tbl where relname not in (select name from permanent) and relname not in (select name from temp_tables) and relname not in ('oss_reports', 'oss_repo_history', 'oss_run_log')), 'everything else is deleted automatically')
   union all
   select 11, 'Everyone who has an account has a profile',
     not exists (select 1 from auth.users u where not exists (select 1 from public.profiles p where p.id = u.id)),

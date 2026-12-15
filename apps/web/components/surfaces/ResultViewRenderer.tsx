@@ -1,6 +1,8 @@
 'use client';
 
 import { SpinWheelViewer } from './SpinWheelViewer';
+import { BracketViewer } from './BracketViewer';
+import { DiceViewer } from './DiceViewer';
 import { AnimatedCheck } from '@/components/motion/AnimatedCheck';
 import { Collapse } from '@/components/ui/Collapse';
 import { safeSvg } from '@/lib/safeHtml';
@@ -114,6 +116,12 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
   }
   if (view.customViewer === 'jwt' && view.customData) {
     return <JWTViewer data={view.customData} />;
+  }
+  if (view.customViewer === 'bracket' && Array.isArray(view.customData?.rounds)) {
+    return <BracketViewer rounds={view.customData.rounds} />;
+  }
+  if (view.customViewer === 'dice' && Array.isArray(view.customData?.rolls)) {
+    return <DiceViewer data={view.customData} />;
   }
   if (view.customViewer === 'spin-wheel') {
     return <SpinWheelViewer names={Array.isArray(view.customData?.names) ? view.customData.names : []} />;
@@ -237,22 +245,24 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
       </div>
 
       {/* 3. Text Result Box with One-Click Copy */}
-      {view.textResult && (
+      {view.textResult && !view.textIsCaption && (
         <div className="toon rounded-2xl bg-surface p-5 sm:p-6 space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-extrabold text-text-primary flex items-center gap-1.5">
               <FileText className="w-4 h-4 text-accent" />
-              <span>Result Output</span>
+              <span>Full text</span>
             </span>
 
-            <button
-              type="button"
-              onClick={() => handleCopyText(view.textResult!)}
-              className="inline-flex min-h-11 items-center gap-1 px-2 text-xs font-semibold text-accent hover:underline cursor-pointer"
-            >
-              {copied ? <AnimatedCheck className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copied ? 'Copied!' : 'Copy to Clipboard'}</span>
-            </button>
+            {view.copyText && view.copyText !== view.textResult && (
+              <button
+                type="button"
+                onClick={() => handleCopyText(view.textResult!)}
+                className="inline-flex min-h-11 items-center gap-1 px-2 text-xs font-semibold text-accent hover:underline cursor-pointer"
+              >
+                {copied ? <AnimatedCheck className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copied ? 'Copied!' : 'Copy to Clipboard'}</span>
+              </button>
+            )}
           </div>
 
           <div className="relative">
@@ -271,16 +281,6 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
               <Eye className="w-4 h-4 text-accent" />
               <span>Visual Preview</span>
             </span>
-            {view.download && (
-              <button
-                type="button"
-                onClick={() => handleDownload(view.download!)}
-                className="text-xs font-semibold text-accent hover:underline inline-flex items-center gap-1 cursor-pointer"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Save Asset</span>
-              </button>
-            )}
           </div>
 
           <div className="flex items-center justify-center p-3 sm:p-4 rounded-xl bg-[repeating-conic-gradient(#00000008_0_25%,transparent_0_50%)] bg-[length:20px_20px] border-2 border-border-subtle min-h-[160px] overflow-hidden">
@@ -304,18 +304,8 @@ export function ResultViewRenderer({ view, toolTitle }: ResultViewRendererProps)
               <div className="text-center space-y-2 p-6">
                 <FileText className="w-12 h-12 text-accent mx-auto" />
                 <p className="text-xs font-medium text-text-secondary">
-                  PDF generated and ready on your device.
+                  Your PDF is ready. Use Download.
                 </p>
-                {view.download && (
-                  <button
-                    type="button"
-                    onClick={() => handleDownload(view.download!)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-bold shadow-sm cursor-pointer"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>Download {view.download.filename}</span>
-                  </button>
-                )}
               </div>
             )}
 

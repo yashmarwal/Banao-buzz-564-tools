@@ -213,7 +213,7 @@ export const timeZoneConverterTool = defineTool({
     {
       id: 'dateTime',
       label: 'Date & Time',
-      type: 'text',
+      type: 'datetime',
       defaultValue: '',
       placeholder: 'Empty = right now',
       help: 'The time in the source time zone. Leave empty for right now, or type 15:30, or 2026-03-01 15:30.'

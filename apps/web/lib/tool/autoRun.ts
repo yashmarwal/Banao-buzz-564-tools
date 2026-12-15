@@ -12,7 +12,7 @@ import { isLiveTool } from '@/lib/studio/liveTools';
 const NOT_LIVE = new Set([
   // random on every run
   'uuid-generator', 'strong-password-generator', 'random-number-generator', 'spin-the-wheel-raffle-picker',
-  'dice-roller-tabletop-rpg-probability-visualizer', 'tournament-bracket-generator', 'lorem-ipsum-generator',
+  'dice-roller-tabletop-rpg-probability-visualizer', 'lorem-ipsum-generator',
   // builds a document: the person presses Create when the form is ready
   'ats-friendly-resume-builder', 'freelance-project-quote-proposal-pdf-builder', 'purchase-order-proforma-invoice-generator',
   'static-privacy-policy-cookie-notice-generator', 'terms-of-service-eula-template-builder', 'mutual-one-way-nda-pdf-generator',

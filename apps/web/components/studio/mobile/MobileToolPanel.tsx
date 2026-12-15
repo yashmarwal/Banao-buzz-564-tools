@@ -45,7 +45,7 @@ export function MobileToolPanel({ tool, active, prefill, onPrefillApplied, tabId
   const session = useToolSession(tool, { shortcut: active && !live, scrollToResult: false });
   const {
     showCurrencyPicker, resultRef, inputs, setInputs, fieldErrors, output, setOutput,
-    errorDetails, setErrorDetails, executing, progressText, executionTime, copied,
+    errorDetails, setErrorDetails, executing, progressText, executionTime, copied, awaitingFile,
     handleExecute, handleCopy, handleDownload, handleReset
   } = session;
 
@@ -109,8 +109,8 @@ export function MobileToolPanel({ tool, active, prefill, onPrefillApplied, tabId
   }, [view]);
 
   const keepInTray = () => addToTray(sendable.map((item) => ({ ...item, id: newId(), createdAt: Date.now() })));
-  const busy = executing || Boolean(inputs.__reading);
-  const runLabel = inputs.__reading ? 'Reading file…' : getActionButtonLabel(tool, executing, progressText);
+  const busy = executing || Boolean(inputs.__reading) || awaitingFile;
+  const runLabel = inputs.__reading ? 'Reading file…' : awaitingFile ? 'Choose a file first' : getActionButtonLabel(tool, executing, progressText);
 
   const tabId = (v: MobileView) => `m-${tool.slug}-${v}`;
   const showActions = view === 'result' && succeeded;

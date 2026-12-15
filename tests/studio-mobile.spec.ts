@@ -18,7 +18,7 @@ const controlButton = (page: Page) => page.getByRole('button', { name: 'Control 
 const controlPanel = (page: Page) => page.getByRole('dialog', { name: 'Control panel' });
 const heading = (page: Page, title: string) => page.getByRole('heading', { level: 1, name: title });
 const dialog = (page: Page, name: string | RegExp) => page.getByRole('dialog', typeof name === 'string' ? { name, exact: true } : { name });
-const run = (page: Page) => page.getByTestId('run-tool').first();
+const run = (page: Page) => page.getByTestId('run-tool').filter({ visible: true }).first();
 const resultTab = (page: Page) => page.getByRole('tab', { name: /^Result/ });
 const inputsTab = (page: Page) => page.getByRole('tab', { name: 'Inputs' });
 const dockButton = (page: Page, name: string | RegExp) => page.getByRole('group', { name: 'Dock' }).getByRole('button', { name });

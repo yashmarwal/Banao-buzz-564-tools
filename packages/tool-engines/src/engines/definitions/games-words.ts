@@ -197,7 +197,7 @@ export const secureRngTool = defineTool({
     return {
       headline: `Generated Numbers: ${str}`,
       subheadline: `${output.count} random integers between ${output.min} and ${output.max} (Average: ${output.mean})`,
-      badge: 'WebCrypto RNG',
+      badge: 'Random picks',
       textResult: str,
       details: [
         { label: 'Generated List', value: str },
@@ -210,26 +210,67 @@ export const secureRngTool = defineTool({
   }
 });
 
-// Standard Currency Exchange Rates (Base USD)
+// Saved reference rates (per 1 USD): used when today's rates cannot be fetched (offline, or the provider is down).
 const BASE_CURRENCY_RATES: Record<string, { name: string; rate: number; symbol: string }> = {
-  USD: { name: 'United States Dollar', rate: 1.0, symbol: '$' },
+  USD: { name: 'US Dollar', rate: 1.0, symbol: '$' },
   EUR: { name: 'Euro', rate: 0.92, symbol: '€' },
-  GBP: { name: 'British Pound Sterling', rate: 0.79, symbol: '£' },
+  GBP: { name: 'British Pound', rate: 0.79, symbol: '£' },
   INR: { name: 'Indian Rupee', rate: 83.25, symbol: '₹' },
   JPY: { name: 'Japanese Yen', rate: 154.5, symbol: '¥' },
   CAD: { name: 'Canadian Dollar', rate: 1.37, symbol: 'CA$' },
   AUD: { name: 'Australian Dollar', rate: 1.52, symbol: 'A$' },
-  CHF: { name: 'Swiss Franc', rate: 0.90, symbol: 'CHF' },
+  CHF: { name: 'Swiss Franc', rate: 0.90, symbol: 'CHF ' },
   CNY: { name: 'Chinese Yuan', rate: 7.24, symbol: '¥' },
-  AED: { name: 'UAE Dirham', rate: 3.67, symbol: 'د.إ' },
-  SGD: { name: 'Singapore Dollar', rate: 1.35, symbol: 'S$' }
+  AED: { name: 'UAE Dirham', rate: 3.67, symbol: 'AED ' },
+  SGD: { name: 'Singapore Dollar', rate: 1.35, symbol: 'S$' },
+  HKD: { name: 'Hong Kong Dollar', rate: 7.8, symbol: 'HK$' },
+  NZD: { name: 'New Zealand Dollar', rate: 1.65, symbol: 'NZ$' },
+  KRW: { name: 'South Korean Won', rate: 1370, symbol: '₩' },
+  MXN: { name: 'Mexican Peso', rate: 17, symbol: 'MX$' },
+  BRL: { name: 'Brazilian Real', rate: 5.1, symbol: 'R$' },
+  ZAR: { name: 'South African Rand', rate: 18.5, symbol: 'R ' },
+  SEK: { name: 'Swedish Krona', rate: 10.5, symbol: 'kr ' },
+  NOK: { name: 'Norwegian Krone', rate: 10.7, symbol: 'kr ' },
+  DKK: { name: 'Danish Krone', rate: 6.9, symbol: 'kr ' },
+  PLN: { name: 'Polish Zloty', rate: 4.0, symbol: 'zł ' },
+  THB: { name: 'Thai Baht', rate: 36, symbol: '฿' },
+  IDR: { name: 'Indonesian Rupiah', rate: 16000, symbol: 'Rp ' },
+  MYR: { name: 'Malaysian Ringgit', rate: 4.7, symbol: 'RM ' },
+  PHP: { name: 'Philippine Peso', rate: 57, symbol: '₱' },
+  TRY: { name: 'Turkish Lira', rate: 32, symbol: '₺' },
+  SAR: { name: 'Saudi Riyal', rate: 3.75, symbol: 'SAR ' },
+  PKR: { name: 'Pakistani Rupee', rate: 278, symbol: 'Rs ' },
+  BDT: { name: 'Bangladeshi Taka', rate: 117, symbol: '৳' },
+  LKR: { name: 'Sri Lankan Rupee', rate: 300, symbol: 'Rs ' },
+  NPR: { name: 'Nepalese Rupee', rate: 133, symbol: 'Rs ' }
 };
+
+const CURRENCY_OPTIONS = Object.entries(BASE_CURRENCY_RATES).map(([code, c]) => ({ label: `${code} - ${c.name}`, value: code }));
+
+interface LiveRates { rates: Record<string, number>; updated: string | null; fetchedAt: number }
+let liveRates: LiveRates | null = null;
+
+/** Today's rates from this site's own /api/rates (cached an hour); null when offline, in tests, or the provider is down. */
+async function fetchLiveRates(): Promise<LiveRates | null> {
+  if (liveRates && Date.now() - liveRates.fetchedAt < 30 * 60 * 1000) return liveRates;
+  if (typeof window === 'undefined' || typeof fetch !== 'function') return null;
+  try {
+    const res = await fetch('/api/rates', { signal: AbortSignal.timeout(6000) });
+    if (!res.ok) return liveRates;
+    const data = await res.json();
+    if (!data?.rates || typeof data.rates.INR !== 'number') return liveRates;
+    liveRates = { rates: data.rates, updated: data.updated ?? null, fetchedAt: Date.now() };
+    return liveRates;
+  } catch {
+    return liveRates;
+  }
+}
 
 export const currencyConverterTool = defineTool({
   id: 'live-170-currency-converter',
   slug: 'live-170-currency-converter',
-  title: 'Global Currency Converter',
-  summary: 'Convert monetary values accurately across world currencies with deterministic baseline exchange rates.',
+  title: 'Currency Converter',
+  summary: "Convert between 30 major currencies at today's exchange rate. Without a connection it uses saved reference rates and says so.",
   category: 'Calculators & Units',
   categoryId: 'calculators-units',
   status: 'ready',
@@ -248,39 +289,21 @@ export const currencyConverterTool = defineTool({
       label: 'From Currency',
       type: 'select',
       defaultValue: 'USD',
-      options: [
-        { label: 'USD - United States Dollar ($)', value: 'USD' },
-        { label: 'EUR - Euro (€)', value: 'EUR' },
-        { label: 'GBP - British Pound (£)', value: 'GBP' },
-        { label: 'INR - Indian Rupee (₹)', value: 'INR' },
-        { label: 'JPY - Japanese Yen (¥)', value: 'JPY' },
-        { label: 'CAD - Canadian Dollar (CA$)', value: 'CAD' },
-        { label: 'AUD - Australian Dollar (A$)', value: 'AUD' },
-        { label: 'AED - UAE Dirham (AED)', value: 'AED' }
-      ]
+      options: CURRENCY_OPTIONS
     },
     {
       id: 'toCurrency',
       label: 'To Currency',
       type: 'select',
       defaultValue: 'INR',
-      options: [
-        { label: 'INR - Indian Rupee (₹)', value: 'INR' },
-        { label: 'USD - United States Dollar ($)', value: 'USD' },
-        { label: 'EUR - Euro (€)', value: 'EUR' },
-        { label: 'GBP - British Pound (£)', value: 'GBP' },
-        { label: 'JPY - Japanese Yen (¥)', value: 'JPY' },
-        { label: 'CAD - Canadian Dollar (CA$)', value: 'CAD' },
-        { label: 'AUD - Australian Dollar (A$)', value: 'AUD' },
-        { label: 'AED - UAE Dirham (AED)', value: 'AED' }
-      ]
+      options: CURRENCY_OPTIONS
     }
   ],
   examples: [
     { label: '$100 USD to INR', values: { amount: 100, fromCurrency: 'USD', toCurrency: 'INR' } },
     { label: '€50 EUR to GBP', values: { amount: 50, fromCurrency: 'EUR', toCurrency: 'GBP' } }
   ],
-  run(inputs) {
+  async run(inputs) {
     const amt = Math.max(0, Number(inputs.amount) ?? 100);
     const fromCode = String(inputs.fromCurrency || 'USD');
     const toCode = String(inputs.toCurrency || 'INR');
@@ -288,11 +311,16 @@ export const currencyConverterTool = defineTool({
     const fromInfo = BASE_CURRENCY_RATES[fromCode] || BASE_CURRENCY_RATES.USD;
     const toInfo = BASE_CURRENCY_RATES[toCode] || BASE_CURRENCY_RATES.INR;
 
+    const live = await fetchLiveRates();
+    const fromRate = live?.rates[fromCode] ?? fromInfo.rate;
+    const toRate = live?.rates[toCode] ?? toInfo.rate;
+    const isLive = Boolean(live && live.rates[fromCode] && live.rates[toCode]);
+
     // Convert via USD base
-    const inUsd = amt / fromInfo.rate;
-    const converted = inUsd * toInfo.rate;
+    const inUsd = amt / fromRate;
+    const converted = inUsd * toRate;
     const rounded = Math.round(converted * 100) / 100;
-    const directRate = Math.round((toInfo.rate / fromInfo.rate) * 10000) / 10000;
+    const directRate = Math.round((toRate / fromRate) * 10000) / 10000;
 
     return {
       amount: amt,
@@ -303,7 +331,9 @@ export const currencyConverterTool = defineTool({
       fromName: fromInfo.name,
       toName: toInfo.name,
       convertedAmount: rounded,
-      exchangeRate: directRate
+      exchangeRate: directRate,
+      isLive,
+      updated: live?.updated ? new Date(live.updated).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : null
     };
   },
   present(output) {
@@ -311,13 +341,13 @@ export const currencyConverterTool = defineTool({
     const toStr = `${output.toSymbol}${output.convertedAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     return {
       headline: `${fromStr} ${output.fromCode} = ${toStr} ${output.toCode}`,
-      subheadline: `1 ${output.fromCode} = ${output.exchangeRate} ${output.toCode} · reference rate`,
+      subheadline: `1 ${output.fromCode} = ${output.exchangeRate} ${output.toCode} · ${output.isLive ? 'today\'s rate' : 'saved reference rate'}`,
       badge: `${output.fromCode} → ${output.toCode}`,
       details: [
         { label: 'Original Amount', value: `${output.fromSymbol}${output.amount.toLocaleString()} ${output.fromCode}` },
         { label: 'Converted Total', value: `${output.toSymbol}${output.convertedAmount.toLocaleString()} ${output.toCode}` },
         { label: 'Conversion Rate', value: `1 ${output.fromCode} = ${output.exchangeRate} ${output.toCode}` },
-        { label: 'Rate Source', value: 'Static reference rate — not a live market quote' }
+        { label: 'Rate source', value: output.isLive ? `Today's rates${output.updated ? ` (updated ${output.updated})` : ''}, by ExchangeRate-API` : 'Saved reference rates (no connection): the real rate may differ a little' }
       ],
       copyText: `${fromStr} ${output.fromCode} = ${toStr} ${output.toCode}`
     };

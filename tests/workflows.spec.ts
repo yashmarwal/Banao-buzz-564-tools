@@ -17,7 +17,7 @@ test.describe('11 Critical User Workflows (Verified in Real Browser)', () => {
     await valInput.fill('10');
 
     // Run conversion
-    const convertBtn = page.getByTestId('run-tool').first();
+    const convertBtn = page.getByTestId('run-tool').filter({ visible: true }).first();
     await convertBtn.click();
 
     // Verify correct output: 10 miles = 16.09 km
@@ -28,7 +28,7 @@ test.describe('11 Critical User Workflows (Verified in Real Browser)', () => {
     await page.goto('/tool/celsius-fahrenheit-converter');
     const tempInput = page.locator('input[id="value"], input[name="value"], input[type="number"]').first();
     await tempInput.fill('100');
-    await page.getByTestId('run-tool').first().click();
+    await page.getByTestId('run-tool').filter({ visible: true }).first().click();
 
     // 100 C = 212 F
     await expect(page.locator('body')).toContainText(/212/);
@@ -44,7 +44,7 @@ test.describe('11 Critical User Workflows (Verified in Real Browser)', () => {
     const fileInput = page.locator('input[type="file"]').first();
     await fileInput.setInputFiles(fixturePath);
 
-    const compressBtn = page.getByTestId('run-tool').first();
+    const compressBtn = page.getByTestId('run-tool').filter({ visible: true }).first();
     await compressBtn.click();
 
     // Verify completion
@@ -64,7 +64,7 @@ test.describe('11 Critical User Workflows (Verified in Real Browser)', () => {
     await fileInput.setInputFiles(fixturePath);
     await expect(page.getByRole('list', { name: 'Files in order' }).getByRole('listitem')).toHaveCount(2);
 
-    const mergeBtn = page.getByTestId('run-tool').first();
+    const mergeBtn = page.getByTestId('run-tool').filter({ visible: true }).first();
     await mergeBtn.click();
 
     // Verify result
@@ -85,7 +85,7 @@ test.describe('11 Critical User Workflows (Verified in Real Browser)', () => {
     const termInput = page.locator('input[id="years"], input[name="years"]').first();
     await termInput.fill('30');
 
-    const calcBtn = page.getByTestId('run-tool').first();
+    const calcBtn = page.getByTestId('run-tool').filter({ visible: true }).first();
     await calcBtn.click();
 
     // Known answer: $1,896.20
@@ -100,7 +100,7 @@ test.describe('11 Critical User Workflows (Verified in Real Browser)', () => {
     const textInput = page.locator('input[id="text"], textarea[id="text"]').first();
     await textInput.fill('https://banao-buzz.com');
 
-    const genBtn = page.getByTestId('run-tool').first();
+    const genBtn = page.getByTestId('run-tool').filter({ visible: true }).first();
     await genBtn.click();
 
     // Verify QR code rendered
@@ -212,7 +212,7 @@ test.describe('11 Critical User Workflows (Verified in Real Browser)', () => {
     const billInput = page.locator('input[id="billAmount"], input[name="billAmount"]').first();
     await billInput.fill('100');
 
-    const calcBtn = page.getByTestId('run-tool').first();
+    const calcBtn = page.getByTestId('run-tool').filter({ visible: true }).first();
     await calcBtn.click();
 
     // Verify result is computed without any login modal blocking execution
@@ -228,7 +228,7 @@ test.describe('11 Critical User Workflows (Verified in Real Browser)', () => {
     await page.locator('input[id="val1"]').first().fill('15');
     await page.locator('input[id="val2"]').first().fill('200');
 
-    const calcBtn = page.getByTestId('run-tool').first();
+    const calcBtn = page.getByTestId('run-tool').filter({ visible: true }).first();
     await calcBtn.click();
 
     // 15% of 200 = 30

@@ -42,7 +42,16 @@ export async function GET(request: Request) {
   };
   let provider = '';
 
-  const outcome = await runDiscovery({
+  // One line per run (see oss_run_log), so a missed or failed day shows its reason. Quiet if the table is not there yet.
+  const logId = await db.from('oss_run_log').insert({}).select('id').single().then((r) => r.data?.id as number | undefined, () => undefined);
+  const finishLog = async (outcome: string, detail: string) => {
+    if (logId === undefined) return;
+    await db.from('oss_run_log').update({ finished_at: new Date().toISOString(), outcome, detail: detail.slice(0, 500) }).eq('id', logId).then(() => undefined, () => undefined);
+  };
+
+  let outcome: Awaited<ReturnType<typeof runDiscovery>>;
+  try {
+    outcome = await runDiscovery({
     now: () => new Date(),
     candidates: (since) => collectCandidates(fetch as any, githubToken, since),
     history: async () => {
@@ -75,7 +84,12 @@ export async function GET(request: Request) {
     purge: async () => {
       await db.rpc('purge_discovery');
     }
-  });
+    });
+  } catch (err) {
+    await finishLog('failed', err instanceof Error ? err.message : String(err));
+    return NextResponse.json({ error: 'run failed' }, { status: 500 });
+  }
+  await finishLog(outcome.saved ? 'saved' : 'skipped', outcome.reason);
 
   return NextResponse.json({ ...outcome, window_hours: WINDOW_HOURS, provider: provider || null });
 }

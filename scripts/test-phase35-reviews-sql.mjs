@@ -144,8 +144,8 @@ describe('Phase 35 — only four kinds of permanent data', () => {
       select c.conrelid::regclass::text as child, c.confrelid::regclass::text as parent
       from pg_constraint c where c.contype = 'f' and c.confdeltype = 'c' and c.connamespace = 'public'::regnamespace`);
     const temporary = new Set(expiring);
-    // the public daily report: a week of reports and repeat history, deleted by purge_discovery (not by cloud.expiring)
-    for (const t of ['oss_reports', 'oss_repo_history']) temporary.add(t);
+    // the public daily report: a week of reports, repeat history and run log lines, deleted by purge_discovery (not by cloud.expiring)
+    for (const t of ['oss_reports', 'oss_repo_history', 'oss_run_log']) temporary.add(t);
     let grew = true;
     while (grew) {
       grew = false;

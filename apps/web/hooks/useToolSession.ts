@@ -271,8 +271,15 @@ export function useToolSession(
     if (file) saveFile(file);
   };
 
+  // A tool that works on a document cannot do anything until one is chosen: its button says so instead of failing.
+  const awaitingFile = Boolean(
+    toolDef && Array.isArray(toolDef.needs) && toolDef.needs.includes('file') &&
+    !(Array.isArray(inputs.__uploadedFiles) ? inputs.__uploadedFiles.length > 0 : Boolean(inputs.file))
+  );
+
   return {
     toolDef,
+    awaitingFile,
     showCurrencyPicker,
     resultRef,
     inputs, setInputs,

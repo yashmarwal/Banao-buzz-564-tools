@@ -13,7 +13,7 @@ const mine = async (id: string) => (await sql('select review_stars from profiles
 
 async function openPopup(page: Page) {
   await page.goto(TOOL);
-  await page.getByTestId('run-tool').first().click();
+  await page.getByTestId('run-tool').filter({ visible: true }).first().click();
   await expect(popup(page)).toBeVisible({ timeout: 8000 });
 }
 
@@ -71,7 +71,7 @@ test('once rated, the pop-up stays away the next time (a month), and nothing abo
     localStorage.setItem('banao_review_v1', JSON.stringify(raw));
   });
   await a.page.reload();
-  await a.page.getByTestId('run-tool').first().click();
+  await a.page.getByTestId('run-tool').filter({ visible: true }).first().click();
   await a.page.waitForTimeout(3800);
   await expect(popup(a.page)).toHaveCount(0);
   // the database holds no record of which tools anyone used

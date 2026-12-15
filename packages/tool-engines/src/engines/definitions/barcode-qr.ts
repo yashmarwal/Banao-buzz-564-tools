@@ -37,16 +37,16 @@ export const qrCodeGeneratorTool = defineTool({
     {
       id: 'darkColor',
       label: 'Foreground Color',
-      type: 'text',
+      type: 'color',
       defaultValue: '#000000',
-      help: 'Hex color code (e.g. #000000)'
+      help: 'The dots of the code. Keep it much darker than the background so phones can scan it.'
     },
     {
       id: 'lightColor',
       label: 'Background Color',
-      type: 'text',
+      type: 'color',
       defaultValue: '#ffffff',
-      help: 'Hex color code (e.g. #ffffff)'
+      help: 'Behind the dots. White or a very light colour scans best.'
     }
   ],
   examples: [
@@ -75,7 +75,7 @@ export const qrCodeGeneratorTool = defineTool({
     return {
       headline: `QR Code Generated (${output.modules}x${output.modules} Grid)`,
       subheadline: `Content: "${output.text.length > 50 ? output.text.slice(0, 47) + '...' : output.text}"`,
-      badge: 'ISO/IEC 18004',
+      badge: 'Ready to scan',
       svg: output.svg,
       dataUrl: output.dataUrl,
       preview: {

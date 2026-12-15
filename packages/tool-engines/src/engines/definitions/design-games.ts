@@ -112,7 +112,7 @@ export const colorPaletteGeneratorTool = defineTool({
     return {
       headline: `Base: ${output.hex} • Complementary: ${output.complementary}`,
       subheadline: `Analogous: ${output.analogous.join(', ')}`,
-      badge: 'Harmonies',
+      badge: 'Palette ready',
       customViewer: 'color-palette',
       details: [
         { label: 'Base HEX', value: output.hex },

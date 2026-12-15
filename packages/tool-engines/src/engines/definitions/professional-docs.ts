@@ -678,7 +678,7 @@ export const htmlEmailSignatureGeneratorTool = defineTool({
     return {
       headline: `Signature for ${output.name}`,
       subheadline: `${output.title} at ${output.company}`,
-      badge: 'Email Signature',
+      badge: 'Signature ready',
       textResult: output.htmlSignature,
       copyText: output.htmlSignature,
       details: [

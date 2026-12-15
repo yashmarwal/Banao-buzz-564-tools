@@ -686,7 +686,7 @@ export const meetingAgendaMinutesTool = defineTool({
     return {
       headline: `${output.title} (${output.count} Action Items)`,
       subheadline: output.items.map((i: { owner: string; task: string }) => `${i.owner} → ${i.task}`).join(' • '),
-      badge: 'Meeting Minutes',
+      badge: 'Notes ready',
       details: [{ label: 'Title', value: output.title }, { label: 'Action Items', value: String(output.count) }],
       copyText: `${output.title}:\n` + output.items.map((i: { owner: string; task: string }) => `- [ ] (${i.owner}) ${i.task}`).join('\n')
     };
@@ -755,7 +755,7 @@ export const businessCardQrStudioTool = defineTool({
     return {
       headline: `vCard: ${output.name}`,
       subheadline: 'Standard vCard 3.0 format for QR codes',
-      badge: 'vCard QR',
+      badge: 'Ready to scan',
       details: [{ label: 'Name', value: output.name }],
       copyText: output.vcard
     };
@@ -790,7 +790,7 @@ export const utmCampaignUrlBuilderTool = defineTool({
     return {
       headline: output.tagged,
       subheadline: 'Trackable campaign destination URL',
-      badge: 'UTM Tagged',
+      badge: 'Link ready',
       details: [{ label: 'Target URL', value: output.tagged }],
       copyText: output.tagged
     };

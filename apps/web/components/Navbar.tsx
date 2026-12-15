@@ -152,12 +152,12 @@ export function Navbar({ onSelectTool }: NavbarProps = {}) {
           <div className="border-t-2 border-pop-ink bg-canvas dark:border-black">
             <div className="container-page py-4">
               <div className="grid grid-cols-2 gap-2">
-                {[...NAV_LINKS, ...(user ? [{ href: '/account', label: 'Your account', bar: false, match: () => false }] : [])].map((link) => (
+                {[...NAV_LINKS, ...(user ? [{ href: '/account', label: 'Your account', bar: false }] : [])].map((link) => (
                   <Link
                     key={link.label}
                     href={link.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="rounded-xl border-2 border-pop-ink bg-surface px-3 py-3 text-sm font-bold text-text-primary shadow-toon-sm dark:border-black"
+                    className={`rounded-xl border-2 border-pop-ink bg-surface px-3 py-3 text-sm font-bold text-text-primary shadow-toon-sm dark:border-black ${link.label.length > 14 ? 'col-span-2' : ''}`}
                   >
                     {link.label}
                   </Link>

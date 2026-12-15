@@ -14,6 +14,7 @@ interface FieldLike {
 interface DefinitionLike {
   inputs: FieldLike[];
   examples?: Array<{ values?: Record<string, any> }>;
+  startBlank?: boolean;
 }
 
 export interface DownloadFile {
@@ -53,12 +54,15 @@ export function initialInputsFor(
 
   const initial: Record<string, any> = {};
   for (const f of def.inputs) {
-    if (f.defaultValue !== undefined) initial[f.id] = f.defaultValue;
+    // A document the person writes about themselves starts empty: text and amounts blank, choices and percentages kept.
+    const blank = def.startBlank && (f.type === 'text' || f.type === 'textarea' || f.type === 'string' || f.type === 'date' || (f.type === 'number' && !String((f as any).unit || '').includes('%')));
+    if (blank) initial[f.id] = '';
+    else if (f.defaultValue !== undefined) initial[f.id] = f.defaultValue;
     else if (f.type === 'number') initial[f.id] = f.min ?? 0;
     else if (BOOLEAN_TYPES.has(f.type)) initial[f.id] = false;
     else initial[f.id] = '';
   }
-  const example = def.examples?.[0]?.values;
+  const example = def.startBlank ? undefined : def.examples?.[0]?.values;
   if (example) Object.assign(initial, example);
   // Boxes drawn on a picture belong to the person's own picture. An example never pre-marks one: pressing Run on a
   // freshly added photo would otherwise quietly change a corner of it.

@@ -6,6 +6,7 @@
  */
 
 import { resolveDateTokens } from './date-tokens';
+import { START_BLANK } from './start-blank';
 import { addFileComparison } from './file-compare';
 import {
   type ToolDefinition,
@@ -28,6 +29,7 @@ export { ToolUserError };
 export const ENGINES: Record<string, ToolDefinition> = {};
 
 export function registerTool(tool: ToolDefinition, aliases: string[] = []): void {
+  if (START_BLANK.has(tool.slug || tool.id)) tool.startBlank = true;
   ENGINES[tool.id] = tool;
   if (tool.slug && tool.slug !== tool.id) {
     ENGINES[tool.slug] = tool;

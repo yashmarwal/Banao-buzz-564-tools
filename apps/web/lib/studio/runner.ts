@@ -241,8 +241,8 @@ function maybeAddField(merged: Map<string, StudioField>, field: FieldSpec): void
         ? 'select'
         : field.type === 'textarea'
           ? 'textarea'
-          : field.type === 'date'
-            ? 'date'
+          : field.type === 'date' || field.type === 'time' || field.type === 'datetime' || field.type === 'color'
+            ? field.type
             : field.type === 'toggle' || field.type === 'boolean' || field.type === 'checkbox'
               ? 'select'
               : 'text';

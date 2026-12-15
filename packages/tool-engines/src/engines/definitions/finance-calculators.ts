@@ -666,7 +666,7 @@ export const profitMarginMarkupCalculatorTool = defineTool({
     return {
       headline: `Profit Margin: ${output.marginPercent}%`,
       subheadline: `Gross Profit: ${profitFormatted} • Markup: ${output.markupPercent}%`,
-      badge: 'Profitability',
+      badge: 'Profit check',
       details: [
         { label: 'Gross Profit', value: profitFormatted },
         { label: 'Profit Margin', value: `${output.marginPercent}%` },
@@ -824,7 +824,7 @@ export const wordCharacterCounterTool = defineTool({
     return {
       headline: `${output.words.toLocaleString()} Words • ${output.charsWithSpaces.toLocaleString()} Characters`,
       subheadline: `${output.sentences} Sentences • ${output.paragraphs} Paragraphs • ~${output.readingTimeMin} min read`,
-      badge: 'Text Stats',
+      badge: 'Counted',
       details: [
         { label: 'Total Words', value: output.words.toLocaleString() },
         { label: 'Characters (with spaces)', value: output.charsWithSpaces.toLocaleString() },

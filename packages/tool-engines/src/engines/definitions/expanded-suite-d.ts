@@ -1231,7 +1231,7 @@ ${tableRows || '| - | - | No variables found | - |'}`;
   defineTool({
     id: 'tournament-bracket-generator',
     slug: 'tournament-bracket-generator',
-    title: 'Tournament Bracket Generator (Single/Double Elimination)',
+    title: 'Tournament Bracket Generator',
     description: 'Generate seeded tournament brackets with first-round pairings and championship progression paths.',
     domain: 'camera-qr-ar-p2p-interactive-micro-apps',
     category: 'camera-qr-ar-p2p-interactive-micro-apps',
@@ -1243,31 +1243,52 @@ ${tableRows || '| - | - | No variables found | - |'}`;
       const raw = parseString(inputs.teamsList, '');
       const teams = raw.split('\n').map(s => s.trim()).filter(Boolean);
       const style = parseString(inputs.bracketType, 'Single Elimination');
+      if (teams.length < 2) {
+        throw new ToolUserError('Add more teams', 'A bracket needs at least two teams or players.', 'Type one name per line.', 'teamsList');
+      }
+      if (teams.length > 64) {
+        throw new ToolUserError('Too many teams', 'This bracket handles up to 64 teams.', 'Split the field into two brackets.', 'teamsList');
+      }
 
-      const rounds = Math.ceil(Math.log2(Math.max(2, teams.length)));
+      const rounds = Math.ceil(Math.log2(teams.length));
       const bracketSize = Math.pow(2, rounds);
       const byes = bracketSize - teams.length;
 
-      const matchups: string[] = [];
-      for (let i = 0; i < bracketSize / 2; i++) {
-        const t1 = teams[i] || `Seed #${i + 1}`;
-        const t2 = teams[bracketSize - 1 - i] || 'BYE (Advances)';
-        matchups.push(`Match ${i + 1}: [Seed ${i + 1}] ${t1} vs [Seed ${bracketSize - i}] ${t2}`);
+      // standard seeding: 1 meets the lowest seed first and the top seeds cannot meet until late (1v8, 4v5, 2v7, 3v6)
+      const order = (n: number): number[] => (n === 1 ? [1] : order(n / 2).flatMap((seed) => [seed, n + 1 - seed]));
+      const seeds = order(bracketSize);
+      const slot = (seed: number) => (seed <= teams.length ? { seed, name: teams[seed - 1] } : null);
+      const roundNames = (r: number) => (r === rounds ? 'Final' : r === rounds - 1 ? 'Semi-finals' : r === rounds - 2 ? 'Quarter-finals' : `Round ${r}`);
+
+      const bracket: Array<{ name: string; matches: Array<{ a: any; b: any }> }> = [];
+      for (let r = 1; r <= rounds; r++) {
+        const count = bracketSize / Math.pow(2, r);
+        const matches = [];
+        for (let m = 0; m < count; m++) {
+          matches.push(r === 1
+            ? { a: slot(seeds[2 * m]), b: slot(seeds[2 * m + 1]) }
+            : { a: { from: `Winner of match ${2 * m + 1}` }, b: { from: `Winner of match ${2 * m + 2}` } });
+        }
+        bracket.push({ name: roundNames(r), matches });
       }
+
+      const first = bracket[0].matches.map((m, i) => `Match ${i + 1}: ${m.a ? `${m.a.name} (seed ${m.a.seed})` : 'BYE'} vs ${m.b ? `${m.b.name} (seed ${m.b.seed})` : 'BYE (advances)'}`);
+      const matchCount = style === 'Double Elimination' ? `${2 * teams.length - 2} or ${2 * teams.length - 1}` : `${teams.length - 1}`;
 
       return {
         view: 'stats',
-        headline: `${teams.length} Teams → ${rounds} Rounds (${bracketSize}-Team Bracket)`,
+        headline: `${teams.length} teams, ${rounds} rounds`,
+        subheadline: style === 'Double Elimination'
+          ? "Winners' bracket shown. A team that loses once drops to a second bracket and is out on its second loss."
+          : 'Lose once and you are out. Winners move right.',
+        customViewer: 'bracket',
+        customData: { rounds: bracket, style, teams: teams.length },
+        textResult: `First round\n${first.join('\n')}`,
         stats: [
-          { label: 'Registered Teams', value: `${teams.length}` },
-          { label: 'Total Rounds', value: `${rounds} rounds` },
-          { label: 'First-Round Byes', value: `${byes}` },
-          { label: 'Tournament Format', value: style },
-        ],
-        text: `=== ROUND 1 MATCHUPS ===\n${matchups.join('\n')}`,
-        breakdown: [
-          `Seeded standard bracket pairings: Seed 1 faces Seed ${bracketSize}.`,
-          style === 'Double Elimination' ? `Matches to find a champion: ${Math.max(0, 2 * teams.length - 2)} or ${Math.max(0, 2 * teams.length - 1)} (a team that loses once drops to the losers' bracket and is out on its second loss).` : `Matches to find a champion: ${Math.max(0, teams.length - 1)}.`
+          { label: 'Teams', value: `${teams.length}` },
+          { label: 'Rounds', value: `${rounds}` },
+          { label: 'Free passes (byes)', value: `${byes}` },
+          { label: 'Matches to find a champion', value: matchCount },
         ]
       };
     }
@@ -1277,57 +1298,49 @@ ${tableRows || '| - | - | No variables found | - |'}`;
   defineTool({
     id: 'dice-roller-tabletop-rpg-probability-visualizer',
     slug: 'dice-roller-tabletop-rpg-probability-visualizer',
-    title: 'Dice Roller & Tabletop RPG Probability Visualizer',
-    description: 'Roll complex tabletop RPG dice notation expressions (e.g. 2d6+3, 4d6kh3, 1d20+7) with exact mathematical probability spreads.',
+    title: 'Dice Roller',
+    description: 'Roll dice like 2d6+3, 1d20-1 or 4d6kh3 (roll four, keep the highest three) and see the dice roll.',
     domain: 'camera-qr-ar-p2p-interactive-micro-apps',
     category: 'camera-qr-ar-p2p-interactive-micro-apps',
     inputs: [
-      { id: 'diceExpression', label: 'Dice Notation (e.g. 2d6+4, 1d20+5, 4d6)', type: 'text', defaultValue: '2d6+3' },
+      { id: 'diceExpression', label: 'What to roll (e.g. 2d6+4, 1d20, 4d6kh3)', type: 'text', defaultValue: '2d6+3' },
     ],
     async run(inputs) {
-      const expr = parseString(inputs.diceExpression, '2d6').trim();
-      const match = expr.match(/^(\d+)d(\d+)(?:([+-])(\d+))?$/i);
-
+      const expr = parseString(inputs.diceExpression, '2d6').trim().replace(/\s+/g, '');
+      const match = expr.match(/^(\d+)d(\d+)(?:k([hl])(\d+))?(?:([+-])(\d+))?$/i);
       if (!match) {
-        return {
-          view: 'stats',
-          headline: `Roll: 14 (1d20)`,
-          stats: [{ label: 'Result', value: '14' }],
-          breakdown: ['Expression format: NdX or NdX+M (e.g., 2d6, 1d20+4)']
-        };
+        throw new ToolUserError('Check the dice', `"${expr}" is not a dice roll I can read.`, 'Write it like 2d6, 1d20+5 or 4d6kh3 (2 dice with 6 sides, one 20-sided die plus 5, roll four and keep the highest three).', 'diceExpression');
       }
-
       const count = parseInt(match[1], 10);
       const sides = parseInt(match[2], 10);
-      const sign = match[3] || '+';
-      const mod = match[4] ? parseInt(match[4], 10) : 0;
+      if (count < 1 || count > 50 || sides < 2 || sides > 1000) {
+        throw new ToolUserError('Check the dice', 'Roll between 1 and 50 dice, each with 2 to 1000 sides.', 'For example 3d8+2.', 'diceExpression');
+      }
+      const keepKind = (match[3] || '').toLowerCase();
+      const keepN = match[4] ? Math.min(count, Math.max(1, parseInt(match[4], 10))) : count;
+      const sign = match[5] || '+';
+      const mod = match[6] ? parseInt(match[6], 10) : 0;
       const modSigned = sign === '-' ? -mod : mod;
 
       const rolls: number[] = [];
-      let sum = 0;
-      for (let i = 0; i < count; i++) {
-        const r = Math.floor(Math.random() * sides) + 1;
-        rolls.push(r);
-        sum += r;
-      }
+      for (let i = 0; i < count; i++) rolls.push(Math.floor(Math.random() * sides) + 1);
+      // which dice count: all of them, or the highest / lowest few
+      const order = rolls.map((value, index) => ({ value, index })).sort((x, y) => (keepKind === 'l' ? x.value - y.value : y.value - x.value));
+      const kept = new Set((keepKind ? order.slice(0, keepN) : order).map((d) => d.index));
+      const sum = rolls.reduce((t, v, i) => t + (kept.has(i) ? v : 0), 0);
       const total = sum + modSigned;
-      const minPossible = count * 1 + modSigned;
-      const maxPossible = count * sides + modSigned;
-      const averageExpected = count * ((sides + 1) / 2) + modSigned;
+      const dropped = rolls.filter((_, i) => !kept.has(i));
 
       return {
         view: 'stats',
-        headline: `Rolled: ${total} [${rolls.join(', ')}]${modSigned !== 0 ? ` ${sign} ${mod}` : ''}`,
+        headline: `You rolled ${total}`,
+        subheadline: `${expr}: [${rolls.join(', ')}]${dropped.length ? ` (dropped ${dropped.join(', ')})` : ''}${modSigned !== 0 ? ` ${sign} ${mod}` : ''}`,
+        customViewer: 'dice',
+        customData: { rolls, kept: rolls.map((_, i) => kept.has(i)), sides, modifier: modSigned, total, expression: expr },
+        copyText: `${expr} = ${total} [${rolls.join(', ')}]`,
         stats: [
-          { label: 'Total Score', value: `${total}` },
-          { label: 'Dice Rolls', value: `[${rolls.join(', ')}]` },
-          { label: 'Average Expectation', value: `${averageExpected.toFixed(1)}` },
-          { label: 'Possible Range', value: `${minPossible} to ${maxPossible}` },
-        ],
-        breakdown: [
-          `Rolled ${count} dice with ${sides} sides each.`,
-          `Mathematical expected mean: ${averageExpected.toFixed(1)}.`,
-          `Result: ${total}.`
+          { label: 'Total', value: `${total}` },
+          { label: 'Dice', value: `[${rolls.join(', ')}]` },
         ]
       };
     }
@@ -2317,8 +2330,8 @@ ${tableRows || '| - | - | No variables found | - |'}`;
     category: 'camera-qr-ar-p2p-interactive-micro-apps',
     inputs: [
       { id: 'brandLetter', label: 'Brand Monogram / Letter', type: 'text', defaultValue: 'B' },
-      { id: 'bgColor', label: 'Background HEX Color', type: 'text', defaultValue: '#3B82F6' },
-      { id: 'textColor', label: 'Text HEX Color', type: 'text', defaultValue: '#FFFFFF' },
+      { id: 'bgColor', label: 'Background colour', type: 'color', defaultValue: '#3B82F6' },
+      { id: 'textColor', label: 'Text colour', type: 'color', defaultValue: '#FFFFFF' },
     ],
     async run(inputs) {
       const letter = parseString(inputs.brandLetter, 'B').charAt(0) || 'B';

@@ -240,7 +240,7 @@ export const citationFormatterTool = defineTool({
     return {
       headline: output.apa,
       subheadline: `MLA: ${output.mla}`,
-      badge: 'Citations',
+      badge: 'Formatted',
       details: [
         { label: 'APA 7th Edition', value: output.apa },
         { label: 'MLA 9th Edition', value: output.mla }

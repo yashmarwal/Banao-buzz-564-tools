@@ -19,12 +19,12 @@ const { LIVE_TOOL_IDS, isLiveTool } = jiti(path.resolve(rootDir, 'apps/web/lib/s
 const { recentPreview, attentionPreview, recentStatus } = jiti(path.resolve(rootDir, 'apps/web/lib/studio/phoneNav.ts'));
 
 // the screens ResultViewRenderer shows for a live tool: a custom viewer, or (for the hardware testers) a title it matches
-const VIEWER_NAMES = ['countdown-timer', 'pomodoro-timer', 'chess-clock', '2048', 'mouse-polling', 'refresh-rate', 'keyboard-rollover', 'audio-recorder'];
+const VIEWER_NAMES = ['countdown-timer', 'pomodoro-timer', 'chess-clock', '2048', 'spin-wheel', 'mouse-polling', 'refresh-rate', 'keyboard-rollover', 'audio-recorder'];
 const TITLE_MATCHES = ['2048', 'Mouse Polling', 'Refresh Rate', 'Rollover', 'Audio Recorder'];
 
 describe('Phase 47 — live tools are a screen, not a result', () => {
-  it('lists exactly the eight tools whose screen is the tool', () => {
-    assert.equal(LIVE_TOOL_IDS.size, 8);
+  it('lists exactly the nine tools whose screen is the tool', () => {
+    assert.equal(LIVE_TOOL_IDS.size, 9);
     for (const id of LIVE_TOOL_IDS) assert.ok(getToolDefinition(id), `${id} is a registered tool`);
   });
 

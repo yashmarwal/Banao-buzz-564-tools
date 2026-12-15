@@ -10,30 +10,15 @@ export default function OpenSourcePage() {
     <div className="space-y-6">
       <div className="border-b border-slate-200 pb-4">
         <h1 className="text-xl font-bold text-slate-900 tracking-tight">Open-Source Licenses & Attribution</h1>
-        <p className="text-xs text-slate-500 font-mono mt-1">Last Updated: January 1, 2026</p>
+        <p className="text-xs text-slate-500 font-mono mt-1">Last Updated: December 2026</p>
       </div>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-slate-900 uppercase tracking-wider font-mono">1. Banao Buzz Core Suite License</h2>
-        <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 font-mono text-[11px] leading-relaxed text-slate-700">
-          <p className="font-bold text-slate-900 mb-2">MIT License</p>
-          <p className="mb-2">Copyright (c) 2026 Banao Buzz Authors & Contributors</p>
-          <p className="mb-2">
-            Permission is hereby granted, free of charge, to any person obtaining a copy
-            of this software and associated documentation files (the &quot;Software&quot;), to deal
-            in the Software without restriction, including without limitation the rights
-            to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-            copies of the Software, and to permit persons to whom the Software is
-            furnished to do so, subject to the following conditions:
-          </p>
-          <p className="mb-2">
-            The above copyright notice and this permission notice shall be included in all
-            copies or substantial portions of the Software.
-          </p>
+        <h2 className="text-sm font-semibold text-slate-900 uppercase tracking-wider font-mono">1. Banao Buzz</h2>
+        <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 text-xs leading-relaxed text-slate-700">
           <p>
-            THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-            IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-            FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+            Banao Buzz itself is not open-source software. All rights in the Banao Buzz website and its code are reserved.
+            The libraries listed below are open-source and are used under their own licences, which are credited here.
           </p>
         </div>
       </section>
@@ -41,7 +26,7 @@ export default function OpenSourcePage() {
       <section className="space-y-3">
         <h2 className="text-sm font-semibold text-slate-900 uppercase tracking-wider font-mono">2. Third-Party Libraries & Dependencies</h2>
         <p className="text-xs text-slate-600">
-          Banao Buzz is built entirely on permissive open-source foundations (MIT, ISC, Apache 2.0).
+          Banao Buzz is built on permissive open-source libraries (MIT, ISC, Apache 2.0).
           We gratefully acknowledge the creators and maintainers of these core packages:
         </p>
 

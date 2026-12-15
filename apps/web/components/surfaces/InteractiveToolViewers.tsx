@@ -638,6 +638,7 @@ export function ChessClockViewer({ data }: { data: any }) {
   const [started, setStarted] = useState(false);
   const [loser, setLoser] = useState<ChessSide | null>(null);
   const [moves, setMoves] = useState(0);
+  const [faceToFace, setFaceToFace] = useState(false); // Black's side upside down for the player across the table
   const lastTick = useRef<number>(0);
 
   const reset = () => {
@@ -705,7 +706,7 @@ export function ChessClockViewer({ data }: { data: any }) {
         type="button"
         onClick={() => pressSide(who)}
         aria-label={`${who === 'white' ? 'White' : 'Black'} clock, ${formatClock(times[who])}${mine ? ', running. Tap to end your move.' : ''}`}
-        className={`flex min-h-[140px] flex-1 flex-col items-center justify-center rounded-2xl border-2 border-pop-ink p-4 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-black ${
+        className={`flex min-h-[170px] flex-1 flex-col items-center justify-center rounded-2xl border-2 border-pop-ink p-4 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:border-black ${faceToFace && who === 'black' ? 'rotate-180 ' : ''}${
           lost ? 'bg-pop-coral text-pop-ink' : mine ? 'bg-pop-mint text-pop-ink shadow-toon-sm' : 'bg-surface text-text-primary'
         }`}
       >
@@ -744,6 +745,10 @@ export function ChessClockViewer({ data }: { data: any }) {
         <button type="button" onClick={reset} className={buttonClass}>
           <RotateCcw className="h-4 w-4" aria-hidden="true" />
           New game
+        </button>
+        <button type="button" onClick={() => setFaceToFace((v) => !v)} aria-pressed={faceToFace} className={`${buttonClass} ${faceToFace ? 'bg-pop-sun' : ''}`}>
+          <RotateCcw className="h-4 w-4 rotate-90" aria-hidden="true" />
+          Face to face
         </button>
       </div>
       <p className="text-center text-xs font-semibold text-text-muted">

@@ -76,8 +76,14 @@ describe('PHASE 10 — PRODUCTION SECURITY & HONESTY GATE', () => {
 
     const currency = READY_TOOLS.find((t) => t.slug === 'live-170-currency-converter');
     assert.ok(currency, 'Currency converter must remain available');
-    assert.match(currency.title, /Reference Rates/i);
-    assert.match(currency.description || '', /not live/i);
+    // It now really does fetch today's rates (own /api/rates route), and says so only because that is true; offline it
+    // says it is using saved reference rates.
+    assert.match(currency.description || '', /today.s exchange rate/i);
+    assert.match(currency.description || '', /saved reference rates/i);
+    assert.ok(fs.existsSync(path.resolve(rootDir, 'apps/web/app/api/rates/route.ts')), 'the rates route must exist');
+    const engine = fs.readFileSync(path.resolve(rootDir, 'packages/tool-engines/src/engines/definitions/games-words.ts'), 'utf8');
+    assert.ok(engine.includes("fetch('/api/rates'"), 'the converter must really fetch the rates');
+    assert.ok(/saved reference rates/i.test(engine), 'offline results must be labelled as reference rates');
     assert.equal(currency.isOnline, false);
   });
 

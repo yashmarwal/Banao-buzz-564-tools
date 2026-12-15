@@ -16,6 +16,8 @@ export type FieldType =
   /** Boxes drawn on the uploaded picture, as fractions of its size: [{ x, y, w, h }, ...] */
   | 'region'
   | 'date'
+  | 'time'
+  | 'datetime'
   | 'color'
   | 'slider'
   | 'string';
@@ -38,6 +40,8 @@ export interface FieldSpec {
   max?: number;
   step?: number;
   options?: FieldOption[];
+  /** Number fields: common values shown as one-tap chips under the box (tip 10, 15, 18, 20). */
+  presets?: number[];
   inputMode?: 'numeric' | 'decimal' | 'text' | 'tel' | 'url' | 'email';
   accept?: string;                        // for file inputs, e.g. "application/pdf", "image/*"
   maxFileSizeMb?: number;
@@ -139,6 +143,8 @@ export interface ToolDefinition<I = any, O = any> {
   needs?: Array<'text' | 'file' | 'camera' | 'microphone' | 'network' | 'gpu'>;
   inputs: FieldSpec[];
   examples: ToolExample<any>[];
+  /** The form opens empty (see start-blank.ts) instead of filled with the first example. */
+  startBlank?: boolean;
   validate?: (values: Record<string, unknown>) => { ok: true; value: any } | { ok: false; errors: Record<string, string> };
   run: (value: any, ctx: RunContext) => Promise<any> | any;
   present?: (output: any) => ResultView;

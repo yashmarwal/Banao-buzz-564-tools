@@ -206,7 +206,7 @@ test.describe('website motion (desktop)', () => {
 
   test('the mortgage schedule table slides open and shut', async ({ page }) => {
     await page.goto('/tool/mortgage-amortization-calculator');
-    await page.getByTestId('run-tool').first().click();
+    await page.getByTestId('run-tool').filter({ visible: true }).first().click();
     const toggle = page.getByText('Hide Table');
     await expect(toggle).toBeVisible();
     const grid = page.getByText('Detailed Schedule & Breakdown').locator('xpath=ancestor::div[contains(@class,"toon")][1]').locator('.collapse-grid').first();

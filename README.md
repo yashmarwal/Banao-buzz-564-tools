@@ -103,4 +103,4 @@ pnpm test:e2e
 
 ## 6. License
 
-This repository is licensed under the [MIT License](file:///c:/Users/yash/Desktop/banao buzz 564/apps/web/app/legal/open-source/page.tsx).
+Banao Buzz is not released under an open-source licence: all rights are reserved. The third-party libraries it uses keep their own licences, listed in [docs/LICENSES.md](docs/LICENSES.md).

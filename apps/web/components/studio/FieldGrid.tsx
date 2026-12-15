@@ -1,5 +1,6 @@
 'use client';
 
+import { ColorField } from '@/components/ui/ColorField';
 import React from 'react';
 import type { Brief, StudioField } from '@/lib/studio/playbooks';
 
@@ -61,10 +62,12 @@ export function FieldGrid({ fields, values, onChange }: FieldGridProps) {
                   </option>
                 ))}
               </select>
+            ) : field.type === 'color' ? (
+              <ColorField id={inputId} value={String(value ?? '')} onChange={(v) => onChange(field.id, v)} label={field.label} />
             ) : (
               <input
                 id={inputId}
-                type={field.type === 'number' ? 'number' : field.type === 'date' ? 'date' : 'text'}
+                type={field.type === 'number' ? 'number' : field.type === 'date' ? 'date' : field.type === 'time' ? 'time' : field.type === 'datetime' ? 'datetime-local' : 'text'}
                 value={String(value ?? '')}
                 min={field.min}
                 max={field.max}
